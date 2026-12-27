@@ -33,11 +33,30 @@ class Game():
         elif self.state == 'playing' and key == pygame.K_RETURN and self.level.finished():
             self.level = self.level.next()
         elif self.state == 'playing' and key in (pygame.K_p, pygame.K_ESCAPE) and not self.level.finished():
-            self.state = 'paused'
-            gameclock.pause()
+            self.pause()
         elif self.state == 'paused' and key in (pygame.K_p, pygame.K_ESCAPE):
-            self.state = 'playing'
-            gameclock.resume()
+            self.resume()
+
+    def pause(self):
+        self.state = 'paused'
+        gameclock.pause()
+        pygame.mixer.music.pause()
+        pygame.mixer.pause()
+
+    def resume(self):
+        self.state = 'playing'
+        gameclock.resume()
+        pygame.mixer.music.unpause()
+        pygame.mixer.unpause()
+
+    def handle_event(self, event):
+        if event.type == pygame.QUIT:
+            pygame.quit()
+            sys.exit()
+        elif event.type == pygame.KEYDOWN:
+            self.handle_key(event.key)
+        elif event.type == pygame.WINDOWFOCUSLOST and self.state == 'playing' and not self.level.finished():
+            self.pause() # the player switched to another window
 
     def frame(self):
         self.screen.fill('black')
@@ -56,11 +75,7 @@ class Game():
     def run(self):
         while True:
             for event in pygame.event.get():
-                if event.type == pygame.QUIT:
-                    pygame.quit()
-                    sys.exit()
-                if event.type == pygame.KEYDOWN:
-                    self.handle_key(event.key)
+                self.handle_event(event)
 
             self.frame()
             pygame.display.update()
