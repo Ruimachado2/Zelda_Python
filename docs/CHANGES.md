@@ -1,8 +1,8 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72 and 74–76
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76 and 78–80
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 72 commits in 68 pull requests. PR 11 has three commits; every other PR has one.
-PRs 27, 39, 46, 51, 57, 62, 68 and 73 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
+There are 75 commits in 71 pull requests. Most PRs have one commit.
+PRs 27, 39, 46, 51, 57, 62, 68, 73 and 77 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
 - [Part 2: Animation and attacks (PRs 8–10)](#part-2-animation-and-attacks-prs-810)
@@ -20,6 +20,7 @@ PRs 27, 39, 46, 51, 57, 62, 68 and 73 only changed this documentation. The merge
 - [Part 14: Automatic tests, charges and combos (PRs 63–67)](#part-14-automatic-tests-charges-and-combos-prs-6367)
 - [Part 15: Playtest tool, boss and feedback (PRs 69–72)](#part-15-playtest-tool-boss-and-feedback-prs-6972)
 - [Part 16: More upgrades and a map (PRs 74–76)](#part-16-more-upgrades-and-a-map-prs-7476)
+- [Part 17: Bug hunt (PRs 78–80)](#part-17-bug-hunt-prs-7880)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -567,6 +568,20 @@ The second commit raised the health upgrade from 20 to 30 and made energy upgrad
 | `code/minimap.py` | New. Draws scenery once, and a dot for the player, every monster and every leaf. |
 | `code/main.py`, `code/controls.py` | Tab or LB hides or shows it. |
 | `code/settings.py` | `MAP_SCALE` and `MAP_COLOURS`. |
+
+## Part 17: Bug hunt (PRs 78–80)
+
+### PR 78 · `f08ed95` · Healing cannot undo death
+
+`code/player.py`, `code/level.py`: beating a boss or touching a leaf in the frame you died brought you back to life.
+
+### PR 79 · `bb4001c` · Raccoons finish a strike before charging
+
+`code/enemy.py`: a charge could begin during the warning of a strike, which then landed later without a warning.
+
+### PR 80 · `2274fec` · Start without an audio device
+
+`code/main.py`: falls back to silent audio. The game used to crash on a computer without speakers.
 
 ## Merge commits
 
