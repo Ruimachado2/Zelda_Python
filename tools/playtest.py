@@ -10,6 +10,7 @@ not with what a person would do. The same options always give the same result.
 import argparse, itertools, multiprocessing, os, random, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tests'))
+import helpers
 from helpers import *
 from level import Level
 from navigation import Navigator
@@ -110,6 +111,7 @@ class Bot(GameTest):
 
 def play(options):
     weapon, round_number, upgrades, seed, dodges, seconds, difficulty = options
+    helpers._ticks = 0 # how times round depends on when a game starts
     bot = Bot()
     try:
         bot.start(weapon, round_number, upgrades, seed, dodges, difficulty)
