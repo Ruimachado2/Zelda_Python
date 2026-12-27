@@ -9,10 +9,12 @@ pip install -r requirements.txt
 python code/main.py
 ```
 
+Defeat all the monsters to win.
+
 ## Controls
 | Key | Action |
 | --- | --- |
-| Enter | Start the game |
+| Enter | Start, or play again after winning |
 | Arrow keys | Move |
 | Space | Attack |
 | Q | Switch weapon |

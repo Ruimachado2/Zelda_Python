@@ -34,6 +34,9 @@ class Level:
         self.death_time = None
         self.death_sound = pygame.mixer.Sound('./audio/death.wav')
 
+    def won(self):
+        return not self.enemy_sprites and self.player.health > 0
+
     def game_over(self):
         """True once the death screen has been shown long enough to restart."""
         return self.death_time is not None and gameclock.now() - self.death_time >= DEATH_SCREEN_TIME
@@ -117,6 +120,14 @@ class Level:
             return
 
         self.navigator.update(self.player.hitbox.center)
+        if self.won():
+            # let the last death effect finish behind the message
+            for sprite in self.visible_sprites:
+                if isinstance(sprite, Effect):
+                    sprite.update()
+            self.ui.banner('VICTORY', f'Score {self.score}', 'Press Enter to play again')
+            return
+
         for enemy in self.enemy_sprites:
             enemy.think(self.player, self.navigator)
         self.visible_sprites.update()

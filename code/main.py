@@ -28,6 +28,8 @@ class Game():
             pygame.mixer.music.set_volume(0 if self.muted else MUSIC_VOLUME)
         elif self.state == 'title' and key == pygame.K_RETURN:
             self.state = 'playing'
+        elif self.state == 'playing' and key == pygame.K_RETURN and self.level.won():
+            self.level = Level()
         elif self.state == 'playing' and key in (pygame.K_p, pygame.K_ESCAPE):
             self.state = 'paused'
             gameclock.pause()
