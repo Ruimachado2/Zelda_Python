@@ -1,4 +1,5 @@
 import pygame
+import gameclock
 from settings import *
 from support import import_folder
 from entity import Entity
@@ -79,7 +80,7 @@ class Player(Entity):
     def start_attack(self):
         self.update_status() # face the way we are heading before swinging
         self.attacking = True
-        self.attack_time = pygame.time.get_ticks()
+        self.attack_time = gameclock.now()
         self.direction.update(0, 0)
         self.weapon = Weapon(self, self.weapon_name, self.groups()[0])
         self.attack_sound.play()
@@ -87,14 +88,14 @@ class Player(Entity):
     def take_damage(self, amount):
         if self.hurt_time is not None:
             return False
-        self.hurt_time = pygame.time.get_ticks()
+        self.hurt_time = gameclock.now()
         self.health = max(self.health - amount, 0)
         return True
 
     def flicker(self):
         if self.hurt_time is None:
             return
-        now = pygame.time.get_ticks()
+        now = gameclock.now()
         self.image = self.image.copy()
         self.image.set_alpha(80 if (now // 60) % 2 else 255)
         if now - self.hurt_time >= INVULNERABLE_TIME:
@@ -102,7 +103,7 @@ class Player(Entity):
 
     def cooldowns(self):
         duration = ATTACK_TIME + WEAPONS[self.weapon_name]['cooldown']
-        if self.attacking and pygame.time.get_ticks() - self.attack_time >= duration:
+        if self.attacking and gameclock.now() - self.attack_time >= duration:
             self.attacking = False
             self.weapon.kill()
             self.weapon = None

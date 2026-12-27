@@ -2,6 +2,7 @@ import os, sys
 import pygame
 from settings import *
 from level import Level
+import gameclock
 
 class Game():
     def __init__(self):
@@ -27,13 +28,23 @@ class Game():
             pygame.mixer.music.set_volume(0 if self.muted else MUSIC_VOLUME)
         elif self.state == 'title' and key == pygame.K_RETURN:
             self.state = 'playing'
+        elif self.state == 'playing' and key in (pygame.K_p, pygame.K_ESCAPE):
+            self.state = 'paused'
+            gameclock.pause()
+        elif self.state == 'paused' and key in (pygame.K_p, pygame.K_ESCAPE):
+            self.state = 'playing'
+            gameclock.resume()
 
     def frame(self):
         self.screen.fill('black')
         if self.state == 'title':
             self.level.draw()
             self.level.ui.banner('PROJETO ESPASMA', 'Press Enter to start',
-                'Arrows move - Space attacks - Q switches weapon - M mutes')
+                'Arrows move - Space attacks - Q switches weapon',
+                'P pauses - M mutes')
+        elif self.state == 'paused':
+            self.level.draw()
+            self.level.ui.banner('PAUSED', 'Press P to continue')
         else:
             self.level.run()
             if self.level.game_over():

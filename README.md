@@ -17,3 +17,4 @@ python code/main.py
 | Space | Attack |
 | Q | Switch weapon |
 | M | Mute or unmute music |
+| P or Esc | Pause |

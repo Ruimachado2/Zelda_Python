@@ -1,4 +1,5 @@
 import pygame
+import gameclock
 from random import choice, randint
 
 from settings import *
@@ -34,7 +35,7 @@ class Level:
 
     def game_over(self):
         """True once the death screen has been shown long enough to restart."""
-        return self.death_time is not None and pygame.time.get_ticks() - self.death_time >= DEATH_SCREEN_TIME
+        return self.death_time is not None and gameclock.now() - self.death_time >= DEATH_SCREEN_TIME
 
     def create_map(self):
         layouts = {
@@ -109,7 +110,7 @@ class Level:
         if self.player.health <= 0:
             # freeze the world and show the message
             if self.death_time is None:
-                self.death_time = pygame.time.get_ticks()
+                self.death_time = gameclock.now()
                 self.death_sound.play()
             self.ui.banner('YOU DIED')
             return
