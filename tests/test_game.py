@@ -406,6 +406,17 @@ class Scores(GameTest):
         highscore.save_progress([1])
         self.assertIsNone(highscore.load_progress())
 
+    def test_quick_kills_are_worth_more(self):
+        def kill():
+            enemy = next(e for e in self.level.enemy_sprites if e.name == 'bamboo')
+            before = self.level.score
+            self.level.hit_enemy(enemy, 999, object(), (0, 0))
+            return (self.level.score - before) / MONSTERS['bamboo']['score']
+        self.assertEqual([kill() for _ in range(6)], [1, 1.5, 2, 2.5, 3, 3])
+        self.player.take_damage = lambda amount: False
+        self.frames(FPS * COMBO_TIME // 1000 + 1)
+        self.assertEqual([kill(), kill()], [1, 1.5])
+
     def test_best_score_is_kept(self):
         best = self.win(10)
         self.assertEqual(highscore.load(), best)

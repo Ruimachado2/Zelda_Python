@@ -11,6 +11,7 @@ from pickup import HealingLeaf
 from navigation import Navigator
 from obstacles import ObstacleGroup
 import controls
+import gameclock
 import highscore
 import sound
 from support import *
@@ -38,6 +39,8 @@ class Level:
         self.ui = UI()
         self.score = score
         self.play_time = 0 # seconds
+        self.combo = 0 # kills in quick succession
+        self.last_kill = 0
         self.result = None
         self.won_frames = 0 # since the last monster died
 
@@ -143,11 +146,21 @@ class Level:
                 
     def hit_enemy(self, enemy, damage, swing, source):
         health = enemy.health
-        self.score += enemy.take_damage(round(damage * self.player.strength), swing, source)
+        points = enemy.take_damage(round(damage * self.player.strength), swing, source)
+        if points:
+            self.combo = min(self.current_combo() + 1, COMBO_LIMIT)
+            self.last_kill = gameclock.now()
+            self.score += round(points * self.combo_factor())
         if enemy.health < health:
             FloatingNumber(health - enemy.health, 'white', enemy.hitbox.midtop, self.number_sprites)
         if not enemy.alive() and random() < enemy.stats['drop']:
             HealingLeaf(enemy.hitbox.center, [self.visible_sprites, self.pickup_sprites])
+
+    def current_combo(self):
+        return self.combo if gameclock.now() - self.last_kill < COMBO_TIME else 0
+
+    def combo_factor(self):
+        return 1 + COMBO_STEP * (max(self.current_combo(), 1) - 1)
 
     def collect_pickups(self):
         # leaves stay on the ground until they are needed
@@ -232,7 +245,7 @@ class Level:
                 self.ui.monster_bar(enemy, self.visible_sprites.offset)
         for number in self.number_sprites:
             self.display_surface.blit(number.image, number.rect.topleft - self.visible_sprites.offset)
-        self.ui.draw(self.player, self.score, len(self.enemy_sprites), self.round_number)
+        self.ui.draw(self.player, self.score, len(self.enemy_sprites), self.round_number, self.combo_factor())
 
     def run(self):
         #update and draw game

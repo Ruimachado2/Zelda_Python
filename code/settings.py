@@ -72,6 +72,11 @@ FIREBALL_DAMAGE = 35
 FIREBALL_SPEED = 9 # px per frame
 FIREBALL_RANGE = 450 # px
 
+# each kill soon after the last one is worth more: 1x, 1.5x, 2x ...
+COMBO_TIME = 5000 # ms
+COMBO_STEP = 0.5
+COMBO_LIMIT = 5 # kills in a row that count
+
 # winning quickly is worth extra points
 TIME_BONUS = 3000
 TIME_BONUS_LOSS = 5 # points lost per second
