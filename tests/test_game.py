@@ -71,6 +71,18 @@ class Combat(GameTest):
         self.swing()
         self.assertFalse(grass.alive())
 
+class Interface(GameTest):
+    def test_only_hurt_monsters_show_a_bar(self):
+        self.open_ground()
+        enemy = self.monster('squid', 200, speed = 0)
+        shown = []
+        self.level.ui.monster_bar = lambda enemy, offset: shown.append(enemy)
+        self.level.draw()
+        self.assertEqual(shown, [])
+        enemy.health -= 1
+        self.level.draw()
+        self.assertEqual(shown, [enemy])
+
 class Healing(GameTest):
     def setUp(self):
         super().setUp()
