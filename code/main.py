@@ -24,6 +24,8 @@ class Game():
 
             self.screen.fill('black')
             self.level.run()
+            if self.level.game_over():
+                self.level = Level()
             pygame.display.update()
             self.clock.tick(FPS)
 

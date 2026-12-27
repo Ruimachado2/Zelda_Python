@@ -17,6 +17,8 @@ class Enemy(Entity):
         self.last_swing = None
         self.hit_sound = pygame.mixer.Sound('./audio/hit.wav')
         self.death_sound = pygame.mixer.Sound('./audio/death.wav')
+        self.attack_sound = pygame.mixer.Sound(f'./audio/attack/{ATTACK_SOUNDS[name]}.wav')
+        self.attack_sound.set_volume(0.3)
         self.hit_sound.set_volume(0.3)
         self.death_sound.set_volume(0.3)
         self.status = 'idle'
@@ -43,6 +45,8 @@ class Enemy(Entity):
 
         if distance <= self.stats['attack_radius']:
             self.status = 'attack'
+            if player.take_damage(self.stats['damage']):
+                self.attack_sound.play()
         elif distance <= self.stats['notice_radius']:
             self.status = 'move'
             self.direction.update(to_player)

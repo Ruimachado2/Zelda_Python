@@ -16,6 +16,9 @@ class Player(Entity):
 
         self.speed = 5
 
+        self.health = PLAYER_HEALTH
+        self.hurt_time = None
+
         self.weapon_name = 'sword'
         self.weapon = None
         self.attacking = False
@@ -81,6 +84,22 @@ class Player(Entity):
         self.weapon = Weapon(self, self.weapon_name, self.groups()[0])
         self.attack_sound.play()
 
+    def take_damage(self, amount):
+        if self.hurt_time is not None:
+            return False
+        self.hurt_time = pygame.time.get_ticks()
+        self.health = max(self.health - amount, 0)
+        return True
+
+    def flicker(self):
+        if self.hurt_time is None:
+            return
+        now = pygame.time.get_ticks()
+        self.image = self.image.copy()
+        self.image.set_alpha(80 if (now // 60) % 2 else 255)
+        if now - self.hurt_time >= INVULNERABLE_TIME:
+            self.hurt_time = None
+
     def cooldowns(self):
         duration = ATTACK_TIME + WEAPONS[self.weapon_name]['cooldown']
         if self.attacking and pygame.time.get_ticks() - self.attack_time >= duration:
@@ -95,5 +114,6 @@ class Player(Entity):
         self.update_status()
         self.move(self.speed)
         self.animate()
+        self.flicker()
 
 

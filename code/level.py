@@ -21,6 +21,15 @@ class Level:
         # sprite setup
         self.create_map()
 
+        # game over
+        self.death_time = None
+        self.death_sound = pygame.mixer.Sound('./audio/death.wav')
+        self.font = pygame.font.Font('./graphics/font/joystix.ttf', 48)
+
+    def game_over(self):
+        """True once the death screen has been shown long enough to restart."""
+        return self.death_time is not None and pygame.time.get_ticks() - self.death_time >= DEATH_SCREEN_TIME
+
     def create_map(self):
         layouts = {
             'boundary' : import_csv_layout('./map/map_FloorBlocks.csv'),
@@ -64,6 +73,16 @@ class Level:
     def run(self):
         #update and draw game
         self.visible_sprites.custom_draw(self.player)
+
+        if self.player.health <= 0:
+            # freeze the world and show the message
+            if self.death_time is None:
+                self.death_time = pygame.time.get_ticks()
+                self.death_sound.play()
+            text = self.font.render('YOU DIED', True, 'white', 'black')
+            self.display_surface.blit(text, text.get_rect(center = self.display_surface.get_rect().center))
+            return
+
         for enemy in self.enemy_sprites:
             enemy.think(self.player)
         self.visible_sprites.update()
