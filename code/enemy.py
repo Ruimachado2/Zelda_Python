@@ -1,4 +1,5 @@
 import pygame
+import gameclock
 from settings import *
 from entity import Entity
 from support import import_folder
@@ -37,7 +38,7 @@ class Enemy(Entity):
         if swing == self.last_swing:
             return
         self.last_swing = swing
-        self.hit_time = pygame.time.get_ticks()
+        self.hit_time = gameclock.now()
         self.hit_sound.play()
         self.health -= amount
 
@@ -51,7 +52,7 @@ class Enemy(Entity):
             self.kill()
 
     def attack(self, player):
-        now = pygame.time.get_ticks()
+        now = gameclock.now()
         # a monster being knocked back cannot strike
         ready = now - self.last_attack >= self.stats['cooldown'] and self.knockback.magnitude() <= 1
         if ready:
@@ -87,7 +88,7 @@ class Enemy(Entity):
 
         if self.hit_time is not None:
             # flicker, without changing the shared animation frame
-            now = pygame.time.get_ticks()
+            now = gameclock.now()
             self.image = self.image.copy()
             self.image.set_alpha(80 if (now // 60) % 2 else 255)
             if now - self.hit_time >= HIT_TIME:
