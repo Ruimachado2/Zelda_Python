@@ -17,11 +17,22 @@ python -m unittest discover -s tests
 ```
 It runs on a fake clock, so timing is the same on every machine. There is no CI.
 
-Not covered: playing by hand, hearing the audio, difficulty and balance.
+A simple scripted player was also used to judge difficulty. It is not part of the repository. On the first round, before PR 45:
+
+| Weapon | Without dodging | With dodging |
+| --- | --- | --- |
+| Sword | Died, 31 of 35 killed | Won in 125 s |
+| Lance | Won in 125 s | Won in 118 s |
+| Axe | Died, 24 of 35 killed | Won in 139 s |
+| Rapier | Won in 154 s | Won in 155 s |
+| Sai | Won in 151 s | Won in 147 s |
+
+These are single games by a player with perfect reactions, so they show that the game can be won, not how hard it feels.
+
+Not covered: playing by hand and hearing the audio.
 
 ## Known limitations
 - The path search reaches 16 tiles from the player and ignores other monsters.
-- Monsters within attack range can strike without a clear view. This mostly concerns the raccoon, whose range is longer than a tile.
 - The raccoon's movement hitbox is much smaller than its artwork, so it overlaps trees.
 - Music keeps playing while paused.
 - The sparkle effect and a few other particle folders are not used yet.
