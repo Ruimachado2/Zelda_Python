@@ -143,6 +143,23 @@ class Interface(GameTest):
         self.level.draw()
         self.assertEqual(shown, [enemy])
 
+    def test_arrow_points_to_the_nearest_monster_only_when_none_is_visible(self):
+        self.open_ground()
+        far = self.monster('squid', 3000, attack_radius = 0)
+        self.monster('bamboo', -4000)
+        self.frames()
+        self.assertIs(self.level.hidden_target(), far)
+        # drawn to the right of the player, where the monster is
+        x, y = self.player.rect.center - self.level.visible_sprites.offset
+        self.game.screen.fill('black')
+        self.level.ui.arrow(pygame.math.Vector2(x, y), pygame.math.Vector2(x + 3000, y))
+        self.assertEqual(self.game.screen.get_at((int(x) + 76, int(y)))[:3], (232, 67, 63))
+        self.monster('spirit', 200)
+        self.assertIsNone(self.level.hidden_target())
+        for enemy in list(self.level.enemy_sprites):
+            enemy.kill()
+        self.assertIsNone(self.level.hidden_target())
+
 class Scores(GameTest):
     def win(self, seconds):
         self.game.level.play_time = seconds

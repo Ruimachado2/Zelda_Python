@@ -154,8 +154,20 @@ class Level:
                 a.shove(-gap)
                 b.shove(gap)
 
+    def hidden_target(self):
+        """The nearest monster, but only when none can be seen on screen."""
+        view = self.display_surface.get_rect(topleft = self.visible_sprites.offset)
+        if any(view.colliderect(enemy.hitbox) for enemy in self.enemy_sprites):
+            return None
+        me = pygame.math.Vector2(self.player.hitbox.center)
+        return min(self.enemy_sprites, key = lambda enemy: me.distance_to(enemy.hitbox.center), default = None)
+
     def draw(self):
         self.visible_sprites.custom_draw(self.player)
+        target = self.hidden_target()
+        if target:
+            offset = self.visible_sprites.offset
+            self.ui.arrow(self.player.rect.center - offset, target.hitbox.center - offset)
         for enemy in self.enemy_sprites:
             if enemy.health < enemy.stats['health']:
                 self.ui.monster_bar(enemy, self.visible_sprites.offset)
