@@ -175,7 +175,7 @@ class Level:
     def collect_pickups(self):
         # leaves stay on the ground until they are needed
         for leaf in self.pickup_sprites:
-            if self.player.health < self.player.max_health and leaf.hitbox.colliderect(self.player.hitbox):
+            if 0 < self.player.health < self.player.max_health and leaf.hitbox.colliderect(self.player.hitbox):
                 self.player.heal(LEAF_HEALING * self.player.max_health)
                 leaf.kill()
 

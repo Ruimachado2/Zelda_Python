@@ -186,6 +186,8 @@ class Player(Entity):
         return True
 
     def heal(self, amount):
+        if self.health <= 0:
+            return # too late, even if it happens in the same frame
         self.health = min(self.health + round(amount), self.max_health)
         self.heal_sound.play()
         Effect('heal/frames', self.rect.center, self.groups()[0])
