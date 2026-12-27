@@ -1,4 +1,5 @@
 import pygame
+import controls
 import gameclock
 import sound
 from settings import *
@@ -103,7 +104,7 @@ class Player(Entity):
         if self.dodging():
             return # carry on in the same direction
 
-        keys = pygame.key.get_pressed()
+        keys = controls.Held()
         shift = keys[pygame.K_LSHIFT] or keys[pygame.K_RSHIFT]
         if shift and not self.dodge_held:
             self.read_direction(keys)

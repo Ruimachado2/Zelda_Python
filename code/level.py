@@ -10,6 +10,7 @@ from particles import Effect, FloatingNumber
 from pickup import HealingLeaf
 from navigation import Navigator
 from obstacles import ObstacleGroup
+import controls
 import highscore
 import sound
 from support import *
@@ -254,7 +255,8 @@ class Level:
                     sprite.update()
             self.number_sprites.update()
             choices = (f'Choose an upgrade for round {self.round_number + 1}',
-                '   '.join(f'{key}: {text}' for key, (text, _) in enumerate(UPGRADES.values(), 1)))
+                '   '.join(f'{key}: {text}' for key, (text, _) in enumerate(UPGRADES.values(), 1)),
+                *(['On a controller: X, A or B'] if controls.connected() else []))
             self.ui.banner('VICTORY', *self.finish(), *(choices if self.can_upgrade() else ()))
             return
 

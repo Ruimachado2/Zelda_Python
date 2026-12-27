@@ -1,6 +1,7 @@
 from unittest import mock
 import unittest
 from helpers import *
+import controls
 from tile import Tile
 from level import Level
 from pickup import HealingLeaf
@@ -131,6 +132,77 @@ class Combat(GameTest):
         self.put(self.player, grass.rect.left - 30, grass.rect.centery - 16)
         self.swing()
         self.assertFalse(grass.alive())
+
+class FakePad:
+    def __init__(self):
+        self.buttons, self.axes, self.hat = set(), [0, 0], (0, 0)
+    def get_instance_id(self): return 7
+    def get_numbuttons(self): return 10
+    def get_button(self, button): return button in self.buttons
+    def get_numaxes(self): return 2
+    def get_axis(self, axis): return self.axes[axis]
+    def get_numhats(self): return 1
+    def get_hat(self, index): return self.hat
+
+class Controller(GameTest):
+    def setUp(self):
+        super().setUp()
+        self.open_ground()
+        self.pad = FakePad()
+        self.addCleanup(controls.disconnect, 7)
+        with mock.patch('pygame.joystick.Joystick', return_value = self.pad):
+            self.send(pygame.JOYDEVICEADDED, device_index = 0)
+
+    def send(self, kind, **details):
+        self.game.handle_event(pygame.event.Event(kind, **details))
+
+    def press(self, button):
+        self.send(pygame.JOYBUTTONDOWN, button = button)
+
+    def test_stick_and_dpad_move_in_the_right_direction(self):
+        for axes, hat, sign in (([0, -1], (0, 0), -1), ([0, 1], (0, 0), 1), ([0, 0], (0, 1), -1), ([0.2, 0.2], (0, 0), 0)):
+            before = self.player.pos.copy()
+            self.pad.axes, self.pad.hat = axes, hat
+            self.frames(10)
+            moved = self.player.pos - before
+            self.assertEqual((moved.x, (moved.y > 0) - (moved.y < 0)), (0, sign))
+
+    def test_buttons_fight(self):
+        self.pad.buttons = {controls.A}
+        self.frames()
+        self.assertTrue(self.player.attacking)
+        self.pad.buttons = {controls.B}
+        self.frames()
+        self.assertTrue(self.player.dodging())
+
+    def test_start_pauses_and_unplugging_pauses(self):
+        self.press(controls.START)
+        self.assertEqual(self.game.state, 'paused')
+        self.press(controls.START)
+        self.assertEqual(self.game.state, 'playing')
+        self.send(pygame.JOYDEVICEREMOVED, instance_id = 7)
+        self.assertEqual(self.game.state, 'paused')
+        self.assertFalse(controls.connected())
+
+    def test_whole_game_flow(self):
+        self.game.state = 'title'
+        self.press(controls.A)
+        self.press(controls.BACK) # nothing saved
+        self.assertEqual(self.game.state, 'title')
+        self.press(controls.START)
+        self.assertEqual(self.game.state, 'playing')
+        for enemy in list(self.level.enemy_sprites):
+            enemy.kill()
+        self.frames()
+        self.press(controls.X)
+        self.assertEqual(self.level.round_number, 1) # too soon
+        self.frames(UPGRADE_DELAY)
+        self.press(controls.X)
+        self.assertEqual((self.level.round_number, self.player.max_health), (2, PLAYER_HEALTH + 30))
+        self.player.health = 0
+        self.frames()
+        self.press(controls.START)
+        self.assertEqual(self.level.round_number, 1)
 
 class Volume(GameTest):
     def heard(self):

@@ -29,4 +29,19 @@ Defeat all the monsters to win the round. Each round makes them stronger, and le
 | P or Esc | Pause (also happens when you switch to another window). Q quits while paused |
 | F11 | Fullscreen |
 
+### Controller
+Uses the button layout of an Xbox controller.
+
+| Button | Action |
+| --- | --- |
+| Left stick or D-pad | Move |
+| A | Attack |
+| B | Dodge |
+| X | Fireball |
+| Y | Heal |
+| RB | Next weapon |
+| Start | Start, pause or try again |
+| Back | Continue the saved round on the title screen; quit while paused |
+| X, A or B | Upgrade 1, 2 or 3 after winning a round |
+
 See [docs/](docs/README.md) for the full documentation.

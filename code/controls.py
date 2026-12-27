@@ -1,0 +1,55 @@
+"""Turns game controllers into the keyboard keys the game already understands."""
+import pygame
+
+# button numbers of an Xbox controller; others may differ
+A, B, X, Y, LB, RB, BACK, START = range(8)
+HELD = {A: pygame.K_SPACE, B: pygame.K_LSHIFT, X: pygame.K_e, Y: pygame.K_r, RB: pygame.K_q}
+UPGRADES = {X: pygame.K_1, A: pygame.K_2, B: pygame.K_3}
+DEAD_ZONE = 0.4 # how far the stick must be pushed
+
+_pads = {}
+
+def connect(index):
+    try:
+        pad = pygame.joystick.Joystick(index)
+    except pygame.error:
+        return # unplugged again already
+    _pads[pad.get_instance_id()] = pad
+
+def disconnect(instance_id):
+    """Returns True if a controller in use was removed."""
+    return _pads.pop(instance_id, None) is not None
+
+def connected():
+    return bool(_pads)
+
+def _pad_keys(pad):
+    keys = {key for button, key in HELD.items() if button < pad.get_numbuttons() and pad.get_button(button)}
+    x, y = (pad.get_axis(0), pad.get_axis(1)) if pad.get_numaxes() >= 2 else (0, 0)
+    if pad.get_numhats():
+        hat = pad.get_hat(0)
+        x, y = x + hat[0], y - hat[1] # up is positive on a hat
+    if x > DEAD_ZONE: keys.add(pygame.K_RIGHT)
+    if x < -DEAD_ZONE: keys.add(pygame.K_LEFT)
+    if y > DEAD_ZONE: keys.add(pygame.K_DOWN)
+    if y < -DEAD_ZONE: keys.add(pygame.K_UP)
+    return keys
+
+class Held:
+    """Which keys are down, on the keyboard or a controller."""
+    def __init__(self):
+        self.keyboard = pygame.key.get_pressed()
+        self.pads = set().union(*(_pad_keys(pad) for pad in _pads.values()))
+
+    def __getitem__(self, key):
+        return self.keyboard[key] or key in self.pads
+
+def key_for(button, state, level):
+    """The key a button press stands for on this screen, or None."""
+    if button == START:
+        return pygame.K_RETURN if state == 'title' or level.finished() else pygame.K_p
+    if button == BACK:
+        return {'title': pygame.K_c, 'paused': pygame.K_q}.get(state)
+    if state == 'playing' and level.won():
+        return UPGRADES.get(button)
+    return None

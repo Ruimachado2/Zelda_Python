@@ -2,6 +2,7 @@ import os, sys
 import pygame
 from settings import *
 from level import Level
+import controls
 import gameclock
 import highscore
 import sound
@@ -68,6 +69,10 @@ class Game():
         pygame.mixer.music.pause()
         pygame.mixer.pause()
 
+    def interrupt(self):
+        if self.state == 'playing' and not self.level.finished():
+            self.pause()
+
     def resume(self):
         self.state = 'playing'
         gameclock.resume()
@@ -80,8 +85,15 @@ class Game():
             sys.exit()
         elif event.type == pygame.KEYDOWN:
             self.handle_key(event.key)
-        elif event.type == pygame.WINDOWFOCUSLOST and self.state == 'playing' and not self.level.finished():
-            self.pause() # the player switched to another window
+        elif event.type == pygame.JOYBUTTONDOWN:
+            self.handle_key(controls.key_for(event.button, self.state, self.level))
+        elif event.type == pygame.JOYDEVICEADDED:
+            controls.connect(event.device_index)
+        elif event.type == pygame.JOYDEVICEREMOVED:
+            if controls.disconnect(event.instance_id):
+                self.interrupt()
+        elif event.type == pygame.WINDOWFOCUSLOST:
+            self.interrupt() # the player switched to another window
 
     def start_lines(self):
         if self.saved:
