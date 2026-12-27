@@ -1,11 +1,12 @@
 import pygame
-from random import choice
+from random import choice, randint
 
 from settings import *
 from tile import Tile
 from player import Player
 from enemy import Enemy
 from ui import UI
+from particles import Effect
 from support import *
 
 class Level:
@@ -18,6 +19,7 @@ class Level:
         self.visible_sprites = YSortCameraGroup()
         self.obstacle_sprites = pygame.sprite.Group()
         self.enemy_sprites = pygame.sprite.Group()
+        self.grass_sprites = pygame.sprite.Group()
 
         # sprite setup
         self.create_map()
@@ -56,7 +58,7 @@ class Level:
                             Tile( (x,y), [self.obstacle_sprites], 'invisible' )
                         if style == 'grass':
                             random_grass_image = choice(graphics['grass'])
-                            Tile( (x,y), [self.visible_sprites, self. obstacle_sprites], 'grass', random_grass_image )
+                            Tile( (x,y), [self.visible_sprites, self.obstacle_sprites, self.grass_sprites], 'grass', random_grass_image )
                         if style == 'object':
                             surf = graphics['object'][int(col)]
                             Tile( (x,y), [self.visible_sprites, self. obstacle_sprites], 'object', surf )
@@ -72,6 +74,12 @@ class Level:
             damage = WEAPONS[self.player.weapon_name]['damage']
             for enemy in pygame.sprite.spritecollide(self.player.weapon, self.enemy_sprites, False):
                 enemy.take_damage(damage, self.player.attack_time, self.player.hitbox.center)
+
+    def cut_grass(self):
+        if self.player.weapon:
+            for grass in pygame.sprite.spritecollide(self.player.weapon, self.grass_sprites, False):
+                Effect(f'leaf{randint(1, 6)}', grass.rect.center, self.visible_sprites)
+                grass.kill()
 
     def run(self):
         #update and draw game
@@ -92,6 +100,7 @@ class Level:
             enemy.think(self.player)
         self.visible_sprites.update()
         self.player_attack()
+        self.cut_grass()
 
     
 class YSortCameraGroup(pygame.sprite.Group):
