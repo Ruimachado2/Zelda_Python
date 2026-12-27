@@ -109,9 +109,9 @@ class Level:
     def player_attack(self):
         if self.player.weapon:
             damage = WEAPONS[self.player.weapon_name]['damage']
-            for enemy in pygame.sprite.spritecollide(self.player.weapon, self.enemy_sprites, False):
+            for enemy in pygame.sprite.spritecollide(self.player.weapon.swing, self.enemy_sprites, False):
                 # images have empty corners, so check that the drawn pixels really touch
-                if not pygame.sprite.collide_mask(self.player.weapon, enemy):
+                if not pygame.sprite.collide_mask(self.player.weapon.swing, enemy):
                     continue
                 self.hit_enemy(enemy, damage, self.player.attack_time, self.player.hitbox.center)
 

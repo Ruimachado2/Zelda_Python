@@ -60,6 +60,20 @@ class Combat(GameTest):
         self.frames(5)
         self.assertEqual(enemy.health, MONSTERS['raccoon']['health'])
 
+    def test_monsters_touching_the_player_can_be_hit(self):
+        for facing, spots in {'left': ((-34, -34), (-34, 34)), 'right': ((34, -34), (34, 34)),
+                              'up': ((-34, -34), (34, -34)), 'down': ((-34, 34), (34, 34))}.items():
+            for dx, dy in spots:
+                enemy = self.monster('bamboo', dx, dy, speed = 0, attack_radius = 0, notice_radius = 0)
+                self.swing(facing)
+                self.assertLess(enemy.health, MONSTERS['bamboo']['health'], (facing, dx, dy))
+                self.put(enemy, 30000, 30000)
+
+    def test_swings_do_not_hit_behind(self):
+        enemy = self.monster('bamboo', -70, 0, speed = 0, attack_radius = 0, notice_radius = 0)
+        self.swing('right')
+        self.assertEqual(enemy.health, MONSTERS['bamboo']['health'])
+
     def test_kill_scores_and_removes_monster(self):
         enemy = self.monster('squid', 60, 16, speed = 0)
         enemy.health = 1
