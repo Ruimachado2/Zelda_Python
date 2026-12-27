@@ -3,6 +3,8 @@
 ## Goal
 Defeat all 35 monsters to win a round. Your score carries over, and each round makes monsters 25% healthier and stronger. Dying starts a new game. When no monster is on screen, a red arrow points to the nearest one. Winning a round quickly earns a time bonus: 3000 points, minus 5 per second. From round 2 on, monsters are shuffled and three per round are swapped for tougher kinds.
 
+Each kill within 5 seconds of the last is worth more: 1.5 times, then 2, 2.5 and at most 3 times the score.
+
 The best score is saved in `savegame.json`, and so is the start of each round after the first. Dying clears the saved round, and reaching round 2 in a new game replaces it.
 
 ## Controls
@@ -53,8 +55,10 @@ Monsters glow red before they strike. Move out of reach, get behind something or
 
 Spirits throw a flame from a distance at where you are standing. Step aside, dodge through it, or let scenery or grass stop it.
 
+Raccoons charge straight at you from a distance after glowing red for 700 ms. Step aside, or stand so that they run into scenery, which stuns them for 1.2 seconds. They rest 5 seconds between charges.
+
 ## Magic
-You start with 60 energy, which refills by 4 per second.
+You start with 60 energy, which refills by 4 per second. One in four pieces of cut grass gives back 5.
 
 | Spell | Energy | Effect |
 | --- | --- | --- |
@@ -68,7 +72,7 @@ Monsters need a clear view to notice you, so scenery and grass are cover. "Leaf"
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Squid | 100 | 20 | 3 | 1200 | 100 | 35% | 400 |
 | Raccoon | 300 | 40 | 2 | 1800 | 500 | 100% | 600 |
-| Spirit | 100 | 10 | 4 | 1600 | 150 | 35% | 500 |
+| Spirit | 100 | 10 | 4 | 2400 | 150 | 35% | 500 |
 | Bamboo | 70 | 6 | 3 | 900 | 80 | 25% | 300 |
 
 You start with 100 health and have 600 ms of invulnerability after each hit.
