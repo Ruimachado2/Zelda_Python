@@ -86,6 +86,13 @@ class UI:
         self.bar(self.health_rect, player.health / player.max_health, 'red')
         self.bar(self.energy_rect, player.energy / player.max_energy, '#3a7bd5')
 
+        # which moves are ready
+        x = 10
+        for name, ready in player.ready().items():
+            text = self.small_font.render(name, True, 'white' if ready else '#777777', '#222222')
+            self.display_surface.blit(text, (x, 56))
+            x += text.get_width() + 8
+
         # current weapon
         pygame.draw.rect(self.display_surface, '#222222', self.weapon_box)
         pygame.draw.rect(self.display_surface, '#111111', self.weapon_box, 3)

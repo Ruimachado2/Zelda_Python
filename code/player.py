@@ -76,8 +76,17 @@ class Player(Entity):
     def dodging(self):
         return gameclock.now() - self.dodge_time < DODGE_TIME
 
+    def ready(self):
+        """The moves on the screen's list, and whether each would work now."""
+        return {'Dodge': self.can_dodge(),
+                'Fire': self.energy >= FIREBALL_COST,
+                'Heal': self.energy >= HEAL_COST and self.health < self.max_health}
+
+    def can_dodge(self):
+        return gameclock.now() - self.dodge_time >= DODGE_COOLDOWN
+
     def dodge(self):
-        if gameclock.now() - self.dodge_time < DODGE_COOLDOWN:
+        if not self.can_dodge():
             return
         self.end_attack() # a dodge may interrupt a swing
         self.dodge_time = gameclock.now()
