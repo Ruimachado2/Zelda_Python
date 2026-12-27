@@ -1,5 +1,5 @@
 import pygame
-from random import choice, randint, random
+from random import choice, randint, random, shuffle
 
 from settings import *
 from tile import Tile
@@ -79,6 +79,7 @@ class Level:
             'grass'  : import_folder('./graphics/grass'),
             'object' : import_folder('./graphics/objects')
         }
+        spawns = []
         for style, layouts in layouts.items():
             for row_index, row in enumerate(layouts):
                 for col_index, col in enumerate(row):
@@ -98,8 +99,28 @@ class Level:
                             if col == PLAYER_ID:
                                 self.player = Player((x,y), [self.visible_sprites], self.obstacle_sprites)
                             else:
-                                Enemy(MONSTER_IDS[col], (x,y), [self.visible_sprites, self.enemy_sprites], self.obstacle_sprites, self.flame_sprites,
-                                      1 + ROUND_GROWTH * (self.round_number - 1))
+                                spawns.append((MONSTER_IDS[col], (x,y)))
+
+        for name, pos in self.line_up(spawns):
+            Enemy(name, pos, [self.visible_sprites, self.enemy_sprites], self.obstacle_sprites, self.flame_sprites,
+                  1 + ROUND_GROWTH * (self.round_number - 1))
+
+    def line_up(self, spawns):
+        """The first round is as drawn on the map; later ones are tougher and shuffled."""
+        if self.round_number == 1:
+            return spawns
+        names = [name for name, pos in spawns]
+        for _ in range(self.round_number - 1):
+            for weaker, tougher in PROMOTIONS:
+                if weaker in names:
+                    names[names.index(weaker)] = tougher
+        places = [pos for name, pos in spawns]
+        shuffle(places)
+        # far places first, and hand them to the raccoons
+        home = pygame.math.Vector2(self.player.rect.topleft)
+        places.sort(key = lambda pos: home.distance_to(pos) < RACCOON_DISTANCE)
+        names.sort(key = lambda name: name != 'raccoon')
+        return zip(names, places)
 
                 
     def hit_enemy(self, enemy, damage, swing, source):
