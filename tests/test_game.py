@@ -242,6 +242,40 @@ class Scores(GameTest):
         self.game.handle_key(pygame.K_RETURN)
         self.assertEqual((self.player.max_health, self.player.max_energy, self.player.strength), (PLAYER_HEALTH, PLAYER_ENERGY, 1))
 
+    def restart(self):
+        self.game = Game()
+
+    def test_progress_survives_closing_the_game_until_death(self):
+        self.restart()
+        self.assertIsNone(self.game.saved)
+        self.game.handle_key(pygame.K_c)
+        self.assertEqual(self.game.state, 'title') # nothing to continue
+        self.game.handle_key(pygame.K_RETURN)
+        self.player.weapon_name = 'lance'
+        score = self.win(100)
+        self.game.handle_key(pygame.K_3)
+        self.restart()
+        self.frames()
+        self.game.handle_key(pygame.K_c)
+        self.assertEqual((self.level.round_number, self.level.score, self.player.weapon_name), (2, score, 'lance'))
+        self.assertAlmostEqual(self.player.strength, 1.2)
+        self.player.health = 0
+        self.frames()
+        self.restart()
+        self.assertIsNone(self.game.saved)
+        self.assertEqual(highscore.load(), score)
+
+    def test_broken_progress_is_ignored(self):
+        good = {'round': 2, 'score': 5, 'weapon': 'axe', 'upgrades': {'max_health': 100, 'max_energy': 60, 'strength': 1.2}}
+        highscore.save_progress(good)
+        self.assertEqual(highscore.load_progress(), good)
+        for change in ({'round': 'two'}, {'round': 1}, {'score': None}, {'weapon': 'spoon'}, {'weapon': []}, {'upgrades': {}},
+                       {'upgrades': {'max_health': float('nan'), 'max_energy': 60, 'strength': 1}}):
+            highscore.save_progress({**good, **change})
+            self.assertIsNone(highscore.load_progress(), change)
+        highscore.save_progress([1])
+        self.assertIsNone(highscore.load_progress())
+
     def test_best_score_is_kept(self):
         best = self.win(10)
         self.assertEqual(highscore.load(), best)

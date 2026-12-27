@@ -27,6 +27,7 @@ class Game():
         self.level = Level()
         self.state = 'title'
         self.best = highscore.load()
+        self.saved = highscore.load_progress()
 
     def handle_key(self, key):
         if key == pygame.K_m:
@@ -40,6 +41,9 @@ class Game():
         elif self.state == 'paused' and key == pygame.K_q:
             pygame.event.post(pygame.event.Event(pygame.QUIT)) # fullscreen has no close button
         elif self.state == 'title' and key == pygame.K_RETURN:
+            self.state = 'playing'
+        elif self.state == 'title' and key == pygame.K_c and self.saved:
+            self.level = Level.resume(self.saved)
             self.state = 'playing'
         elif self.state == 'playing' and key == pygame.K_RETURN and self.level.lost():
             self.level = Level()
@@ -71,11 +75,16 @@ class Game():
         elif event.type == pygame.WINDOWFOCUSLOST and self.state == 'playing' and not self.level.finished():
             self.pause() # the player switched to another window
 
+    def start_lines(self):
+        if self.saved:
+            return f"Press C to continue round {self.saved['round']}", 'Press Enter for a new game'
+        return ('Press Enter to start',)
+
     def frame(self):
         self.screen.fill('black')
         if self.state == 'title':
             self.level.draw()
-            self.level.ui.banner('PROJETO ESPASMA', f'Best score {self.best}', 'Press Enter to start',
+            self.level.ui.banner('PROJETO ESPASMA', f'Best score {self.best}', *self.start_lines(),
                 'Arrows or WASD move - Space attacks - Q switches weapon',
                 'Shift dodges - E throws a fireball - R heals',
                 'P pauses - M mutes - F11 fullscreen')

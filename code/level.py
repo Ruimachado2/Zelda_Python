@@ -51,8 +51,16 @@ class Level:
         return self.won() or self.lost()
 
     def next_round(self, upgrade):
-        level = Level(self.round_number + 1, self.score)
-        level.player.carry_over(self.player, upgrade)
+        progress = {'round': self.round_number + 1, 'score': self.score, **self.player.gear()}
+        progress['upgrades'][upgrade] += UPGRADES[upgrade][1]
+        highscore.save_progress(progress)
+        return Level.resume(progress)
+
+    @classmethod
+    def resume(cls, progress):
+        """Start the round described by the save file."""
+        level = cls(progress['round'], progress['score'])
+        level.player.equip(progress)
         return level
 
     def finish(self):
@@ -64,6 +72,8 @@ class Level:
                 self.score += bonus
                 minutes, seconds = divmod(int(self.play_time), 60)
                 self.result.append(f'Time {minutes}:{seconds:02} - bonus {bonus}')
+            else:
+                highscore.save_progress(None)
             self.result.append(f'Score {self.score}')
             self.result.append('New best score!' if highscore.submit(self.score) else f'Best {highscore.load()}')
         return self.result

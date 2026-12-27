@@ -1,22 +1,53 @@
 import json
+import math
+from settings import UPGRADES, WEAPONS
 
 PATH = './savegame.json'
+
+def _read():
+    try:
+        with open(PATH) as file:
+            data = json.load(file)
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+def _write(**changes):
+    data = _read()
+    data.update(changes)
+    try:
+        with open(PATH, 'w') as file:
+            json.dump(data, file)
+    except OSError:
+        pass # a read-only folder should not stop the game
 
 def load():
     """The best score so far; 0 if there is no usable save file."""
     try:
-        with open(PATH) as file:
-            return int(json.load(file)['best_score'])
-    except (OSError, ValueError, KeyError, TypeError):
+        return int(_read()['best_score'])
+    except (ValueError, KeyError, TypeError, OverflowError):
         return 0
 
 def submit(score):
     """Save the score if it is a new best. Returns True if it was."""
     if score <= load():
         return False
-    try:
-        with open(PATH, 'w') as file:
-            json.dump({'best_score': score}, file)
-    except OSError:
-        pass # a read-only folder should not stop the game
+    _write(best_score = score)
     return True
+
+def save_progress(progress):
+    """Remember the round being played, or forget it with None."""
+    _write(progress = progress)
+
+def load_progress():
+    """The saved round, or None if there is none or it cannot be used."""
+    progress = _read().get('progress')
+    try:
+        whole = type(progress['round']) is int and type(progress['score']) is int
+        numbers = [progress['round'], progress['score'], *(progress['upgrades'][name] for name in UPGRADES)]
+        usable = (whole and progress['round'] >= 2 and progress['weapon'] in WEAPONS
+                  and all(type(n) in (int, float) and math.isfinite(n) and n >= 0 for n in numbers)
+                  and all(progress['upgrades'][name] > 0 for name in UPGRADES))
+    except (KeyError, TypeError):
+        return None
+    return progress if usable else None
