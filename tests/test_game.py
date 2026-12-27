@@ -171,12 +171,12 @@ class Scores(GameTest):
     def test_faster_wins_score_more_and_bonus_counts_once(self):
         first = TIME_BONUS - 100 * TIME_BONUS_LOSS
         self.assertEqual(self.win(100), first)
-        self.game.handle_key(pygame.K_RETURN)
+        self.game.handle_key(pygame.K_1)
         self.assertEqual(self.win(9999), first) # carried over, with no bonus for a slow round
 
     def test_rounds_get_harder_until_the_player_dies(self):
         score = self.win(100)
-        self.game.handle_key(pygame.K_RETURN)
+        self.game.handle_key(pygame.K_1)
         self.assertEqual((self.level.round_number, self.level.score), (2, score))
         enemy = next(e for e in self.level.enemy_sprites if e.name == 'squid')
         self.assertEqual(enemy.health, round(MONSTERS['squid']['health'] * (1 + ROUND_GROWTH)))
@@ -185,6 +185,31 @@ class Scores(GameTest):
         self.frames()
         self.game.handle_key(pygame.K_RETURN)
         self.assertEqual((self.level.round_number, self.level.score), (1, 0))
+
+    def test_upgrades_add_up_and_are_lost_on_death(self):
+        self.game.handle_key(pygame.K_1)
+        self.assertEqual(self.level.round_number, 1) # only after winning
+        self.player.weapon_name = 'axe'
+        for key in (pygame.K_1, pygame.K_2, pygame.K_3, pygame.K_KP3):
+            self.win(100)
+            self.game.handle_key(key)
+        self.assertEqual((self.level.round_number, self.player.weapon_name), (5, 'axe'))
+        self.assertEqual((self.player.health, self.player.max_health), (PLAYER_HEALTH + 30,) * 2)
+        self.assertEqual((self.player.energy, self.player.max_energy), (PLAYER_ENERGY + 20,) * 2)
+        self.open_ground()
+        enemy = self.monster('squid', 60, speed = 0, attack_radius = 0)
+        before = enemy.health
+        self.swing()
+        self.assertEqual(before - enemy.health, round(WEAPONS['axe']['damage'] * 1.4))
+        self.player.health = 1
+        self.player.heal(999)
+        self.assertEqual(self.player.health, PLAYER_HEALTH + 30)
+        self.player.energy = 0
+        self.frames(FPS)
+        self.assertAlmostEqual(self.player.energy, ENERGY_PER_SECOND * (PLAYER_ENERGY + 20) / PLAYER_ENERGY)
+        self.player.health = 0
+        self.game.handle_key(pygame.K_RETURN)
+        self.assertEqual((self.player.max_health, self.player.max_energy, self.player.strength), (PLAYER_HEALTH, PLAYER_ENERGY, 1))
 
     def test_best_score_is_kept(self):
         best = self.win(10)
@@ -445,7 +470,7 @@ class GameLoop(GameTest):
             enemy.kill()
         self.frames(5)
         self.assertTrue(self.level.won())
-        self.game.handle_key(pygame.K_RETURN)
+        self.game.handle_key(pygame.K_1)
         self.assertEqual(len(self.level.enemy_sprites), total)
 
     def test_dying_waits_for_enter(self):

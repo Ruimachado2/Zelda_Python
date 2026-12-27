@@ -62,3 +62,10 @@ TIME_BONUS_LOSS = 5 # points lost per second
 
 # each round after the first makes monsters this much healthier and stronger
 ROUND_GROWTH = 0.25
+
+# one of these is chosen after each round (keys 1, 2 and 3) and lasts until death
+UPGRADES = {
+    'max_health': ('Health +30', 30),
+    'max_energy': ('Energy +20', 20), # also refills faster, in proportion
+    'strength'  : ('Damage +20%', 0.2), # weapons and fireballs
+}

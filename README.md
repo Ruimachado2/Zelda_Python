@@ -9,12 +9,13 @@ pip install -r requirements.txt
 python code/main.py
 ```
 
-Defeat all the monsters to win the round. Each round makes them stronger.
+Defeat all the monsters to win the round. Each round makes them stronger, and lets you pick an upgrade.
 
 ## Controls
 | Key | Action |
 | --- | --- |
-| Enter | Start, next round after winning, or try again after dying |
+| Enter | Start, or try again after dying |
+| 1, 2 or 3 | Choose an upgrade after winning a round |
 | Arrow keys or WASD | Move |
 | Space | Attack |
 | Shift | Dodge |
