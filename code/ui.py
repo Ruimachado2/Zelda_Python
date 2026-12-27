@@ -69,8 +69,10 @@ class UI:
             pygame.draw.rect(self.edge, colour, self.edge.get_rect().inflate(-12 * i, -12 * i), 6)
         self.display_surface.blit(self.edge, (0, 0))
 
-    def draw(self, player, score, monsters_left, round_number, combo_factor):
+    def draw(self, player, score, monsters_left, round_number, combo_factor, difficulty = 'Normal'):
         lines = [f'SCORE {score}', f'MONSTERS LEFT {monsters_left}', f'ROUND {round_number}']
+        if difficulty != 'Normal':
+            lines.append(difficulty.upper())
         if combo_factor > 1:
             lines.append(f'COMBO x{combo_factor:g}')
         for i, line in enumerate(lines):

@@ -1,6 +1,6 @@
 import json
 import math
-from settings import UPGRADES, WEAPONS
+from settings import DIFFICULTIES, UPGRADES, WEAPONS
 
 PATH = './savegame.json'
 
@@ -42,6 +42,14 @@ def load_volume():
 def save_volume(volume):
     _write(volume = volume)
 
+def load_difficulty():
+    """The difficulty chosen last time."""
+    name = _read().get('difficulty')
+    return name if isinstance(name, str) and name in DIFFICULTIES else 'Normal'
+
+def save_difficulty(name):
+    _write(difficulty = name)
+
 def save_progress(progress):
     """Remember the round being played, or forget it with None."""
     _write(progress = progress)
@@ -53,9 +61,11 @@ def load_progress():
         # saves from before an upgrade existed start it at its normal value
         normal = {name: start for name, (_, _, start) in UPGRADES.items()}
         progress['upgrades'] = {**normal, **progress['upgrades']}
+        progress.setdefault('difficulty', 'Normal') # older saves
         whole = type(progress['round']) is int and type(progress['score']) is int
         numbers = [progress['round'], progress['score'], *(progress['upgrades'][name] for name in UPGRADES)]
         usable = (whole and progress['round'] >= 2 and progress['weapon'] in WEAPONS
+                  and progress['difficulty'] in DIFFICULTIES
                   and all(type(n) in (int, float) and math.isfinite(n) and n >= 0 for n in numbers)
                   and all(progress['upgrades'][name] > 0 for name in UPGRADES))
     except (KeyError, TypeError):

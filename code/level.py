@@ -18,8 +18,10 @@ import sound
 from support import *
 
 class Level:
-    def __init__(self, round_number = 1, score = 0):
+    def __init__(self, round_number = 1, score = 0, difficulty = 'Normal'):
         self.round_number = round_number
+        self.difficulty = difficulty
+        self.toughness, self.reward = DIFFICULTIES[difficulty]
 
         # get display surface
         self.display_surface = pygame.display.get_surface()
@@ -65,7 +67,7 @@ class Level:
         return self.won() or self.lost()
 
     def next_round(self, upgrade):
-        progress = {'round': self.round_number + 1, 'score': self.score, **self.player.gear()}
+        progress = {'round': self.round_number + 1, 'score': self.score, 'difficulty': self.difficulty, **self.player.gear()}
         progress['upgrades'][upgrade] += UPGRADES[upgrade][1]
         highscore.save_progress(progress)
         return Level.resume(progress)
@@ -73,7 +75,7 @@ class Level:
     @classmethod
     def resume(cls, progress):
         """Start the round described by the save file."""
-        level = cls(progress['round'], progress['score'])
+        level = cls(progress['round'], progress['score'], progress['difficulty'])
         level.player.equip(progress)
         return level
 
@@ -82,7 +84,7 @@ class Level:
         if self.result is None:
             self.result = []
             if self.won():
-                bonus = max(0, TIME_BONUS - int(self.play_time) * TIME_BONUS_LOSS)
+                bonus = round(max(0, TIME_BONUS - int(self.play_time) * TIME_BONUS_LOSS) * self.reward)
                 self.score += bonus
                 minutes, seconds = divmod(int(self.play_time), 60)
                 self.result.append(f'Time {minutes}:{seconds:02} - bonus {bonus}')
@@ -130,7 +132,7 @@ class Level:
         for name, pos in self.line_up(spawns):
             is_boss = name == 'raccoon' and self.boss is None and self.round_number % BOSS_EVERY == 0
             enemy = Enemy(name, pos, [self.visible_sprites, self.enemy_sprites], self.obstacle_sprites, self.flame_sprites,
-                          1 + ROUND_GROWTH * (self.round_number - 1), is_boss)
+                          self.toughness * (1 + ROUND_GROWTH * (self.round_number - 1)), is_boss)
             if is_boss:
                 self.boss = enemy
 
@@ -158,7 +160,7 @@ class Level:
         if points:
             self.combo = min(self.current_combo() + 1, COMBO_LIMIT)
             self.last_kill = gameclock.now()
-            self.score += round(points * self.combo_factor())
+            self.score += round(points * self.combo_factor() * self.reward)
         if enemy.health < health:
             FloatingNumber(health - enemy.health, 'white', enemy.hitbox.midtop, self.number_sprites)
         if enemy.boss and not enemy.alive():
@@ -259,7 +261,7 @@ class Level:
             self.map.draw(self.display_surface, self)
         if self.boss and self.boss.alive() and self.boss.alert:
             self.ui.boss_bar(self.boss)
-        self.ui.draw(self.player, self.score, len(self.enemy_sprites), self.round_number, self.combo_factor())
+        self.ui.draw(self.player, self.score, len(self.enemy_sprites), self.round_number, self.combo_factor(), self.difficulty)
 
     def run(self):
         #update and draw game

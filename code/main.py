@@ -34,7 +34,8 @@ class Game():
         pygame.mixer.music.load('./audio/main.ogg')
         sound.apply(highscore.load_volume(), False)
         pygame.mixer.music.play(-1) # loop forever
-        self.level = Level()
+        self.difficulty = highscore.load_difficulty()
+        self.level = Level(difficulty = self.difficulty)
         self.state = 'title'
         self.best = highscore.load()
         self.saved = highscore.load_progress()
@@ -55,12 +56,18 @@ class Game():
         elif self.state == 'paused' and key == pygame.K_q:
             pygame.event.post(pygame.event.Event(pygame.QUIT)) # fullscreen has no close button
         elif self.state == 'title' and key == pygame.K_RETURN:
+            if self.level.difficulty != self.difficulty:
+                self.level = Level(difficulty = self.difficulty)
             self.state = 'playing'
+        elif self.state == 'title' and key == pygame.K_d:
+            names = list(DIFFICULTIES)
+            self.difficulty = names[(names.index(self.difficulty) + 1) % len(names)]
+            highscore.save_difficulty(self.difficulty)
         elif self.state == 'title' and key == pygame.K_c and self.saved:
             self.level = Level.resume(self.saved)
             self.state = 'playing'
         elif self.state == 'playing' and key == pygame.K_RETURN and self.level.lost():
-            self.level = Level()
+            self.level = Level(difficulty = self.level.difficulty)
         elif self.state == 'playing' and key in UPGRADE_KEYS and self.level.can_upgrade():
             self.level = self.level.next_round(self.level.offers[UPGRADE_KEYS[key]])
         elif self.state == 'playing' and key in WEAPON_KEYS and not self.level.finished():
@@ -112,6 +119,7 @@ class Game():
         if self.state == 'title':
             self.level.draw()
             self.level.ui.banner('PROJETO ESPASMA', f'Best score {self.best}', *self.start_lines(),
+                f'Difficulty: {self.difficulty} - press D to change',
                 'Arrows or WASD move - Space attacks - Q or 1-5 switch weapon',
                 'Shift dodges - E throws a fireball - R heals',
                 'P pauses - M mutes - Tab hides the map - F11 fullscreen')
