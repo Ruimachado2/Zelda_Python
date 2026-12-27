@@ -17,6 +17,7 @@ class Enemy(Entity):
         self.health = self.stats['health']
         self.hit_time = None
         self.last_swing = None
+        self.alert = False # has it noticed the player?
         self.last_attack = -self.stats['cooldown'] # ready straight away
         self.knockback = pygame.math.Vector2()
         self.hit_sound = pygame.mixer.Sound('./audio/hit.wav')
@@ -38,6 +39,7 @@ class Enemy(Entity):
         if swing == self.last_swing:
             return 0
         self.last_swing = swing
+        self.alert = True
         self.hit_time = gameclock.now()
         self.hit_sound.play()
         self.health -= amount
@@ -64,6 +66,14 @@ class Enemy(Entity):
                 Effect(ATTACK_EFFECTS[self.name], player.rect.center, self.groups()[0])
         self.status = 'attack' if now - self.last_attack < ATTACK_POSE_TIME else 'idle'
 
+    def notice(self, player, navigator, distance):
+        if self.alert:
+            # keeps chasing round corners until the player gets well away
+            self.alert = distance <= self.stats['notice_radius'] * LOSE_INTEREST
+        elif distance <= self.stats['notice_radius']:
+            self.alert = navigator.clear_line(self.hitbox.center, player.hitbox.center, (2, 2))
+        return self.alert
+
     def think(self, player, navigator):
         to_player = pygame.math.Vector2(player.hitbox.center) - self.hitbox.center
         distance = to_player.magnitude()
@@ -71,7 +81,7 @@ class Enemy(Entity):
 
         if distance <= self.stats['attack_radius']:
             self.attack(player)
-        elif distance <= self.stats['notice_radius']:
+        elif self.notice(player, navigator, distance):
             self.status = 'move'
             waypoint = navigator.next_point(self.hitbox, player.hitbox.center)
             self.direction.update(pygame.math.Vector2(waypoint) - self.hitbox.center)
