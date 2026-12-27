@@ -169,6 +169,9 @@ class Level:
         cut = pygame.sprite.spritecollide(blade, self.grass_sprites, True)
         for grass in cut:
             Effect(f'leaf{randint(1, 6)}', grass.rect.center, self.visible_sprites)
+            if random() < GRASS_ENERGY_CHANCE:
+                self.player.gain_energy(GRASS_ENERGY)
+                Effect('sparkle', grass.rect.center, self.visible_sprites)
         return cut
 
     def spell_hits(self):

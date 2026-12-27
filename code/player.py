@@ -144,6 +144,9 @@ class Player(Entity):
         self.energy -= energy
         return True
 
+    def gain_energy(self, amount):
+        self.energy = min(self.energy + amount, self.max_energy)
+
     def cast_fireball(self):
         if self.spend(FIREBALL_COST):
             self.update_status() # face the way we are heading before casting
@@ -199,7 +202,7 @@ class Player(Entity):
     def update(self):
         # update and draw the game
         refill = ENERGY_PER_SECOND / FPS * self.max_energy / PLAYER_ENERGY
-        self.energy = min(self.energy + refill, self.max_energy)
+        self.gain_energy(refill)
         self.cooldowns()
         self.input()
         self.update_status()

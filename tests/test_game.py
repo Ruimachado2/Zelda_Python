@@ -433,6 +433,20 @@ class Grass(GameTest):
                 self.assertTrue(self.player.weapon.swing.rect.colliderect(grass.rect), (name, off))
                 self.player.end_attack()
 
+    def test_cut_grass_sometimes_restores_energy(self):
+        self.open_ground()
+        grass = self.level.grass_sprites.sprites()
+        for piece, luck, gained in ((grass[0], 0, GRASS_ENERGY), (grass[1], 0.99, 0)):
+            self.player.energy = 10
+            with mock.patch('level.random', return_value = luck):
+                self.level.cut_grass(piece)
+            self.assertFalse(piece.alive())
+            self.assertEqual(self.player.energy, 10 + gained)
+        self.player.energy = self.player.max_energy - 1
+        with mock.patch('level.random', return_value = 0):
+            self.level.cut_grass(grass[2])
+        self.assertEqual(self.player.energy, self.player.max_energy)
+
 class Dodging(GameTest):
     def setUp(self):
         super().setUp()
