@@ -102,6 +102,28 @@ class Combat(GameTest):
         self.frames(FPS * 3)
         self.assertEqual(PLAYER_HEALTH - self.player.health, 3 * MONSTERS['squid']['damage'])
 
+    def test_attacks_give_a_warning_and_can_be_avoided(self):
+        enemy = self.monster('raccoon', 60, speed = 0)
+        self.frames(20)
+        self.assertTrue(enemy.winding_up)
+        self.assertEqual(self.player.health, PLAYER_HEALTH)
+        self.put(self.player, self.player.hitbox.centerx - 200, self.player.hitbox.centery)
+        self.frames(60)
+        self.assertFalse(enemy.winding_up)
+        self.assertEqual(self.player.health, PLAYER_HEALTH)
+
+    def test_monsters_cannot_strike_through_walls(self):
+        x, y = self.player.hitbox.center
+        for i in range(-2, 3):
+            Tile((x + 34, y - 32 + i * TILESIZE), [self.level.obstacle_sprites], 'invisible')
+        enemy = self.monster('raccoon', 130, speed = 0, attack_radius = 140)
+        enemy.alert = True
+        self.frames(FPS * 3)
+        self.assertEqual(self.player.health, PLAYER_HEALTH)
+        self.level.obstacle_sprites.empty() # the same spot is dangerous without the wall
+        self.frames(FPS * 3)
+        self.assertLess(self.player.health, PLAYER_HEALTH)
+
     def test_grass_can_be_cut(self):
         grass = next(iter(self.level.grass_sprites))
         self.put(self.player, grass.rect.left - 30, grass.rect.centery - 16)
