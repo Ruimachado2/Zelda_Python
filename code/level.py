@@ -28,6 +28,7 @@ class Level:
         self.navigator = Navigator(self.obstacle_sprites)
 
         self.ui = UI()
+        self.score = 0
 
         # game over
         self.death_time = None
@@ -75,7 +76,7 @@ class Level:
         if self.player.weapon:
             damage = WEAPONS[self.player.weapon_name]['damage']
             for enemy in pygame.sprite.spritecollide(self.player.weapon, self.enemy_sprites, False):
-                enemy.take_damage(damage, self.player.attack_time, self.player.hitbox.center)
+                self.score += enemy.take_damage(damage, self.player.attack_time, self.player.hitbox.center)
 
     def cut_grass(self):
         if self.player.weapon:
@@ -101,7 +102,7 @@ class Level:
 
     def draw(self):
         self.visible_sprites.custom_draw(self.player)
-        self.ui.draw(self.player)
+        self.ui.draw(self.player, self.score)
 
     def run(self):
         #update and draw game
@@ -112,7 +113,7 @@ class Level:
             if self.death_time is None:
                 self.death_time = gameclock.now()
                 self.death_sound.play()
-            self.ui.banner('YOU DIED')
+            self.ui.banner('YOU DIED', f'Score {self.score}')
             return
 
         self.navigator.update(self.player.hitbox.center)

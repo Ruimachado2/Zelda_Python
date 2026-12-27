@@ -25,7 +25,10 @@ class UI:
             self.display_surface.blit(surface, surface.get_rect(center = (WIDTH // 2, y)))
             y += surface.get_height() + 16
 
-    def draw(self, player):
+    def draw(self, player, score):
+        text = self.small_font.render(f'SCORE {score}', True, 'white', '#222222')
+        self.display_surface.blit(text, text.get_rect(topright = (WIDTH - 10, 10)))
+
         # health bar
         pygame.draw.rect(self.display_surface, '#222222', self.health_rect)
         filled = self.health_rect.copy()
