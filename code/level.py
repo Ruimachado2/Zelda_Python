@@ -11,6 +11,7 @@ from pickup import HealingLeaf
 from navigation import Navigator
 from obstacles import ObstacleGroup
 import highscore
+import sound
 from support import *
 
 class Level:
@@ -40,7 +41,7 @@ class Level:
         self.won_frames = 0 # since the last monster died
 
         self.death_played = False
-        self.death_sound = pygame.mixer.Sound('./audio/death.wav')
+        self.death_sound = sound.load('./audio/death.wav', 1)
 
     def won(self):
         return not self.enemy_sprites and self.player.health > 0

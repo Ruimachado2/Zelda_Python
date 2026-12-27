@@ -132,6 +132,31 @@ class Combat(GameTest):
         self.swing()
         self.assertFalse(grass.alive())
 
+class Volume(GameTest):
+    def heard(self):
+        return round(pygame.mixer.music.get_volume(), 2), round(self.player.attack_sound.get_volume(), 2)
+
+    def test_mute_and_volume_cover_music_and_sounds_and_are_remembered(self):
+        full = self.heard()
+        self.assertTrue(all(full))
+        self.game.handle_key(pygame.K_m)
+        self.assertEqual(self.heard(), (0, 0))
+        self.game.handle_key(pygame.K_m)
+        self.assertEqual(self.heard(), full)
+        for _ in range(5):
+            self.game.handle_key(pygame.K_MINUS)
+        for now, before in zip(self.heard(), full):
+            self.assertAlmostEqual(now, before / 2, delta = 0.02)
+        self.game = Game()
+        for now, before in zip(self.heard(), full):
+            self.assertAlmostEqual(now, before / 2, delta = 0.02)
+        for _ in range(20):
+            self.game.handle_key(pygame.K_EQUALS)
+        self.assertEqual(self.heard(), full)
+        for bad in ('loud', -1, 7, None, True):
+            highscore.save_volume(bad)
+            self.assertEqual(highscore.load_volume(), 1)
+
 class WeaponChoice(GameTest):
     def test_number_keys_choose_even_during_a_swing(self):
         self.open_ground()

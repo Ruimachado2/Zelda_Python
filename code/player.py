@@ -1,5 +1,6 @@
 import pygame
 import gameclock
+import sound
 from settings import *
 from support import import_folder
 from entity import Entity
@@ -36,12 +37,9 @@ class Player(Entity):
         self.attacking = False
         self.switch_held = False
         self.attack_time = 0
-        self.attack_sound = pygame.mixer.Sound('./audio/sword.wav')
-        self.attack_sound.set_volume(0.3)
-        self.heal_sound = pygame.mixer.Sound('./audio/heal.wav')
-        self.heal_sound.set_volume(0.3)
-        self.fire_sound = pygame.mixer.Sound('./audio/Fire.wav')
-        self.fire_sound.set_volume(0.3)
+        self.attack_sound = sound.load('./audio/sword.wav')
+        self.heal_sound = sound.load('./audio/heal.wav')
+        self.fire_sound = sound.load('./audio/Fire.wav')
 
     def gear(self):
         """What the player keeps from one round to the next."""
