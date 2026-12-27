@@ -27,6 +27,7 @@ MONSTERS = {
 
 # how long a monster flashes after a hit (ms)
 HIT_TIME = 300
+LOSE_INTEREST = 1.5 # monsters give up beyond this many times their notice radius
 MONSTER_BODY = (56, 48) # movement hitbox
 # how long the attack pose is held (ms)
 ATTACK_POSE_TIME = 300

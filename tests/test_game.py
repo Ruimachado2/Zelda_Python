@@ -1,5 +1,6 @@
 import unittest
 from helpers import *
+from tile import Tile
 
 class Movement(GameTest):
     def test_diagonals_are_even(self):
@@ -90,11 +91,33 @@ class MonsterBehaviour(GameTest):
         cells = sorted(c for c, steps in self.level.navigator.steps.items() if 4 <= steps <= 10)
         for x, y in random.sample(cells, 15):
             self.put(enemy, x * TILESIZE + 32, y * TILESIZE + 32)
+            enemy.alert = True
             for _ in range(400):
                 self.frames()
                 if enemy.status != 'move':
                     break
             self.assertNotEqual(enemy.status, 'move', f'stuck starting from tile {x, y}')
+
+    def test_walls_block_sight_until_hit(self):
+        self.open_ground()
+        x, y = self.player.hitbox.center
+        for i in range(-2, 3):
+            Tile((x + 80, y + i * TILESIZE - 32), [self.level.obstacle_sprites], 'invisible')
+        enemy = self.monster('squid', 220)
+        self.frames(30)
+        self.assertEqual(enemy.status, 'idle')
+        enemy.take_damage(1, 'test', (x, y))
+        self.frames(30)
+        self.assertEqual(enemy.status, 'move')
+
+    def test_monsters_see_across_open_ground_and_give_up(self):
+        self.open_ground()
+        enemy = self.monster('squid', 300)
+        self.frames(2)
+        self.assertEqual(enemy.status, 'move')
+        self.put(enemy, self.player.hitbox.centerx + 700, self.player.hitbox.centery)
+        self.frames(2)
+        self.assertEqual(enemy.status, 'idle')
 
 class GameLoop(GameTest):
     def test_title_waits_for_enter(self):
