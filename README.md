@@ -24,6 +24,7 @@ Defeat all the monsters to win the round. Each round makes them stronger, and le
 | 1 to 5 | Choose a weapon |
 | E | Fireball (uses energy) |
 | R | Heal (uses energy) |
+| Tab | Hide or show the map |
 | M | Turn all sound off or on |
 | - and + | Volume |
 | P or Esc | Pause (also happens when you switch to another window). Q quits while paused |
@@ -40,6 +41,7 @@ Uses the button layout of an Xbox controller.
 | X | Fireball |
 | Y | Heal |
 | RB | Next weapon |
+| LB | Hide or show the map |
 | Start | Start, pause or try again |
 | Back | Continue the saved round on the title screen; quit while paused |
 | X, A or B | Upgrade 1, 2 or 3 after winning a round |

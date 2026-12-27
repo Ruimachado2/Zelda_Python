@@ -9,6 +9,7 @@ from ui import UI
 from particles import Effect, FloatingNumber
 from pickup import HealingLeaf
 from navigation import Navigator
+from minimap import MiniMap
 from obstacles import ObstacleGroup
 import controls
 import gameclock
@@ -35,6 +36,8 @@ class Level:
         # sprite setup
         self.create_map()
         self.navigator = Navigator(self.obstacle_sprites)
+        self.map = MiniMap(self.visible_sprites.floor_rect.size,
+                           [sprite for sprite in self.obstacle_sprites if sprite not in self.grass_sprites])
 
         self.ui = UI()
         self.score = score
@@ -252,6 +255,8 @@ class Level:
                 self.ui.monster_bar(enemy, self.visible_sprites.offset)
         for number in self.number_sprites:
             self.display_surface.blit(number.image, number.rect.topleft - self.visible_sprites.offset)
+        if self.map.shown:
+            self.map.draw(self.display_surface, self)
         if self.boss and self.boss.alive() and self.boss.alert:
             self.ui.boss_bar(self.boss)
         self.ui.draw(self.player, self.score, len(self.enemy_sprites), self.round_number, self.combo_factor())

@@ -705,6 +705,35 @@ class MonsterBehaviour(GameTest):
         self.frames(2)
         self.assertEqual(enemy.status, 'idle')
 
+class Map(GameTest):
+    def test_dots_match_the_world(self):
+        self.open_ground()
+        self.player.rect.center = self.player.hitbox.center
+        self.monster('squid', -600, speed = 0)
+        self.frames()
+        def colour(place):
+            x, y = self.level.map.spot(place)
+            return self.game.screen.get_at((round(x), round(y)))
+        self.assertEqual(colour(self.player.hitbox.center), pygame.Color(MAP_COLOURS['player']))
+        squid = next(e for e in self.level.enemy_sprites if e.pos.x < 20000)
+        self.assertEqual(colour(squid.hitbox.center), pygame.Color(MAP_COLOURS['monster']))
+        for corner in ((0, 0), self.level.visible_sprites.floor_rect.bottomright):
+            x, y = self.level.map.spot(corner)
+            self.assertTrue(self.game.screen.get_rect().collidepoint(x, y))
+
+    def test_tab_hides_it_until_pressed_again(self):
+        from minimap import MiniMap
+        self.addCleanup(setattr, MiniMap, 'shown', True)
+        self.game.handle_key(pygame.K_TAB)
+        with mock.patch.object(MiniMap, 'draw') as draw:
+            self.frames()
+            self.game.level = Level(2)
+            self.frames()
+            draw.assert_not_called()
+            self.game.handle_key(pygame.K_TAB)
+            self.frames()
+            draw.assert_called_once()
+
 class Boss(GameTest):
     def test_every_third_round_has_one_boss(self):
         for number, expected in ((1, 0), (2, 0), (3, 1), (4, 0), (6, 1)):
