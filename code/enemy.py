@@ -25,6 +25,10 @@ class Enemy(Entity):
         self.alert = False # has it noticed the player?
         self.last_attack = -self.stats['cooldown'] # ready straight away
         self.winding_up = False
+        self.charge_start = -CHARGE_COOLDOWN # when the last charge began its warning
+        self.charge_way = None # direction of the charge, once running
+        self.preparing_charge = False
+        self.stunned_until = 0
         self.knockback = pygame.math.Vector2()
         self.hit_sound = sound.load('./audio/hit.wav')
         self.death_sound = sound.load('./audio/death.wav')
@@ -91,12 +95,45 @@ class Enemy(Entity):
             self.alert = navigator.clear_line(self.hitbox.center, player.hitbox.center, (2, 2))
         return self.alert
 
+    def can_charge(self, player, navigator, distance):
+        nearest, furthest = CHARGE_DISTANCE
+        return (self.stats.get('charges') and self.alert and nearest <= distance <= furthest
+                and gameclock.now() - self.charge_start >= CHARGE_COOLDOWN
+                and self.knockback.magnitude() <= 1
+                and navigator.clear_line(self.hitbox.center, player.hitbox.center, self.hitbox.size))
+
+    def prepare_charge(self, to_player):
+        self.status = 'attack'
+        if gameclock.now() - self.charge_start >= CHARGE_WINDUP:
+            self.preparing_charge = False
+            self.charge_way = to_player.normalize() if to_player.magnitude() else pygame.math.Vector2(0, 1)
+            self.direction.update(self.charge_way)
+            self.attack_sound.play()
+
+    def charge(self, player):
+        self.status = 'move'
+        self.direction.update(self.charge_way)
+        if self.hitbox.inflate(CHARGE_WIDTH, CHARGE_WIDTH).colliderect(player.hitbox) and player.take_damage(self.stats['damage']):
+            Effect(ATTACK_EFFECTS[self.name], player.rect.center, self.groups()[0])
+        if gameclock.now() - self.charge_start >= CHARGE_WINDUP + CHARGE_TIME:
+            self.charge_way = None
+
     def think(self, player, navigator):
         to_player = pygame.math.Vector2(player.hitbox.center) - self.hitbox.center
         distance = to_player.magnitude()
         self.direction.update(0, 0)
 
-        if self.winding_up:
+        if gameclock.now() < self.stunned_until:
+            self.status = 'idle'
+        elif self.preparing_charge:
+            self.prepare_charge(to_player)
+        elif self.charge_way:
+            self.charge(player)
+        elif self.can_charge(player, navigator, distance):
+            self.charge_start = gameclock.now()
+            self.preparing_charge = True
+            self.status = 'attack'
+        elif self.winding_up:
             self.status = 'attack'
             if gameclock.now() - self.last_attack >= self.stats['windup']:
                 self.strike(player, navigator, distance)
@@ -110,7 +147,16 @@ class Enemy(Entity):
             self.status = 'idle'
 
     def update(self):
-        if self.knockback.magnitude() > 1:
+        if self.charge_way:
+            # nothing pushes a charging monster aside; only scenery stops it
+            self.knockback.update(0, 0)
+            before = self.pos.copy()
+            self.move(CHARGE_SPEED)
+            if self.pos.distance_to(before) < CHARGE_SPEED / 2:
+                self.charge_way = None
+                self.stunned_until = gameclock.now() + STUN_TIME
+                Effect('smoke2', self.hitbox.center, self.groups()[0])
+        elif self.knockback.magnitude() > 1:
             # being pushed overrides walking
             self.direction.update(self.knockback)
             self.move(self.knockback.magnitude())
@@ -119,7 +165,7 @@ class Enemy(Entity):
             self.move(self.stats['speed'])
         self.animate_frames(self.animations[self.status])
 
-        if self.winding_up:
+        if self.winding_up or self.preparing_charge:
             # glow red as a warning
             self.image = self.image.copy()
             self.image.fill((110, 0, 0), special_flags = pygame.BLEND_RGB_ADD)

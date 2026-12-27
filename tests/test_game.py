@@ -601,6 +601,49 @@ class MonsterBehaviour(GameTest):
         self.frames(2)
         self.assertEqual(enemy.status, 'idle')
 
+class Charge(GameTest):
+    def setUp(self):
+        super().setUp()
+        self.open_ground()
+        self.raccoon = self.monster('raccoon', 300)
+        self.raccoon.alert = True
+
+    def wait_for_charge(self):
+        self.frames()
+        self.assertTrue(self.raccoon.preparing_charge)
+        start = self.raccoon.pos.copy()
+        while not self.raccoon.charge_way:
+            self.assertEqual(self.raccoon.pos, start) # stands still as a warning
+            self.frames()
+
+    def test_standing_still_gets_hit_once(self):
+        self.wait_for_charge()
+        while self.raccoon.charge_way:
+            self.frames()
+        self.assertEqual(self.player.health, PLAYER_HEALTH - MONSTERS['raccoon']['damage'])
+        self.assertFalse(self.raccoon.preparing_charge) # has to rest before the next
+
+    def test_stepping_aside_avoids_it(self):
+        self.wait_for_charge()
+        self.hold(pygame.K_UP)
+        while self.raccoon.charge_way:
+            self.frames()
+        self.assertEqual(self.player.health, PLAYER_HEALTH)
+
+    def test_scenery_stops_and_stuns_it(self):
+        self.wait_for_charge()
+        x, y = self.player.hitbox.center
+        Tile((x + 80, y - 32), [self.level.obstacle_sprites], 'invisible')
+        while self.raccoon.charge_way:
+            self.frames()
+        stopped = self.raccoon.pos.copy()
+        self.assertGreater(stopped.x, x + 80)
+        self.frames(FPS)
+        self.assertEqual((self.raccoon.pos, self.raccoon.status), (stopped, 'idle'))
+        self.assertEqual(self.player.health, PLAYER_HEALTH)
+        self.frames(FPS)
+        self.assertNotEqual(self.raccoon.pos, stopped)
+
 class Flames(GameTest):
     def setUp(self):
         super().setUp()
