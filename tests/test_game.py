@@ -161,6 +161,20 @@ class Interface(GameTest):
             enemy.kill()
         self.assertIsNone(self.level.hidden_target())
 
+    def test_hits_show_one_number_each_that_fades(self):
+        self.open_ground()
+        squid = self.monster('squid', 60, speed = 0, attack_radius = 0)
+        self.swing()
+        self.assertEqual(len(self.level.number_sprites), 1)
+        self.frames(60)
+        self.assertFalse(self.level.number_sprites)
+        squid.stats['attack_radius'] = 200
+        for _ in range(FPS * 2):
+            self.frames()
+            if self.level.number_sprites:
+                break
+        self.assertEqual(len(self.level.number_sprites), 1) # the player's own damage
+
 class Scores(GameTest):
     def win(self, seconds):
         self.game.level.play_time = seconds

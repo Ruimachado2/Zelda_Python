@@ -8,6 +8,28 @@ def frames_for(name):
         _cache[name] = import_folder(f'./graphics/particles/{name}')
     return _cache[name]
 
+class FloatingNumber(pygame.sprite.Sprite):
+    """Shows how much damage a hit did, drifting upwards for a moment."""
+    font = None
+
+    def __init__(self, amount, colour, pos, groups):
+        super().__init__(groups)
+        if FloatingNumber.font is None:
+            FloatingNumber.font = pygame.font.Font('./graphics/font/joystix.ttf', 20)
+        text = self.font.render(str(amount), True, colour)
+        shadow = self.font.render(str(amount), True, '#111111')
+        self.image = pygame.Surface((text.get_width() + 2, text.get_height() + 2), pygame.SRCALPHA)
+        self.image.blit(shadow, (2, 2))
+        self.image.blit(text, (0, 0))
+        self.rect = self.image.get_rect(midbottom = pos)
+        self.frames_left = 40
+
+    def update(self):
+        self.rect.y -= 1
+        self.frames_left -= 1
+        if self.frames_left <= 0:
+            self.kill()
+
 class Effect(pygame.sprite.Sprite):
     """An animation that plays once where it is created, then removes itself."""
     def __init__(self, name, pos, groups, speed = 0.2):
