@@ -59,3 +59,6 @@ FIREBALL_RANGE = 450 # px
 # winning quickly is worth extra points
 TIME_BONUS = 3000
 TIME_BONUS_LOSS = 5 # points lost per second
+
+# each round after the first makes monsters this much healthier and stronger
+ROUND_GROWTH = 0.25

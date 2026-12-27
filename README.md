@@ -9,12 +9,12 @@ pip install -r requirements.txt
 python code/main.py
 ```
 
-Defeat all the monsters to win.
+Defeat all the monsters to win the round. Each round makes them stronger.
 
 ## Controls
 | Key | Action |
 | --- | --- |
-| Enter | Start, or play again after winning or dying |
+| Enter | Start, next round after winning, or try again after dying |
 | Arrow keys or WASD | Move |
 | Space | Attack |
 | Shift | Dodge |

@@ -31,7 +31,7 @@ class Game():
         elif self.state == 'title' and key == pygame.K_RETURN:
             self.state = 'playing'
         elif self.state == 'playing' and key == pygame.K_RETURN and self.level.finished():
-            self.level = Level()
+            self.level = self.level.next()
         elif self.state == 'playing' and key in (pygame.K_p, pygame.K_ESCAPE) and not self.level.finished():
             self.state = 'paused'
             gameclock.pause()

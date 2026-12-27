@@ -6,10 +6,12 @@ from support import import_folder
 from particles import Effect
 
 class Enemy(Entity):
-    def __init__(self, name, pos, groups, obstacle_sprites):
+    def __init__(self, name, pos, groups, obstacle_sprites, strength = 1):
         super().__init__(groups, obstacle_sprites)
         self.name = name
-        self.stats = MONSTERS[name]
+        self.stats = dict(MONSTERS[name])
+        self.stats['health'] = round(self.stats['health'] * strength)
+        self.stats['damage'] = round(self.stats['damage'] * strength)
         self.animations = {
             status: import_folder(f'./graphics/monsters/{name}/{status}')
             for status in ('idle', 'move', 'attack')

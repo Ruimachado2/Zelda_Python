@@ -151,9 +151,22 @@ class Scores(GameTest):
         return self.level.score
 
     def test_faster_wins_score_more_and_bonus_counts_once(self):
-        self.assertEqual(self.win(100), TIME_BONUS - 100 * TIME_BONUS_LOSS)
+        first = TIME_BONUS - 100 * TIME_BONUS_LOSS
+        self.assertEqual(self.win(100), first)
         self.game.handle_key(pygame.K_RETURN)
-        self.assertEqual(self.win(9999), 0)
+        self.assertEqual(self.win(9999), first) # carried over, with no bonus for a slow round
+
+    def test_rounds_get_harder_until_the_player_dies(self):
+        score = self.win(100)
+        self.game.handle_key(pygame.K_RETURN)
+        self.assertEqual((self.level.round_number, self.level.score), (2, score))
+        enemy = next(e for e in self.level.enemy_sprites if e.name == 'squid')
+        self.assertEqual(enemy.health, round(MONSTERS['squid']['health'] * (1 + ROUND_GROWTH)))
+        self.assertEqual(MONSTERS['squid']['health'], 100)
+        self.player.health = 0
+        self.frames()
+        self.game.handle_key(pygame.K_RETURN)
+        self.assertEqual((self.level.round_number, self.level.score), (1, 0))
 
     def test_best_score_is_kept(self):
         best = self.win(10)

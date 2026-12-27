@@ -40,8 +40,8 @@ class UI:
         area.width = int(area.width * max(enemy.health, 0) / enemy.stats['health'])
         pygame.draw.rect(self.display_surface, 'red', area)
 
-    def draw(self, player, score, monsters_left):
-        for i, line in enumerate((f'SCORE {score}', f'MONSTERS LEFT {monsters_left}')):
+    def draw(self, player, score, monsters_left, round_number):
+        for i, line in enumerate((f'SCORE {score}', f'MONSTERS LEFT {monsters_left}', f'ROUND {round_number}')):
             text = self.small_font.render(line, True, 'white', '#222222')
             self.display_surface.blit(text, text.get_rect(topright = (WIDTH - 10, 10 + i * 28)))
 
