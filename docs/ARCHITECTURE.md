@@ -7,14 +7,17 @@
 | `main.py` | Window, music, game states (`title`, `playing`, `paused`), main loop. |
 | `level.py` | Builds the map, runs one frame of the world, combat, death and victory. `YSortCameraGroup` draws sprites around the player, sorted by height on screen. |
 | `entity.py` | Shared movement, collision, shoving and animation. |
-| `player.py` | Input, facing, attacks, weapon switching, health. |
-| `enemy.py` | Monster states, attacks, damage, knockback. |
+| `player.py` | Input, facing, attacks, weapon switching, spells, health and energy. |
+| `enemy.py` | Monster states, sight, attacks, damage, knockback. |
 | `weapon.py` | The weapon sprite shown during a swing. |
 | `tile.py` | Scenery and invisible walls. |
 | `obstacles.py` | Fast lookup of nearby obstacle hitboxes. |
 | `navigation.py` | Path search from the player, shared by all monsters. |
 | `particles.py` | One-off effect animations. |
-| `ui.py` | Health bar, weapon icon, score, banners. |
+| `magic.py` | The fireball. |
+| `pickup.py` | Healing leaves. |
+| `highscore.py` | Loads and saves the best score. |
+| `ui.py` | Health and energy bars, monster bars, weapon icon, score, banners. |
 | `gameclock.py` | Game time that stops while paused. |
 | `support.py` | CSV map and image folder loading. |
 | `settings.py` | Every tunable number. |
@@ -28,7 +31,8 @@
 5. Each monster decides what to do (`think`), which includes attacking.
 6. All visible sprites update (movement, animation, effects).
 7. Overlapping monsters are pushed apart.
-8. The weapon damages monsters and cuts grass.
+8. The weapon damages monsters and cuts grass, then fireballs do the same.
+9. The player picks up healing leaves if hurt.
 
 ## Sprite groups
 
@@ -38,6 +42,8 @@
 | `obstacle_sprites` | Walls, objects and grass (`ObstacleGroup`). |
 | `enemy_sprites` | Living monsters. |
 | `grass_sprites` | Grass that can still be cut. |
+| `pickup_sprites` | Healing leaves on the ground. |
+| `player.spell_sprites` | Fireballs in flight. |
 
 ## Map files (`map/`)
 
