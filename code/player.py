@@ -4,6 +4,7 @@ from settings import *
 from support import import_folder
 from entity import Entity
 from weapon import Weapon
+from particles import Effect
 
 class Player(Entity):
     def __init__(self, pos, groups, obstacle_sprites):
@@ -27,6 +28,8 @@ class Player(Entity):
         self.attack_time = 0
         self.attack_sound = pygame.mixer.Sound('./audio/sword.wav')
         self.attack_sound.set_volume(0.3)
+        self.heal_sound = pygame.mixer.Sound('./audio/heal.wav')
+        self.heal_sound.set_volume(0.3)
 
     def import_animations(self):
         names = [d + s for d in ('up', 'down', 'left', 'right') for s in ('', '_idle', '_attack')]
@@ -91,6 +94,11 @@ class Player(Entity):
         self.hurt_time = gameclock.now()
         self.health = max(self.health - amount, 0)
         return True
+
+    def heal(self, amount):
+        self.health = min(self.health + amount, PLAYER_HEALTH)
+        self.heal_sound.play()
+        Effect('heal/frames', self.rect.center, self.groups()[0])
 
     def flicker(self):
         if self.hurt_time is None:

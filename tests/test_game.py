@@ -1,6 +1,7 @@
 import unittest
 from helpers import *
 from tile import Tile
+from pickup import HealingLeaf
 
 class Movement(GameTest):
     def test_diagonals_are_even(self):
@@ -69,6 +70,26 @@ class Combat(GameTest):
         self.put(self.player, grass.rect.left - 30, grass.rect.centery - 16)
         self.swing()
         self.assertFalse(grass.alive())
+
+class Healing(GameTest):
+    def setUp(self):
+        super().setUp()
+        self.open_ground()
+
+    def test_killed_monster_drops_a_leaf(self):
+        enemy = self.monster('squid', 60, 16, speed = 0, drop = 1)
+        enemy.health = 1
+        self.swing()
+        self.assertEqual(len(self.level.pickup_sprites), 1)
+
+    def test_leaf_heals_only_when_hurt(self):
+        leaf = HealingLeaf(self.player.hitbox.center, [self.level.visible_sprites, self.level.pickup_sprites])
+        self.frames(5)
+        self.assertTrue(leaf.alive())
+        self.player.health = PLAYER_HEALTH - 10
+        self.frames(5)
+        self.assertFalse(leaf.alive())
+        self.assertEqual(self.player.health, PLAYER_HEALTH)
 
 class MonsterBehaviour(GameTest):
     def test_stacked_monsters_spread_out(self):

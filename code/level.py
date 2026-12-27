@@ -1,5 +1,5 @@
 import pygame
-from random import choice, randint
+from random import choice, randint, random
 
 from settings import *
 from tile import Tile
@@ -7,6 +7,7 @@ from player import Player
 from enemy import Enemy
 from ui import UI
 from particles import Effect
+from pickup import HealingLeaf
 from navigation import Navigator
 from obstacles import ObstacleGroup
 from support import *
@@ -22,6 +23,7 @@ class Level:
         self.obstacle_sprites = ObstacleGroup()
         self.enemy_sprites = pygame.sprite.Group()
         self.grass_sprites = pygame.sprite.Group()
+        self.pickup_sprites = pygame.sprite.Group()
 
         # sprite setup
         self.create_map()
@@ -76,6 +78,18 @@ class Level:
                                 Enemy(MONSTER_IDS[col], (x,y), [self.visible_sprites, self.enemy_sprites], self.obstacle_sprites)
 
                 
+    def hit_enemy(self, enemy, damage, swing, source):
+        self.score += enemy.take_damage(damage, swing, source)
+        if not enemy.alive() and random() < enemy.stats['drop']:
+            HealingLeaf(enemy.hitbox.center, [self.visible_sprites, self.pickup_sprites])
+
+    def collect_pickups(self):
+        # leaves stay on the ground until they are needed
+        for leaf in self.pickup_sprites:
+            if self.player.health < PLAYER_HEALTH and leaf.hitbox.colliderect(self.player.hitbox):
+                self.player.heal(LEAF_HEALING)
+                leaf.kill()
+
     def player_attack(self):
         if self.player.weapon:
             damage = WEAPONS[self.player.weapon_name]['damage']
@@ -83,7 +97,7 @@ class Level:
                 # images have empty corners, so check that the drawn pixels really touch
                 if not pygame.sprite.collide_mask(self.player.weapon, enemy):
                     continue
-                self.score += enemy.take_damage(damage, self.player.attack_time, self.player.hitbox.center)
+                self.hit_enemy(enemy, damage, self.player.attack_time, self.player.hitbox.center)
 
     def cut_grass(self):
         if self.player.weapon:
@@ -139,6 +153,7 @@ class Level:
         self.separate_enemies()
         self.player_attack()
         self.cut_grass()
+        self.collect_pickups()
 
     
 class YSortCameraGroup(pygame.sprite.Group):
