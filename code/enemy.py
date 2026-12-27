@@ -19,6 +19,7 @@ class Enemy(Entity):
         self.last_swing = None
         self.alert = False # has it noticed the player?
         self.last_attack = -self.stats['cooldown'] # ready straight away
+        self.winding_up = False
         self.knockback = pygame.math.Vector2()
         self.hit_sound = pygame.mixer.Sound('./audio/hit.wav')
         self.death_sound = pygame.mixer.Sound('./audio/death.wav')
@@ -55,16 +56,25 @@ class Enemy(Entity):
             return self.stats['score']
         return 0
 
-    def attack(self, player):
+    def in_reach(self, player, navigator, distance, reach = 1):
+        return (distance <= self.stats['attack_radius'] * reach
+                and navigator.clear_line(self.hitbox.center, player.hitbox.center, (2, 2)))
+
+    def attack(self):
         now = gameclock.now()
-        # a monster being knocked back cannot strike
-        ready = now - self.last_attack >= self.stats['cooldown'] and self.knockback.magnitude() <= 1
-        if ready:
+        # a monster being knocked back cannot start an attack
+        if now - self.last_attack >= self.stats['cooldown'] and self.knockback.magnitude() <= 1:
             self.last_attack = now
-            if player.take_damage(self.stats['damage']):
-                self.attack_sound.play()
-                Effect(ATTACK_EFFECTS[self.name], player.rect.center, self.groups()[0])
-        self.status = 'attack' if now - self.last_attack < ATTACK_POSE_TIME else 'idle'
+            self.winding_up = True
+        posing = now - self.last_attack < self.stats['windup'] + ATTACK_POSE_TIME
+        self.status = 'attack' if posing else 'idle'
+
+    def strike(self, player, navigator, distance):
+        self.winding_up = False
+        # the player may have moved away or behind something during the wind-up
+        if self.in_reach(player, navigator, distance, STRIKE_REACH) and player.take_damage(self.stats['damage']):
+            self.attack_sound.play()
+            Effect(ATTACK_EFFECTS[self.name], player.rect.center, self.groups()[0])
 
     def notice(self, player, navigator, distance):
         if self.alert:
@@ -79,8 +89,12 @@ class Enemy(Entity):
         distance = to_player.magnitude()
         self.direction.update(0, 0)
 
-        if distance <= self.stats['attack_radius']:
-            self.attack(player)
+        if self.winding_up:
+            self.status = 'attack'
+            if gameclock.now() - self.last_attack >= self.stats['windup']:
+                self.strike(player, navigator, distance)
+        elif self.in_reach(player, navigator, distance):
+            self.attack()
         elif self.notice(player, navigator, distance):
             self.status = 'move'
             waypoint = navigator.next_point(self.hitbox, player.hitbox.center)
@@ -97,6 +111,11 @@ class Enemy(Entity):
         elif self.direction.magnitude() != 0:
             self.move(self.stats['speed'])
         self.animate_frames(self.animations[self.status])
+
+        if self.winding_up:
+            # glow red as a warning
+            self.image = self.image.copy()
+            self.image.fill((110, 0, 0), special_flags = pygame.BLEND_RGB_ADD)
 
         if self.hit_time is not None:
             # flicker, without changing the shared animation frame
