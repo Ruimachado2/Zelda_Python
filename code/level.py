@@ -99,11 +99,22 @@ class Level:
                     continue
                 self.hit_enemy(enemy, damage, self.player.attack_time, self.player.hitbox.center)
 
-    def cut_grass(self):
-        if self.player.weapon:
-            for grass in pygame.sprite.spritecollide(self.player.weapon, self.grass_sprites, False):
-                Effect(f'leaf{randint(1, 6)}', grass.rect.center, self.visible_sprites)
-                grass.kill()
+    def cut_grass(self, blade):
+        cut = pygame.sprite.spritecollide(blade, self.grass_sprites, True)
+        for grass in cut:
+            Effect(f'leaf{randint(1, 6)}', grass.rect.center, self.visible_sprites)
+        return cut
+
+    def spell_hits(self):
+        for spell in self.player.spell_sprites:
+            touched = [enemy for enemy in pygame.sprite.spritecollide(spell, self.enemy_sprites, False)
+                       if pygame.sprite.collide_mask(spell, enemy)]
+            for enemy in touched:
+                # the spell itself marks the hit, and pushes the way it was flying
+                self.hit_enemy(enemy, FIREBALL_DAMAGE, spell, enemy.hitbox.center - spell.direction)
+            if touched or self.cut_grass(spell) or self.obstacle_sprites.touching(spell.rect.inflate(-10, -20)):
+                Effect('smoke_orange', spell.rect.center, self.visible_sprites)
+                spell.kill()
 
     def separate_enemies(self):
         enemies = self.enemy_sprites.sprites()
@@ -140,6 +151,8 @@ class Level:
         self.navigator.update(self.player.hitbox.center)
         if self.won():
             self.player.end_attack()
+            for spell in self.player.spell_sprites:
+                spell.kill()
             # let the last death effect finish behind the message
             for sprite in self.visible_sprites:
                 if isinstance(sprite, Effect):
@@ -152,7 +165,9 @@ class Level:
         self.visible_sprites.update()
         self.separate_enemies()
         self.player_attack()
-        self.cut_grass()
+        if self.player.weapon:
+            self.cut_grass(self.player.weapon)
+        self.spell_hits()
         self.collect_pickups()
 
     

@@ -91,6 +91,44 @@ class Healing(GameTest):
         self.assertFalse(leaf.alive())
         self.assertEqual(self.player.health, PLAYER_HEALTH)
 
+class Magic(GameTest):
+    def setUp(self):
+        super().setUp()
+        self.open_ground()
+
+    def cast(self, key):
+        self.hold(key)
+        self.frames()
+        self.hold()
+
+    def test_fireball_hits_one_target_once(self):
+        enemy = self.monster('squid', 200, speed = 0)
+        self.player.facing = 'right'
+        self.cast(pygame.K_e)
+        self.frames(60)
+        self.assertEqual(enemy.stats['health'] - enemy.health, FIREBALL_DAMAGE)
+        self.assertGreater(enemy.hitbox.centerx, self.player.hitbox.centerx + 200)
+        self.assertEqual(len(self.player.spell_sprites), 0)
+
+    def test_fireball_burns_grass_and_stops(self):
+        grass, behind = [g for g in self.level.grass_sprites][:2]
+        x, y = self.player.rect.center
+        for tile, dx in ((grass, 120), (behind, 250)):
+            tile.rect.center = (x + dx, y)
+        self.player.facing = 'right'
+        self.cast(pygame.K_e)
+        self.frames(60)
+        self.assertFalse(grass.alive())
+        self.assertTrue(behind.alive())
+
+    def test_energy_runs_out_and_returns(self):
+        for _ in range(10):
+            self.cast(pygame.K_e)
+            self.frames()
+        self.assertLess(self.player.energy, FIREBALL_COST)
+        self.frames(FPS * 20)
+        self.assertEqual(self.player.energy, PLAYER_ENERGY)
+
 class MonsterBehaviour(GameTest):
     def test_stacked_monsters_spread_out(self):
         self.open_ground()

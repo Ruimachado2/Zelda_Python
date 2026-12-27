@@ -41,3 +41,11 @@ ATTACK_SOUNDS = {'squid': 'slash', 'raccoon': 'claw', 'spirit': 'fireball', 'bam
 # particle folders (graphics/particles)
 ATTACK_EFFECTS = {'squid': 'slash', 'raccoon': 'claw', 'spirit': 'thunder', 'bamboo': 'leaf_attack'}
 DEATH_EFFECTS = {'squid': 'smoke_orange', 'raccoon': 'raccoon', 'spirit': 'nova', 'bamboo': 'bamboo'}
+
+# magic
+PLAYER_ENERGY = 60
+ENERGY_PER_SECOND = 4
+FIREBALL_COST = 20
+FIREBALL_DAMAGE = 35
+FIREBALL_SPEED = 9 # px per frame
+FIREBALL_RANGE = 450 # px
