@@ -55,6 +55,8 @@ DEATH_EFFECTS = {'squid': 'smoke_orange', 'raccoon': 'raccoon', 'spirit': 'nova'
 # magic
 PLAYER_ENERGY = 60
 ENERGY_PER_SECOND = 4
+GRASS_ENERGY = 5 # sometimes found in cut grass
+GRASS_ENERGY_CHANCE = 0.25
 HEAL_COST = 40
 HEAL_AMOUNT = 20
 FIREBALL_COST = 20
