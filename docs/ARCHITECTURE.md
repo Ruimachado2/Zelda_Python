@@ -1,0 +1,52 @@
+# How the code fits together
+
+## Modules (`code/`)
+
+| File | Responsibility |
+| --- | --- |
+| `main.py` | Window, music, game states (`title`, `playing`, `paused`), main loop. |
+| `level.py` | Builds the map, runs one frame of the world, combat, death and victory. `YSortCameraGroup` draws sprites around the player, sorted by height on screen. |
+| `entity.py` | Shared movement, collision, shoving and animation. |
+| `player.py` | Input, facing, attacks, weapon switching, health. |
+| `enemy.py` | Monster states, attacks, damage, knockback. |
+| `weapon.py` | The weapon sprite shown during a swing. |
+| `tile.py` | Scenery and invisible walls. |
+| `obstacles.py` | Fast lookup of nearby obstacle hitboxes. |
+| `navigation.py` | Path search from the player, shared by all monsters. |
+| `particles.py` | One-off effect animations. |
+| `ui.py` | Health bar, weapon icon, score, banners. |
+| `gameclock.py` | Game time that stops while paused. |
+| `support.py` | CSV map and image folder loading. |
+| `settings.py` | Every tunable number. |
+
+## One frame while playing
+
+1. `Game.run` reads events and calls `Game.frame`.
+2. `Level.run` draws the map, sprites and interface.
+3. If the player is dead it shows the death banner and stops there.
+4. The navigator searches again if needed. If no monsters remain it shows the victory banner and stops there.
+5. Each monster decides what to do (`think`), which includes attacking.
+6. All visible sprites update (movement, animation, effects).
+7. Overlapping monsters are pushed apart.
+8. The weapon damages monsters and cuts grass.
+
+## Sprite groups
+
+| Group | Contents |
+| --- | --- |
+| `visible_sprites` | Everything drawn. |
+| `obstacle_sprites` | Walls, objects and grass (`ObstacleGroup`). |
+| `enemy_sprites` | Living monsters. |
+| `grass_sprites` | Grass that can still be cut. |
+
+## Map files (`map/`)
+
+| File | Used for |
+| --- | --- |
+| `map_FloorBlocks.csv` | Invisible walls. |
+| `map_Grass.csv` | Grass tiles (the image is picked at random). |
+| `map_Objects.csv` | Scenery; each number is an image in `graphics/objects`. |
+| `map_Entities.csv` | `394` player, `390` bamboo, `391` spirit, `392` raccoon, `393` squid. |
+| `map_Floor.csv`, `map_Details.csv` | Not read. The floor is the single image `graphics/tilemap/ground.png`. |
+
+Tiles are 64 px. `-1` means empty.

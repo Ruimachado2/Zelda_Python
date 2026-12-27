@@ -1,0 +1,284 @@
+# Change log: every commit, PRs 1–26
+
+This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
+There are 28 commits in 26 pull requests. PR 11 has three commits; every other PR has one.
+The merge commits are listed at the end.
+
+- [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
+- [Part 2: Animation and attacks (PRs 8–10)](#part-2-animation-and-attacks-prs-810)
+- [Part 3: Monsters and combat (PRs 11–14)](#part-3-monsters-and-combat-prs-1114)
+- [Part 4: Game feel (PRs 15–18)](#part-4-game-feel-prs-1518)
+- [Part 5: Monster behaviour (PRs 19–21)](#part-5-monster-behaviour-prs-1921)
+- [Part 6: Game loop and speed (PRs 22–26)](#part-6-game-loop-and-speed-prs-2226)
+
+Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
+
+## Part 1: Fixes and tidying (PRs 1–7)
+
+### PR 1 · `c057b41` · Stop tracking generated and duplicate files
+
+**Why:** compiled Python files were committed, and the squid attack folder held four copies of one image.
+
+| File | Change |
+| --- | --- |
+| `.gitignore` | New. Ignores `__pycache__/`, `*.pyc` and `.venv/`. |
+| `code/__pycache__/*.pyc` | Six files removed from the repository (`debug`, `level`, `player`, `settings`, `support`, `tile`). |
+| `graphics/monsters/squid/attack/0 - Copy*.png` | Three byte-identical copies of `0.png` removed. |
+
+### PR 2 · `b4a7dba` · Remove leftover and unused code
+
+| File | Change |
+| --- | --- |
+| `code/debug.py` | Deleted. Its `debug()` helper was imported but never called. |
+| `code/level.py` | Removed the `debug` import, a `print(graphics)` call and the commented-out code that built the old text map. |
+| `code/main.py` | Removed the `debug` import. |
+| `code/settings.py` | Removed `WORLD_MAP`, a 20×20 text map replaced by the CSV maps. |
+
+### PR 3 · `9090648` · Allow running the game from any folder
+
+**Problem:** asset paths are relative (`./graphics/...`), so the game crashed unless it was started from the project root.
+
+`code/main.py`: `Game.__init__` now calls `os.chdir()` to the folder above `code/` before loading anything. `import pygame, sys` became `import os, sys` and `import pygame`.
+
+### PR 4 · `93256e9` · Load images in a fixed order
+
+**Problem:** `os.walk` does not promise any file order, but the object layer of the map picks images by their position in the list.
+
+`code/support.py`: `import_folder` loops over `sorted(img_files)`. Animation frames depend on the same ordering.
+
+### PR 5 · `ae6adba` · Collide against obstacle hitboxes
+
+**Problem:** every tile defined a smaller `hitbox`, but the player collided with the full image `rect`.
+
+`code/player.py`: the eight uses of `sprite.rect` in `Player.collision` became `sprite.hitbox`. Tile hitboxes are 5 px shorter at the top and bottom, so the player can now overlap scenery slightly.
+
+### PR 6 · `ce47a1e` · Make diagonal movement the same speed in all directions
+
+**Problem:** `Rect` stores whole numbers, so the fractions from a normalised diagonal were lost differently depending on the direction.
+
+`code/player.py`:
+- Added `self.pos`, a `Vector2` holding the exact position.
+- `move` adds to `pos`, rounds it into the hitbox, and copies the hitbox edge back into `pos` after a collision.
+- `collision` was rewritten as one loop that skips non-overlapping obstacles and returns `True` when it moved the hitbox.
+
+**Checked:** all four diagonals covered 354 px on each axis over 100 frames.
+
+### PR 7 · `0d154f1` · Add requirements and run instructions
+
+| File | Change |
+| --- | --- |
+| `requirements.txt` | New. Pins `pygame-ce==2.5.9`. |
+| `README.md` | Added setup and run commands and a controls table. |
+
+## Part 2: Animation and attacks (PRs 8–10)
+
+### PR 8 · `d3c0f5f` · Animate the player
+
+| File | Change |
+| --- | --- |
+| `code/player.py` | `import_animations` loads the walk, idle and attack folders for four directions. `update_status` sets `facing` and `status` from the movement. `animate` advances frames at 0.15 per game frame. |
+| `graphics/test/player.png` | Removed. It was the static placeholder. |
+
+Horizontal movement takes priority over vertical when choosing which way to face.
+
+### PR 9 · `550c464` · Add sword attacks
+
+| File | Change |
+| --- | --- |
+| `code/weapon.py` | New. `Weapon` is a sprite placed against the side of the player that they face, using `graphics/weapons/<name>/<direction>.png`. |
+| `code/player.py` | `start_attack` stops the player, creates the weapon and plays `sword.wav`. `cooldowns` removes it after `ATTACK_TIME` plus the weapon's cooldown. `input` ignores keys during a swing. `update_status` picks the `_attack` pose. |
+| `code/settings.py` | Added `ATTACK_TIME = 300` and the `WEAPONS` table (cooldown and damage for five weapons). |
+| `README.md` | Added Space to the controls. |
+
+### PR 10 · `da3ed85` · Switch between the five weapons with Q
+
+`code/player.py`: Q moves to the next entry in `WEAPONS`. `switch_held` makes it change once per press instead of every frame. `README.md` lists the key.
+
+## Part 3: Monsters and combat (PRs 11–14)
+
+### PR 11 · `94e9dde` · Spawn monsters that chase the player
+
+| File | Change |
+| --- | --- |
+| `code/entity.py` | New. `Entity` holds the movement, collision and animation code shared by the player and monsters. |
+| `code/enemy.py` | New. `Enemy` loads idle, move and attack animations. `think` picks a state from the distance to the player; `update` moves and animates. |
+| `code/player.py` | Now extends `Entity`; its own `move` and `collision` were removed. |
+| `code/settings.py` | Added `PLAYER_ID`, `MONSTER_IDS` (map codes) and the `MONSTERS` stats table. |
+| `code/level.py` | Only the `Enemy` import. |
+
+**This commit was incomplete.** An editing step failed, so nothing spawned monsters yet. The next two commits finished it.
+
+### PR 11 · `df4d6aa` · Spawn player and monsters from the entity map
+
+`code/level.py`: loads `map/map_Entities.csv`, places the player and 35 monsters from it (replacing the hard-coded player position `(2000, 1400)`), adds the `enemy_sprites` group and calls `think` on each monster every frame. It also added a duplicate `from enemy import Enemy` line.
+
+### PR 11 · `ad4b887` · Remove duplicate import
+
+`code/level.py`: removes that duplicate line.
+
+### PR 12 · `edba070` · Let weapons damage and kill monsters
+
+| File | Change |
+| --- | --- |
+| `code/enemy.py` | Added `health` and `take_damage(amount, swing)`. A swing counts once per monster. A hit plays a sound and makes the monster flicker on a copy of its image; at zero health it dies with a sound. |
+| `code/level.py` | `player_attack` damages every monster touching the weapon, using `attack_time` to identify the swing. |
+| `code/settings.py` | Added `HIT_TIME = 300`. |
+
+### PR 13 · `3557ce3` · Monsters hurt the player
+
+| File | Change |
+| --- | --- |
+| `code/player.py` | Added `health`, `take_damage` (returns `False` while invulnerable) and `flicker`. |
+| `code/enemy.py` | A monster in range damages the player and plays its attack sound. |
+| `code/level.py` | At zero health the world freezes and "YOU DIED" is shown. `game_over` reports when to restart. |
+| `code/main.py` | Builds a new `Level` when `game_over` is true. |
+| `code/settings.py` | Added `PLAYER_HEALTH`, `INVULNERABLE_TIME`, `DEATH_SCREEN_TIME`, `ATTACK_SOUNDS`. |
+
+### PR 14 · `e340da3` · Show health and current weapon
+
+`code/ui.py` is new: a health bar at the top left and the equipped weapon's icon at the bottom left. `code/level.py` creates and draws it.
+
+## Part 4: Game feel (PRs 15–18)
+
+### PR 15 · `97586fb` · Play background music
+
+| File | Change |
+| --- | --- |
+| `code/main.py` | Loops `audio/main.ogg`; M mutes and unmutes. |
+| `code/settings.py` | Added `MUSIC_VOLUME = 0.2`. |
+| `README.md` | Added M to the controls. |
+
+### PR 16 · `db59eee` · Knock monsters back when hit
+
+| File | Change |
+| --- | --- |
+| `code/enemy.py` | `take_damage` takes the attacker's position and sets a `knockback` vector. While it is longer than 1 px it replaces walking and shrinks by 20% per frame. |
+| `code/level.py` | Passes the player's position to `take_damage`. |
+| `code/settings.py` | Added a `knockback` strength per monster; the raccoon's is smallest. |
+
+### PR 17 · `386c481` · Add attack and death effects
+
+| File | Change |
+| --- | --- |
+| `code/particles.py` | New. `Effect` plays a particle animation once and removes itself. Frames are loaded once and cached. |
+| `code/enemy.py` | Creates an effect when an attack lands and when a monster dies. |
+| `code/settings.py` | Added `ATTACK_EFFECTS` and `DEATH_EFFECTS`. |
+
+### PR 18 · `be3fce4` · Let the player cut grass
+
+`code/level.py`: grass tiles also join a `grass_sprites` group. `cut_grass` removes any grass the weapon touches and plays one of six leaf effects. Cut grass no longer blocks movement.
+
+## Part 5: Monster behaviour (PRs 19–21)
+
+### PR 19 · `5b0123f` · Give monsters an attack cooldown
+
+**Problem:** a monster in range hit again as soon as the player's invulnerability ended.
+
+| File | Change |
+| --- | --- |
+| `code/enemy.py` | New `attack` method: strikes only when the cooldown has passed and the monster is not being knocked back. The attack pose lasts `ATTACK_POSE_TIME`. |
+| `code/settings.py` | Added a `cooldown` per monster and `ATTACK_POSE_TIME = 300`. |
+
+**Checked:** over 3 seconds of contact a squid hit three times, 1.2 s apart.
+
+### PR 20 · `bf19eea` · Stop monsters stacking on each other
+
+| File | Change |
+| --- | --- |
+| `code/entity.py` | Added `shove`, which moves a sprite (with collision) without changing its heading. |
+| `code/level.py` | `separate_enemies` pushes overlapping pairs apart, at most 3 px each per frame. |
+| `code/settings.py` | Added a `size` per monster, used as its personal space. |
+
+### PR 21 · `310e3ab` · Make monsters walk around obstacles
+
+| File | Change |
+| --- | --- |
+| `code/navigation.py` | New. `Navigator` runs a breadth-first search outward from the player's tile, up to 16 steps. It repeats only when the player changes tile or grass is cut. `next_point` returns the player if the way is clear, otherwise the neighbouring tile closest to the player. |
+| `code/enemy.py` | Monsters are centred on their map tile and have a 56×48 movement hitbox (`MONSTER_BODY`). Weapon hits still use the image rectangle. |
+| `code/level.py` | Updates the navigator each frame and passes it to `think`. |
+| `code/settings.py` | Added `MONSTER_BODY`. |
+
+**Checked:** from 40 random spots 4–10 tiles away a squid reached the player 40 times, against 26 walking straight.
+
+## Part 6: Game loop and speed (PRs 22–26)
+
+### PR 22 · `3ec5650` · Add a title screen
+
+| File | Change |
+| --- | --- |
+| `code/main.py` | Added a `state` (`title` or `playing`), `handle_key` and `frame`. The game waits for Enter. |
+| `code/ui.py` | Added `banner`: a dimmed screen with a heading and smaller lines. |
+| `code/level.py` | Split drawing into `draw`, so a frozen level can sit behind a banner. The death screen uses `banner`. |
+| `README.md` | Added Enter to the controls. |
+
+### PR 23 · `b3d52b6` · Add pause
+
+| File | Change |
+| --- | --- |
+| `code/gameclock.py` | New. `now()` is a clock that stops while paused. |
+| `code/player.py`, `code/enemy.py`, `code/level.py` | All timers use `gameclock.now()` instead of `pygame.time.get_ticks()`. |
+| `code/main.py` | P or Esc switches between `playing` and `paused`. |
+| `README.md` | Added P and Esc. |
+
+Music keeps playing while paused.
+
+### PR 24 · `56aa196` · Keep score
+
+| File | Change |
+| --- | --- |
+| `code/enemy.py` | `take_damage` returns the monster's score if the hit killed it, otherwise 0. |
+| `code/level.py` | Adds up `score` and shows it on the death screen. |
+| `code/ui.py` | Shows the score at the top right. |
+| `code/settings.py` | Added a `score` per monster. |
+
+### PR 25 · `69dfd21` · Win by defeating every monster
+
+| File | Change |
+| --- | --- |
+| `code/level.py` | `won` is true when no monsters remain and the player is alive. The world freezes behind a "VICTORY" banner while the last effect finishes. |
+| `code/main.py` | Enter on the victory screen starts a new game. |
+| `README.md` | States the goal and the Enter key. |
+
+### PR 26 · `3901890` · Speed up obstacle checks
+
+**Problem:** movement and line-of-sight checks looped over every obstacle in Python.
+
+| File | Change |
+| --- | --- |
+| `code/obstacles.py` | New. `ObstacleGroup.touching(area)` uses pygame's `collidelistall` to return only nearby hitboxes. |
+| `code/entity.py` | `collision` checks only those. |
+| `code/navigation.py` | `clear_line` checks only obstacles near the line. |
+| `code/level.py` | Uses `ObstacleGroup` for obstacles. |
+
+**Checked:** a headless frame with 12 monsters chasing went from 14.6 ms to 7.7 ms on the development machine.
+
+## Merge commits
+
+| PR | Merge commit |
+| --- | --- |
+| 1 | `e47f035` |
+| 2 | `a8142ca` |
+| 3 | `09f7fa5` |
+| 4 | `3f49d06` |
+| 5 | `378e602` |
+| 6 | `3c9b914` |
+| 7 | `171ae6e` |
+| 8 | `657ee7e` |
+| 9 | `7d195aa` |
+| 10 | `00a7ab0` |
+| 11 | `9152e2e` |
+| 12 | `2b8fe02` |
+| 13 | `b8c1504` |
+| 14 | `25ef393` |
+| 15 | `e3677b7` |
+| 16 | `0d55751` |
+| 17 | `38d8c98` |
+| 18 | `a36bbc3` |
+| 19 | `4f2aee0` |
+| 20 | `e9b9dc2` |
+| 21 | `659db63` |
+| 22 | `33ca4b9` |
+| 23 | `35785d5` |
+| 24 | `88754a3` |
+| 25 | `986c753` |
+| 26 | `83bfcff` |
