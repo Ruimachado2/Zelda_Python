@@ -80,6 +80,9 @@ class Level:
         if self.player.weapon:
             damage = WEAPONS[self.player.weapon_name]['damage']
             for enemy in pygame.sprite.spritecollide(self.player.weapon, self.enemy_sprites, False):
+                # images have empty corners, so check that the drawn pixels really touch
+                if not pygame.sprite.collide_mask(self.player.weapon, enemy):
+                    continue
                 self.score += enemy.take_damage(damage, self.player.attack_time, self.player.hitbox.center)
 
     def cut_grass(self):

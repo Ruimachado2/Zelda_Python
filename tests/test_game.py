@@ -34,6 +34,17 @@ class Combat(GameTest):
             self.assertEqual(1000 - enemy.health, weapon['damage'], name)
             self.put(enemy, 30000, 30000)
 
+    def test_empty_image_corners_are_not_hit(self):
+        enemy = self.monster('raccoon', 0, speed = 0, attack_radius = 0, notice_radius = 0)
+        # the weapon only overlaps the transparent corner of the raccoon's image
+        self.put(enemy, self.player.rect.right + 44 + 112, self.player.rect.centery + 16 + 112)
+        self.frames()
+        self.player.facing = 'right'
+        self.player.start_attack()
+        self.assertTrue(self.player.weapon.rect.colliderect(enemy.rect))
+        self.frames(5)
+        self.assertEqual(enemy.health, MONSTERS['raccoon']['health'])
+
     def test_kill_scores_and_removes_monster(self):
         enemy = self.monster('squid', 60, 16, speed = 0)
         enemy.health = 1
