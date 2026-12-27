@@ -11,7 +11,11 @@ Developed with Python 3.12 and pygame-ce 2.5.9 on Windows. Not tried on macOS or
 
 ## How the changes were tested
 Changes were run headless (SDL's dummy video and audio drivers) with scripted key presses and behaviour checks.
-Those scripts are not part of the repository, and there is no automated test suite or CI.
+The most useful checks are now an automated suite in `tests/`. It needs no window or sound and nothing beyond `requirements.txt`:
+```
+python -m unittest discover -s tests
+```
+It runs on a fake clock, so timing is the same on every machine. There is no CI.
 
 Not covered: playing by hand, hearing the audio, difficulty and balance.
 
