@@ -68,3 +68,5 @@ class UI:
         pygame.draw.rect(self.display_surface, '#111111', self.weapon_box, 3)
         icon = self.weapon_icons[player.weapon_name]
         self.display_surface.blit(icon, icon.get_rect(center = self.weapon_box.center))
+        number = self.small_font.render(str(list(WEAPONS).index(player.weapon_name) + 1), True, 'white')
+        self.display_surface.blit(number, (self.weapon_box.x + 7, self.weapon_box.y + 4))
