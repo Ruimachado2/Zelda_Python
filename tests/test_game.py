@@ -132,6 +132,22 @@ class Combat(GameTest):
         self.swing()
         self.assertFalse(grass.alive())
 
+class Balance(GameTest):
+    def test_shorter_weapons_deal_more_damage_per_second(self):
+        def reach(name):
+            self.player.weapon_name = name
+            self.player.facing = 'right'
+            self.player.start_attack()
+            edge = self.player.weapon.swing.rect.right
+            self.player.end_attack()
+            return edge
+        rate = {name: w['damage'] / (ATTACK_TIME + w['cooldown']) for name, w in WEAPONS.items()}
+        for a in WEAPONS:
+            for b in WEAPONS:
+                if reach(a) < reach(b):
+                    self.assertGreater(rate[a], rate[b], (a, b))
+        self.assertLess(max(rate.values()), min(rate.values()) * 1.3) # none is a bad choice
+
 class Interface(GameTest):
     def test_only_hurt_monsters_show_a_bar(self):
         self.open_ground()

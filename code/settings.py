@@ -7,12 +7,13 @@ MUSIC_VOLUME = 0.2
 
 # weapons
 ATTACK_TIME = 300 # ms, plus the weapon's cooldown
+# the shorter the reach, the more damage per second
 WEAPONS = {
     'sword'  : {'cooldown': 100, 'damage': 15},
-    'lance'  : {'cooldown': 400, 'damage': 30},
-    'axe'    : {'cooldown': 300, 'damage': 20},
-    'rapier' : {'cooldown': 50,  'damage': 8},
-    'sai'    : {'cooldown': 80,  'damage': 10},
+    'lance'  : {'cooldown': 400, 'damage': 23},
+    'axe'    : {'cooldown': 300, 'damage': 25},
+    'rapier' : {'cooldown': 50,  'damage': 12},
+    'sai'    : {'cooldown': 80,  'damage': 16},
 }
 
 # monsters (map ids come from map/map_Entities.csv)
