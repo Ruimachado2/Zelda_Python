@@ -12,7 +12,7 @@ class Game():
         # asset paths are relative to the project root
         os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
         pygame.init()
-        self.screen = pygame.display.set_mode((WIDTH,HEIGTH))
+        self.screen = pygame.display.set_mode((WIDTH,HEIGTH), pygame.SCALED | pygame.RESIZABLE) # the picture scales with the window
         pygame.display.set_caption("PROJETO ESPASMA")
         self.clock = pygame.time.Clock()
 
@@ -28,6 +28,13 @@ class Game():
         if key == pygame.K_m:
             self.muted = not self.muted
             pygame.mixer.music.set_volume(0 if self.muted else MUSIC_VOLUME)
+        elif key == pygame.K_F11:
+            try:
+                pygame.display.toggle_fullscreen()
+            except pygame.error:
+                pass # not every display can do it; stay in the window
+        elif self.state == 'paused' and key == pygame.K_q:
+            pygame.event.post(pygame.event.Event(pygame.QUIT)) # fullscreen has no close button
         elif self.state == 'title' and key == pygame.K_RETURN:
             self.state = 'playing'
         elif self.state == 'playing' and key == pygame.K_RETURN and self.level.finished():
@@ -65,10 +72,10 @@ class Game():
             self.level.ui.banner('PROJETO ESPASMA', f'Best score {self.best}', 'Press Enter to start',
                 'Arrows or WASD move - Space attacks - Q switches weapon',
                 'Shift dodges - E throws a fireball - R heals',
-                'P pauses - M mutes')
+                'P pauses - M mutes - F11 fullscreen')
         elif self.state == 'paused':
             self.level.draw()
-            self.level.ui.banner('PAUSED', 'Press P to continue')
+            self.level.ui.banner('PAUSED', 'Press P to continue', 'Press Q to quit')
         else:
             self.level.run()
 
