@@ -119,6 +119,18 @@ class MonsterBehaviour(GameTest):
         self.frames(2)
         self.assertEqual(enemy.status, 'idle')
 
+class Camera(GameTest):
+    def test_camera_stays_on_the_map(self):
+        camera = self.level.visible_sprites
+        width, height = camera.floor_rect.size
+        self.level.obstacle_sprites.empty()
+        for x, y in ((50, 50), (width - 50, height - 50), (width // 2, height // 2)):
+            self.put(self.player, x, y)
+            camera.custom_draw(self.player)
+            view = pygame.Rect(camera.offset, (WIDTH, HEIGTH))
+            self.assertTrue(camera.floor_rect.contains(view))
+        self.assertEqual(view.center, (width // 2, height // 2))
+
 class GameLoop(GameTest):
     def test_title_waits_for_enter(self):
         self.game.state = 'title'
