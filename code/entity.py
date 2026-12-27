@@ -9,8 +9,8 @@ class Entity(pygame.sprite.Sprite):
         self.frame_index = 0
         self.animation_speed = 0.15
 
-    def set_hitbox(self, shrink):
-        self.hitbox = self.rect.inflate(0, -shrink)
+    def set_hitbox(self, narrower, shorter):
+        self.hitbox = self.rect.inflate(-narrower, -shorter)
         # Rect only stores whole numbers, so keep the exact position separately
         self.pos = pygame.math.Vector2(self.hitbox.center)
 

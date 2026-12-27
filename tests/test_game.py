@@ -28,6 +28,16 @@ class Movement(GameTest):
             self.assertEqual(*ends)
             self.assertNotEqual(ends[0], (1800, 1600))
 
+    def test_player_fits_through_a_one_tile_gap(self):
+        self.open_ground()
+        for side in (-1, 1):
+            Tile((1800 - 32 + side * TILESIZE, 1600), [self.level.obstacle_sprites], 'invisible')
+        for off in (-8, 0, 8):
+            self.put(self.player, 1800 + off, 1540)
+            self.hold(pygame.K_DOWN)
+            self.frames(40)
+            self.assertGreater(self.player.hitbox.centery, 1690, off)
+
     def test_player_never_enters_obstacles(self):
         self.player.take_damage = lambda amount: False
         for _ in range(60):

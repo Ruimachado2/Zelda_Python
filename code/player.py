@@ -15,7 +15,7 @@ class Player(Entity):
         self.status = 'down_idle'
         self.image = self.animations[self.status][0]
         self.rect = self.image.get_rect(topleft = pos)
-        self.set_hitbox(26)
+        self.set_hitbox(20, 26) # narrower than a tile, to fit through one-tile gaps
 
         self.speed = 5
 
