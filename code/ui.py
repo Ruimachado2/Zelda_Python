@@ -40,6 +40,13 @@ class UI:
         area.width = int(area.width * max(enemy.health, 0) / enemy.stats['health'])
         pygame.draw.rect(self.display_surface, 'red', area)
 
+    def boss_bar(self, boss):
+        area = pygame.Rect(0, 0, 500, 20)
+        area.midbottom = (WIDTH // 2, HEIGTH - 20)
+        self.bar(area, max(boss.health, 0) / boss.stats['health'], '#d9822b')
+        name = self.small_font.render('GIANT RACCOON', True, 'white', '#222222')
+        self.display_surface.blit(name, name.get_rect(midbottom = (WIDTH // 2, area.top - 4)))
+
     def arrow(self, start, target):
         """A small arrow beside the player that points towards something off screen."""
         way = pygame.math.Vector2(target) - start

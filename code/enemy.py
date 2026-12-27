@@ -8,17 +8,25 @@ from particles import Effect
 from magic import MonsterFlame
 
 class Enemy(Entity):
-    def __init__(self, name, pos, groups, obstacle_sprites, flame_sprites, strength = 1):
+    def __init__(self, name, pos, groups, obstacle_sprites, flame_sprites, strength = 1, boss = False):
         super().__init__(groups, obstacle_sprites)
         self.name = name
         self.flame_sprites = flame_sprites
         self.stats = dict(MONSTERS[name])
         self.stats['health'] = round(self.stats['health'] * strength)
         self.stats['damage'] = round(self.stats['damage'] * strength)
+        self.boss = boss
+        if boss:
+            for stat, factor in (('health', BOSS_HEALTH), ('damage', BOSS_DAMAGE), ('score', BOSS_SCORE),
+                                 ('size', BOSS_SIZE), ('attack_radius', BOSS_SIZE)):
+                self.stats[stat] = round(self.stats[stat] * factor)
         self.animations = {
             status: import_folder(f'./graphics/monsters/{name}/{status}')
             for status in ('idle', 'move', 'attack')
         }
+        if boss:
+            self.animations = {status: [pygame.transform.scale_by(frame, BOSS_SIZE) for frame in frames]
+                               for status, frames in self.animations.items()}
         self.health = self.stats['health']
         self.hit_time = None
         self.last_swing = None
@@ -97,8 +105,9 @@ class Enemy(Entity):
 
     def can_charge(self, player, navigator, distance):
         nearest, furthest = CHARGE_DISTANCE
+        cooldown = BOSS_CHARGE_COOLDOWN if self.boss else CHARGE_COOLDOWN
         return (self.stats.get('charges') and self.alert and nearest <= distance <= furthest
-                and gameclock.now() - self.charge_start >= CHARGE_COOLDOWN
+                and gameclock.now() - self.charge_start >= cooldown
                 and self.knockback.magnitude() <= 1
                 and navigator.clear_line(self.hitbox.center, player.hitbox.center, self.hitbox.size))
 

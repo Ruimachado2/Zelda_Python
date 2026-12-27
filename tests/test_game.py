@@ -612,6 +612,30 @@ class MonsterBehaviour(GameTest):
         self.frames(2)
         self.assertEqual(enemy.status, 'idle')
 
+class Boss(GameTest):
+    def test_every_third_round_has_one_boss(self):
+        for number, expected in ((1, 0), (2, 0), (3, 1), (4, 0), (6, 1)):
+            level = Level(number)
+            bosses = [e for e in level.enemy_sprites if e.boss]
+            self.assertEqual(len(bosses), expected, number)
+            self.assertEqual(level.boss, bosses[0] if bosses else None)
+
+    def test_boss_is_bigger_and_tougher_but_can_be_killed(self):
+        self.game.level = Level(BOSS_EVERY)
+        boss = self.level.boss
+        other = next(e for e in self.level.enemy_sprites if e.name == 'raccoon' and not e.boss)
+        self.assertEqual(boss.stats['health'], other.stats['health'] * BOSS_HEALTH)
+        self.assertGreater(boss.image.get_width(), other.image.get_width())
+        self.assertEqual(boss.hitbox.size, other.hitbox.size) # still fits everywhere
+        boss.alert = True
+        self.frames() # draws its bar
+        self.player.health = 1
+        self.level.hit_enemy(boss, 10 ** 6, object(), (0, 0))
+        self.assertFalse(boss.alive())
+        self.assertEqual(self.player.health, self.player.max_health)
+        self.assertEqual(self.level.score, MONSTERS['raccoon']['score'] * BOSS_SCORE)
+        self.frames(3)
+
 class Charge(GameTest):
     def setUp(self):
         super().setUp()

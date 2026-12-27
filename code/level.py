@@ -122,9 +122,13 @@ class Level:
                             else:
                                 spawns.append((MONSTER_IDS[col], (x,y)))
 
+        self.boss = None
         for name, pos in self.line_up(spawns):
-            Enemy(name, pos, [self.visible_sprites, self.enemy_sprites], self.obstacle_sprites, self.flame_sprites,
-                  1 + ROUND_GROWTH * (self.round_number - 1))
+            is_boss = name == 'raccoon' and self.boss is None and self.round_number % BOSS_EVERY == 0
+            enemy = Enemy(name, pos, [self.visible_sprites, self.enemy_sprites], self.obstacle_sprites, self.flame_sprites,
+                          1 + ROUND_GROWTH * (self.round_number - 1), is_boss)
+            if is_boss:
+                self.boss = enemy
 
     def line_up(self, spawns):
         """The first round is as drawn on the map; later ones are tougher and shuffled."""
@@ -153,7 +157,9 @@ class Level:
             self.score += round(points * self.combo_factor())
         if enemy.health < health:
             FloatingNumber(health - enemy.health, 'white', enemy.hitbox.midtop, self.number_sprites)
-        if not enemy.alive() and random() < enemy.stats['drop']:
+        if enemy.boss and not enemy.alive():
+            self.player.heal(self.player.max_health) # the reward for a boss
+        elif not enemy.alive() and random() < enemy.stats['drop']:
             HealingLeaf(enemy.hitbox.center, [self.visible_sprites, self.pickup_sprites])
 
     def current_combo(self):
@@ -241,10 +247,12 @@ class Level:
             offset = self.visible_sprites.offset
             self.ui.arrow(self.player.rect.center - offset, target.hitbox.center - offset)
         for enemy in self.enemy_sprites:
-            if enemy.health < enemy.stats['health']:
+            if enemy.health < enemy.stats['health'] and not enemy.boss:
                 self.ui.monster_bar(enemy, self.visible_sprites.offset)
         for number in self.number_sprites:
             self.display_surface.blit(number.image, number.rect.topleft - self.visible_sprites.offset)
+        if self.boss and self.boss.alive() and self.boss.alert:
+            self.ui.boss_bar(self.boss)
         self.ui.draw(self.player, self.score, len(self.enemy_sprites), self.round_number, self.combo_factor())
 
     def run(self):
