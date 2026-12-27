@@ -14,3 +14,4 @@ python code/main.py
 | --- | --- |
 | Arrow keys | Move |
 | Space | Attack |
+| Q | Switch weapon |
