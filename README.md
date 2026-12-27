@@ -13,3 +13,4 @@ python code/main.py
 | Key | Action |
 | --- | --- |
 | Arrow keys | Move |
+| Space | Attack |

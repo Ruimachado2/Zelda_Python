@@ -1,6 +1,7 @@
 import pygame
 from settings import *
 from support import import_folder
+from weapon import Weapon
 
 class Player(pygame.sprite.Sprite):
     def __init__(self, pos, groups, obstacle_sprites):
@@ -21,6 +22,13 @@ class Player(pygame.sprite.Sprite):
 
         self.obstacle_sprites = obstacle_sprites
 
+        self.weapon_name = 'sword'
+        self.weapon = None
+        self.attacking = False
+        self.attack_time = 0
+        self.attack_sound = pygame.mixer.Sound('./audio/sword.wav')
+        self.attack_sound.set_volume(0.3)
+
     def import_animations(self):
         names = [d + s for d in ('up', 'down', 'left', 'right') for s in ('', '_idle', '_attack')]
         self.animations = {name: import_folder('./graphics/player/' + name) for name in names}
@@ -31,8 +39,12 @@ class Player(pygame.sprite.Sprite):
         elif self.direction.y > 0: self.facing = 'down'
         elif self.direction.y < 0: self.facing = 'up'
 
-        moving = self.direction.magnitude() != 0
-        self.status = self.facing if moving else self.facing + '_idle'
+        if self.attacking:
+            self.status = self.facing + '_attack'
+        elif self.direction.magnitude() != 0:
+            self.status = self.facing
+        else:
+            self.status = self.facing + '_idle'
 
     def animate(self):
         frames = self.animations[self.status]
@@ -41,6 +53,9 @@ class Player(pygame.sprite.Sprite):
         self.rect = self.image.get_rect(center = self.hitbox.center)
 
     def input(self):
+        if self.attacking:
+            return
+
         keys = pygame.key.get_pressed()
 
         if keys[pygame.K_UP]:
@@ -56,6 +71,24 @@ class Player(pygame.sprite.Sprite):
             self.direction.x = 1
         else:
             self.direction.x = 0
+
+        if keys[pygame.K_SPACE]:
+            self.start_attack()
+
+    def start_attack(self):
+        self.update_status() # face the way we are heading before swinging
+        self.attacking = True
+        self.attack_time = pygame.time.get_ticks()
+        self.direction.update(0, 0)
+        self.weapon = Weapon(self, self.weapon_name, self.groups()[0])
+        self.attack_sound.play()
+
+    def cooldowns(self):
+        duration = ATTACK_TIME + WEAPONS[self.weapon_name]['cooldown']
+        if self.attacking and pygame.time.get_ticks() - self.attack_time >= duration:
+            self.attacking = False
+            self.weapon.kill()
+            self.weapon = None
 
     def move(self,speed):
         if self.direction.magnitude() != 0:
@@ -93,6 +126,7 @@ class Player(pygame.sprite.Sprite):
 
     def update(self):
         # update and draw the game
+        self.cooldowns()
         self.input()
         self.update_status()
         self.move(self.speed)
