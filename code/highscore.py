@@ -35,6 +35,13 @@ def submit(score):
     _write(best_score = score)
     return True
 
+def load_volume():
+    volume = _read().get('volume')
+    return volume if type(volume) in (int, float) and 0 <= volume <= 1 else 1
+
+def save_volume(volume):
+    _write(volume = volume)
+
 def save_progress(progress):
     """Remember the round being played, or forget it with None."""
     _write(progress = progress)

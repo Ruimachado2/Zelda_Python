@@ -1,5 +1,6 @@
 import pygame
 import gameclock
+import sound
 from settings import *
 from entity import Entity
 from support import import_folder
@@ -25,12 +26,9 @@ class Enemy(Entity):
         self.last_attack = -self.stats['cooldown'] # ready straight away
         self.winding_up = False
         self.knockback = pygame.math.Vector2()
-        self.hit_sound = pygame.mixer.Sound('./audio/hit.wav')
-        self.death_sound = pygame.mixer.Sound('./audio/death.wav')
-        self.attack_sound = pygame.mixer.Sound(f'./audio/attack/{ATTACK_SOUNDS[name]}.wav')
-        self.attack_sound.set_volume(0.3)
-        self.hit_sound.set_volume(0.3)
-        self.death_sound.set_volume(0.3)
+        self.hit_sound = sound.load('./audio/hit.wav')
+        self.death_sound = sound.load('./audio/death.wav')
+        self.attack_sound = sound.load(f'./audio/attack/{ATTACK_SOUNDS[name]}.wav')
         self.status = 'idle'
         self.image = self.animations[self.status][0]
         self.rect = self.image.get_rect(center = (pos[0] + TILESIZE // 2, pos[1] + TILESIZE // 2))

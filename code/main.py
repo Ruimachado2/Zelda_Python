@@ -4,12 +4,15 @@ from settings import *
 from level import Level
 import gameclock
 import highscore
+import sound
 
 # number row and number pad
 NUMBER_ROWS = ((pygame.K_1, pygame.K_2, pygame.K_3, pygame.K_4, pygame.K_5),
                (pygame.K_KP1, pygame.K_KP2, pygame.K_KP3, pygame.K_KP4, pygame.K_KP5))
 UPGRADE_KEYS = {key: name for row in NUMBER_ROWS for key, name in zip(row, UPGRADES)}
 WEAPON_KEYS = {key: name for row in NUMBER_ROWS for key, name in zip(row, WEAPONS)}
+
+VOLUME_KEYS = {pygame.K_MINUS: -0.1, pygame.K_KP_MINUS: -0.1, pygame.K_EQUALS: 0.1, pygame.K_PLUS: 0.1, pygame.K_KP_PLUS: 0.1}
 
 class Game():
     def __init__(self):
@@ -23,9 +26,8 @@ class Game():
         self.clock = pygame.time.Clock()
 
         pygame.mixer.music.load('./audio/main.ogg')
-        pygame.mixer.music.set_volume(MUSIC_VOLUME)
+        sound.apply(highscore.load_volume(), False)
         pygame.mixer.music.play(-1) # loop forever
-        self.muted = False
         self.level = Level()
         self.state = 'title'
         self.best = highscore.load()
@@ -33,8 +35,10 @@ class Game():
 
     def handle_key(self, key):
         if key == pygame.K_m:
-            self.muted = not self.muted
-            pygame.mixer.music.set_volume(0 if self.muted else MUSIC_VOLUME)
+            sound.apply(muted = not sound.muted())
+        elif key in VOLUME_KEYS:
+            sound.apply(sound.level() + VOLUME_KEYS[key], False)
+            highscore.save_volume(sound.level())
         elif key == pygame.K_F11:
             try:
                 pygame.display.toggle_fullscreen()
@@ -94,7 +98,8 @@ class Game():
                 'P pauses - M mutes - F11 fullscreen')
         elif self.state == 'paused':
             self.level.draw()
-            self.level.ui.banner('PAUSED', 'Press P to continue', 'Press Q to quit')
+            self.level.ui.banner('PAUSED', 'Press P to continue', 'Press Q to quit',
+                'Sound off - M turns it on' if sound.muted() else f'Volume {sound.level():.0%} - change with - and +')
         else:
             self.level.run()
 

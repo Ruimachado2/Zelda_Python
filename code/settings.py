@@ -4,6 +4,7 @@ HEIGTH   = 720
 FPS      = 60
 TILESIZE = 64
 MUSIC_VOLUME = 0.2
+SOUND_VOLUME = 0.3
 
 # weapons
 ATTACK_TIME = 300 # ms, plus the weapon's cooldown
