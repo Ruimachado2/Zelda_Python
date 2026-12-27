@@ -39,6 +39,8 @@ Monsters killed out of 35 in round 5, without dodging, with four upgrades of one
 
 These are single games too, and small changes can swing them a lot.
 
+Both tables are from before spirits threw fire and later rounds got tougher monsters. With those changes, dodging and with one upgrade per round, it won 4 of 5 games in rounds 2 and 3, and lost all 3 in round 5.
+
 Not covered: playing by hand and hearing the audio.
 
 ## Known limitations

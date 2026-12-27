@@ -1,8 +1,8 @@
-# Change log: PRs 1–26, 28–38, 40–45 and 47–50
+# Change log: PRs 1–26, 28–38, 40–45, 47–50 and 52–56
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 50 commits in 47 pull requests. PR 11 has three commits; every other PR has one.
-PRs 27, 39 and 46 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
+There are 55 commits in 52 pull requests. PR 11 has three commits; every other PR has one.
+PRs 27, 39, 46 and 51 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
 - [Part 2: Animation and attacks (PRs 8–10)](#part-2-animation-and-attacks-prs-810)
@@ -15,6 +15,7 @@ PRs 27, 39 and 46 only changed this documentation. The merge commits of PRs 1–
 - [Part 9: Feedback and polish (PRs 36–38)](#part-9-feedback-and-polish-prs-3638)
 - [Part 10: Fair combat and rounds (PRs 40–45)](#part-10-fair-combat-and-rounds-prs-4045)
 - [Part 11: Comfort and upgrades (PRs 47–50)](#part-11-comfort-and-upgrades-prs-4750)
+- [Part 12: Spirits, line-ups and saves (PRs 52–56)](#part-12-spirits-line-ups-and-saves-prs-5256)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -416,6 +417,41 @@ These came from letting a simple scripted player ("bot") play whole games, which
 | `code/ui.py` | The bars grow with the upgrades. |
 
 The second commit raised the health upgrade from 20 to 30 and made energy upgrades refill faster, because scripted games showed both were much weaker than damage.
+
+## Part 12: Spirits, line-ups and saves (PRs 52–56)
+
+### PR 52 · `2e52182` · Make the tests start faster
+
+`tests/helpers.py`: tests open a plain window. The scaled one from PR 48 takes seconds to open on the simulated display.
+
+### PR 53 · `cad84f2` · Spirits throw fire from a distance
+
+| File | Change |
+| --- | --- |
+| `code/magic.py` | The flying part of `Fireball` became `Flame`. `MonsterFlame` flies towards where the player was standing. |
+| `code/enemy.py` | Monsters with `throws` send a flame instead of striking. |
+| `code/level.py` | `flame_hits` burns the player, lets a dodge pass through, and stops flames at obstacles. |
+| `code/settings.py` | New spirit numbers, and `FLAME_SPEED`, `FLAME_RANGE`, `FLAME_BODY`. |
+
+### PR 54 · `28d3ec2` · Tougher and different monsters in later rounds
+
+| File | Change |
+| --- | --- |
+| `code/level.py` | `line_up` swaps and shuffles the monsters from round 2 on. |
+| `code/settings.py` | Added `PROMOTIONS` and `RACCOON_DISTANCE`. |
+
+### PR 55 · `b01baee` · Show damage numbers
+
+`code/particles.py`: `FloatingNumber`. `code/level.py`: shows one for each hit, drawn on top of the world.
+
+### PR 56 · `5637763` · Continue a saved round after closing the game
+
+| File | Change |
+| --- | --- |
+| `code/highscore.py` | Also saves the round, and checks it before use. |
+| `code/player.py` | `gear` and `equip` replace `carry_over`. |
+| `code/level.py` | `next_round` saves, `resume` starts a saved round, and dying clears it. |
+| `code/main.py`, `README.md` | C on the title screen continues. |
 
 ## Merge commits
 

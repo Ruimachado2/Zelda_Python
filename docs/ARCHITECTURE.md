@@ -13,10 +13,10 @@
 | `tile.py` | Scenery and invisible walls. |
 | `obstacles.py` | Fast lookup of nearby obstacle hitboxes. |
 | `navigation.py` | Path search from the player, shared by all monsters. |
-| `particles.py` | One-off effect animations. |
-| `magic.py` | The fireball. |
+| `particles.py` | One-off effect animations and damage numbers. |
+| `magic.py` | The fireball and the flames spirits throw. |
 | `pickup.py` | Healing leaves. |
-| `highscore.py` | Loads and saves the best score. |
+| `highscore.py` | Loads and saves the best score and the current round. |
 | `ui.py` | Health and energy bars, monster bars, weapon icon, score, banners, arrow to hidden monsters. |
 | `gameclock.py` | Game time that stops while paused. |
 | `support.py` | CSV map and image folder loading. |
@@ -31,7 +31,7 @@
 5. Each monster decides what to do (`think`), which includes attacking.
 6. All visible sprites update (movement, animation, effects).
 7. Overlapping monsters are pushed apart.
-8. The weapon damages monsters and cuts grass, then fireballs do the same.
+8. The weapon damages monsters and cuts grass, then fireballs do the same. Monster flames hit the player.
 9. The player picks up healing leaves if hurt.
 
 ## Sprite groups
@@ -44,6 +44,8 @@
 | `grass_sprites` | Grass that can still be cut. |
 | `pickup_sprites` | Healing leaves on the ground. |
 | `player.spell_sprites` | Fireballs in flight. |
+| `flame_sprites` | Flames thrown by monsters. |
+| `number_sprites` | Damage numbers, drawn on top. |
 
 ## Map files (`map/`)
 
