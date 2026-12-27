@@ -316,6 +316,18 @@ class Interface(GameTest):
         self.player.health = PLAYER_HEALTH * LOW_HEALTH
         self.assertGreater(edge_colours(), 5)
 
+    def test_moves_are_listed_as_ready_only_when_they_work(self):
+        self.open_ground()
+        self.assertEqual(self.player.ready(), {'Dodge': True, 'Fire': True, 'Heal': False}) # nothing to heal
+        self.player.health = 50
+        self.player.dodge()
+        self.assertEqual(self.player.ready(), {'Dodge': False, 'Fire': True, 'Heal': True})
+        self.player.energy = FIREBALL_COST
+        self.frames(FPS)
+        self.assertEqual(self.player.ready(), {'Dodge': True, 'Fire': True, 'Heal': False})
+        self.player.energy = 0
+        self.assertFalse(self.player.ready()['Fire'])
+
     def test_hits_show_one_number_each_that_fades(self):
         self.open_ground()
         squid = self.monster('squid', 60, speed = 0, attack_radius = 0)
