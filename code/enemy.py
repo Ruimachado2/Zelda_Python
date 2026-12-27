@@ -16,6 +16,7 @@ class Enemy(Entity):
         self.health = self.stats['health']
         self.hit_time = None
         self.last_swing = None
+        self.last_attack = -self.stats['cooldown'] # ready straight away
         self.knockback = pygame.math.Vector2()
         self.hit_sound = pygame.mixer.Sound('./audio/hit.wav')
         self.death_sound = pygame.mixer.Sound('./audio/death.wav')
@@ -46,16 +47,24 @@ class Enemy(Entity):
             Effect(DEATH_EFFECTS[self.name], self.hitbox.center, self.groups()[0], 0.15)
             self.kill()
 
+    def attack(self, player):
+        now = pygame.time.get_ticks()
+        # a monster being knocked back cannot strike
+        ready = now - self.last_attack >= self.stats['cooldown'] and self.knockback.magnitude() <= 1
+        if ready:
+            self.last_attack = now
+            if player.take_damage(self.stats['damage']):
+                self.attack_sound.play()
+                Effect(ATTACK_EFFECTS[self.name], player.rect.center, self.groups()[0])
+        self.status = 'attack' if now - self.last_attack < ATTACK_POSE_TIME else 'idle'
+
     def think(self, player):
         to_player = pygame.math.Vector2(player.hitbox.center) - self.hitbox.center
         distance = to_player.magnitude()
         self.direction.update(0, 0)
 
         if distance <= self.stats['attack_radius']:
-            self.status = 'attack'
-            if player.take_damage(self.stats['damage']):
-                self.attack_sound.play()
-                Effect(ATTACK_EFFECTS[self.name], player.rect.center, self.groups()[0])
+            self.attack(player)
         elif distance <= self.stats['notice_radius']:
             self.status = 'move'
             self.direction.update(to_player)

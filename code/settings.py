@@ -19,14 +19,16 @@ WEAPONS = {
 PLAYER_ID = '394'
 MONSTER_IDS = {'390': 'bamboo', '391': 'spirit', '392': 'raccoon', '393': 'squid'}
 MONSTERS = {
-    'squid'  : {'health': 100, 'damage': 20, 'speed': 3, 'attack_radius': 60,  'notice_radius': 360, 'knockback': 12},
-    'raccoon': {'health': 300, 'damage': 40, 'speed': 2, 'attack_radius': 100, 'notice_radius': 400, 'knockback': 5},
-    'spirit' : {'health': 100, 'damage': 8,  'speed': 4, 'attack_radius': 50,  'notice_radius': 350, 'knockback': 14},
-    'bamboo' : {'health': 70,  'damage': 6,  'speed': 3, 'attack_radius': 50,  'notice_radius': 300, 'knockback': 14},
+    'squid'  : {'health': 100, 'damage': 20, 'speed': 3, 'attack_radius': 60,  'notice_radius': 360, 'knockback': 12, 'cooldown': 1200},
+    'raccoon': {'health': 300, 'damage': 40, 'speed': 2, 'attack_radius': 100, 'notice_radius': 400, 'knockback': 5, 'cooldown': 1800},
+    'spirit' : {'health': 100, 'damage': 8,  'speed': 4, 'attack_radius': 50,  'notice_radius': 350, 'knockback': 14, 'cooldown': 800},
+    'bamboo' : {'health': 70,  'damage': 6,  'speed': 3, 'attack_radius': 50,  'notice_radius': 300, 'knockback': 14, 'cooldown': 900},
 }
 
 # how long a monster flashes after a hit (ms)
 HIT_TIME = 300
+# how long the attack pose is held (ms)
+ATTACK_POSE_TIME = 300
 
 # player
 PLAYER_HEALTH = 100
