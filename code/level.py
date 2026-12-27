@@ -31,7 +31,6 @@ class Level:
         # game over
         self.death_time = None
         self.death_sound = pygame.mixer.Sound('./audio/death.wav')
-        self.font = pygame.font.Font('./graphics/font/joystix.ttf', 48)
 
     def game_over(self):
         """True once the death screen has been shown long enough to restart."""
@@ -99,19 +98,20 @@ class Level:
                 a.shove(-gap)
                 b.shove(gap)
 
+    def draw(self):
+        self.visible_sprites.custom_draw(self.player)
+        self.ui.draw(self.player)
+
     def run(self):
         #update and draw game
-        self.visible_sprites.custom_draw(self.player)
-
-        self.ui.draw(self.player)
+        self.draw()
 
         if self.player.health <= 0:
             # freeze the world and show the message
             if self.death_time is None:
                 self.death_time = pygame.time.get_ticks()
                 self.death_sound.play()
-            text = self.font.render('YOU DIED', True, 'white', 'black')
-            self.display_surface.blit(text, text.get_rect(center = self.display_surface.get_rect().center))
+            self.ui.banner('YOU DIED')
             return
 
         self.navigator.update(self.player.hitbox.center)

@@ -12,6 +12,7 @@ python code/main.py
 ## Controls
 | Key | Action |
 | --- | --- |
+| Enter | Start the game |
 | Arrow keys | Move |
 | Space | Attack |
 | Q | Switch weapon |
