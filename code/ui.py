@@ -7,6 +7,7 @@ class UI:
         self.big_font = pygame.font.Font('./graphics/font/joystix.ttf', 48)
         self.small_font = pygame.font.Font('./graphics/font/joystix.ttf', 20)
         self.health_rect = pygame.Rect(10, 10, 200, 20)
+        self.energy_rect = pygame.Rect(10, 34, 140, 14)
         self.weapon_box = pygame.Rect(10, HEIGTH - 90, 80, 80)
         self.weapon_icons = {
             name: pygame.image.load(f'./graphics/weapons/{name}/full.png').convert_alpha()
@@ -25,16 +26,19 @@ class UI:
             self.display_surface.blit(surface, surface.get_rect(center = (WIDTH // 2, y)))
             y += surface.get_height() + 16
 
+    def bar(self, area, fraction, colour):
+        pygame.draw.rect(self.display_surface, '#222222', area)
+        filled = area.copy()
+        filled.width = int(area.width * fraction)
+        pygame.draw.rect(self.display_surface, colour, filled)
+        pygame.draw.rect(self.display_surface, '#111111', area, 3)
+
     def draw(self, player, score):
         text = self.small_font.render(f'SCORE {score}', True, 'white', '#222222')
         self.display_surface.blit(text, text.get_rect(topright = (WIDTH - 10, 10)))
 
-        # health bar
-        pygame.draw.rect(self.display_surface, '#222222', self.health_rect)
-        filled = self.health_rect.copy()
-        filled.width = self.health_rect.width * player.health // PLAYER_HEALTH
-        pygame.draw.rect(self.display_surface, 'red', filled)
-        pygame.draw.rect(self.display_surface, '#111111', self.health_rect, 3)
+        self.bar(self.health_rect, player.health / PLAYER_HEALTH, 'red')
+        self.bar(self.energy_rect, player.energy / PLAYER_ENERGY, '#3a7bd5')
 
         # current weapon
         pygame.draw.rect(self.display_surface, '#222222', self.weapon_box)

@@ -18,6 +18,7 @@ Defeat all the monsters to win.
 | Arrow keys | Move |
 | Space | Attack |
 | Q | Switch weapon |
+| E | Fireball (uses energy) |
 | M | Mute or unmute music |
 | P or Esc | Pause |
 

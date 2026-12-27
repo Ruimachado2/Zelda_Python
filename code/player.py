@@ -5,6 +5,7 @@ from support import import_folder
 from entity import Entity
 from weapon import Weapon
 from particles import Effect
+from magic import Fireball
 
 class Player(Entity):
     def __init__(self, pos, groups, obstacle_sprites):
@@ -20,6 +21,9 @@ class Player(Entity):
 
         self.health = PLAYER_HEALTH
         self.hurt_time = None
+        self.energy = PLAYER_ENERGY
+        self.spell_held = False
+        self.spell_sprites = pygame.sprite.Group()
 
         self.weapon_name = 'sword'
         self.weapon = None
@@ -30,6 +34,8 @@ class Player(Entity):
         self.attack_sound.set_volume(0.3)
         self.heal_sound = pygame.mixer.Sound('./audio/heal.wav')
         self.heal_sound.set_volume(0.3)
+        self.fire_sound = pygame.mixer.Sound('./audio/Fire.wav')
+        self.fire_sound.set_volume(0.3)
 
     def import_animations(self):
         names = [d + s for d in ('up', 'down', 'left', 'right') for s in ('', '_idle', '_attack')]
@@ -77,8 +83,25 @@ class Player(Entity):
             self.weapon_name = names[(names.index(self.weapon_name) + 1) % len(names)]
         self.switch_held = keys[pygame.K_q]
 
+        # one spell per key press
+        if keys[pygame.K_e] and not self.spell_held:
+            self.cast_fireball()
+        self.spell_held = keys[pygame.K_e]
+
         if keys[pygame.K_SPACE]:
             self.start_attack()
+
+    def spend(self, energy):
+        if self.energy < energy:
+            return False
+        self.energy -= energy
+        return True
+
+    def cast_fireball(self):
+        if self.spend(FIREBALL_COST):
+            self.update_status() # face the way we are heading before casting
+            Fireball(self, [self.groups()[0], self.spell_sprites])
+            self.fire_sound.play()
 
     def start_attack(self):
         self.update_status() # face the way we are heading before swinging
@@ -122,6 +145,7 @@ class Player(Entity):
 
     def update(self):
         # update and draw the game
+        self.energy = min(self.energy + ENERGY_PER_SECOND / FPS, PLAYER_ENERGY)
         self.cooldowns()
         self.input()
         self.update_status()
