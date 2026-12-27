@@ -83,6 +83,31 @@ class Interface(GameTest):
         self.level.draw()
         self.assertEqual(shown, [enemy])
 
+class Scores(GameTest):
+    def win(self, seconds):
+        self.game.level.play_time = seconds
+        for enemy in list(self.level.enemy_sprites):
+            enemy.kill()
+        self.frames(3)
+        return self.level.score
+
+    def test_faster_wins_score_more_and_bonus_counts_once(self):
+        self.assertEqual(self.win(100), TIME_BONUS - 100 * TIME_BONUS_LOSS)
+        self.game.handle_key(pygame.K_RETURN)
+        self.assertEqual(self.win(9999), 0)
+
+    def test_best_score_is_kept(self):
+        best = self.win(10)
+        self.assertEqual(highscore.load(), best)
+        self.assertFalse(highscore.submit(best - 1))
+        self.assertEqual(highscore.load(), best)
+
+    def test_broken_save_file_is_ignored(self):
+        for text in ('not json', '[]', '{"best_score": null}'):
+            with open(highscore.PATH, 'w') as file:
+                file.write(text)
+            self.assertEqual(highscore.load(), 0)
+
 class Healing(GameTest):
     def setUp(self):
         super().setUp()

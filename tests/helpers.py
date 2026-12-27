@@ -1,11 +1,12 @@
 """Runs the real game without a window, on a fake clock, so tests are fast and repeatable."""
-import collections, os, random, sys, unittest
+import collections, os, random, sys, tempfile, unittest
 
 os.environ['SDL_VIDEODRIVER'] = 'dummy'
 os.environ['SDL_AUDIODRIVER'] = 'dummy'
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'code'))
 
 import pygame
+import highscore
 from main import Game
 from settings import *
 
@@ -17,6 +18,10 @@ pygame.key.get_pressed = lambda: _keys
 class GameTest(unittest.TestCase):
     def setUp(self):
         random.seed(1)
+        # never touch the player's real save file
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        highscore.PATH = os.path.join(folder.name, 'savegame.json')
         _keys.clear()
         self.game = Game()
         self.game.handle_key(pygame.K_RETURN)
