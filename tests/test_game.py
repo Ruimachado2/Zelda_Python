@@ -291,6 +291,31 @@ class Interface(GameTest):
             enemy.kill()
         self.assertIsNone(self.level.hidden_target())
 
+    def test_being_hurt_shakes_the_camera_briefly(self):
+        self.open_ground()
+        self.frames()
+        camera = self.level.visible_sprites
+        still = camera.offset.copy()
+        self.monster('squid', 50, speed = 0)
+        while self.player.health == PLAYER_HEALTH:
+            self.frames()
+        self.frames()
+        self.assertNotEqual(camera.offset, still)
+        self.frames(SHAKE_FRAMES)
+        self.assertEqual(camera.offset, still)
+
+    def test_screen_edge_pulses_only_at_low_health(self):
+        self.open_ground()
+        def edge_colours():
+            seen = set()
+            for _ in range(FPS):
+                self.frames()
+                seen.add(tuple(self.game.screen.get_at((640, 717))))
+            return len(seen)
+        self.assertEqual(edge_colours(), 1)
+        self.player.health = PLAYER_HEALTH * LOW_HEALTH
+        self.assertGreater(edge_colours(), 5)
+
     def test_hits_show_one_number_each_that_fades(self):
         self.open_ground()
         squid = self.monster('squid', 60, speed = 0, attack_radius = 0)
