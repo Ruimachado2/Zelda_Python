@@ -53,6 +53,8 @@ First round before and after PR 58, always dodging:
 
 It swings from the same distance with every weapon, which is too far for the axe and sai.
 
+Before PR 66, with charging raccoons, it won 2 of 6 games in rounds 1 to 3. Almost all the damage came from spirits. With their longer pause it won 5 of the same 6.
+
 Not covered: playing by hand and hearing the audio.
 
 ## Known limitations
@@ -60,4 +62,3 @@ Not covered: playing by hand and hearing the audio.
 - The raccoon's movement hitbox is much smaller than its artwork, so it overlaps trees.
 - Controllers have only been tested with a simulated one.
 - Switching to real fullscreen has not been tested; the tests use a simulated display.
-- The sparkle effect and a few other particle folders are not used yet.

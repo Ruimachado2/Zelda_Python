@@ -1,8 +1,8 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56 and 58–61
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61 and 63–67
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 59 commits in 56 pull requests. PR 11 has three commits; every other PR has one.
-PRs 27, 39, 46, 51 and 57 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
+There are 65 commits in 61 pull requests. PR 11 has three commits; every other PR has one.
+PRs 27, 39, 46, 51, 57 and 62 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
 - [Part 2: Animation and attacks (PRs 8–10)](#part-2-animation-and-attacks-prs-810)
@@ -17,6 +17,7 @@ PRs 27, 39, 46, 51 and 57 only changed this documentation. The merge commits of 
 - [Part 11: Comfort and upgrades (PRs 47–50)](#part-11-comfort-and-upgrades-prs-4750)
 - [Part 12: Spirits, line-ups and saves (PRs 52–56)](#part-12-spirits-line-ups-and-saves-prs-5256)
 - [Part 13: Weapons, sound and controllers (PRs 58–61)](#part-13-weapons-sound-and-controllers-prs-5861)
+- [Part 14: Automatic tests, charges and combos (PRs 63–67)](#part-14-automatic-tests-charges-and-combos-prs-6367)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -485,6 +486,38 @@ The second commit raised the health upgrade from 20 to 30 and made energy upgrad
 | `code/controls.py` | New. Translates buttons, stick and D-pad into the keys the game already uses. |
 | `code/player.py` | Reads input through `controls.Held`. |
 | `code/main.py` | Handles buttons, plugging in and unplugging. Unplugging pauses the game. |
+
+## Part 14: Automatic tests, charges and combos (PRs 63–67)
+
+### PR 63 · `2cd0dd3`, `a8c6ca3` · Run the tests on GitHub
+
+| File | Change |
+| --- | --- |
+| `.github/workflows/tests.yml` | New. Runs the suite on Windows and Linux for pull requests and changes to `main`. |
+| `tests/helpers.py` | Every test starts with a running game clock. Two tests left it paused, so the suite failed when run as a whole. |
+
+### PR 64 · `521cb33` · Find energy in cut grass
+
+`code/level.py`: cut grass sometimes calls the player's new `gain_energy` and shows a sparkle. `code/settings.py`: `GRASS_ENERGY` and its chance.
+
+### PR 65 · `28dbb3b` · Raccoons charge
+
+| File | Change |
+| --- | --- |
+| `code/enemy.py` | `can_charge`, `prepare_charge` and `charge`. Hitting scenery ends the charge and stuns the monster. |
+| `code/settings.py` | `charges` for the raccoon and the `CHARGE_` numbers. |
+
+### PR 66 · `c5743b0` · Spirits pause longer between flames
+
+`code/settings.py`: 1600 → 2400 ms. In scripted games almost all damage came from spirits.
+
+### PR 67 · `60b5af7` · Reward quick kills with combos
+
+| File | Change |
+| --- | --- |
+| `code/level.py` | Counts kills in quick succession and multiplies their score. |
+| `code/ui.py` | Shows the multiplier. |
+| `code/settings.py` | Added `COMBO_TIME`, `COMBO_STEP` and `COMBO_LIMIT`. |
 
 ## Merge commits
 
