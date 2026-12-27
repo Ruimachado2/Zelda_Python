@@ -14,7 +14,7 @@ Defeat all the monsters to win.
 ## Controls
 | Key | Action |
 | --- | --- |
-| Enter | Start, or play again after winning |
+| Enter | Start, or play again after winning or dying |
 | Arrow keys | Move |
 | Space | Attack |
 | Q | Switch weapon |

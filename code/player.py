@@ -104,7 +104,11 @@ class Player(Entity):
     def cooldowns(self):
         duration = ATTACK_TIME + WEAPONS[self.weapon_name]['cooldown']
         if self.attacking and gameclock.now() - self.attack_time >= duration:
-            self.attacking = False
+            self.end_attack()
+
+    def end_attack(self):
+        self.attacking = False
+        if self.weapon:
             self.weapon.kill()
             self.weapon = None
 

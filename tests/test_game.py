@@ -160,5 +160,22 @@ class GameLoop(GameTest):
         self.game.handle_key(pygame.K_RETURN)
         self.assertEqual(len(self.level.enemy_sprites), total)
 
+    def test_dying_waits_for_enter(self):
+        self.player.health = 0
+        level = self.level
+        self.frames(FPS * 5)
+        self.assertIs(self.level, level)
+        self.game.handle_key(pygame.K_p)
+        self.assertEqual(self.game.state, 'playing')
+        self.game.handle_key(pygame.K_RETURN)
+        self.assertEqual(self.player.health, PLAYER_HEALTH)
+
+    def test_weapon_is_put_away_on_victory(self):
+        self.player.start_attack()
+        for enemy in list(self.level.enemy_sprites):
+            enemy.kill()
+        self.frames()
+        self.assertIsNone(self.player.weapon)
+
 if __name__ == '__main__':
     unittest.main()
