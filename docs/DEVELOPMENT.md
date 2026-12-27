@@ -20,10 +20,8 @@ It runs on a fake clock, so timing is the same on every machine. There is no CI.
 Not covered: playing by hand, hearing the audio, difficulty and balance.
 
 ## Known limitations
-- Weapon hits use a monster's image rectangle. The raccoon's image is 240×240, so it can be hit from noticeably further away than it looks or moves.
-- Monsters notice the player by distance alone, including through walls.
 - The path search reaches 16 tiles from the player and ignores other monsters.
-- The weapon stays on screen behind the victory banner if the last hit ends the game.
-- After dying, the level restarts straight away without returning to the title screen.
+- Monsters within attack range can strike without a clear view. This mostly concerns the raccoon, whose range is longer than a tile.
+- The raccoon's movement hitbox is much smaller than its artwork, so it overlaps trees.
 - Music keeps playing while paused.
-- The heal, flame, aura and sparkle effects and some sounds are not used yet.
+- The sparkle effect and a few other particle folders are not used yet.

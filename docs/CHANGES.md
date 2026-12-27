@@ -1,8 +1,8 @@
-# Change log: every commit, PRs 1–26
+# Change log: PRs 1–26 and 28–38
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 28 commits in 26 pull requests. PR 11 has three commits; every other PR has one.
-The merge commits are listed at the end.
+There are 39 commits in 37 pull requests. PR 11 has three commits; every other PR has one.
+PR 27 added this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
 - [Part 2: Animation and attacks (PRs 8–10)](#part-2-animation-and-attacks-prs-810)
@@ -10,6 +10,9 @@ The merge commits are listed at the end.
 - [Part 4: Game feel (PRs 15–18)](#part-4-game-feel-prs-1518)
 - [Part 5: Monster behaviour (PRs 19–21)](#part-5-monster-behaviour-prs-1921)
 - [Part 6: Game loop and speed (PRs 22–26)](#part-6-game-loop-and-speed-prs-2226)
+- [Part 7: Tests and fairness (PRs 28–32)](#part-7-tests-and-fairness-prs-2832)
+- [Part 8: Healing and magic (PRs 33–35)](#part-8-healing-and-magic-prs-3335)
+- [Part 9: Feedback and polish (PRs 36–38)](#part-9-feedback-and-polish-prs-3638)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -251,6 +254,92 @@ Music keeps playing while paused.
 | `code/level.py` | Uses `ObstacleGroup` for obstacles. |
 
 **Checked:** a headless frame with 12 monsters chasing went from 14.6 ms to 7.7 ms on the development machine.
+
+## Part 7: Tests and fairness (PRs 28–32)
+
+From here on, each gameplay change also adds tests to `tests/test_game.py`.
+
+### PR 28 · `c5e05a1` · Add an automated test suite
+
+| File | Change |
+| --- | --- |
+| `tests/helpers.py` | New. Runs the real game without a window, on a fake clock and fake keyboard, with helpers to place monsters and swing. |
+| `tests/test_game.py` | New. 12 tests for movement, combat, monster behaviour and the game loop. |
+| `docs/DEVELOPMENT.md` | Explains how to run them. |
+
+### PR 29 · `8102294` · Only count hits that touch the artwork
+
+`code/level.py`: `player_attack` also requires `collide_mask`, so the drawn pixels must touch. Before, a swing at an empty corner of an image counted.
+
+### PR 30 · `0f436a0` · Monsters must see the player first
+
+| File | Change |
+| --- | --- |
+| `code/enemy.py` | Added `alert` and `notice`. A monster notices the player in range with a clear view, or when hit. It then chases, also round corners, until the player is far enough away. |
+| `code/settings.py` | Added `LOSE_INTEREST = 1.5`, a multiple of the notice radius. |
+
+### PR 31 · `651c4f9` · Keep the camera on the map
+
+`code/level.py`: `custom_draw` limits the camera offset to the floor image, so no black area shows at the edges.
+
+### PR 32 · `8281d93` · Wait for Enter after dying
+
+| File | Change |
+| --- | --- |
+| `code/level.py` | `game_over` and its timer were replaced by `lost` and `finished`. Winning puts the weapon away. |
+| `code/main.py` | Enter restarts from either end screen, and end screens cannot be paused. |
+| `code/player.py` | `end_attack` split out of `cooldowns`. |
+| `code/settings.py` | Removed `DEATH_SCREEN_TIME`. |
+| `README.md` | Updated the Enter key. |
+
+## Part 8: Healing and magic (PRs 33–35)
+
+### PR 33 · `c7f5567` · Monsters can drop healing leaves
+
+| File | Change |
+| --- | --- |
+| `code/pickup.py` | New. `HealingLeaf`, a sprite lying on the ground. |
+| `code/level.py` | `hit_enemy` now handles damage, score and drops in one place. `collect_pickups` uses a leaf only when the player is hurt. |
+| `code/player.py` | Added `heal`, with sound and effect. |
+| `code/settings.py` | Added a `drop` chance per monster and `LEAF_HEALING = 25`. |
+
+### PR 34 · `a914d82` · Cast fireballs with E
+
+| File | Change |
+| --- | --- |
+| `code/magic.py` | New. `Fireball` flies straight until its range runs out. |
+| `code/player.py` | Added `energy`, which refills over time, `spend` and `cast_fireball`. One spell per key press. |
+| `code/level.py` | `spell_hits` damages what a fireball touches and removes the fireball. `cut_grass` takes the sprite that cuts, so fireballs burn grass. |
+| `code/ui.py` | Added the energy bar; both bars share a new `bar` method. |
+| `code/settings.py` | Added the energy and fireball numbers. |
+| `code/main.py`, `README.md` | List the key. |
+
+### PR 35 · `215e17d` · Heal with R
+
+`code/player.py`: `cast_heal` trades `HEAL_COST` energy for `HEAL_AMOUNT` health, and does nothing at full health. The two numbers are in `code/settings.py`; `code/main.py` and `README.md` list the key.
+
+## Part 9: Feedback and polish (PRs 36–38)
+
+### PR 36 · `7a1e31a` · Show monster health and how many are left
+
+`code/ui.py`: `monster_bar` draws a small bar above a monster, and `draw` shows the number left under the score. `code/level.py` draws bars only for hurt monsters.
+
+### PR 37 · `1e52af0` · Reward fast wins and remember the best score
+
+**Problem:** a win needs every monster, so every win had the same score.
+
+| File | Change |
+| --- | --- |
+| `code/highscore.py` | New. Loads and saves the best score in `savegame.json`; a missing or damaged file counts as 0. |
+| `code/level.py` | Counts `play_time`. `finish` settles the time bonus and best score once and builds the end screen lines. |
+| `code/main.py` | Shows the best score on the title screen. |
+| `code/settings.py` | Added `TIME_BONUS` and `TIME_BONUS_LOSS`. |
+| `.gitignore` | Ignores `savegame.json`. |
+| `tests/helpers.py` | Tests use a temporary save file. |
+
+### PR 38 · `aa22e33` · Move with WASD too
+
+`code/player.py`: each direction accepts its arrow key or W, A, S, D. `code/main.py` and `README.md` list them.
 
 ## Merge commits
 
