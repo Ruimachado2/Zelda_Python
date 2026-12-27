@@ -7,7 +7,7 @@
 | `main.py` | Window, music, game states (`title`, `playing`, `paused`), main loop. |
 | `level.py` | Builds the map, runs one frame of the world, combat, death and victory. `YSortCameraGroup` draws sprites around the player, sorted by height on screen. |
 | `entity.py` | Shared movement, collision, shoving and animation. |
-| `player.py` | Input, facing, attacks, dodging, weapon switching, spells, health and energy. |
+| `player.py` | Input, facing, attacks, dodging, weapon switching, spells, health, energy and upgrades. |
 | `enemy.py` | Monster states, sight, attacks, damage, knockback. |
 | `weapon.py` | The weapon sprite shown during a swing, and the area it hits. |
 | `tile.py` | Scenery and invisible walls. |
@@ -17,7 +17,7 @@
 | `magic.py` | The fireball. |
 | `pickup.py` | Healing leaves. |
 | `highscore.py` | Loads and saves the best score. |
-| `ui.py` | Health and energy bars, monster bars, weapon icon, score, banners. |
+| `ui.py` | Health and energy bars, monster bars, weapon icon, score, banners, arrow to hidden monsters. |
 | `gameclock.py` | Game time that stops while paused. |
 | `support.py` | CSV map and image folder loading. |
 | `settings.py` | Every tunable number. |

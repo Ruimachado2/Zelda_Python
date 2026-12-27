@@ -1,8 +1,8 @@
-# Change log: PRs 1–26, 28–38 and 40–45
+# Change log: PRs 1–26, 28–38, 40–45 and 47–50
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 45 commits in 43 pull requests. PR 11 has three commits; every other PR has one.
-PRs 27 and 39 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
+There are 50 commits in 47 pull requests. PR 11 has three commits; every other PR has one.
+PRs 27, 39 and 46 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
 - [Part 2: Animation and attacks (PRs 8–10)](#part-2-animation-and-attacks-prs-810)
@@ -14,6 +14,7 @@ PRs 27 and 39 only changed this documentation. The merge commits of PRs 1–26 a
 - [Part 8: Healing and magic (PRs 33–35)](#part-8-healing-and-magic-prs-3335)
 - [Part 9: Feedback and polish (PRs 36–38)](#part-9-feedback-and-polish-prs-3638)
 - [Part 10: Fair combat and rounds (PRs 40–45)](#part-10-fair-combat-and-rounds-prs-4045)
+- [Part 11: Comfort and upgrades (PRs 47–50)](#part-11-comfort-and-upgrades-prs-4750)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -386,6 +387,35 @@ These came from letting a simple scripted player ("bot") play whole games, which
 | `code/ui.py` | Shows the round. |
 | `code/settings.py` | Added `ROUND_GROWTH = 0.25`. |
 | `code/main.py`, `README.md` | Enter plays the next level. |
+
+## Part 11: Comfort and upgrades (PRs 47–50)
+
+### PR 47 · `9a398ed` · Pause the music and pause when the window loses focus
+
+`code/main.py`: `pause` and `resume` also stop and restart the music and sounds. Events moved from `run` to `handle_event`, which pauses a running game when the window loses focus.
+
+### PR 48 · `e3f87bd` · Fullscreen with F11 and a resizable window
+
+`code/main.py`: the window uses `pygame.SCALED` and `pygame.RESIZABLE`, so the picture scales to fit. F11 switches to fullscreen, or does nothing where the display cannot. Q quits while paused.
+
+### PR 49 · `2ed2288` · Point to the nearest monster when none is on screen
+
+| File | Change |
+| --- | --- |
+| `code/level.py` | `hidden_target` finds the nearest monster if none is visible. |
+| `code/ui.py` | `arrow` draws a small arrow next to the player. |
+
+### PR 50 · `ee135f5`, `5c485f6` · Choose an upgrade after each round
+
+| File | Change |
+| --- | --- |
+| `code/settings.py` | Added `UPGRADES`. |
+| `code/player.py` | `max_health`, `max_energy` and `strength` replace fixed values. `carry_over` keeps them and the weapon for the next round. |
+| `code/level.py` | `next_round` replaces `next`. Damage is multiplied by the player's strength. |
+| `code/main.py` | 1, 2 and 3 choose an upgrade after a win. Enter only starts again after dying. |
+| `code/ui.py` | The bars grow with the upgrades. |
+
+The second commit raised the health upgrade from 20 to 30 and made energy upgrades refill faster, because scripted games showed both were much weaker than damage.
 
 ## Merge commits
 

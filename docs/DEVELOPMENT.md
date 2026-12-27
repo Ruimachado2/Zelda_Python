@@ -29,10 +29,20 @@ A simple scripted player was also used to judge difficulty. It is not part of th
 
 These are single games by a player with perfect reactions, so they show that the game can be won, not how hard it feels.
 
+Monsters killed out of 35 in round 5, without dodging, with four upgrades of one kind:
+
+| Weapon | None | Health | Energy | Damage |
+| --- | --- | --- | --- | --- |
+| Sword | 11 | 30 | 35 (won) | 22 |
+| Lance | 11 | 11 | 23 | 24 |
+| Axe | 22 | 23 | 4 | 24 |
+
+These are single games too, and small changes can swing them a lot.
+
 Not covered: playing by hand and hearing the audio.
 
 ## Known limitations
 - The path search reaches 16 tiles from the player and ignores other monsters.
 - The raccoon's movement hitbox is much smaller than its artwork, so it overlaps trees.
-- Music keeps playing while paused.
+- Switching to real fullscreen has not been tested; the tests use a simulated display.
 - The sparkle effect and a few other particle folders are not used yet.
