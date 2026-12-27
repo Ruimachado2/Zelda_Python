@@ -42,12 +42,14 @@ class Player(Entity):
         self.fire_sound = pygame.mixer.Sound('./audio/Fire.wav')
         self.fire_sound.set_volume(0.3)
 
-    def carry_over(self, previous, upgrade):
-        """Start a new round with the last round's weapon and upgrades, plus a new one."""
-        self.weapon_name = previous.weapon_name
+    def gear(self):
+        """What the player keeps from one round to the next."""
+        return {'weapon': self.weapon_name, 'upgrades': {name: getattr(self, name) for name in UPGRADES}}
+
+    def equip(self, gear):
+        self.weapon_name = gear['weapon']
         for name in UPGRADES:
-            setattr(self, name, getattr(previous, name))
-        setattr(self, upgrade, getattr(self, upgrade) + UPGRADES[upgrade][1])
+            setattr(self, name, gear['upgrades'][name])
         self.health = self.max_health
         self.energy = self.max_energy
 
