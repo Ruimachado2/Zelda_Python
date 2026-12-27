@@ -20,3 +20,5 @@ Defeat all the monsters to win.
 | Q | Switch weapon |
 | M | Mute or unmute music |
 | P or Esc | Pause |
+
+See [docs/](docs/README.md) for the full documentation.
