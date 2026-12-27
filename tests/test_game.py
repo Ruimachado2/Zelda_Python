@@ -2,6 +2,7 @@ from unittest import mock
 import unittest
 from helpers import *
 from tile import Tile
+from level import Level
 from pickup import HealingLeaf
 
 class Movement(GameTest):
@@ -185,6 +186,22 @@ class Scores(GameTest):
         self.frames()
         self.game.handle_key(pygame.K_RETURN)
         self.assertEqual((self.level.round_number, self.level.score), (1, 0))
+
+    def test_later_rounds_are_tougher_and_shuffled(self):
+        def monsters(level):
+            return sorted((e.name, e.rect.center) for e in level.enemy_sprites)
+        first = monsters(self.level)
+        self.assertEqual(first, monsters(Level())) # the first round never changes
+        home = pygame.math.Vector2(self.player.rect.center)
+        for number in (2, 4, 30):
+            later = Level(number)
+            names = [e.name for e in later.enemy_sprites]
+            self.assertEqual(len(names), len(first))
+            self.assertGreater(names.count('raccoon'), 2)
+            self.assertCountEqual([pos for _, pos in monsters(later)], [pos for _, pos in first])
+            if number < 30:
+                self.assertTrue(all(home.distance_to(e.rect.center) > RACCOON_DISTANCE - TILESIZE
+                                    for e in later.enemy_sprites if e.name == 'raccoon'))
 
     def test_upgrades_add_up_and_are_lost_on_death(self):
         self.game.handle_key(pygame.K_1)
