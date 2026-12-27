@@ -3,6 +3,7 @@ import pygame
 from settings import *
 from level import Level
 import gameclock
+import highscore
 
 class Game():
     def __init__(self):
@@ -21,6 +22,7 @@ class Game():
         self.muted = False
         self.level = Level()
         self.state = 'title'
+        self.best = highscore.load()
 
     def handle_key(self, key):
         if key == pygame.K_m:
@@ -41,7 +43,7 @@ class Game():
         self.screen.fill('black')
         if self.state == 'title':
             self.level.draw()
-            self.level.ui.banner('PROJETO ESPASMA', 'Press Enter to start',
+            self.level.ui.banner('PROJETO ESPASMA', f'Best score {self.best}', 'Press Enter to start',
                 'Arrows move - Space attacks - Q switches weapon',
                 'E throws a fireball - R heals',
                 'P pauses - M mutes')

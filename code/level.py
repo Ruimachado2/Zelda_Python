@@ -10,6 +10,7 @@ from particles import Effect
 from pickup import HealingLeaf
 from navigation import Navigator
 from obstacles import ObstacleGroup
+import highscore
 from support import *
 
 class Level:
@@ -31,6 +32,8 @@ class Level:
 
         self.ui = UI()
         self.score = 0
+        self.play_time = 0 # seconds
+        self.result = None
 
         self.death_played = False
         self.death_sound = pygame.mixer.Sound('./audio/death.wav')
@@ -43,6 +46,19 @@ class Level:
 
     def finished(self):
         return self.won() or self.lost()
+
+    def finish(self):
+        """Settle the score once, and return the lines for the end screen."""
+        if self.result is None:
+            self.result = []
+            if self.won():
+                bonus = max(0, TIME_BONUS - int(self.play_time) * TIME_BONUS_LOSS)
+                self.score += bonus
+                minutes, seconds = divmod(int(self.play_time), 60)
+                self.result.append(f'Time {minutes}:{seconds:02} - bonus {bonus}')
+            self.result.append(f'Score {self.score}')
+            self.result.append('New best score!' if highscore.submit(self.score) else f'Best {highscore.load()}')
+        return self.result
 
     def create_map(self):
         layouts = {
@@ -148,7 +164,7 @@ class Level:
             if not self.death_played:
                 self.death_played = True
                 self.death_sound.play()
-            self.ui.banner('YOU DIED', f'Score {self.score}', 'Press Enter to try again')
+            self.ui.banner('YOU DIED', *self.finish(), 'Press Enter to try again')
             return
 
         self.navigator.update(self.player.hitbox.center)
@@ -160,9 +176,10 @@ class Level:
             for sprite in self.visible_sprites:
                 if isinstance(sprite, Effect):
                     sprite.update()
-            self.ui.banner('VICTORY', f'Score {self.score}', 'Press Enter to play again')
+            self.ui.banner('VICTORY', *self.finish(), 'Press Enter to play again')
             return
 
+        self.play_time += 1 / FPS
         for enemy in self.enemy_sprites:
             enemy.think(self.player, self.navigator)
         self.visible_sprites.update()
