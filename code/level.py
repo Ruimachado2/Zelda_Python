@@ -14,7 +14,8 @@ import highscore
 from support import *
 
 class Level:
-    def __init__(self):
+    def __init__(self, round_number = 1, score = 0):
+        self.round_number = round_number
 
         # get display surface
         self.display_surface = pygame.display.get_surface()
@@ -31,7 +32,7 @@ class Level:
         self.navigator = Navigator(self.obstacle_sprites)
 
         self.ui = UI()
-        self.score = 0
+        self.score = score
         self.play_time = 0 # seconds
         self.result = None
 
@@ -46,6 +47,10 @@ class Level:
 
     def finished(self):
         return self.won() or self.lost()
+
+    def next(self):
+        """The level to play after this one: a harder round after a win, a new game after a death."""
+        return Level(self.round_number + 1, self.score) if self.won() else Level()
 
     def finish(self):
         """Settle the score once, and return the lines for the end screen."""
@@ -91,7 +96,8 @@ class Level:
                             if col == PLAYER_ID:
                                 self.player = Player((x,y), [self.visible_sprites], self.obstacle_sprites)
                             else:
-                                Enemy(MONSTER_IDS[col], (x,y), [self.visible_sprites, self.enemy_sprites], self.obstacle_sprites)
+                                Enemy(MONSTER_IDS[col], (x,y), [self.visible_sprites, self.enemy_sprites], self.obstacle_sprites,
+                                      1 + ROUND_GROWTH * (self.round_number - 1))
 
                 
     def hit_enemy(self, enemy, damage, swing, source):
@@ -153,7 +159,7 @@ class Level:
         for enemy in self.enemy_sprites:
             if enemy.health < enemy.stats['health']:
                 self.ui.monster_bar(enemy, self.visible_sprites.offset)
-        self.ui.draw(self.player, self.score, len(self.enemy_sprites))
+        self.ui.draw(self.player, self.score, len(self.enemy_sprites), self.round_number)
 
     def run(self):
         #update and draw game
@@ -176,7 +182,7 @@ class Level:
             for sprite in self.visible_sprites:
                 if isinstance(sprite, Effect):
                     sprite.update()
-            self.ui.banner('VICTORY', *self.finish(), 'Press Enter to play again')
+            self.ui.banner('VICTORY', *self.finish(), f'Press Enter for round {self.round_number + 1}')
             return
 
         self.play_time += 1 / FPS
