@@ -15,6 +15,7 @@ class Enemy(Entity):
         self.health = self.stats['health']
         self.hit_time = None
         self.last_swing = None
+        self.knockback = pygame.math.Vector2()
         self.hit_sound = pygame.mixer.Sound('./audio/hit.wav')
         self.death_sound = pygame.mixer.Sound('./audio/death.wav')
         self.attack_sound = pygame.mixer.Sound(f'./audio/attack/{ATTACK_SOUNDS[name]}.wav')
@@ -26,7 +27,7 @@ class Enemy(Entity):
         self.rect = self.image.get_rect(topleft = pos)
         self.set_hitbox(10)
 
-    def take_damage(self, amount, swing):
+    def take_damage(self, amount, swing, source):
         # a swing touches the monster for many frames but only counts once
         if swing == self.last_swing:
             return
@@ -34,6 +35,11 @@ class Enemy(Entity):
         self.hit_time = pygame.time.get_ticks()
         self.hit_sound.play()
         self.health -= amount
+
+        # get pushed away from whoever hit us
+        away = pygame.math.Vector2(self.hitbox.center) - source
+        if away.magnitude() != 0:
+            self.knockback = away.normalize() * self.stats['knockback']
         if self.health <= 0:
             self.death_sound.play()
             self.kill()
@@ -54,7 +60,12 @@ class Enemy(Entity):
             self.status = 'idle'
 
     def update(self):
-        if self.direction.magnitude() != 0:
+        if self.knockback.magnitude() > 1:
+            # being pushed overrides walking
+            self.direction.update(self.knockback)
+            self.move(self.knockback.magnitude())
+            self.knockback *= 0.8
+        elif self.direction.magnitude() != 0:
             self.move(self.stats['speed'])
         self.animate_frames(self.animations[self.status])
 

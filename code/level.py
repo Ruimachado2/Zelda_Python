@@ -71,7 +71,7 @@ class Level:
         if self.player.weapon:
             damage = WEAPONS[self.player.weapon_name]['damage']
             for enemy in pygame.sprite.spritecollide(self.player.weapon, self.enemy_sprites, False):
-                enemy.take_damage(damage, self.player.attack_time)
+                enemy.take_damage(damage, self.player.attack_time, self.player.hitbox.center)
 
     def run(self):
         #update and draw game
