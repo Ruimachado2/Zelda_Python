@@ -14,16 +14,20 @@ The best score is saved in `savegame.json`, and so is the start of each round af
 | Arrow keys or WASD | Move |
 | Space | Attack |
 | Shift | Dodge |
-| Q | Switch weapon |
+| Q | Next weapon |
+| 1 to 5 | Choose a weapon |
 | E | Fireball |
 | R | Heal |
-| M | Mute or unmute music |
+| M | Turn all sound off or on |
+| - and + | Volume |
 | P or Esc | Pause (also happens when you switch to another window) |
 | Q while paused | Quit |
 | F11 | Fullscreen |
 
+A controller works too, with the button layout listed in the [README](../README.md#controller).
+
 ## Upgrades
-After each round you choose one. They add up, and last until you die.
+After each round you choose one, from one second after the win. They add up, and last until you die.
 
 | Key | Upgrade |
 | --- | --- |
@@ -32,15 +36,15 @@ After each round you choose one. They add up, and last until you die.
 | 3 | 20% more damage, for weapons and fireballs |
 
 ## Weapons
-A swing lasts 300 ms plus the cooldown, and you cannot move during it.
+A swing lasts 300 ms plus the cooldown, and you cannot move during it. The shorter the reach, the more damage per second.
 
 | Weapon | Damage | Cooldown (ms) |
 | --- | --- | --- |
 | Sword | 15 | 100 |
-| Lance | 30 | 400 |
-| Axe | 20 | 300 |
-| Rapier | 8 | 50 |
-| Sai | 10 | 80 |
+| Lance | 23 | 400 |
+| Axe | 25 | 300 |
+| Rapier | 12 | 50 |
+| Sai | 16 | 80 |
 
 ## Dodging
 A dodge lasts 200 ms. You cannot be hurt during it, it interrupts your own swing, and you can dodge again after 700 ms.

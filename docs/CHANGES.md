@@ -1,8 +1,8 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50 and 52–56
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56 and 58–61
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 55 commits in 52 pull requests. PR 11 has three commits; every other PR has one.
-PRs 27, 39, 46 and 51 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
+There are 59 commits in 56 pull requests. PR 11 has three commits; every other PR has one.
+PRs 27, 39, 46, 51 and 57 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
 - [Part 2: Animation and attacks (PRs 8–10)](#part-2-animation-and-attacks-prs-810)
@@ -16,6 +16,7 @@ PRs 27, 39, 46 and 51 only changed this documentation. The merge commits of PRs 
 - [Part 10: Fair combat and rounds (PRs 40–45)](#part-10-fair-combat-and-rounds-prs-4045)
 - [Part 11: Comfort and upgrades (PRs 47–50)](#part-11-comfort-and-upgrades-prs-4750)
 - [Part 12: Spirits, line-ups and saves (PRs 52–56)](#part-12-spirits-line-ups-and-saves-prs-5256)
+- [Part 13: Weapons, sound and controllers (PRs 58–61)](#part-13-weapons-sound-and-controllers-prs-5861)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -452,6 +453,38 @@ The second commit raised the health upgrade from 20 to 30 and made energy upgrad
 | `code/player.py` | `gear` and `equip` replace `carry_over`. |
 | `code/level.py` | `next_round` saves, `resume` starts a saved round, and dying clears it. |
 | `code/main.py`, `README.md` | C on the title screen continues. |
+
+## Part 13: Weapons, sound and controllers (PRs 58–61)
+
+### PR 58 · `65432e9` · Balance the weapons
+
+`code/settings.py`: lance 30 → 23, axe 20 → 25, rapier 8 → 12 and sai 10 → 16 damage. The shorter the reach, the more damage per second.
+
+### PR 59 · `4a4fbcf` · Choose a weapon with 1 to 5
+
+| File | Change |
+| --- | --- |
+| `code/main.py` | `WEAPON_KEYS` next to `UPGRADE_KEYS`. |
+| `code/player.py` | `wanted_weapon` holds a choice made during a swing until it ends. |
+| `code/level.py`, `code/settings.py` | `can_upgrade` waits `UPGRADE_DELAY` after a win, because upgrades use the same keys. |
+| `code/ui.py` | Shows the weapon's number. |
+
+### PR 60 · `98b199a` · Control the volume of everything
+
+| File | Change |
+| --- | --- |
+| `code/sound.py` | New. Loads each sound once and applies one volume and mute to all of them and the music. |
+| `code/player.py`, `code/enemy.py`, `code/level.py` | Load sounds through it. |
+| `code/main.py` | Keys for the volume, shown on the pause screen. M used to mute only the music. |
+| `code/highscore.py` | Remembers the volume. |
+
+### PR 61 · `984720b` · Play with a controller
+
+| File | Change |
+| --- | --- |
+| `code/controls.py` | New. Translates buttons, stick and D-pad into the keys the game already uses. |
+| `code/player.py` | Reads input through `controls.Held`. |
+| `code/main.py` | Handles buttons, plugging in and unplugging. Unplugging pauses the game. |
 
 ## Merge commits
 
