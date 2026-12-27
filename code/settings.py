@@ -23,3 +23,6 @@ MONSTERS = {
     'spirit' : {'health': 100, 'damage': 8,  'speed': 4, 'attack_radius': 50,  'notice_radius': 350},
     'bamboo' : {'health': 70,  'damage': 6,  'speed': 3, 'attack_radius': 50,  'notice_radius': 300},
 }
+
+# how long a monster flashes after a hit (ms)
+HIT_TIME = 300
