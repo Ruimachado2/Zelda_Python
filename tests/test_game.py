@@ -598,6 +598,16 @@ class Healing(GameTest):
         self.assertFalse(leaf.alive())
         self.assertEqual(self.player.health, PLAYER_HEALTH)
 
+class DeathIsFinal(GameTest):
+    def test_healing_cannot_undo_death(self):
+        self.open_ground()
+        self.player.health = 0
+        HealingLeaf(self.player.hitbox.center, [self.level.visible_sprites, self.level.pickup_sprites])
+        self.level.collect_pickups()
+        self.game.level.player.heal(50)
+        self.assertEqual(self.player.health, 0)
+        self.assertTrue(self.level.lost())
+
 class HealingScales(GameTest):
     def test_healing_grows_with_full_health(self):
         self.open_ground()
