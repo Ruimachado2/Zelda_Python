@@ -19,6 +19,7 @@
 | `highscore.py` | Loads and saves the best score, the current round and the volume. |
 | `ui.py` | Health and energy bars, monster bars, weapon icon, score, banners, arrow to hidden monsters. |
 | `gameclock.py` | Game time that stops while paused. |
+| `minimap.py` | The small map in the corner. |
 | `controls.py` | Turns controller input into keyboard keys. |
 | `sound.py` | Loads sounds; volume and mute. |
 | `support.py` | CSV map and image folder loading. |
