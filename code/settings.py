@@ -45,6 +45,8 @@ DEATH_EFFECTS = {'squid': 'smoke_orange', 'raccoon': 'raccoon', 'spirit': 'nova'
 # magic
 PLAYER_ENERGY = 60
 ENERGY_PER_SECOND = 4
+HEAL_COST = 40
+HEAL_AMOUNT = 20
 FIREBALL_COST = 20
 FIREBALL_DAMAGE = 35
 FIREBALL_SPEED = 9 # px per frame

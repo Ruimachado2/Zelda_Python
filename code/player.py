@@ -84,9 +84,12 @@ class Player(Entity):
         self.switch_held = keys[pygame.K_q]
 
         # one spell per key press
-        if keys[pygame.K_e] and not self.spell_held:
-            self.cast_fireball()
-        self.spell_held = keys[pygame.K_e]
+        if not self.spell_held:
+            if keys[pygame.K_e]:
+                self.cast_fireball()
+            elif keys[pygame.K_r]:
+                self.cast_heal()
+        self.spell_held = keys[pygame.K_e] or keys[pygame.K_r]
 
         if keys[pygame.K_SPACE]:
             self.start_attack()
@@ -102,6 +105,12 @@ class Player(Entity):
             self.update_status() # face the way we are heading before casting
             Fireball(self, [self.groups()[0], self.spell_sprites])
             self.fire_sound.play()
+
+    def cast_heal(self):
+        # do not waste energy at full health
+        if self.health < PLAYER_HEALTH and self.spend(HEAL_COST):
+            self.heal(HEAL_AMOUNT)
+            Effect('aura', self.rect.center, self.groups()[0])
 
     def start_attack(self):
         self.update_status() # face the way we are heading before swinging

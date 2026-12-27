@@ -43,7 +43,7 @@ class Game():
             self.level.draw()
             self.level.ui.banner('PROJETO ESPASMA', 'Press Enter to start',
                 'Arrows move - Space attacks - Q switches weapon',
-                'E throws a fireball',
+                'E throws a fireball - R heals',
                 'P pauses - M mutes')
         elif self.state == 'paused':
             self.level.draw()

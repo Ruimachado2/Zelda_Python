@@ -19,6 +19,7 @@ Defeat all the monsters to win.
 | Space | Attack |
 | Q | Switch weapon |
 | E | Fireball (uses energy) |
+| R | Heal (uses energy) |
 | M | Mute or unmute music |
 | P or Esc | Pause |
 
