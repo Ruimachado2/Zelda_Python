@@ -20,7 +20,8 @@ Defeat all the monsters to win the round. Each round makes them stronger, and le
 | Arrow keys or WASD | Move |
 | Space | Attack |
 | Shift | Dodge |
-| Q | Switch weapon |
+| Q | Next weapon |
+| 1 to 5 | Choose a weapon |
 | E | Fireball (uses energy) |
 | R | Heal (uses energy) |
 | M | Mute or unmute music |

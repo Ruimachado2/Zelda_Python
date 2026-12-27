@@ -75,6 +75,8 @@ UPGRADES = {
     'strength'  : ('Damage +20%', 0.2), # weapons and fireballs
 }
 
+UPGRADE_DELAY = FPS # frames after a win before an upgrade can be chosen
+
 # every round after the first replaces one monster per line with a tougher one
 PROMOTIONS = (('bamboo', 'spirit'), ('bamboo', 'squid'), ('squid', 'raccoon'))
 RACCOON_DISTANCE = 600 # px; shuffled raccoons start at least this far from the player

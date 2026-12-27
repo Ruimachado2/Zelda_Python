@@ -37,12 +37,17 @@ class Level:
         self.score = score
         self.play_time = 0 # seconds
         self.result = None
+        self.won_frames = 0 # since the last monster died
 
         self.death_played = False
         self.death_sound = pygame.mixer.Sound('./audio/death.wav')
 
     def won(self):
         return not self.enemy_sprites and self.player.health > 0
+
+    def can_upgrade(self):
+        # number keys also choose weapons, so ignore them for a moment after the win
+        return self.won() and self.won_frames >= UPGRADE_DELAY
 
     def lost(self):
         return self.player.health <= 0
@@ -238,6 +243,7 @@ class Level:
 
         self.navigator.update(self.player.hitbox.center)
         if self.won():
+            self.won_frames += 1
             self.player.end_attack()
             for spell in [*self.player.spell_sprites, *self.flame_sprites]:
                 spell.kill()
@@ -246,8 +252,9 @@ class Level:
                 if isinstance(sprite, Effect):
                     sprite.update()
             self.number_sprites.update()
-            self.ui.banner('VICTORY', *self.finish(), f'Choose an upgrade for round {self.round_number + 1}',
+            choices = (f'Choose an upgrade for round {self.round_number + 1}',
                 '   '.join(f'{key}: {text}' for key, (text, _) in enumerate(UPGRADES.values(), 1)))
+            self.ui.banner('VICTORY', *self.finish(), *(choices if self.can_upgrade() else ()))
             return
 
         self.play_time += 1 / FPS

@@ -132,6 +132,23 @@ class Combat(GameTest):
         self.swing()
         self.assertFalse(grass.alive())
 
+class WeaponChoice(GameTest):
+    def test_number_keys_choose_even_during_a_swing(self):
+        self.open_ground()
+        for key, name in ((pygame.K_3, 'axe'), (pygame.K_KP5, 'sai'), (pygame.K_1, 'sword')):
+            self.game.handle_key(key)
+            self.frames()
+            self.assertEqual(self.player.weapon_name, name)
+        self.player.start_attack()
+        self.game.handle_key(pygame.K_2)
+        self.frames(5)
+        self.assertEqual(self.player.weapon_name, 'sword') # the swing finishes first
+        self.frames(FPS)
+        self.assertEqual(self.player.weapon_name, 'lance')
+        self.hold(pygame.K_q)
+        self.frames(5)
+        self.assertEqual(self.player.weapon_name, 'axe') # once per press
+
 class Balance(GameTest):
     def test_shorter_weapons_deal_more_damage_per_second(self):
         def reach(name):
@@ -196,7 +213,7 @@ class Scores(GameTest):
         self.game.level.play_time = seconds
         for enemy in list(self.level.enemy_sprites):
             enemy.kill()
-        self.frames(3)
+        self.frames(UPGRADE_DELAY + 1)
         return self.level.score
 
     def test_faster_wins_score_more_and_bonus_counts_once(self):
@@ -596,6 +613,9 @@ class GameLoop(GameTest):
             enemy.kill()
         self.frames(5)
         self.assertTrue(self.level.won())
+        self.game.handle_key(pygame.K_1)
+        self.assertTrue(self.level.won()) # too soon: it could be meant as a weapon choice
+        self.frames(UPGRADE_DELAY)
         self.game.handle_key(pygame.K_1)
         self.assertEqual(len(self.level.enemy_sprites), total)
 

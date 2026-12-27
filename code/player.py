@@ -31,6 +31,7 @@ class Player(Entity):
         self.spell_sprites = pygame.sprite.Group()
 
         self.weapon_name = 'sword'
+        self.wanted_weapon = None # chosen during a swing, taken up after it
         self.weapon = None
         self.attacking = False
         self.switch_held = False
@@ -121,8 +122,11 @@ class Player(Entity):
         # switch once per key press, not every frame the key is down
         if keys[pygame.K_q] and not self.switch_held:
             names = list(WEAPONS)
-            self.weapon_name = names[(names.index(self.weapon_name) + 1) % len(names)]
+            self.wanted_weapon = names[(names.index(self.weapon_name) + 1) % len(names)]
         self.switch_held = keys[pygame.K_q]
+        if self.wanted_weapon:
+            self.weapon_name = self.wanted_weapon
+            self.wanted_weapon = None
 
         # one spell per key press
         if not self.spell_held:
