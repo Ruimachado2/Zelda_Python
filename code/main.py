@@ -19,6 +19,25 @@ class Game():
         pygame.mixer.music.play(-1) # loop forever
         self.muted = False
         self.level = Level()
+        self.state = 'title'
+
+    def handle_key(self, key):
+        if key == pygame.K_m:
+            self.muted = not self.muted
+            pygame.mixer.music.set_volume(0 if self.muted else MUSIC_VOLUME)
+        elif self.state == 'title' and key == pygame.K_RETURN:
+            self.state = 'playing'
+
+    def frame(self):
+        self.screen.fill('black')
+        if self.state == 'title':
+            self.level.draw()
+            self.level.ui.banner('PROJETO ESPASMA', 'Press Enter to start',
+                'Arrows move - Space attacks - Q switches weapon - M mutes')
+        else:
+            self.level.run()
+            if self.level.game_over():
+                self.level = Level()
 
     def run(self):
         while True:
@@ -26,14 +45,10 @@ class Game():
                 if event.type == pygame.QUIT:
                     pygame.quit()
                     sys.exit()
-                if event.type == pygame.KEYDOWN and event.key == pygame.K_m:
-                    self.muted = not self.muted
-                    pygame.mixer.music.set_volume(0 if self.muted else MUSIC_VOLUME)
+                if event.type == pygame.KEYDOWN:
+                    self.handle_key(event.key)
 
-            self.screen.fill('black')
-            self.level.run()
-            if self.level.game_over():
-                self.level = Level()
+            self.frame()
             pygame.display.update()
             self.clock.tick(FPS)
 
