@@ -159,6 +159,11 @@ class YSortCameraGroup(pygame.sprite.Group):
         self.offset.x = player.rect.centerx - self.half_width
         self.offset.y = player.rect.centery - self.half_height
 
+        # stop at the map edges instead of showing black
+        width, height = self.display_surface.get_size()
+        self.offset.x = max(0, min(self.offset.x, self.floor_rect.width - width))
+        self.offset.y = max(0, min(self.offset.y, self.floor_rect.height - height))
+
         # drawing floor
         floor_offset_pos = self.floor_rect.topleft - self.offset
         self.display_surface.blit(self.floor_surface, floor_offset_pos)
