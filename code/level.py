@@ -186,7 +186,7 @@ class Level:
         self.separate_enemies()
         self.player_attack()
         if self.player.weapon:
-            self.cut_grass(self.player.weapon)
+            self.cut_grass(self.player.weapon.swing)
         self.spell_hits()
         self.collect_pickups()
 
