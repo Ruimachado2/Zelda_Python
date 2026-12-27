@@ -20,6 +20,7 @@ The best score is saved in `savegame.json`, and so is the start of each round af
 | 1 to 5 | Choose a weapon |
 | E | Fireball |
 | R | Heal |
+| Tab | Hide or show the map |
 | M | Turn all sound off or on |
 | - and + | Volume |
 | P or Esc | Pause (also happens when you switch to another window) |
@@ -29,16 +30,21 @@ The best score is saved in `savegame.json`, and so is the start of each round af
 A controller works too, with the button layout listed in the [README](../README.md#controller).
 
 ## Upgrades
-After each round you choose one, from one second after the win. They add up, and last until you die.
+After each round you choose one of three, picked at random from this list. You can choose from one second after the win, with 1, 2 or 3. Upgrades add up, and last until you die.
 
-| Key | Upgrade |
+| Upgrade | Effect |
 | --- | --- |
-| 1 | 30 more health |
-| 2 | 20 more energy, which also refills faster in proportion |
-| 3 | 20% more damage, for weapons and fireballs |
+| Health +30 | 30 more health |
+| Energy +20 | 20 more energy, which also refills faster in proportion |
+| Damage +20% | For weapons and fireballs |
+| Speed +12% | Faster walking |
+| Dodge more often | Shorter wait between dodges: 500 ms with one, 389 ms with two |
+| Double luck | Doubles the normal chance of healing leaves and of energy in cut grass |
 
 ## On screen
 Under the health and energy bars, moves are white when they would work and grey when not. The screen edge pulses red below 30% health.
+
+The map in the corner shows you in white, monsters in red, a boss in orange and healing leaves in green.
 
 ## Weapons
 A swing lasts 300 ms plus the cooldown, and you cannot move during it. The shorter the reach, the more damage per second.
@@ -68,10 +74,10 @@ You start with 60 energy, which refills by 4 per second. One in four pieces of c
 | Spell | Energy | Effect |
 | --- | --- | --- |
 | Fireball | 20 | 35 damage to what it hits; burns grass |
-| Heal | 40 | Restores 20 health |
+| Heal | 40 | Restores 20% of full health |
 
 ## Monsters
-Monsters need a clear view to notice you, so scenery and grass are cover. "Leaf" is the chance of dropping a healing leaf worth 25 health.
+Monsters need a clear view to notice you, so scenery and grass are cover. "Leaf" is the chance of dropping a healing leaf that restores 25% of full health.
 
 | Monster | Health | Damage | Speed | Cooldown (ms) | Score | Leaf | Warning (ms) |
 | --- | --- | --- | --- | --- | --- | --- | --- |

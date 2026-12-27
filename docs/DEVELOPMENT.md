@@ -35,6 +35,20 @@ Rounds won out of 3 (seeds 1 to 3) with `--upgrades hd`, as of PR 70:
 
 The first round was won with every weapon.
 
+Round 5 with four upgrades of one kind, sword, lance and axe, seeds 1 to 4 (12 games each):
+
+| Upgrade | Won | Average killed |
+| --- | --- | --- |
+| None | 0 | 8.5 |
+| Health | 6 | 23.6 |
+| Energy | 3 | 20.2 |
+| Damage | 1 | 20.7 |
+| Speed | 0 | 13.9 |
+| Dodge more often | 0 | 10.0 |
+| Double luck | 1 | 13.2 |
+
+The scripted player walks past leaves and dodges only at the last moment, so it undervalues the last three.
+
 ### Earlier results
 These come from older versions of the scripted player, which swung the axe and sai from too far away. On the first round, before PR 45:
 

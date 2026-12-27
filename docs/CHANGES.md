@@ -1,8 +1,8 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67 and 69–72
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72 and 74–76
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 69 commits in 65 pull requests. PR 11 has three commits; every other PR has one.
-PRs 27, 39, 46, 51, 57, 62 and 68 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
+There are 72 commits in 68 pull requests. PR 11 has three commits; every other PR has one.
+PRs 27, 39, 46, 51, 57, 62, 68 and 73 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
 - [Part 2: Animation and attacks (PRs 8–10)](#part-2-animation-and-attacks-prs-810)
@@ -19,6 +19,7 @@ PRs 27, 39, 46, 51, 57, 62 and 68 only changed this documentation. The merge com
 - [Part 13: Weapons, sound and controllers (PRs 58–61)](#part-13-weapons-sound-and-controllers-prs-5861)
 - [Part 14: Automatic tests, charges and combos (PRs 63–67)](#part-14-automatic-tests-charges-and-combos-prs-6367)
 - [Part 15: Playtest tool, boss and feedback (PRs 69–72)](#part-15-playtest-tool-boss-and-feedback-prs-6972)
+- [Part 16: More upgrades and a map (PRs 74–76)](#part-16-more-upgrades-and-a-map-prs-7476)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -542,6 +543,30 @@ The second commit raised the health upgrade from 20 to 30 and made energy upgrad
 ### PR 72 · `0206147` · Show which moves are ready
 
 `code/player.py`: `ready` lists dodge, fire and heal. `code/ui.py`: shows them under the bars, grey when they would not work.
+
+## Part 16: More upgrades and a map (PRs 74–76)
+
+### PR 74 · `6254127` · Scale healing with full health
+
+`LEAF_HEALING` and `HEAL_AMOUNT` in `code/settings.py` are now shares of full health.
+
+### PR 75 · `26e40ed` · Offer three of six upgrades
+
+| File | Change |
+| --- | --- |
+| `code/settings.py` | `UPGRADES` gained speed, dodge rate and luck, and lists each starting value. |
+| `code/level.py` | `offers` holds three picked at random after a win. Luck changes the chance of leaves and energy. |
+| `code/player.py` | `dodge_rate` and `luck`. |
+| `code/highscore.py` | Older saves start new upgrades at their normal value. |
+| `tools/playtest.py` | Letters for the new upgrades. |
+
+### PR 76 · `67615b2` · Add a small map
+
+| File | Change |
+| --- | --- |
+| `code/minimap.py` | New. Draws scenery once, and a dot for the player, every monster and every leaf. |
+| `code/main.py`, `code/controls.py` | Tab or LB hides or shows it. |
+| `code/settings.py` | `MAP_SCALE` and `MAP_COLOURS`. |
 
 ## Merge commits
 
