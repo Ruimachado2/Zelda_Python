@@ -1,0 +1,144 @@
+"""Plays whole rounds with a simple scripted player, to judge difficulty without playing by hand.
+
+    python tools/playtest.py                                  every weapon, first round
+    python tools/playtest.py --weapons sword axe --rounds 3 --upgrades hd
+    python tools/playtest.py --seeds 1 2 3 --no-dodge
+
+It reacts instantly and never plans ahead, so compare its results with each other,
+not with what a person would do. The same options always give the same result.
+"""
+import argparse, itertools, multiprocessing, os, random, sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tests'))
+from helpers import *
+from level import Level
+from navigation import Navigator
+from obstacles import ObstacleGroup
+
+UPGRADE_LETTERS = {'h': 'max_health', 'e': 'max_energy', 'd': 'strength'}
+
+def key_towards(way):
+    """The arrow key closest to a direction."""
+    if abs(way.x) >= abs(way.y):
+        return pygame.K_RIGHT if way.x > 0 else pygame.K_LEFT
+    return pygame.K_DOWN if way.y > 0 else pygame.K_UP
+
+class Bot(GameTest):
+    def start(self, weapon, round_number, upgrades, seed, dodges):
+        self.setUp()
+        random.seed(seed)
+        gear = {'max_health': PLAYER_HEALTH, 'max_energy': PLAYER_ENERGY, 'strength': 1}
+        for letter in upgrades:
+            name = UPGRADE_LETTERS[letter]
+            gear[name] += UPGRADES[name][1]
+        self.game.level = Level.resume({'round': round_number, 'score': 0, 'weapon': weapon, 'upgrades': gear})
+        self.level.draw = lambda: None # nobody is watching, and it is much faster
+        self.dodges = dodges
+        self.total = len(self.level.enemy_sprites)
+        self.frame = 0
+        self.stuck = 0
+        self.last_place = None
+        self.target = None
+
+        # grass can be cut, so plan through it
+        solid = ObstacleGroup()
+        solid.add([o for o in self.level.obstacle_sprites if o not in self.level.grass_sprites])
+        self.navigator = Navigator(solid, 200)
+
+        self.player.facing = 'right'
+        self.player.start_attack()
+        self.reach = self.player.weapon.swing.rect.right - self.player.rect.centerx
+        self.player.end_attack()
+
+    def threat_keys(self, me):
+        """Dodge whatever is about to land."""
+        for flame in self.level.flame_sprites:
+            if me.distance_to(flame.pos) < 75:
+                return [pygame.K_LSHIFT, pygame.K_UP if abs(flame.direction.x) > abs(flame.direction.y) else pygame.K_RIGHT]
+        for enemy in self.level.enemy_sprites:
+            distance = me.distance_to(enemy.pos)
+            if enemy.charge_way and distance < 200:
+                sideways = pygame.K_UP if abs(enemy.charge_way.x) > abs(enemy.charge_way.y) else pygame.K_RIGHT
+                return [sideways, pygame.K_LSHIFT] if distance < 130 else [sideways]
+            left = enemy.last_attack + enemy.stats['windup'] - gameclock.now()
+            if enemy.winding_up and not enemy.stats.get('throws') and left < 150 and distance < enemy.stats['attack_radius'] * 1.3:
+                return [pygame.K_LSHIFT, key_towards(me - enemy.pos)]
+        return None
+
+    def fight_keys(self, me, gap):
+        player = self.player
+        side = min(abs(gap.x), abs(gap.y))
+        close = self.reach + (75 if self.target.name == 'raccoon' else 20)
+        if player.health <= player.max_health / 2 and player.energy >= HEAL_COST:
+            return [pygame.K_r] if self.frame % 2 else []
+        if gap.length() < close and side < 45:
+            return [key_towards(gap), pygame.K_SPACE]
+        if (gap.length() < 400 and side < 20 and self.target.alert and self.frame % 2
+                and player.health > player.max_health / 2 and player.energy >= FIREBALL_COST):
+            return [key_towards(gap), pygame.K_e]
+        return None
+
+    def walk_keys(self, me):
+        self.navigator.update(self.target.hitbox.center)
+        way = pygame.math.Vector2(self.navigator.next_point(self.player.hitbox, self.target.hitbox.center)) - me
+        self.stuck = self.stuck + 1 if self.last_place == me and not self.player.attacking else 0
+        if self.stuck > 40:
+            return [random.choice([pygame.K_UP, pygame.K_DOWN, pygame.K_LEFT, pygame.K_RIGHT]), pygame.K_SPACE]
+        if self.stuck > 1:
+            return [key_towards(way), pygame.K_SPACE] # probably grass
+        keys = []
+        if abs(way.x) > 4:
+            keys.append(pygame.K_RIGHT if way.x > 0 else pygame.K_LEFT)
+        if abs(way.y) > 4:
+            keys.append(pygame.K_DOWN if way.y > 0 else pygame.K_UP)
+        return keys
+
+    def step(self):
+        me = pygame.math.Vector2(self.player.hitbox.center)
+        if self.frame % 15 == 0 or not self.target.alive():
+            self.target = min(self.level.enemy_sprites, key = lambda enemy: me.distance_to(enemy.pos))
+        gap = self.target.pos - me
+        keys = self.threat_keys(me) if self.dodges else None
+        if keys is None:
+            keys = self.fight_keys(me, gap)
+        if keys is None:
+            keys = self.walk_keys(me)
+        self.last_place = me
+        self.hold(*keys)
+        self.frames()
+        self.frame += 1
+
+def play(options):
+    weapon, round_number, upgrades, seed, dodges, seconds = options
+    bot = Bot()
+    try:
+        bot.start(weapon, round_number, upgrades, seed, dodges)
+        while not bot.level.finished() and bot.frame < seconds * FPS:
+            bot.step()
+        end = 'won' if bot.level.won() else 'died' if bot.level.lost() else 'ran out of time'
+        return (f'{weapon:7} round {round_number}  seed {seed}  {end} after {bot.frame // FPS} s, '
+                f'{bot.total - len(bot.level.enemy_sprites)} of {bot.total} killed, '
+                f'health {bot.player.health} of {bot.player.max_health}')
+    finally:
+        bot.doCleanups()
+
+def main():
+    parser = argparse.ArgumentParser(description = __doc__, formatter_class = argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('--weapons', nargs = '+', choices = WEAPONS, default = list(WEAPONS))
+    parser.add_argument('--rounds', nargs = '+', type = int, default = [1])
+    parser.add_argument('--seeds', nargs = '+', type = int, default = [1])
+    parser.add_argument('--upgrades', default = '', help = 'one letter each: h health, e energy, d damage; for example hdd')
+    parser.add_argument('--no-dodge', action = 'store_true')
+    parser.add_argument('--seconds', type = int, default = 300, help = 'game time limit')
+    parser.add_argument('--jobs', type = int, default = 3, help = 'games at the same time')
+    args = parser.parse_args()
+    if not set(args.upgrades) <= set(UPGRADE_LETTERS):
+        parser.error('--upgrades takes only the letters h, e and d')
+    games = [(weapon, number, args.upgrades, seed, not args.no_dodge, args.seconds)
+             for number, seed, weapon in itertools.product(args.rounds, args.seeds, args.weapons)]
+    with multiprocessing.Pool(args.jobs) as pool:
+        for line in pool.imap(play, games):
+            print(line, flush = True)
+
+if __name__ == '__main__':
+    main()

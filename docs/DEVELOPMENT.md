@@ -17,7 +17,11 @@ python -m unittest discover -s tests
 ```
 It runs on a fake clock, so timing is the same on every machine. GitHub runs it on Windows and Linux for every pull request and every change to `main`.
 
-A simple scripted player was also used to judge difficulty. It is not part of the repository. On the first round, before PR 45:
+A simple scripted player is used to judge difficulty:
+```
+python tools/playtest.py --weapons sword lance --rounds 1 3 --upgrades hd
+```
+Run it with `--help` for the options. The results below are from earlier versions of it. On the first round, before PR 45:
 
 | Weapon | Without dodging | With dodging |
 | --- | --- | --- |

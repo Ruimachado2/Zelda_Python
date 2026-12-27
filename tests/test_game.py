@@ -801,5 +801,14 @@ class GameLoop(GameTest):
         self.frames()
         self.assertIsNone(self.player.weapon)
 
+class Playtest(unittest.TestCase):
+    def test_the_scripted_player_can_play(self):
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tools'))
+        import playtest
+        line = playtest.play(('sword', 2, 'hd', 1, True, 15))
+        self.assertIn('health', line)
+        self.assertNotIn(' 0 of 35 killed', line)
+        self.assertEqual(line, playtest.play(('sword', 2, 'hd', 1, True, 15))) # repeatable
+
 if __name__ == '__main__':
     unittest.main()
