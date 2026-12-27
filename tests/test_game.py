@@ -1,0 +1,118 @@
+import unittest
+from helpers import *
+
+class Movement(GameTest):
+    def test_diagonals_are_even(self):
+        self.open_ground()
+        moved = set()
+        for keys in ((pygame.K_UP, pygame.K_LEFT), (pygame.K_UP, pygame.K_RIGHT),
+                     (pygame.K_DOWN, pygame.K_LEFT), (pygame.K_DOWN, pygame.K_RIGHT)):
+            self.put(self.player, 1800, 1600)
+            self.hold(*keys)
+            self.frames(60)
+            moved |= {abs(self.player.hitbox.centerx - 1800), abs(self.player.hitbox.centery - 1600)}
+        self.assertEqual(len(moved), 1)
+
+    def test_player_never_enters_obstacles(self):
+        self.player.take_damage = lambda amount: False
+        for _ in range(60):
+            self.hold(random.choice((pygame.K_UP, pygame.K_DOWN)), random.choice((pygame.K_LEFT, pygame.K_RIGHT)))
+            self.frames(20)
+            self.assertEqual(self.level.obstacle_sprites.touching(self.player.hitbox), [])
+
+class Combat(GameTest):
+    def setUp(self):
+        super().setUp()
+        self.open_ground()
+
+    def test_each_weapon_hits_once_per_swing(self):
+        for name, weapon in WEAPONS.items():
+            enemy = self.monster('squid', 60, 16, speed = 0, knockback = 0, attack_radius = 0)
+            enemy.health = 1000
+            self.player.weapon_name = name
+            self.swing()
+            self.assertEqual(1000 - enemy.health, weapon['damage'], name)
+            self.put(enemy, 30000, 30000)
+
+    def test_kill_scores_and_removes_monster(self):
+        enemy = self.monster('squid', 60, 16, speed = 0)
+        enemy.health = 1
+        self.swing()
+        self.assertFalse(enemy.alive())
+        self.assertEqual(self.level.score, MONSTERS['squid']['score'])
+
+    def test_knockback_pushes_away(self):
+        enemy = self.monster('squid', 60, 16, speed = 0)
+        x = enemy.hitbox.centerx
+        self.swing()
+        self.assertGreater(enemy.hitbox.centerx, x + 30)
+
+    def test_monster_attacks_on_cooldown(self):
+        self.monster('squid', 0)
+        self.frames(FPS * 3)
+        self.assertEqual(PLAYER_HEALTH - self.player.health, 3 * MONSTERS['squid']['damage'])
+
+    def test_grass_can_be_cut(self):
+        grass = next(iter(self.level.grass_sprites))
+        self.put(self.player, grass.rect.left - 30, grass.rect.centery - 16)
+        self.swing()
+        self.assertFalse(grass.alive())
+
+class MonsterBehaviour(GameTest):
+    def test_stacked_monsters_spread_out(self):
+        self.open_ground()
+        self.player.take_damage = lambda amount: False
+        pack = [self.monster('squid', 200 + i) for i in range(4)]
+        self.frames(200)
+        gaps = [pygame.math.Vector2(a.hitbox.center).distance_to(b.hitbox.center)
+                for i, a in enumerate(pack) for b in pack[i + 1:]]
+        self.assertGreater(min(gaps), 40)
+
+    def test_monsters_find_a_way_round(self):
+        self.player.take_damage = lambda amount: False
+        enemy, *others = [e for e in self.level.enemy_sprites if e.name == 'squid']
+        for other in self.level.enemy_sprites:
+            if other is not enemy:
+                other.kill()
+        enemy.stats = dict(enemy.stats, notice_radius = 5000)
+        self.frames()
+        cells = sorted(c for c, steps in self.level.navigator.steps.items() if 4 <= steps <= 10)
+        for x, y in random.sample(cells, 15):
+            self.put(enemy, x * TILESIZE + 32, y * TILESIZE + 32)
+            for _ in range(400):
+                self.frames()
+                if enemy.status != 'move':
+                    break
+            self.assertNotEqual(enemy.status, 'move', f'stuck starting from tile {x, y}')
+
+class GameLoop(GameTest):
+    def test_title_waits_for_enter(self):
+        self.game.state = 'title'
+        start = self.player.rect.center
+        self.hold(pygame.K_LEFT)
+        self.frames(20)
+        self.assertEqual(self.player.rect.center, start)
+        self.game.handle_key(pygame.K_RETURN)
+        self.frames(20)
+        self.assertNotEqual(self.player.rect.center, start)
+
+    def test_pause_stops_timers(self):
+        self.player.start_attack()
+        self.game.handle_key(pygame.K_p)
+        self.frames(120)
+        self.assertTrue(self.player.attacking)
+        self.game.handle_key(pygame.K_p)
+        self.frames(60)
+        self.assertFalse(self.player.attacking)
+
+    def test_winning_and_playing_again(self):
+        total = len(self.level.enemy_sprites)
+        for enemy in list(self.level.enemy_sprites):
+            enemy.kill()
+        self.frames(5)
+        self.assertTrue(self.level.won())
+        self.game.handle_key(pygame.K_RETURN)
+        self.assertEqual(len(self.level.enemy_sprites), total)
+
+if __name__ == '__main__':
+    unittest.main()
