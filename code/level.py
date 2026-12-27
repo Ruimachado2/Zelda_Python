@@ -4,7 +4,6 @@ from random import choice
 from settings import *
 from tile import Tile
 from player import Player
-from debug import debug
 from support import *
 
 class Level:
@@ -31,8 +30,6 @@ class Level:
             'grass'  : import_folder('./graphics/grass'),
             'object' : import_folder('./graphics/objects')
         }
-        print(graphics)
-
         for style, layouts in layouts.items():
             for row_index, row in enumerate(layouts):
                 for col_index, col in enumerate(row):
@@ -48,13 +45,6 @@ class Level:
                         if style == 'object':
                             surf = graphics['object'][int(col)]
                             Tile( (x,y), [self.visible_sprites, self. obstacle_sprites], 'object', surf )
-
-
-                    #if col == 'x':
-                    #    Tile((x,y),[self.visible_sprites, self.obstacle_sprites])
-
-                    #if col == 'p':
-                    #    self.player = Player((x,y),[self.visible_sprites], self.obstacle_sprites)
 
         self.player = Player((2000,1400),[self.visible_sprites], self.obstacle_sprites)
 
