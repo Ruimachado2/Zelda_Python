@@ -4,11 +4,13 @@ from settings import *
 from entity import Entity
 from support import import_folder
 from particles import Effect
+from magic import MonsterFlame
 
 class Enemy(Entity):
-    def __init__(self, name, pos, groups, obstacle_sprites, strength = 1):
+    def __init__(self, name, pos, groups, obstacle_sprites, flame_sprites, strength = 1):
         super().__init__(groups, obstacle_sprites)
         self.name = name
+        self.flame_sprites = flame_sprites
         self.stats = dict(MONSTERS[name])
         self.stats['health'] = round(self.stats['health'] * strength)
         self.stats['damage'] = round(self.stats['damage'] * strength)
@@ -59,8 +61,9 @@ class Enemy(Entity):
         return 0
 
     def in_reach(self, player, navigator, distance, reach = 1):
+        width = FLAME_BODY if self.stats.get('throws') else (2, 2)
         return (distance <= self.stats['attack_radius'] * reach
-                and navigator.clear_line(self.hitbox.center, player.hitbox.center, (2, 2)))
+                and navigator.clear_line(self.hitbox.center, player.hitbox.center, width))
 
     def attack(self):
         now = gameclock.now()
@@ -73,6 +76,10 @@ class Enemy(Entity):
 
     def strike(self, player, navigator, distance):
         self.winding_up = False
+        if self.stats.get('throws'):
+            self.attack_sound.play()
+            MonsterFlame(self, player.hitbox.center, [self.groups()[0], self.flame_sprites])
+            return
         # the player may have moved away or behind something during the wind-up
         if self.in_reach(player, navigator, distance, STRIKE_REACH) and player.take_damage(self.stats['damage']):
             self.attack_sound.play()

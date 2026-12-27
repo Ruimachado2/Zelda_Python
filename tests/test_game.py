@@ -392,6 +392,51 @@ class MonsterBehaviour(GameTest):
         self.frames(2)
         self.assertEqual(enemy.status, 'idle')
 
+class Flames(GameTest):
+    def setUp(self):
+        super().setUp()
+        self.open_ground()
+
+    def throw(self, dx = 200, **stats):
+        spirit = self.monster('spirit', dx, speed = 0, **stats)
+        for _ in range(FPS * 2):
+            self.frames()
+            if self.level.flame_sprites:
+                spirit.stats['cooldown'] = 99999 # only one
+                return spirit
+        self.fail('nothing was thrown')
+
+    def test_standing_still_gets_burned_once(self):
+        spirit = self.throw()
+        self.assertEqual(self.player.health, PLAYER_HEALTH) # the throw itself does no harm
+        self.frames(FPS)
+        self.assertEqual(self.player.health, PLAYER_HEALTH - spirit.stats['damage'])
+        self.assertFalse(self.level.flame_sprites)
+
+    def test_stepping_aside_avoids_it(self):
+        self.throw()
+        self.hold(pygame.K_UP)
+        self.frames(FPS)
+        self.assertEqual(self.player.health, PLAYER_HEALTH)
+
+    def test_dodging_passes_through(self):
+        self.throw()
+        flame = next(iter(self.level.flame_sprites))
+        while flame.rect.centerx - self.player.rect.centerx > 60:
+            self.frames()
+        self.hold(pygame.K_RIGHT, pygame.K_LSHIFT)
+        self.frames(12)
+        self.assertEqual(self.player.health, PLAYER_HEALTH)
+        self.assertTrue(flame.alive())
+
+    def test_scenery_stops_it(self):
+        self.throw()
+        x, y = self.player.hitbox.center
+        Tile((x + 60, y - 32), [self.level.obstacle_sprites], 'invisible')
+        self.frames(FPS)
+        self.assertEqual(self.player.health, PLAYER_HEALTH)
+        self.assertFalse(self.level.flame_sprites)
+
 class Camera(GameTest):
     def test_camera_stays_on_the_map(self):
         camera = self.level.visible_sprites
