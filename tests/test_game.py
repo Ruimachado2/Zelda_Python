@@ -167,6 +167,21 @@ class Scores(GameTest):
                 file.write(text)
             self.assertEqual(highscore.load(), 0)
 
+class Grass(GameTest):
+    def test_swings_cut_any_grass_in_the_way(self):
+        self.open_ground()
+        grass = next(iter(self.level.grass_sprites))
+        body = self.player.hitbox.copy()
+        for name in WEAPONS:
+            self.player.weapon_name = name
+            for off in range(-48, 49, 8):
+                body.midtop = (grass.hitbox.centerx + off, grass.hitbox.bottom)
+                self.put(self.player, *body.center)
+                self.player.facing = 'up'
+                self.player.start_attack()
+                self.assertTrue(self.player.weapon.swing.rect.colliderect(grass.rect), (name, off))
+                self.player.end_attack()
+
 class Dodging(GameTest):
     def setUp(self):
         super().setUp()
