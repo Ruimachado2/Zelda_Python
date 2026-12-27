@@ -5,6 +5,7 @@ from settings import *
 from tile import Tile
 from player import Player
 from enemy import Enemy
+from ui import UI
 from support import *
 
 class Level:
@@ -20,6 +21,8 @@ class Level:
 
         # sprite setup
         self.create_map()
+
+        self.ui = UI()
 
         # game over
         self.death_time = None
@@ -73,6 +76,8 @@ class Level:
     def run(self):
         #update and draw game
         self.visible_sprites.custom_draw(self.player)
+
+        self.ui.draw(self.player)
 
         if self.player.health <= 0:
             # freeze the world and show the message
