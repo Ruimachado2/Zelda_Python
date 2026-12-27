@@ -14,6 +14,9 @@ _ticks = 0
 _keys = collections.defaultdict(bool)
 pygame.time.get_ticks = lambda: int(_ticks)
 pygame.key.get_pressed = lambda: _keys
+# opening a scaled window takes seconds on the dummy display, and every test opens one
+_set_mode = pygame.display.set_mode
+pygame.display.set_mode = lambda size, flags = 0: _set_mode(size)
 
 class GameTest(unittest.TestCase):
     def setUp(self):
