@@ -1,26 +1,20 @@
 import pygame
 from settings import *
 from support import import_folder
+from entity import Entity
 from weapon import Weapon
 
-class Player(pygame.sprite.Sprite):
+class Player(Entity):
     def __init__(self, pos, groups, obstacle_sprites):
-        super().__init__(groups)
+        super().__init__(groups, obstacle_sprites)
         self.import_animations()
         self.facing = 'down'
         self.status = 'down_idle'
-        self.frame_index = 0
-        self.animation_speed = 0.15
         self.image = self.animations[self.status][0]
         self.rect = self.image.get_rect(topleft = pos)
-        self.hitbox = self.rect.inflate(0,-26)
+        self.set_hitbox(26)
 
-        self.direction = pygame.math.Vector2()
         self.speed = 5
-        # Rect only stores whole numbers, so keep the exact position separately
-        self.pos = pygame.math.Vector2(self.hitbox.center)
-
-        self.obstacle_sprites = obstacle_sprites
 
         self.weapon_name = 'sword'
         self.weapon = None
@@ -48,10 +42,7 @@ class Player(pygame.sprite.Sprite):
             self.status = self.facing + '_idle'
 
     def animate(self):
-        frames = self.animations[self.status]
-        self.frame_index = (self.frame_index + self.animation_speed) % len(frames)
-        self.image = frames[int(self.frame_index)]
-        self.rect = self.image.get_rect(center = self.hitbox.center)
+        self.animate_frames(self.animations[self.status])
 
     def input(self):
         if self.attacking:
@@ -96,40 +87,6 @@ class Player(pygame.sprite.Sprite):
             self.attacking = False
             self.weapon.kill()
             self.weapon = None
-
-    def move(self,speed):
-        if self.direction.magnitude() != 0:
-            self.direction = self.direction.normalize()
-        
-        self.pos.x += self.direction.x * speed
-        self.hitbox.centerx = round(self.pos.x)
-        if self.collision('horizontal'):
-            self.pos.x = self.hitbox.centerx
-
-        self.pos.y += self.direction.y * speed
-        self.hitbox.centery = round(self.pos.y)
-        if self.collision('vertical'):
-            self.pos.y = self.hitbox.centery
-        self.rect.center = self.hitbox.center
-
-    def collision(self, direction):
-        hit = False
-        for sprite in self.obstacle_sprites:
-            if not sprite.hitbox.colliderect(self.hitbox):
-                continue
-            if direction == 'horizontal' and self.direction.x:
-                if self.direction.x > 0: # moving right
-                    self.hitbox.right = sprite.hitbox.left
-                else:
-                    self.hitbox.left = sprite.hitbox.right
-                hit = True
-            if direction == 'vertical' and self.direction.y:
-                if self.direction.y > 0: # moving down
-                    self.hitbox.bottom = sprite.hitbox.top
-                else:
-                    self.hitbox.top = sprite.hitbox.bottom
-                hit = True
-        return hit
 
     def update(self):
         # update and draw the game

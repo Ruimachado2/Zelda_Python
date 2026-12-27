@@ -13,3 +13,13 @@ WEAPONS = {
     'rapier' : {'cooldown': 50,  'damage': 8},
     'sai'    : {'cooldown': 80,  'damage': 10},
 }
+
+# monsters (map ids come from map/map_Entities.csv)
+PLAYER_ID = '394'
+MONSTER_IDS = {'390': 'bamboo', '391': 'spirit', '392': 'raccoon', '393': 'squid'}
+MONSTERS = {
+    'squid'  : {'health': 100, 'damage': 20, 'speed': 3, 'attack_radius': 60,  'notice_radius': 360},
+    'raccoon': {'health': 300, 'damage': 40, 'speed': 2, 'attack_radius': 100, 'notice_radius': 400},
+    'spirit' : {'health': 100, 'damage': 8,  'speed': 4, 'attack_radius': 50,  'notice_radius': 350},
+    'bamboo' : {'health': 70,  'damage': 6,  'speed': 3, 'attack_radius': 50,  'notice_radius': 300},
+}
