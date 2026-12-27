@@ -33,3 +33,7 @@ PLAYER_HEALTH = 100
 INVULNERABLE_TIME = 600 # ms after being hit
 DEATH_SCREEN_TIME = 2000 # ms before the level restarts
 ATTACK_SOUNDS = {'squid': 'slash', 'raccoon': 'claw', 'spirit': 'fireball', 'bamboo': 'slash'}
+
+# particle folders (graphics/particles)
+ATTACK_EFFECTS = {'squid': 'slash', 'raccoon': 'claw', 'spirit': 'thunder', 'bamboo': 'leaf_attack'}
+DEATH_EFFECTS = {'squid': 'smoke_orange', 'raccoon': 'raccoon', 'spirit': 'nova', 'bamboo': 'bamboo'}
