@@ -1,8 +1,8 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76 and 78–80
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80 and 82–83
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 75 commits in 71 pull requests. Most PRs have one commit.
-PRs 27, 39, 46, 51, 57, 62, 68, 73 and 77 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
+There are 77 commits in 73 pull requests. Most PRs have one commit.
+PRs 27, 39, 46, 51, 57, 62, 68, 73, 77 and 81 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
 - [Part 2: Animation and attacks (PRs 8–10)](#part-2-animation-and-attacks-prs-810)
@@ -21,6 +21,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73 and 77 only changed this documentation. The m
 - [Part 15: Playtest tool, boss and feedback (PRs 69–72)](#part-15-playtest-tool-boss-and-feedback-prs-6972)
 - [Part 16: More upgrades and a map (PRs 74–76)](#part-16-more-upgrades-and-a-map-prs-7476)
 - [Part 17: Bug hunt (PRs 78–80)](#part-17-bug-hunt-prs-7880)
+- [Part 18: Difficulty (PRs 82–83)](#part-18-difficulty-prs-8283)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -582,6 +583,23 @@ The second commit raised the health upgrade from 20 to 30 and made energy upgrad
 ### PR 80 · `2274fec` · Start without an audio device
 
 `code/main.py`: falls back to silent audio. The game used to crash on a computer without speakers.
+
+## Part 18: Difficulty (PRs 82–83)
+
+### PR 82 · `1a8e476` · Add easy and hard difficulty
+
+| File | Change |
+| --- | --- |
+| `code/settings.py` | `DIFFICULTIES`: monster toughness and score factors. |
+| `code/level.py` | `difficulty` changes monsters, points and the time bonus, and carries over between rounds. |
+| `code/main.py`, `code/controls.py` | D or Y on the title screen changes it. |
+| `code/highscore.py` | Remembers the choice, and stores it with a saved round. Older saves count as normal. |
+| `code/ui.py` | Shows easy or hard under the round number. |
+| `tools/playtest.py` | `--difficulty`. |
+
+### PR 83 · `a33be2a` · Make playtest results repeatable
+
+`tools/playtest.py`: one process per game. The clock used to carry over from one game to the next, which could change the result.
 
 ## Merge commits
 

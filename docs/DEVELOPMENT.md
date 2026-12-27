@@ -49,6 +49,8 @@ Round 5 with four upgrades of one kind, sword, lance and axe, seeds 1 to 4 (12 g
 
 The scripted player walks past leaves and dodges only at the last moment, so it undervalues the last three.
 
+All results up to here were measured before PR 83, when a game could be affected by the one before it. They are real games, but running the same command again can give slightly different numbers.
+
 ### Earlier results
 These come from older versions of the scripted player, which swung the axe and sai from too far away. On the first round, before PR 45:
 
