@@ -15,7 +15,7 @@ Defeat all the monsters to win.
 | Key | Action |
 | --- | --- |
 | Enter | Start, or play again after winning or dying |
-| Arrow keys | Move |
+| Arrow keys or WASD | Move |
 | Space | Attack |
 | Q | Switch weapon |
 | E | Fireball (uses energy) |

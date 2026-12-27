@@ -15,6 +15,19 @@ class Movement(GameTest):
             moved |= {abs(self.player.hitbox.centerx - 1800), abs(self.player.hitbox.centery - 1600)}
         self.assertEqual(len(moved), 1)
 
+    def test_wasd_matches_arrows(self):
+        self.open_ground()
+        for arrow, letter in ((pygame.K_UP, pygame.K_w), (pygame.K_DOWN, pygame.K_s),
+                              (pygame.K_LEFT, pygame.K_a), (pygame.K_RIGHT, pygame.K_d)):
+            ends = []
+            for key in (arrow, letter):
+                self.put(self.player, 1800, 1600)
+                self.hold(key)
+                self.frames(10)
+                ends.append(self.player.hitbox.center)
+            self.assertEqual(*ends)
+            self.assertNotEqual(ends[0], (1800, 1600))
+
     def test_player_never_enters_obstacles(self):
         self.player.take_damage = lambda amount: False
         for _ in range(60):
