@@ -7,7 +7,7 @@ python -m venv .venv
 pip install -r requirements.txt
 python code/main.py
 ```
-Developed with Python 3.12 and pygame-ce 2.5.9 on Windows. Not tried on macOS or Linux.
+Developed with Python 3.12 and pygame-ce 2.5.9 on Windows. The tests also pass on Linux, but the game has not been played there or on macOS.
 
 ## How the changes were tested
 Changes were run headless (SDL's dummy video and audio drivers) with scripted key presses and behaviour checks.
@@ -21,7 +21,22 @@ A simple scripted player is used to judge difficulty:
 ```
 python tools/playtest.py --weapons sword lance --rounds 1 3 --upgrades hd
 ```
-Run it with `--help` for the options. The results below are from earlier versions of it. On the first round, before PR 45:
+Run it with `--help` for the options.
+
+Rounds won out of 3 (seeds 1 to 3) with `--upgrades hd`, as of PR 70:
+
+| Weapon | Round 2 | Round 3 (boss) |
+| --- | --- | --- |
+| Sword | 3 | 1 |
+| Lance | 3 | 2 |
+| Axe | 3 | 1 |
+| Rapier | 3 | 2 |
+| Sai | 3 | 2 |
+
+The first round was won with every weapon.
+
+### Earlier results
+These come from older versions of the scripted player, which swung the axe and sai from too far away. On the first round, before PR 45:
 
 | Weapon | Without dodging | With dodging |
 | --- | --- | --- |

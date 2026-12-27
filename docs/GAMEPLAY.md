@@ -37,6 +37,9 @@ After each round you choose one, from one second after the win. They add up, and
 | 2 | 20 more energy, which also refills faster in proportion |
 | 3 | 20% more damage, for weapons and fireballs |
 
+## On screen
+Under the health and energy bars, moves are white when they would work and grey when not. The screen edge pulses red below 30% health.
+
 ## Weapons
 A swing lasts 300 ms plus the cooldown, and you cannot move during it. The shorter the reach, the more damage per second.
 
@@ -56,6 +59,8 @@ Monsters glow red before they strike. Move out of reach, get behind something or
 Spirits throw a flame from a distance at where you are standing. Step aside, dodge through it, or let scenery or grass stop it.
 
 Raccoons charge straight at you from a distance after glowing red for 700 ms. Step aside, or stand so that they run into scenery, which stuns them for 1.2 seconds. They rest 5 seconds between charges.
+
+Every third round has a giant raccoon with three times the health, more damage and reach, and only 3 seconds between charges. Beating it restores all your health.
 
 ## Magic
 You start with 60 energy, which refills by 4 per second. One in four pieces of cut grass gives back 5.

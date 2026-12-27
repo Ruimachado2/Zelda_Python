@@ -24,6 +24,8 @@
 | `support.py` | CSV map and image folder loading. |
 | `settings.py` | Every tunable number. |
 
+`tools/playtest.py` plays the game with a scripted player, to judge difficulty.
+
 ## One frame while playing
 
 1. `Game.run` reads events and calls `Game.frame`.
