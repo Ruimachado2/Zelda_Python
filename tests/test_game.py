@@ -381,6 +381,31 @@ class GameLoop(GameTest):
         self.frames(60)
         self.assertFalse(self.player.attacking)
 
+    def test_losing_focus_pauses_only_a_running_game(self):
+        lost = pygame.event.Event(pygame.WINDOWFOCUSLOST)
+        self.game.handle_event(lost)
+        self.assertEqual(self.game.state, 'paused')
+        self.game.handle_event(lost)
+        self.game.handle_event(pygame.event.Event(pygame.KEYDOWN, key = pygame.K_p))
+        self.assertEqual(self.game.state, 'playing')
+        self.player.health = 0
+        self.game.handle_event(lost)
+        self.assertEqual(self.game.state, 'playing')
+        self.game.state = 'title'
+        self.game.handle_event(lost)
+        self.assertEqual(self.game.state, 'title')
+
+    def test_music_stops_while_paused(self):
+        def moved():
+            before = pygame.mixer.music.get_pos()
+            pygame.time.wait(120)
+            return pygame.mixer.music.get_pos() != before
+        self.assertTrue(moved())
+        self.game.handle_key(pygame.K_p)
+        self.assertFalse(moved())
+        self.game.handle_key(pygame.K_p)
+        self.assertTrue(moved())
+
     def test_winning_and_playing_again(self):
         total = len(self.level.enemy_sprites)
         for enemy in list(self.level.enemy_sprites):
