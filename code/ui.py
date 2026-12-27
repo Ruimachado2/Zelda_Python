@@ -33,9 +33,17 @@ class UI:
         pygame.draw.rect(self.display_surface, colour, filled)
         pygame.draw.rect(self.display_surface, '#111111', area, 3)
 
-    def draw(self, player, score):
-        text = self.small_font.render(f'SCORE {score}', True, 'white', '#222222')
-        self.display_surface.blit(text, text.get_rect(topright = (WIDTH - 10, 10)))
+    def monster_bar(self, enemy, offset):
+        area = pygame.Rect(0, 0, 50, 8)
+        area.midbottom = enemy.rect.midtop - offset
+        pygame.draw.rect(self.display_surface, '#222222', area)
+        area.width = int(area.width * max(enemy.health, 0) / enemy.stats['health'])
+        pygame.draw.rect(self.display_surface, 'red', area)
+
+    def draw(self, player, score, monsters_left):
+        for i, line in enumerate((f'SCORE {score}', f'MONSTERS LEFT {monsters_left}')):
+            text = self.small_font.render(line, True, 'white', '#222222')
+            self.display_surface.blit(text, text.get_rect(topright = (WIDTH - 10, 10 + i * 28)))
 
         self.bar(self.health_rect, player.health / PLAYER_HEALTH, 'red')
         self.bar(self.energy_rect, player.energy / PLAYER_ENERGY, '#3a7bd5')

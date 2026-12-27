@@ -134,7 +134,10 @@ class Level:
 
     def draw(self):
         self.visible_sprites.custom_draw(self.player)
-        self.ui.draw(self.player, self.score)
+        for enemy in self.enemy_sprites:
+            if enemy.health < enemy.stats['health']:
+                self.ui.monster_bar(enemy, self.visible_sprites.offset)
+        self.ui.draw(self.player, self.score, len(self.enemy_sprites))
 
     def run(self):
         #update and draw game
