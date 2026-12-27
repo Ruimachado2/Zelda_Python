@@ -172,7 +172,7 @@ class Level:
         # leaves stay on the ground until they are needed
         for leaf in self.pickup_sprites:
             if self.player.health < self.player.max_health and leaf.hitbox.colliderect(self.player.hitbox):
-                self.player.heal(LEAF_HEALING)
+                self.player.heal(LEAF_HEALING * self.player.max_health)
                 leaf.kill()
 
     def player_attack(self):

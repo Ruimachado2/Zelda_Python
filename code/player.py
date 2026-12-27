@@ -165,7 +165,7 @@ class Player(Entity):
     def cast_heal(self):
         # do not waste energy at full health
         if self.health < self.max_health and self.spend(HEAL_COST):
-            self.heal(HEAL_AMOUNT)
+            self.heal(HEAL_AMOUNT * self.max_health)
             Effect('aura', self.rect.center, self.groups()[0])
 
     def start_attack(self):
@@ -184,7 +184,7 @@ class Player(Entity):
         return True
 
     def heal(self, amount):
-        self.health = min(self.health + amount, self.max_health)
+        self.health = min(self.health + round(amount), self.max_health)
         self.heal_sound.play()
         Effect('heal/frames', self.rect.center, self.groups()[0])
 
