@@ -26,8 +26,11 @@ class Enemy(Entity):
         self.death_sound.set_volume(0.3)
         self.status = 'idle'
         self.image = self.animations[self.status][0]
-        self.rect = self.image.get_rect(topleft = pos)
-        self.set_hitbox(10)
+        self.rect = self.image.get_rect(center = (pos[0] + TILESIZE // 2, pos[1] + TILESIZE // 2))
+        # a body smaller than a tile, so every monster fits through one-tile gaps
+        self.hitbox = pygame.Rect((0, 0), MONSTER_BODY)
+        self.hitbox.center = self.rect.center
+        self.pos = pygame.math.Vector2(self.hitbox.center)
 
     def take_damage(self, amount, swing, source):
         # a swing touches the monster for many frames but only counts once
@@ -58,7 +61,7 @@ class Enemy(Entity):
                 Effect(ATTACK_EFFECTS[self.name], player.rect.center, self.groups()[0])
         self.status = 'attack' if now - self.last_attack < ATTACK_POSE_TIME else 'idle'
 
-    def think(self, player):
+    def think(self, player, navigator):
         to_player = pygame.math.Vector2(player.hitbox.center) - self.hitbox.center
         distance = to_player.magnitude()
         self.direction.update(0, 0)
@@ -67,7 +70,8 @@ class Enemy(Entity):
             self.attack(player)
         elif distance <= self.stats['notice_radius']:
             self.status = 'move'
-            self.direction.update(to_player)
+            waypoint = navigator.next_point(self.hitbox, player.hitbox.center)
+            self.direction.update(pygame.math.Vector2(waypoint) - self.hitbox.center)
         else:
             self.status = 'idle'
 

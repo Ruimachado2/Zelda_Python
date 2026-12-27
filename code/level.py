@@ -7,6 +7,7 @@ from player import Player
 from enemy import Enemy
 from ui import UI
 from particles import Effect
+from navigation import Navigator
 from support import *
 
 class Level:
@@ -23,6 +24,7 @@ class Level:
 
         # sprite setup
         self.create_map()
+        self.navigator = Navigator(self.obstacle_sprites)
 
         self.ui = UI()
 
@@ -112,8 +114,9 @@ class Level:
             self.display_surface.blit(text, text.get_rect(center = self.display_surface.get_rect().center))
             return
 
+        self.navigator.update(self.player.hitbox.center)
         for enemy in self.enemy_sprites:
-            enemy.think(self.player)
+            enemy.think(self.player, self.navigator)
         self.visible_sprites.update()
         self.separate_enemies()
         self.player_attack()
