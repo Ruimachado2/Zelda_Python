@@ -193,7 +193,8 @@ class Player(Entity):
 
     def update(self):
         # update and draw the game
-        self.energy = min(self.energy + ENERGY_PER_SECOND / FPS, self.max_energy)
+        refill = ENERGY_PER_SECOND / FPS * self.max_energy / PLAYER_ENERGY
+        self.energy = min(self.energy + refill, self.max_energy)
         self.cooldowns()
         self.input()
         self.update_status()

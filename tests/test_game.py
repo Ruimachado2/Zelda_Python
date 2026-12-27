@@ -194,7 +194,7 @@ class Scores(GameTest):
             self.win(100)
             self.game.handle_key(key)
         self.assertEqual((self.level.round_number, self.player.weapon_name), (5, 'axe'))
-        self.assertEqual((self.player.health, self.player.max_health), (PLAYER_HEALTH + 20,) * 2)
+        self.assertEqual((self.player.health, self.player.max_health), (PLAYER_HEALTH + 30,) * 2)
         self.assertEqual((self.player.energy, self.player.max_energy), (PLAYER_ENERGY + 20,) * 2)
         self.open_ground()
         enemy = self.monster('squid', 60, speed = 0, attack_radius = 0)
@@ -203,7 +203,10 @@ class Scores(GameTest):
         self.assertEqual(before - enemy.health, round(WEAPONS['axe']['damage'] * 1.4))
         self.player.health = 1
         self.player.heal(999)
-        self.assertEqual(self.player.health, PLAYER_HEALTH + 20)
+        self.assertEqual(self.player.health, PLAYER_HEALTH + 30)
+        self.player.energy = 0
+        self.frames(FPS)
+        self.assertAlmostEqual(self.player.energy, ENERGY_PER_SECOND * (PLAYER_ENERGY + 20) / PLAYER_ENERGY)
         self.player.health = 0
         self.game.handle_key(pygame.K_RETURN)
         self.assertEqual((self.player.max_health, self.player.max_energy, self.player.strength), (PLAYER_HEALTH, PLAYER_ENERGY, 1))
