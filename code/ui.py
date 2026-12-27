@@ -52,9 +52,12 @@ class UI:
         pygame.draw.polygon(self.display_surface, '#e8433f', points)
         pygame.draw.polygon(self.display_surface, '#111111', points, 3)
 
-    def draw(self, player, score, monsters_left, round_number):
-        for i, line in enumerate((f'SCORE {score}', f'MONSTERS LEFT {monsters_left}', f'ROUND {round_number}')):
-            text = self.small_font.render(line, True, 'white', '#222222')
+    def draw(self, player, score, monsters_left, round_number, combo_factor):
+        lines = [f'SCORE {score}', f'MONSTERS LEFT {monsters_left}', f'ROUND {round_number}']
+        if combo_factor > 1:
+            lines.append(f'COMBO x{combo_factor:g}')
+        for i, line in enumerate(lines):
+            text = self.small_font.render(line, True, '#ffd75e' if line.startswith('COMBO') else 'white', '#222222')
             self.display_surface.blit(text, text.get_rect(topright = (WIDTH - 10, 10 + i * 28)))
 
         # upgrades make the bars longer, up to a limit
