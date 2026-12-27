@@ -36,7 +36,7 @@ class Enemy(Entity):
     def take_damage(self, amount, swing, source):
         # a swing touches the monster for many frames but only counts once
         if swing == self.last_swing:
-            return
+            return 0
         self.last_swing = swing
         self.hit_time = gameclock.now()
         self.hit_sound.play()
@@ -50,6 +50,8 @@ class Enemy(Entity):
             self.death_sound.play()
             Effect(DEATH_EFFECTS[self.name], self.hitbox.center, self.groups()[0], 0.15)
             self.kill()
+            return self.stats['score']
+        return 0
 
     def attack(self, player):
         now = gameclock.now()
