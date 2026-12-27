@@ -15,7 +15,7 @@ The most useful checks are now an automated suite in `tests/`. It needs no windo
 ```
 python -m unittest discover -s tests
 ```
-It runs on a fake clock, so timing is the same on every machine. There is no CI.
+It runs on a fake clock, so timing is the same on every machine. GitHub runs it on Windows and Linux for every pull request and every change to `main`.
 
 A simple scripted player was also used to judge difficulty. It is not part of the repository. On the first round, before PR 45:
 
