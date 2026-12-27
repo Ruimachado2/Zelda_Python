@@ -85,6 +85,9 @@ TIME_BONUS_LOSS = 5 # points lost per second
 # each round after the first makes monsters this much healthier and stronger
 ROUND_GROWTH = 0.25
 
+# chosen on the title screen: monsters' health and damage, and what points are worth
+DIFFICULTIES = {'Easy': (0.7, 0.5), 'Normal': (1, 1), 'Hard': (1.3, 1.5)}
+
 # three of these are offered after each round (keys 1, 2 and 3); they add up until death
 # name of the player's number: (text, what it adds, what it starts at)
 UPGRADES = {

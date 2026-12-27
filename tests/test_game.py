@@ -436,7 +436,7 @@ class Scores(GameTest):
         self.assertEqual(highscore.load(), score)
 
     def test_broken_progress_is_ignored(self):
-        good = {'round': 2, 'score': 5, 'weapon': 'axe', 'upgrades': {'max_health': 100, 'max_energy': 60, 'strength': 1.2}}
+        good = {'round': 2, 'score': 5, 'weapon': 'axe', 'difficulty': 'Normal', 'upgrades': {'max_health': 100, 'max_energy': 60, 'strength': 1.2}}
         highscore.save_progress(good)
         self.assertEqual({**highscore.load_progress()['upgrades'], **good['upgrades']}, highscore.load_progress()['upgrades'])
         self.assertEqual(highscore.load_progress()['upgrades']['luck'], 1) # an older save without luck
@@ -878,6 +878,50 @@ class Camera(GameTest):
             self.assertTrue(camera.floor_rect.contains(view))
         self.assertEqual(view.center, (width // 2, height // 2))
 
+class Difficulty(GameTest):
+    def choose(self, name):
+        self.game.state = 'title'
+        while self.game.difficulty != name:
+            self.game.handle_key(pygame.K_d)
+        self.game.handle_key(pygame.K_RETURN)
+
+    def test_it_changes_monsters_and_points(self):
+        for name, (toughness, reward) in DIFFICULTIES.items():
+            self.choose(name)
+            squid = next(e for e in self.level.enemy_sprites if e.name == 'squid')
+            self.assertEqual(squid.stats['health'], round(100 * toughness), name)
+            self.assertEqual(squid.stats['damage'], round(20 * toughness), name)
+            self.level.hit_enemy(squid, 999, object(), (0, 0))
+            self.assertEqual(self.level.score, round(100 * reward), name)
+
+    def test_it_lasts_through_rounds_restarts_and_deaths(self):
+        self.choose('Hard')
+        for enemy in list(self.level.enemy_sprites):
+            enemy.kill()
+        self.frames(UPGRADE_DELAY + 1)
+        self.game.handle_key(pygame.K_1)
+        self.assertEqual(self.level.difficulty, 'Hard')
+        self.game = Game()
+        self.assertEqual(self.game.difficulty, 'Hard')
+        self.game.handle_key(pygame.K_d) # choosing for a new game leaves the saved one alone
+        self.assertEqual(self.game.difficulty, 'Easy')
+        self.game.handle_key(pygame.K_c)
+        self.assertEqual((self.level.round_number, self.level.difficulty), (2, 'Hard'))
+        self.player.health = 0
+        self.frames()
+        self.game.handle_key(pygame.K_RETURN)
+        self.assertEqual((self.level.round_number, self.level.difficulty), (1, 'Hard'))
+
+    def test_unknown_values_are_ignored(self):
+        good = {'round': 2, 'score': 5, 'weapon': 'axe', 'upgrades': {}}
+        highscore.save_progress(good)
+        self.assertEqual(highscore.load_progress()['difficulty'], 'Normal') # an older save
+        for value in ('Silly', None, []):
+            highscore.save_difficulty(value)
+            self.assertEqual(highscore.load_difficulty(), 'Normal')
+            highscore.save_progress({**good, 'difficulty': value})
+            self.assertIsNone(highscore.load_progress())
+
 class GameLoop(GameTest):
     def test_title_waits_for_enter(self):
         self.game.state = 'title'
@@ -979,10 +1023,10 @@ class Playtest(unittest.TestCase):
     def test_the_scripted_player_can_play(self):
         sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tools'))
         import playtest
-        line = playtest.play(('sword', 2, 'hd', 1, True, 15))
+        line = playtest.play(('sword', 2, 'hd', 1, True, 15, 'Normal'))
         self.assertIn('health', line)
         self.assertNotIn(' 0 of 35 killed', line)
-        self.assertEqual(line, playtest.play(('sword', 2, 'hd', 1, True, 15))) # repeatable
+        self.assertEqual(line, playtest.play(('sword', 2, 'hd', 1, True, 15, 'Normal'))) # repeatable
 
 if __name__ == '__main__':
     unittest.main()

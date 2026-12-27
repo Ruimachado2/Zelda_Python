@@ -24,14 +24,14 @@ def key_towards(way):
     return pygame.K_DOWN if way.y > 0 else pygame.K_UP
 
 class Bot(GameTest):
-    def start(self, weapon, round_number, upgrades, seed, dodges):
+    def start(self, weapon, round_number, upgrades, seed, dodges, difficulty = 'Normal'):
         self.setUp()
         random.seed(seed)
         gear = {name: start for name, (_, _, start) in UPGRADES.items()}
         for letter in upgrades:
             name = UPGRADE_LETTERS[letter]
             gear[name] += UPGRADES[name][1]
-        self.game.level = Level.resume({'round': round_number, 'score': 0, 'weapon': weapon, 'upgrades': gear})
+        self.game.level = Level.resume({'round': round_number, 'score': 0, 'weapon': weapon, 'difficulty': difficulty, 'upgrades': gear})
         self.level.draw = lambda: None # nobody is watching, and it is much faster
         self.dodges = dodges
         self.total = len(self.level.enemy_sprites)
@@ -109,14 +109,14 @@ class Bot(GameTest):
         self.frame += 1
 
 def play(options):
-    weapon, round_number, upgrades, seed, dodges, seconds = options
+    weapon, round_number, upgrades, seed, dodges, seconds, difficulty = options
     bot = Bot()
     try:
-        bot.start(weapon, round_number, upgrades, seed, dodges)
+        bot.start(weapon, round_number, upgrades, seed, dodges, difficulty)
         while not bot.level.finished() and bot.frame < seconds * FPS:
             bot.step()
         end = 'won' if bot.level.won() else 'died' if bot.level.lost() else 'ran out of time'
-        return (f'{weapon:7} round {round_number}  seed {seed}  {end} after {bot.frame // FPS} s, '
+        return (f'{weapon:7} round {round_number}  seed {seed}  {difficulty}  {end} after {bot.frame // FPS} s, '
                 f'{bot.total - len(bot.level.enemy_sprites)} of {bot.total} killed, '
                 f'health {bot.player.health} of {bot.player.max_health}')
     finally:
@@ -129,12 +129,13 @@ def main():
     parser.add_argument('--seeds', nargs = '+', type = int, default = [1])
     parser.add_argument('--upgrades', default = '', help = 'one letter each: h health, e energy, d damage, s speed, o dodge more often, l luck; for example hdd')
     parser.add_argument('--no-dodge', action = 'store_true')
+    parser.add_argument('--difficulty', choices = DIFFICULTIES, default = 'Normal')
     parser.add_argument('--seconds', type = int, default = 300, help = 'game time limit')
     parser.add_argument('--jobs', type = int, default = 3, help = 'games at the same time')
     args = parser.parse_args()
     if not set(args.upgrades) <= set(UPGRADE_LETTERS):
         parser.error('--upgrades takes only the letters ' + ', '.join(UPGRADE_LETTERS))
-    games = [(weapon, number, args.upgrades, seed, not args.no_dodge, args.seconds)
+    games = [(weapon, number, args.upgrades, seed, not args.no_dodge, args.seconds, args.difficulty)
              for number, seed, weapon in itertools.product(args.rounds, args.seeds, args.weapons)]
     with multiprocessing.Pool(args.jobs) as pool:
         for line in pool.imap(play, games):
