@@ -25,6 +25,7 @@ class Player(pygame.sprite.Sprite):
         self.weapon_name = 'sword'
         self.weapon = None
         self.attacking = False
+        self.switch_held = False
         self.attack_time = 0
         self.attack_sound = pygame.mixer.Sound('./audio/sword.wav')
         self.attack_sound.set_volume(0.3)
@@ -71,6 +72,12 @@ class Player(pygame.sprite.Sprite):
             self.direction.x = 1
         else:
             self.direction.x = 0
+
+        # switch once per key press, not every frame the key is down
+        if keys[pygame.K_q] and not self.switch_held:
+            names = list(WEAPONS)
+            self.weapon_name = names[(names.index(self.weapon_name) + 1) % len(names)]
+        self.switch_held = keys[pygame.K_q]
 
         if keys[pygame.K_SPACE]:
             self.start_attack()
