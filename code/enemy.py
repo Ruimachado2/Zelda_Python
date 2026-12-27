@@ -106,7 +106,7 @@ class Enemy(Entity):
     def can_charge(self, player, navigator, distance):
         nearest, furthest = CHARGE_DISTANCE
         cooldown = BOSS_CHARGE_COOLDOWN if self.boss else CHARGE_COOLDOWN
-        return (self.stats.get('charges') and self.alert and nearest <= distance <= furthest
+        return (self.stats.get('charges') and self.alert and not self.winding_up and nearest <= distance <= furthest
                 and gameclock.now() - self.charge_start >= cooldown
                 and self.knockback.magnitude() <= 1
                 and navigator.clear_line(self.hitbox.center, player.hitbox.center, self.hitbox.size))

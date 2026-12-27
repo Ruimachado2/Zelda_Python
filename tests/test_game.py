@@ -797,6 +797,15 @@ class Charge(GameTest):
             self.frames()
         self.assertEqual(self.player.health, PLAYER_HEALTH)
 
+    def test_no_charge_begins_during_another_warning(self):
+        self.put(self.raccoon, self.player.pos.x + 80, self.player.pos.y)
+        self.frames(2)
+        self.assertTrue(self.raccoon.winding_up)
+        self.put(self.raccoon, self.player.pos.x + 300, self.player.pos.y)
+        self.frames(2)
+        self.assertFalse(self.raccoon.preparing_charge) # its strike would land later without a warning
+        self.assertTrue(self.raccoon.winding_up)
+
     def test_scenery_stops_and_stuns_it(self):
         self.wait_for_charge()
         x, y = self.player.hitbox.center
