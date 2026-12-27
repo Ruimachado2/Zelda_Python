@@ -1,4 +1,5 @@
-import pygame, sys
+import os, sys
+import pygame
 from settings import *
 from level import Level
 
@@ -6,6 +7,8 @@ class Game():
     def __init__(self):
 
         #general setup
+        # asset paths are relative to the project root
+        os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
         pygame.init()
         self.screen = pygame.display.set_mode((WIDTH,HEIGTH))
         pygame.display.set_caption("PROJETO ESPASMA")
