@@ -12,10 +12,29 @@ class Enemy(Entity):
             status: import_folder(f'./graphics/monsters/{name}/{status}')
             for status in ('idle', 'move', 'attack')
         }
+        self.health = self.stats['health']
+        self.hit_time = None
+        self.last_swing = None
+        self.hit_sound = pygame.mixer.Sound('./audio/hit.wav')
+        self.death_sound = pygame.mixer.Sound('./audio/death.wav')
+        self.hit_sound.set_volume(0.3)
+        self.death_sound.set_volume(0.3)
         self.status = 'idle'
         self.image = self.animations[self.status][0]
         self.rect = self.image.get_rect(topleft = pos)
         self.set_hitbox(10)
+
+    def take_damage(self, amount, swing):
+        # a swing touches the monster for many frames but only counts once
+        if swing == self.last_swing:
+            return
+        self.last_swing = swing
+        self.hit_time = pygame.time.get_ticks()
+        self.hit_sound.play()
+        self.health -= amount
+        if self.health <= 0:
+            self.death_sound.play()
+            self.kill()
 
     def think(self, player):
         to_player = pygame.math.Vector2(player.hitbox.center) - self.hitbox.center
@@ -34,3 +53,11 @@ class Enemy(Entity):
         if self.direction.magnitude() != 0:
             self.move(self.stats['speed'])
         self.animate_frames(self.animations[self.status])
+
+        if self.hit_time is not None:
+            # flicker, without changing the shared animation frame
+            now = pygame.time.get_ticks()
+            self.image = self.image.copy()
+            self.image.set_alpha(80 if (now // 60) % 2 else 255)
+            if now - self.hit_time >= HIT_TIME:
+                self.hit_time = None

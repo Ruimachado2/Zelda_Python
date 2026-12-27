@@ -55,12 +55,19 @@ class Level:
                                 Enemy(MONSTER_IDS[col], (x,y), [self.visible_sprites, self.enemy_sprites], self.obstacle_sprites)
 
                 
+    def player_attack(self):
+        if self.player.weapon:
+            damage = WEAPONS[self.player.weapon_name]['damage']
+            for enemy in pygame.sprite.spritecollide(self.player.weapon, self.enemy_sprites, False):
+                enemy.take_damage(damage, self.player.attack_time)
+
     def run(self):
         #update and draw game
         self.visible_sprites.custom_draw(self.player)
         for enemy in self.enemy_sprites:
             enemy.think(self.player)
         self.visible_sprites.update()
+        self.player_attack()
 
     
 class YSortCameraGroup(pygame.sprite.Group):
