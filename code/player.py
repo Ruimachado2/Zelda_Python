@@ -1,10 +1,16 @@
 import pygame
 from settings import *
+from support import import_folder
 
 class Player(pygame.sprite.Sprite):
     def __init__(self, pos, groups, obstacle_sprites):
         super().__init__(groups)
-        self.image = pygame.image.load("./graphics/test/player.png").convert_alpha()
+        self.import_animations()
+        self.facing = 'down'
+        self.status = 'down_idle'
+        self.frame_index = 0
+        self.animation_speed = 0.15
+        self.image = self.animations[self.status][0]
         self.rect = self.image.get_rect(topleft = pos)
         self.hitbox = self.rect.inflate(0,-26)
 
@@ -14,6 +20,25 @@ class Player(pygame.sprite.Sprite):
         self.pos = pygame.math.Vector2(self.hitbox.center)
 
         self.obstacle_sprites = obstacle_sprites
+
+    def import_animations(self):
+        names = [d + s for d in ('up', 'down', 'left', 'right') for s in ('', '_idle', '_attack')]
+        self.animations = {name: import_folder('./graphics/player/' + name) for name in names}
+
+    def update_status(self):
+        if self.direction.x > 0: self.facing = 'right'
+        elif self.direction.x < 0: self.facing = 'left'
+        elif self.direction.y > 0: self.facing = 'down'
+        elif self.direction.y < 0: self.facing = 'up'
+
+        moving = self.direction.magnitude() != 0
+        self.status = self.facing if moving else self.facing + '_idle'
+
+    def animate(self):
+        frames = self.animations[self.status]
+        self.frame_index = (self.frame_index + self.animation_speed) % len(frames)
+        self.image = frames[int(self.frame_index)]
+        self.rect = self.image.get_rect(center = self.hitbox.center)
 
     def input(self):
         keys = pygame.key.get_pressed()
@@ -69,6 +94,8 @@ class Player(pygame.sprite.Sprite):
     def update(self):
         # update and draw the game
         self.input()
+        self.update_status()
         self.move(self.speed)
+        self.animate()
 
 
