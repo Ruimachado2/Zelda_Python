@@ -30,6 +30,13 @@ class Entity(pygame.sprite.Sprite):
 
         self.rect.center = self.hitbox.center
 
+    def shove(self, push):
+        """Move by push without changing where the entity is heading."""
+        heading = self.direction
+        self.direction = pygame.math.Vector2(push)
+        self.move(push.length())
+        self.direction = heading
+
     def collision(self, direction):
         hit = False
         for sprite in self.obstacle_sprites:

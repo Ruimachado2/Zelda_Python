@@ -81,6 +81,22 @@ class Level:
                 Effect(f'leaf{randint(1, 6)}', grass.rect.center, self.visible_sprites)
                 grass.kill()
 
+    def separate_enemies(self):
+        enemies = self.enemy_sprites.sprites()
+        for i, a in enumerate(enemies):
+            for b in enemies[i + 1:]:
+                gap = pygame.math.Vector2(b.hitbox.center) - a.hitbox.center
+                wanted = (a.stats['size'] + b.stats['size']) / 2
+                distance = gap.length()
+                if distance >= wanted:
+                    continue
+                if distance == 0:
+                    gap.update(1, 0)
+                # each moves half of the overlap, a few pixels per frame so it looks smooth
+                gap.scale_to_length(min((wanted - distance) / 2, 3))
+                a.shove(-gap)
+                b.shove(gap)
+
     def run(self):
         #update and draw game
         self.visible_sprites.custom_draw(self.player)
@@ -99,6 +115,7 @@ class Level:
         for enemy in self.enemy_sprites:
             enemy.think(self.player)
         self.visible_sprites.update()
+        self.separate_enemies()
         self.player_attack()
         self.cut_grass()
 
