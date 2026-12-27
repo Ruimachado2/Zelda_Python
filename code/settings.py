@@ -36,6 +36,9 @@ STRIKE_REACH = 1.2 # a strike lands within this many times the attack radius
 # player
 PLAYER_HEALTH = 100
 LEAF_HEALING = 25 # 'drop' above is the chance of a monster leaving a leaf
+DODGE_TIME = 200 # ms
+DODGE_SPEED = 13 # px per frame; walking is 5
+DODGE_COOLDOWN = 700 # ms from the start of one dodge to the next
 INVULNERABLE_TIME = 600 # ms after being hit
 ATTACK_SOUNDS = {'squid': 'slash', 'raccoon': 'claw', 'spirit': 'fireball', 'bamboo': 'slash'}
 

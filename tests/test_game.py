@@ -167,6 +167,44 @@ class Scores(GameTest):
                 file.write(text)
             self.assertEqual(highscore.load(), 0)
 
+class Dodging(GameTest):
+    def setUp(self):
+        super().setUp()
+        self.open_ground()
+
+    def test_dodge_is_fast_safe_and_limited(self):
+        x = self.player.hitbox.centerx
+        self.hold(pygame.K_RIGHT, pygame.K_LSHIFT)
+        self.frames(2)
+        self.assertFalse(self.player.take_damage(10))
+        self.frames(10)
+        self.assertGreater(self.player.hitbox.centerx - x, 130)
+        self.frames(5)
+        self.assertFalse(self.player.dodging())
+        # holding the key, or pressing it again too soon, does nothing
+        self.hold(pygame.K_RIGHT)
+        self.frames()
+        self.hold(pygame.K_RIGHT, pygame.K_LSHIFT)
+        self.frames()
+        self.assertFalse(self.player.dodging())
+        self.assertTrue(self.player.take_damage(10))
+
+    def test_dodge_interrupts_a_swing(self):
+        self.player.facing = 'left'
+        self.player.start_attack()
+        x = self.player.hitbox.centerx
+        self.hold(pygame.K_LSHIFT)
+        self.frames(5)
+        self.assertIsNone(self.player.weapon)
+        self.assertLess(self.player.hitbox.centerx, x)
+
+    def test_dodging_does_not_pass_through_walls(self):
+        x, y = self.player.hitbox.center
+        Tile((x + 60, y - 32), [self.level.obstacle_sprites], 'invisible')
+        self.hold(pygame.K_RIGHT, pygame.K_LSHIFT)
+        self.frames(15)
+        self.assertLessEqual(self.player.hitbox.right, x + 60)
+
 class Healing(GameTest):
     def setUp(self):
         super().setUp()

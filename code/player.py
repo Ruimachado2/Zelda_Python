@@ -5,7 +5,7 @@ from support import import_folder
 from entity import Entity
 from weapon import Weapon
 from particles import Effect
-from magic import Fireball
+from magic import Fireball, DIRECTIONS
 
 class Player(Entity):
     def __init__(self, pos, groups, obstacle_sprites):
@@ -18,6 +18,8 @@ class Player(Entity):
         self.set_hitbox(20, 26) # narrower than a tile, to fit through one-tile gaps
 
         self.speed = 5
+        self.dodge_time = -DODGE_COOLDOWN # ready straight away
+        self.dodge_held = False
 
         self.health = PLAYER_HEALTH
         self.hurt_time = None
@@ -57,12 +59,19 @@ class Player(Entity):
     def animate(self):
         self.animate_frames(self.animations[self.status])
 
-    def input(self):
-        if self.attacking:
+    def dodging(self):
+        return gameclock.now() - self.dodge_time < DODGE_TIME
+
+    def dodge(self):
+        if gameclock.now() - self.dodge_time < DODGE_COOLDOWN:
             return
+        self.end_attack() # a dodge may interrupt a swing
+        self.dodge_time = gameclock.now()
+        if self.direction.magnitude() == 0:
+            self.direction.update(DIRECTIONS[self.facing])
+        Effect('smoke', self.rect.center, self.groups()[0])
 
-        keys = pygame.key.get_pressed()
-
+    def read_direction(self, keys):
         if keys[pygame.K_UP] or keys[pygame.K_w]:
             self.direction.y = -1
         elif keys[pygame.K_DOWN] or keys[pygame.K_s]:
@@ -76,6 +85,24 @@ class Player(Entity):
             self.direction.x = 1
         else:
             self.direction.x = 0
+
+    def input(self):
+        if self.dodging():
+            return # carry on in the same direction
+
+        keys = pygame.key.get_pressed()
+        shift = keys[pygame.K_LSHIFT] or keys[pygame.K_RSHIFT]
+        if shift and not self.dodge_held:
+            self.read_direction(keys)
+            self.dodge()
+        self.dodge_held = shift
+        if self.dodging():
+            return
+        if self.attacking:
+            self.direction.update(0, 0)
+            return
+
+        self.read_direction(keys)
 
         # switch once per key press, not every frame the key is down
         if keys[pygame.K_q] and not self.switch_held:
@@ -121,7 +148,7 @@ class Player(Entity):
         self.attack_sound.play()
 
     def take_damage(self, amount):
-        if self.hurt_time is not None:
+        if self.hurt_time is not None or self.dodging():
             return False
         self.hurt_time = gameclock.now()
         self.health = max(self.health - amount, 0)
@@ -158,8 +185,11 @@ class Player(Entity):
         self.cooldowns()
         self.input()
         self.update_status()
-        self.move(self.speed)
+        self.move(DODGE_SPEED if self.dodging() else self.speed)
         self.animate()
+        if self.dodging():
+            self.image = self.image.copy()
+            self.image.set_alpha(140)
         self.flicker()
 
 
