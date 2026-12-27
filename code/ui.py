@@ -1,4 +1,5 @@
 import pygame
+import gameclock
 from settings import *
 
 class UI:
@@ -6,6 +7,7 @@ class UI:
         self.display_surface = pygame.display.get_surface()
         self.big_font = pygame.font.Font('./graphics/font/joystix.ttf', 48)
         self.small_font = pygame.font.Font('./graphics/font/joystix.ttf', 20)
+        self.edge = pygame.Surface(self.display_surface.get_size(), pygame.SRCALPHA)
         self.health_rect = pygame.Rect(10, 10, 200, 20)
         self.energy_rect = pygame.Rect(10, 34, 140, 14)
         self.weapon_box = pygame.Rect(10, HEIGTH - 90, 80, 80)
@@ -59,6 +61,14 @@ class UI:
         pygame.draw.polygon(self.display_surface, '#e8433f', points)
         pygame.draw.polygon(self.display_surface, '#111111', points, 3)
 
+    def low_health_warning(self):
+        # fades in and out about once per second
+        strength = abs(gameclock.now() % 1000 - 500) / 500
+        for i in range(4):
+            colour = (200, 30, 30, int(strength * (160 - 40 * i)))
+            pygame.draw.rect(self.edge, colour, self.edge.get_rect().inflate(-12 * i, -12 * i), 6)
+        self.display_surface.blit(self.edge, (0, 0))
+
     def draw(self, player, score, monsters_left, round_number, combo_factor):
         lines = [f'SCORE {score}', f'MONSTERS LEFT {monsters_left}', f'ROUND {round_number}']
         if combo_factor > 1:
@@ -66,6 +76,9 @@ class UI:
         for i, line in enumerate(lines):
             text = self.small_font.render(line, True, '#ffd75e' if line.startswith('COMBO') else 'white', '#222222')
             self.display_surface.blit(text, text.get_rect(topright = (WIDTH - 10, 10 + i * 28)))
+
+        if 0 < player.health <= player.max_health * LOW_HEALTH:
+            self.low_health_warning()
 
         # upgrades make the bars longer, up to a limit
         self.health_rect.width = min(2 * player.max_health, 500)

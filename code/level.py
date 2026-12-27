@@ -298,6 +298,7 @@ class Level:
         self.flame_hits()
         if self.player.health < health:
             FloatingNumber(health - self.player.health, '#ff5c57', self.player.hitbox.midtop, self.number_sprites)
+            self.visible_sprites.shake = SHAKE_FRAMES
         self.collect_pickups()
 
     
@@ -310,6 +311,7 @@ class YSortCameraGroup(pygame.sprite.Group):
         self.half_width = self.display_surface.get_size()[0] // 2
         self.half_height = self.display_surface.get_size()[1] // 2
         self.offset = pygame.math.Vector2()
+        self.shake = 0 # frames of camera shake left
 
         # creating floor
         self.floor_surface = pygame.image.load('./graphics/tilemap/ground.png').convert()
@@ -319,6 +321,11 @@ class YSortCameraGroup(pygame.sprite.Group):
         # get offset
         self.offset.x = player.rect.centerx - self.half_width
         self.offset.y = player.rect.centery - self.half_height
+
+        if self.shake:
+            # left and right in turn, getting weaker
+            self.offset.x += self.shake if self.shake % 4 < 2 else -self.shake
+            self.shake -= 1
 
         # stop at the map edges instead of showing black
         width, height = self.display_surface.get_size()

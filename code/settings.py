@@ -104,3 +104,7 @@ BOSS_HEALTH = 3
 BOSS_DAMAGE = 1.25
 BOSS_SCORE = 4
 BOSS_CHARGE_COOLDOWN = 3000 # ms
+
+# feedback when the player is hurt
+SHAKE_FRAMES = 12
+LOW_HEALTH = 0.3 # the screen edge pulses red below this share of full health
