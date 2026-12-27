@@ -13,6 +13,11 @@ class Game():
         self.screen = pygame.display.set_mode((WIDTH,HEIGTH))
         pygame.display.set_caption("PROJETO ESPASMA")
         self.clock = pygame.time.Clock()
+
+        pygame.mixer.music.load('./audio/main.ogg')
+        pygame.mixer.music.set_volume(MUSIC_VOLUME)
+        pygame.mixer.music.play(-1) # loop forever
+        self.muted = False
         self.level = Level()
 
     def run(self):
@@ -21,6 +26,9 @@ class Game():
                 if event.type == pygame.QUIT:
                     pygame.quit()
                     sys.exit()
+                if event.type == pygame.KEYDOWN and event.key == pygame.K_m:
+                    self.muted = not self.muted
+                    pygame.mixer.music.set_volume(0 if self.muted else MUSIC_VOLUME)
 
             self.screen.fill('black')
             self.level.run()
