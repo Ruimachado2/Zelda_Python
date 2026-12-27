@@ -6,7 +6,7 @@ from tile import Tile
 from player import Player
 from enemy import Enemy
 from ui import UI
-from particles import Effect
+from particles import Effect, FloatingNumber
 from pickup import HealingLeaf
 from navigation import Navigator
 from obstacles import ObstacleGroup
@@ -26,6 +26,7 @@ class Level:
         self.enemy_sprites = pygame.sprite.Group()
         self.grass_sprites = pygame.sprite.Group()
         self.pickup_sprites = pygame.sprite.Group()
+        self.number_sprites = pygame.sprite.Group() # drawn on top of everything in the world
         self.flame_sprites = pygame.sprite.Group() # thrown by monsters
 
         # sprite setup
@@ -124,7 +125,10 @@ class Level:
 
                 
     def hit_enemy(self, enemy, damage, swing, source):
+        health = enemy.health
         self.score += enemy.take_damage(round(damage * self.player.strength), swing, source)
+        if enemy.health < health:
+            FloatingNumber(health - enemy.health, 'white', enemy.hitbox.midtop, self.number_sprites)
         if not enemy.alive() and random() < enemy.stats['drop']:
             HealingLeaf(enemy.hitbox.center, [self.visible_sprites, self.pickup_sprites])
 
@@ -206,6 +210,8 @@ class Level:
         for enemy in self.enemy_sprites:
             if enemy.health < enemy.stats['health']:
                 self.ui.monster_bar(enemy, self.visible_sprites.offset)
+        for number in self.number_sprites:
+            self.display_surface.blit(number.image, number.rect.topleft - self.visible_sprites.offset)
         self.ui.draw(self.player, self.score, len(self.enemy_sprites), self.round_number)
 
     def run(self):
@@ -229,20 +235,25 @@ class Level:
             for sprite in self.visible_sprites:
                 if isinstance(sprite, Effect):
                     sprite.update()
+            self.number_sprites.update()
             self.ui.banner('VICTORY', *self.finish(), f'Choose an upgrade for round {self.round_number + 1}',
                 '   '.join(f'{key}: {text}' for key, (text, _) in enumerate(UPGRADES.values(), 1)))
             return
 
         self.play_time += 1 / FPS
+        health = self.player.health
         for enemy in self.enemy_sprites:
             enemy.think(self.player, self.navigator)
         self.visible_sprites.update()
+        self.number_sprites.update()
         self.separate_enemies()
         self.player_attack()
         if self.player.weapon:
             self.cut_grass(self.player.weapon.swing)
         self.spell_hits()
         self.flame_hits()
+        if self.player.health < health:
+            FloatingNumber(health - self.player.health, '#ff5c57', self.player.hitbox.midtop, self.number_sprites)
         self.collect_pickups()
 
     
