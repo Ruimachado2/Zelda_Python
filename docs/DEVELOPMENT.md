@@ -41,10 +41,23 @@ These are single games too, and small changes can swing them a lot.
 
 Both tables are from before spirits threw fire and later rounds got tougher monsters. With those changes, dodging and with one upgrade per round, it won 4 of 5 games in rounds 2 and 3, and lost all 3 in round 5.
 
+First round before and after PR 58, always dodging:
+
+| Weapon | Before | After |
+| --- | --- | --- |
+| Sword (unchanged) | Won in 134 s | Won in 134 s |
+| Lance | Won in 141 s | Won in 144 s |
+| Axe | Won in 144 s | Died, 24 of 35 killed |
+| Rapier | Won in 170 s | Won in 149 s |
+| Sai | Died, 24 of 35 killed | Died, 30 of 35 killed |
+
+It swings from the same distance with every weapon, which is too far for the axe and sai.
+
 Not covered: playing by hand and hearing the audio.
 
 ## Known limitations
 - The path search reaches 16 tiles from the player and ignores other monsters.
 - The raccoon's movement hitbox is much smaller than its artwork, so it overlaps trees.
+- Controllers have only been tested with a simulated one.
 - Switching to real fullscreen has not been tested; the tests use a simulated display.
 - The sparkle effect and a few other particle folders are not used yet.
