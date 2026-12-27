@@ -43,17 +43,17 @@ class Player(pygame.sprite.Sprite):
     def collision(self, direction):
         if direction == 'horizontal':
             for sprite in self.obstacle_sprites:
-                if sprite.rect.colliderect(self.hitbox) and self.direction.x > 0: # collision while player moving right
-                    self.hitbox.right = sprite.rect.left
-                if sprite.rect.colliderect(self.hitbox) and self.direction.x < 0: # collision while player moving left
-                    self.hitbox.left = sprite.rect.right
+                if sprite.hitbox.colliderect(self.hitbox) and self.direction.x > 0: # collision while player moving right
+                    self.hitbox.right = sprite.hitbox.left
+                if sprite.hitbox.colliderect(self.hitbox) and self.direction.x < 0: # collision while player moving left
+                    self.hitbox.left = sprite.hitbox.right
 
         if direction == 'vertical':
             for sprite in self.obstacle_sprites:
-                if sprite.rect.colliderect(self.hitbox) and self.direction.y > 0: # collision while player moving down
-                    self.hitbox.bottom = sprite.rect.top
-                if sprite.rect.colliderect(self.hitbox) and self.direction.y < 0: # collision while player moving up
-                    self.hitbox.top = sprite.rect.bottom
+                if sprite.hitbox.colliderect(self.hitbox) and self.direction.y > 0: # collision while player moving down
+                    self.hitbox.bottom = sprite.hitbox.top
+                if sprite.hitbox.colliderect(self.hitbox) and self.direction.y < 0: # collision while player moving up
+                    self.hitbox.top = sprite.hitbox.bottom
 
     def update(self):
         # update and draw the game
