@@ -114,3 +114,7 @@ BOSS_CHARGE_COOLDOWN = 3000 # ms
 # feedback when the player is hurt
 SHAKE_FRAMES = 12
 LOW_HEALTH = 0.3 # the screen edge pulses red below this share of full health
+
+# the small map in the corner
+MAP_SCALE = 3 / TILESIZE # px on the map per px in the world
+MAP_COLOURS = {'ground': '#46572b', 'wall': '#151c0c', 'monster': '#ff5c57', 'boss': '#ffb347', 'leaf': '#9dff7a', 'player': 'white'}

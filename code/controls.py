@@ -50,6 +50,8 @@ def key_for(button, state, level):
         return pygame.K_RETURN if state == 'title' or level.finished() else pygame.K_p
     if button == BACK:
         return {'title': pygame.K_c, 'paused': pygame.K_q}.get(state)
+    if button == LB:
+        return pygame.K_TAB
     if state == 'playing' and level.won():
         return UPGRADES.get(button)
     return None

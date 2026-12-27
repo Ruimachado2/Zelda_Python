@@ -2,6 +2,7 @@ import os, sys
 import pygame
 from settings import *
 from level import Level
+from minimap import MiniMap
 import controls
 import gameclock
 import highscore
@@ -40,6 +41,8 @@ class Game():
         elif key in VOLUME_KEYS:
             sound.apply(sound.level() + VOLUME_KEYS[key], False)
             highscore.save_volume(sound.level())
+        elif key == pygame.K_TAB:
+            MiniMap.shown = not MiniMap.shown
         elif key == pygame.K_F11:
             try:
                 pygame.display.toggle_fullscreen()
@@ -107,7 +110,7 @@ class Game():
             self.level.ui.banner('PROJETO ESPASMA', f'Best score {self.best}', *self.start_lines(),
                 'Arrows or WASD move - Space attacks - Q or 1-5 switch weapon',
                 'Shift dodges - E throws a fireball - R heals',
-                'P pauses - M mutes - F11 fullscreen')
+                'P pauses - M mutes - Tab hides the map - F11 fullscreen')
         elif self.state == 'paused':
             self.level.draw()
             self.level.ui.banner('PAUSED', 'Press P to continue', 'Press Q to quit',
