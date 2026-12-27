@@ -39,20 +39,21 @@ class Entity(pygame.sprite.Sprite):
 
     def collision(self, direction):
         hit = False
-        for sprite in self.obstacle_sprites:
-            if not sprite.hitbox.colliderect(self.hitbox):
+        for other in self.obstacle_sprites.touching(self.hitbox):
+            # an earlier push may already have moved us clear of this one
+            if not other.colliderect(self.hitbox):
                 continue
             if direction == 'horizontal' and self.direction.x:
                 if self.direction.x > 0: # moving right
-                    self.hitbox.right = sprite.hitbox.left
+                    self.hitbox.right = other.left
                 else:
-                    self.hitbox.left = sprite.hitbox.right
+                    self.hitbox.left = other.right
                 hit = True
             if direction == 'vertical' and self.direction.y:
                 if self.direction.y > 0: # moving down
-                    self.hitbox.bottom = sprite.hitbox.top
+                    self.hitbox.bottom = other.top
                 else:
-                    self.hitbox.top = sprite.hitbox.bottom
+                    self.hitbox.top = other.bottom
                 hit = True
         return hit
 

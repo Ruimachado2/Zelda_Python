@@ -1,4 +1,5 @@
 from collections import deque
+import pygame
 from settings import *
 
 class Navigator:
@@ -47,9 +48,12 @@ class Navigator:
     def clear_line(self, start, end, size):
         """Can a box of this size walk straight from start to end?"""
         width, height = size
+        # only look at obstacles near the line
+        area = pygame.Rect(min(start[0], end[0]), min(start[1], end[1]),
+                           abs(end[0] - start[0]) + 1, abs(end[1] - start[1]) + 1).inflate(width, height)
         return not any(
-            sprite.hitbox.inflate(width - 2, height - 2).clipline(start, end)
-            for sprite in self.obstacle_sprites)
+            hitbox.inflate(width - 2, height - 2).clipline(start, end)
+            for hitbox in self.obstacle_sprites.touching(area))
 
     def next_point(self, hitbox, target):
         """Where a monster should head to get to target."""

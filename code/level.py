@@ -9,6 +9,7 @@ from enemy import Enemy
 from ui import UI
 from particles import Effect
 from navigation import Navigator
+from obstacles import ObstacleGroup
 from support import *
 
 class Level:
@@ -19,7 +20,7 @@ class Level:
 
         # sprite group setup
         self.visible_sprites = YSortCameraGroup()
-        self.obstacle_sprites = pygame.sprite.Group()
+        self.obstacle_sprites = ObstacleGroup()
         self.enemy_sprites = pygame.sprite.Group()
         self.grass_sprites = pygame.sprite.Group()
 
