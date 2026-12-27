@@ -121,6 +121,15 @@ class Magic(GameTest):
         self.assertFalse(grass.alive())
         self.assertTrue(behind.alive())
 
+    def test_heal_spell(self):
+        self.cast(pygame.K_r)
+        self.assertEqual(self.player.energy, PLAYER_ENERGY)
+        self.player.health = 50
+        self.frames()
+        self.cast(pygame.K_r)
+        self.assertEqual(self.player.health, 50 + HEAL_AMOUNT)
+        self.assertLess(self.player.energy, PLAYER_ENERGY)
+
     def test_energy_runs_out_and_returns(self):
         for _ in range(10):
             self.cast(pygame.K_e)
