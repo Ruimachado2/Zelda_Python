@@ -12,6 +12,7 @@ The best score is saved in `savegame.json`, and so is the start of each round af
 | --- | --- |
 | Enter | Start, or try again after dying |
 | C | Continue the saved round (on the title screen) |
+| D | Change the difficulty (on the title screen) |
 | 1, 2 or 3 | Choose an upgrade after winning a round |
 | Arrow keys or WASD | Move |
 | Space | Attack |
@@ -28,6 +29,17 @@ The best score is saved in `savegame.json`, and so is the start of each round af
 | F11 | Fullscreen |
 
 A controller works too, with the button layout listed in the [README](../README.md#controller).
+
+## Difficulty
+Press D on the title screen to change it. It applies to new games; a saved round keeps its own.
+
+| Difficulty | Monster health and damage | Points |
+| --- | --- | --- |
+| Easy | 70% | Half |
+| Normal | 100% | Normal |
+| Hard | 130% | One and a half times |
+
+There is one best score for all three.
 
 ## Upgrades
 After each round you choose one of three, picked at random from this list. You can choose from one second after the win, with 1, 2 or 3. Upgrades add up, and last until you die.
