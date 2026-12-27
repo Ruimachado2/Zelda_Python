@@ -15,7 +15,7 @@ from level import Level
 from navigation import Navigator
 from obstacles import ObstacleGroup
 
-UPGRADE_LETTERS = {'h': 'max_health', 'e': 'max_energy', 'd': 'strength'}
+UPGRADE_LETTERS = {'h': 'max_health', 'e': 'max_energy', 'd': 'strength', 's': 'speed', 'o': 'dodge_rate', 'l': 'luck'}
 
 def key_towards(way):
     """The arrow key closest to a direction."""
@@ -27,7 +27,7 @@ class Bot(GameTest):
     def start(self, weapon, round_number, upgrades, seed, dodges):
         self.setUp()
         random.seed(seed)
-        gear = {'max_health': PLAYER_HEALTH, 'max_energy': PLAYER_ENERGY, 'strength': 1}
+        gear = {name: start for name, (_, _, start) in UPGRADES.items()}
         for letter in upgrades:
             name = UPGRADE_LETTERS[letter]
             gear[name] += UPGRADES[name][1]
@@ -127,13 +127,13 @@ def main():
     parser.add_argument('--weapons', nargs = '+', choices = WEAPONS, default = list(WEAPONS))
     parser.add_argument('--rounds', nargs = '+', type = int, default = [1])
     parser.add_argument('--seeds', nargs = '+', type = int, default = [1])
-    parser.add_argument('--upgrades', default = '', help = 'one letter each: h health, e energy, d damage; for example hdd')
+    parser.add_argument('--upgrades', default = '', help = 'one letter each: h health, e energy, d damage, s speed, o dodge more often, l luck; for example hdd')
     parser.add_argument('--no-dodge', action = 'store_true')
     parser.add_argument('--seconds', type = int, default = 300, help = 'game time limit')
     parser.add_argument('--jobs', type = int, default = 3, help = 'games at the same time')
     args = parser.parse_args()
     if not set(args.upgrades) <= set(UPGRADE_LETTERS):
-        parser.error('--upgrades takes only the letters h, e and d')
+        parser.error('--upgrades takes only the letters ' + ', '.join(UPGRADE_LETTERS))
     games = [(weapon, number, args.upgrades, seed, not args.no_dodge, args.seconds)
              for number, seed, weapon in itertools.product(args.rounds, args.seeds, args.weapons)]
     with multiprocessing.Pool(args.jobs) as pool:

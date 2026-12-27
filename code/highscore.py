@@ -50,6 +50,9 @@ def load_progress():
     """The saved round, or None if there is none or it cannot be used."""
     progress = _read().get('progress')
     try:
+        # saves from before an upgrade existed start it at its normal value
+        normal = {name: start for name, (_, _, start) in UPGRADES.items()}
+        progress['upgrades'] = {**normal, **progress['upgrades']}
         whole = type(progress['round']) is int and type(progress['score']) is int
         numbers = [progress['round'], progress['score'], *(progress['upgrades'][name] for name in UPGRADES)]
         usable = (whole and progress['round'] >= 2 and progress['weapon'] in WEAPONS

@@ -10,7 +10,7 @@ import sound
 # number row and number pad
 NUMBER_ROWS = ((pygame.K_1, pygame.K_2, pygame.K_3, pygame.K_4, pygame.K_5),
                (pygame.K_KP1, pygame.K_KP2, pygame.K_KP3, pygame.K_KP4, pygame.K_KP5))
-UPGRADE_KEYS = {key: name for row in NUMBER_ROWS for key, name in zip(row, UPGRADES)}
+UPGRADE_KEYS = {key: place for row in NUMBER_ROWS for place, key in enumerate(row[:UPGRADES_OFFERED])}
 WEAPON_KEYS = {key: name for row in NUMBER_ROWS for key, name in zip(row, WEAPONS)}
 
 VOLUME_KEYS = {pygame.K_MINUS: -0.1, pygame.K_KP_MINUS: -0.1, pygame.K_EQUALS: 0.1, pygame.K_PLUS: 0.1, pygame.K_KP_PLUS: 0.1}
@@ -55,7 +55,7 @@ class Game():
         elif self.state == 'playing' and key == pygame.K_RETURN and self.level.lost():
             self.level = Level()
         elif self.state == 'playing' and key in UPGRADE_KEYS and self.level.can_upgrade():
-            self.level = self.level.next_round(UPGRADE_KEYS[key])
+            self.level = self.level.next_round(self.level.offers[UPGRADE_KEYS[key]])
         elif self.state == 'playing' and key in WEAPON_KEYS and not self.level.finished():
             self.level.player.wanted_weapon = WEAPON_KEYS[key]
         elif self.state == 'playing' and key in (pygame.K_p, pygame.K_ESCAPE) and not self.level.finished():
