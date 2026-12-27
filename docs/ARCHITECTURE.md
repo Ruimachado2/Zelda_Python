@@ -7,9 +7,9 @@
 | `main.py` | Window, music, game states (`title`, `playing`, `paused`), main loop. |
 | `level.py` | Builds the map, runs one frame of the world, combat, death and victory. `YSortCameraGroup` draws sprites around the player, sorted by height on screen. |
 | `entity.py` | Shared movement, collision, shoving and animation. |
-| `player.py` | Input, facing, attacks, weapon switching, spells, health and energy. |
+| `player.py` | Input, facing, attacks, dodging, weapon switching, spells, health and energy. |
 | `enemy.py` | Monster states, sight, attacks, damage, knockback. |
-| `weapon.py` | The weapon sprite shown during a swing. |
+| `weapon.py` | The weapon sprite shown during a swing, and the area it hits. |
 | `tile.py` | Scenery and invisible walls. |
 | `obstacles.py` | Fast lookup of nearby obstacle hitboxes. |
 | `navigation.py` | Path search from the player, shared by all monsters. |

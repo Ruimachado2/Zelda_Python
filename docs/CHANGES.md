@@ -1,8 +1,8 @@
-# Change log: PRs 1–26 and 28–38
+# Change log: PRs 1–26, 28–38 and 40–45
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 39 commits in 37 pull requests. PR 11 has three commits; every other PR has one.
-PR 27 added this documentation. The merge commits of PRs 1–26 are listed at the end.
+There are 45 commits in 43 pull requests. PR 11 has three commits; every other PR has one.
+PRs 27 and 39 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
 - [Part 2: Animation and attacks (PRs 8–10)](#part-2-animation-and-attacks-prs-810)
@@ -13,6 +13,7 @@ PR 27 added this documentation. The merge commits of PRs 1–26 are listed at th
 - [Part 7: Tests and fairness (PRs 28–32)](#part-7-tests-and-fairness-prs-2832)
 - [Part 8: Healing and magic (PRs 33–35)](#part-8-healing-and-magic-prs-3335)
 - [Part 9: Feedback and polish (PRs 36–38)](#part-9-feedback-and-polish-prs-3638)
+- [Part 10: Fair combat and rounds (PRs 40–45)](#part-10-fair-combat-and-rounds-prs-4045)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -340,6 +341,51 @@ From here on, each gameplay change also adds tests to `tests/test_game.py`.
 ### PR 38 · `aa22e33` · Move with WASD too
 
 `code/player.py`: each direction accepts its arrow key or W, A, S, D. `code/main.py` and `README.md` list them.
+
+## Part 10: Fair combat and rounds (PRs 40–45)
+
+These came from letting a simple scripted player ("bot") play whole games, which showed problems that single checks had missed.
+
+### PR 40 · `e95a367` · Let swings hit monsters pressed against the player
+
+**Problem:** the blade starts at the edge of the player, so a monster standing diagonally against the player could never be hit. The bot died within 21 seconds without a kill in 12 of 12 games.
+
+`code/weapon.py`: `Weapon.swing` covers the blade and the half of the player facing it. `code/level.py`: `player_attack` uses it.
+
+### PR 41 · `99c3aa6` · Let the player fit through one-tile gaps
+
+**Problem:** the player was exactly one tile wide, so gaps needed pixel-perfect alignment.
+
+`code/entity.py`: `set_hitbox` takes a width and a height reduction. `code/player.py`: the hitbox is 44×38 instead of 64×38.
+
+### PR 42 · `18b6fc4` · Monsters wind up before they strike
+
+| File | Change |
+| --- | --- |
+| `code/enemy.py` | `attack` starts a wind-up, during which the monster glows red. `strike` deals the damage only if the player is still in reach and in view (`in_reach`). |
+| `code/settings.py` | Added a `windup` per monster and `STRIKE_REACH`. |
+
+### PR 43 · `bb966cc` · Dodge with Shift
+
+| File | Change |
+| --- | --- |
+| `code/player.py` | `dodge` starts a fast move that cannot be hurt and may interrupt a swing. Reading the direction keys moved to `read_direction`. |
+| `code/settings.py` | Added `DODGE_TIME`, `DODGE_SPEED`, `DODGE_COOLDOWN`. |
+| `code/main.py`, `README.md` | List the key. |
+
+### PR 44 · `323cdcc` · Cut any grass that blocks the player
+
+`code/level.py`: swings cut grass with the same area as monsters. The blade alone missed 9–20% of the time, depending on the weapon.
+
+### PR 45 · `7dfbf10` · Play on through harder rounds
+
+| File | Change |
+| --- | --- |
+| `code/level.py` | Takes a round number and starting score. `next` returns a harder round after a win or a new game after a death. |
+| `code/enemy.py` | Health and damage are multiplied by the round's strength, on a copy of the stats. |
+| `code/ui.py` | Shows the round. |
+| `code/settings.py` | Added `ROUND_GROWTH = 0.25`. |
+| `code/main.py`, `README.md` | Enter plays the next level. |
 
 ## Merge commits
 
