@@ -21,7 +21,20 @@ A simple scripted player is used to judge difficulty:
 ```
 python tools/playtest.py --weapons sword lance --rounds 1 3 --upgrades hd
 ```
-Run it with `--help` for the options. The results below are from earlier versions of it. On the first round, before PR 45:
+Run it with `--help` for the options.
+
+Rounds won out of 3 (seeds 1 to 3) with `--upgrades hd`, as of PR 70:
+
+| Weapon | Round 2 | Round 3 (boss) |
+| --- | --- | --- |
+| Sword | 3 | 1 |
+| Lance | 3 | 2 |
+| Axe | 3 | 1 |
+| Rapier | 3 | 2 |
+| Sai | 3 | 2 |
+
+The first round was won with every weapon.
+ The results below are from earlier versions of it. On the first round, before PR 45:
 
 | Weapon | Without dodging | With dodging |
 | --- | --- | --- |

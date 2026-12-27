@@ -1,8 +1,8 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61 and 63–67
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67 and 69–72
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 65 commits in 61 pull requests. PR 11 has three commits; every other PR has one.
-PRs 27, 39, 46, 51, 57 and 62 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
+There are 69 commits in 65 pull requests. PR 11 has three commits; every other PR has one.
+PRs 27, 39, 46, 51, 57, 62 and 68 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
 - [Part 2: Animation and attacks (PRs 8–10)](#part-2-animation-and-attacks-prs-810)
@@ -18,6 +18,7 @@ PRs 27, 39, 46, 51, 57 and 62 only changed this documentation. The merge commits
 - [Part 12: Spirits, line-ups and saves (PRs 52–56)](#part-12-spirits-line-ups-and-saves-prs-5256)
 - [Part 13: Weapons, sound and controllers (PRs 58–61)](#part-13-weapons-sound-and-controllers-prs-5861)
 - [Part 14: Automatic tests, charges and combos (PRs 63–67)](#part-14-automatic-tests-charges-and-combos-prs-6367)
+- [Part 15: Playtest tool, boss and feedback (PRs 69–72)](#part-15-playtest-tool-boss-and-feedback-prs-6972)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -518,6 +519,29 @@ The second commit raised the health upgrade from 20 to 30 and made energy upgrad
 | `code/level.py` | Counts kills in quick succession and multiplies their score. |
 | `code/ui.py` | Shows the multiplier. |
 | `code/settings.py` | Added `COMBO_TIME`, `COMBO_STEP` and `COMBO_LIMIT`. |
+
+## Part 15: Playtest tool, boss and feedback (PRs 69–72)
+
+### PR 69 · `9b97c45` · Add the scripted player as a tool
+
+`tools/playtest.py`: new. It uses each weapon's real reach; earlier versions swung the axe and sai from too far away.
+
+### PR 70 · `ec60db0` · A boss every third round
+
+| File | Change |
+| --- | --- |
+| `code/enemy.py` | `boss` multiplies the raccoon's numbers and artwork. |
+| `code/level.py` | Makes the first raccoon the boss, and restores the player's health when it dies. |
+| `code/ui.py` | `boss_bar`. |
+| `code/settings.py` | The `BOSS_` numbers. |
+
+### PR 71 · `2149382` · Make getting hurt clearer
+
+`code/level.py`: the camera shakes briefly. `code/ui.py`: the screen edge pulses red at low health.
+
+### PR 72 · `0206147` · Show which moves are ready
+
+`code/player.py`: `ready` lists dodge, fire and heal. `code/ui.py`: shows them under the bars, grey when they would not work.
 
 ## Merge commits
 
