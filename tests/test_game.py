@@ -1,3 +1,4 @@
+import subprocess
 from unittest import mock
 import unittest
 from helpers import *
@@ -965,6 +966,14 @@ class GameLoop(GameTest):
             enemy.kill()
         self.frames()
         self.assertIsNone(self.player.weapon)
+
+class NoSpeakers(unittest.TestCase):
+    def test_the_game_starts_without_an_audio_device(self):
+        code = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'code')
+        script = 'import main; game = main.Game(); game.handle_key(13); game.frame(); print("started")'
+        missing = dict(os.environ, SDL_AUDIODRIVER = 'none-such', PYTHONPATH = code)
+        result = subprocess.run([sys.executable, '-c', script], env = missing, capture_output = True, text = True)
+        self.assertIn('started', result.stdout, result.stderr)
 
 class Playtest(unittest.TestCase):
     def test_the_scripted_player_can_play(self):

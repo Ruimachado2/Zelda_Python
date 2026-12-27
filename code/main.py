@@ -23,6 +23,10 @@ class Game():
         # asset paths are relative to the project root
         os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
         pygame.init()
+        if not pygame.mixer.get_init():
+            # no speakers or headphones: play silently instead of failing
+            os.environ['SDL_AUDIODRIVER'] = 'dummy'
+            pygame.mixer.init()
         self.screen = pygame.display.set_mode((WIDTH,HEIGTH), pygame.SCALED | pygame.RESIZABLE) # the picture scales with the window
         pygame.display.set_caption("PROJETO ESPASMA")
         self.clock = pygame.time.Clock()
