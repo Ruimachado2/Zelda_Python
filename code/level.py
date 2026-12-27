@@ -48,9 +48,10 @@ class Level:
     def finished(self):
         return self.won() or self.lost()
 
-    def next(self):
-        """The level to play after this one: a harder round after a win, a new game after a death."""
-        return Level(self.round_number + 1, self.score) if self.won() else Level()
+    def next_round(self, upgrade):
+        level = Level(self.round_number + 1, self.score)
+        level.player.carry_over(self.player, upgrade)
+        return level
 
     def finish(self):
         """Settle the score once, and return the lines for the end screen."""
@@ -101,14 +102,14 @@ class Level:
 
                 
     def hit_enemy(self, enemy, damage, swing, source):
-        self.score += enemy.take_damage(damage, swing, source)
+        self.score += enemy.take_damage(round(damage * self.player.strength), swing, source)
         if not enemy.alive() and random() < enemy.stats['drop']:
             HealingLeaf(enemy.hitbox.center, [self.visible_sprites, self.pickup_sprites])
 
     def collect_pickups(self):
         # leaves stay on the ground until they are needed
         for leaf in self.pickup_sprites:
-            if self.player.health < PLAYER_HEALTH and leaf.hitbox.colliderect(self.player.hitbox):
+            if self.player.health < self.player.max_health and leaf.hitbox.colliderect(self.player.hitbox):
                 self.player.heal(LEAF_HEALING)
                 leaf.kill()
 
@@ -194,7 +195,8 @@ class Level:
             for sprite in self.visible_sprites:
                 if isinstance(sprite, Effect):
                     sprite.update()
-            self.ui.banner('VICTORY', *self.finish(), f'Press Enter for round {self.round_number + 1}')
+            self.ui.banner('VICTORY', *self.finish(), f'Choose an upgrade for round {self.round_number + 1}',
+                '   '.join(f'{key}: {text}' for key, (text, _) in enumerate(UPGRADES.values(), 1)))
             return
 
         self.play_time += 1 / FPS

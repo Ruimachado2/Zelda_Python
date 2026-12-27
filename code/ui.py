@@ -57,8 +57,11 @@ class UI:
             text = self.small_font.render(line, True, 'white', '#222222')
             self.display_surface.blit(text, text.get_rect(topright = (WIDTH - 10, 10 + i * 28)))
 
-        self.bar(self.health_rect, player.health / PLAYER_HEALTH, 'red')
-        self.bar(self.energy_rect, player.energy / PLAYER_ENERGY, '#3a7bd5')
+        # upgrades make the bars longer, up to a limit
+        self.health_rect.width = min(2 * player.max_health, 500)
+        self.energy_rect.width = min(140 * player.max_energy // PLAYER_ENERGY, 500)
+        self.bar(self.health_rect, player.health / player.max_health, 'red')
+        self.bar(self.energy_rect, player.energy / player.max_energy, '#3a7bd5')
 
         # current weapon
         pygame.draw.rect(self.display_surface, '#222222', self.weapon_box)

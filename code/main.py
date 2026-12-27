@@ -5,6 +5,10 @@ from level import Level
 import gameclock
 import highscore
 
+# number row and number pad
+UPGRADE_KEYS = {key: name for row in ((pygame.K_1, pygame.K_2, pygame.K_3), (pygame.K_KP1, pygame.K_KP2, pygame.K_KP3))
+                for key, name in zip(row, UPGRADES)}
+
 class Game():
     def __init__(self):
 
@@ -37,8 +41,10 @@ class Game():
             pygame.event.post(pygame.event.Event(pygame.QUIT)) # fullscreen has no close button
         elif self.state == 'title' and key == pygame.K_RETURN:
             self.state = 'playing'
-        elif self.state == 'playing' and key == pygame.K_RETURN and self.level.finished():
-            self.level = self.level.next()
+        elif self.state == 'playing' and key == pygame.K_RETURN and self.level.lost():
+            self.level = Level()
+        elif self.state == 'playing' and key in UPGRADE_KEYS and self.level.won():
+            self.level = self.level.next_round(UPGRADE_KEYS[key])
         elif self.state == 'playing' and key in (pygame.K_p, pygame.K_ESCAPE) and not self.level.finished():
             self.pause()
         elif self.state == 'paused' and key in (pygame.K_p, pygame.K_ESCAPE):

@@ -21,9 +21,12 @@ class Player(Entity):
         self.dodge_time = -DODGE_COOLDOWN # ready straight away
         self.dodge_held = False
 
-        self.health = PLAYER_HEALTH
+        self.max_health = PLAYER_HEALTH
+        self.max_energy = PLAYER_ENERGY
+        self.strength = 1 # multiplies all damage dealt
+        self.health = self.max_health
         self.hurt_time = None
-        self.energy = PLAYER_ENERGY
+        self.energy = self.max_energy
         self.spell_held = False
         self.spell_sprites = pygame.sprite.Group()
 
@@ -38,6 +41,15 @@ class Player(Entity):
         self.heal_sound.set_volume(0.3)
         self.fire_sound = pygame.mixer.Sound('./audio/Fire.wav')
         self.fire_sound.set_volume(0.3)
+
+    def carry_over(self, previous, upgrade):
+        """Start a new round with the last round's weapon and upgrades, plus a new one."""
+        self.weapon_name = previous.weapon_name
+        for name in UPGRADES:
+            setattr(self, name, getattr(previous, name))
+        setattr(self, upgrade, getattr(self, upgrade) + UPGRADES[upgrade][1])
+        self.health = self.max_health
+        self.energy = self.max_energy
 
     def import_animations(self):
         names = [d + s for d in ('up', 'down', 'left', 'right') for s in ('', '_idle', '_attack')]
@@ -135,7 +147,7 @@ class Player(Entity):
 
     def cast_heal(self):
         # do not waste energy at full health
-        if self.health < PLAYER_HEALTH and self.spend(HEAL_COST):
+        if self.health < self.max_health and self.spend(HEAL_COST):
             self.heal(HEAL_AMOUNT)
             Effect('aura', self.rect.center, self.groups()[0])
 
@@ -155,7 +167,7 @@ class Player(Entity):
         return True
 
     def heal(self, amount):
-        self.health = min(self.health + amount, PLAYER_HEALTH)
+        self.health = min(self.health + amount, self.max_health)
         self.heal_sound.play()
         Effect('heal/frames', self.rect.center, self.groups()[0])
 
@@ -181,7 +193,7 @@ class Player(Entity):
 
     def update(self):
         # update and draw the game
-        self.energy = min(self.energy + ENERGY_PER_SECOND / FPS, PLAYER_ENERGY)
+        self.energy = min(self.energy + ENERGY_PER_SECOND / FPS, self.max_energy)
         self.cooldowns()
         self.input()
         self.update_status()
