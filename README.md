@@ -22,6 +22,7 @@ Defeat all the monsters to win the round. Each round makes them stronger.
 | E | Fireball (uses energy) |
 | R | Heal (uses energy) |
 | M | Mute or unmute music |
-| P or Esc | Pause (also happens when you switch to another window) |
+| P or Esc | Pause (also happens when you switch to another window). Q quits while paused |
+| F11 | Fullscreen |
 
 See [docs/](docs/README.md) for the full documentation.

@@ -1,3 +1,4 @@
+from unittest import mock
 import unittest
 from helpers import *
 from tile import Tile
@@ -405,6 +406,21 @@ class GameLoop(GameTest):
         self.assertFalse(moved())
         self.game.handle_key(pygame.K_p)
         self.assertTrue(moved())
+
+    def test_q_quits_only_while_paused(self):
+        pygame.event.clear()
+        self.game.handle_key(pygame.K_q)
+        self.assertFalse(pygame.event.peek(pygame.QUIT))
+        self.game.handle_key(pygame.K_p)
+        self.game.handle_key(pygame.K_q)
+        self.assertTrue(pygame.event.peek(pygame.QUIT))
+        pygame.event.clear()
+
+    def test_f11_asks_for_fullscreen_and_survives_a_refusal(self):
+        with mock.patch('pygame.display.toggle_fullscreen', side_effect = pygame.error) as toggle:
+            self.game.handle_key(pygame.K_F11)
+        toggle.assert_called_once()
+        self.frames()
 
     def test_winning_and_playing_again(self):
         total = len(self.level.enemy_sprites)
