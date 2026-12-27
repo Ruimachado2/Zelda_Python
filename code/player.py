@@ -19,7 +19,9 @@ class Player(Entity):
         self.rect = self.image.get_rect(topleft = pos)
         self.set_hitbox(20, 26) # narrower than a tile, to fit through one-tile gaps
 
-        self.speed = 5
+        self.speed = PLAYER_SPEED
+        self.dodge_rate = 1
+        self.luck = 1
         self.dodge_time = -DODGE_COOLDOWN # ready straight away
         self.dodge_held = False
 
@@ -83,7 +85,7 @@ class Player(Entity):
                 'Heal': self.energy >= HEAL_COST and self.health < self.max_health}
 
     def can_dodge(self):
-        return gameclock.now() - self.dodge_time >= DODGE_COOLDOWN
+        return gameclock.now() - self.dodge_time >= DODGE_COOLDOWN / self.dodge_rate
 
     def dodge(self):
         if not self.can_dodge():

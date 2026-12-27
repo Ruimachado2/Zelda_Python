@@ -1,5 +1,5 @@
 import pygame
-from random import choice, randint, random, shuffle
+from random import choice, randint, random, sample, shuffle
 
 from settings import *
 from tile import Tile
@@ -42,6 +42,7 @@ class Level:
         self.combo = 0 # kills in quick succession
         self.last_kill = 0
         self.result = None
+        self.offers = [] # upgrades to choose from after winning
         self.won_frames = 0 # since the last monster died
 
         self.death_played = False
@@ -159,7 +160,7 @@ class Level:
             FloatingNumber(health - enemy.health, 'white', enemy.hitbox.midtop, self.number_sprites)
         if enemy.boss and not enemy.alive():
             self.player.heal(self.player.max_health) # the reward for a boss
-        elif not enemy.alive() and random() < enemy.stats['drop']:
+        elif not enemy.alive() and random() < enemy.stats['drop'] * self.player.luck:
             HealingLeaf(enemy.hitbox.center, [self.visible_sprites, self.pickup_sprites])
 
     def current_combo(self):
@@ -188,7 +189,7 @@ class Level:
         cut = pygame.sprite.spritecollide(blade, self.grass_sprites, True)
         for grass in cut:
             Effect(f'leaf{randint(1, 6)}', grass.rect.center, self.visible_sprites)
-            if random() < GRASS_ENERGY_CHANCE:
+            if random() < GRASS_ENERGY_CHANCE * self.player.luck:
                 self.player.gain_energy(GRASS_ENERGY)
                 Effect('sparkle', grass.rect.center, self.visible_sprites)
         return cut
@@ -270,6 +271,8 @@ class Level:
         self.navigator.update(self.player.hitbox.center)
         if self.won():
             self.won_frames += 1
+            if not self.offers:
+                self.offers = sample(list(UPGRADES), UPGRADES_OFFERED)
             self.player.end_attack()
             for spell in [*self.player.spell_sprites, *self.flame_sprites]:
                 spell.kill()
@@ -279,7 +282,7 @@ class Level:
                     sprite.update()
             self.number_sprites.update()
             choices = (f'Choose an upgrade for round {self.round_number + 1}',
-                '   '.join(f'{key}: {text}' for key, (text, _) in enumerate(UPGRADES.values(), 1)),
+                '   '.join(f'{key}: {text}' for key, text in enumerate((UPGRADES[name][0] for name in self.offers), 1)),
                 *(['On a controller: X, A or B'] if controls.connected() else []))
             self.ui.banner('VICTORY', *self.finish(), *(choices if self.can_upgrade() else ()))
             return

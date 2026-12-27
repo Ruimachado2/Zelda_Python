@@ -49,9 +49,10 @@ STRIKE_REACH = 1.2 # a strike lands within this many times the attack radius
 
 # player
 PLAYER_HEALTH = 100
+PLAYER_SPEED = 5 # px per frame
 LEAF_HEALING = 0.25 # of full health; 'drop' above is the chance of a monster leaving a leaf
 DODGE_TIME = 200 # ms
-DODGE_SPEED = 13 # px per frame; walking is 5
+DODGE_SPEED = 13 # px per frame; walking is PLAYER_SPEED
 DODGE_COOLDOWN = 700 # ms from the start of one dodge to the next
 INVULNERABLE_TIME = 600 # ms after being hit
 ATTACK_SOUNDS = {'squid': 'slash', 'raccoon': 'claw', 'spirit': 'fireball', 'bamboo': 'slash'}
@@ -84,12 +85,17 @@ TIME_BONUS_LOSS = 5 # points lost per second
 # each round after the first makes monsters this much healthier and stronger
 ROUND_GROWTH = 0.25
 
-# one of these is chosen after each round (keys 1, 2 and 3) and lasts until death
+# three of these are offered after each round (keys 1, 2 and 3); they add up until death
+# name of the player's number: (text, what it adds, what it starts at)
 UPGRADES = {
-    'max_health': ('Health +30', 30),
-    'max_energy': ('Energy +20', 20), # also refills faster, in proportion
-    'strength'  : ('Damage +20%', 0.2), # weapons and fireballs
+    'max_health': ('Health +30', 30, PLAYER_HEALTH),
+    'max_energy': ('Energy +20', 20, PLAYER_ENERGY), # also refills faster, in proportion
+    'strength'  : ('Damage +20%', 0.2, 1), # weapons and fireballs
+    'speed'     : ('Speed +12%', 0.6, PLAYER_SPEED),
+    'dodge_rate': ('Dodge more often', 0.4, 1), # divides the cooldown
+    'luck'      : ('Double luck', 1, 1), # multiplies the chance of leaves and energy
 }
+UPGRADES_OFFERED = 3
 
 UPGRADE_DELAY = FPS # frames after a win before an upgrade can be chosen
 

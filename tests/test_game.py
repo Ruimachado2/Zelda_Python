@@ -197,6 +197,7 @@ class Controller(GameTest):
         self.press(controls.X)
         self.assertEqual(self.level.round_number, 1) # too soon
         self.frames(UPGRADE_DELAY)
+        self.level.offers[0] = 'max_health'
         self.press(controls.X)
         self.assertEqual((self.level.round_number, self.player.max_health), (2, PLAYER_HEALTH + 30))
         self.player.health = 0
@@ -348,6 +349,7 @@ class Scores(GameTest):
         for enemy in list(self.level.enemy_sprites):
             enemy.kill()
         self.frames(UPGRADE_DELAY + 1)
+        self.level.offers = ['max_health', 'max_energy', 'strength'] # normally random
         return self.level.score
 
     def test_faster_wins_score_more_and_bonus_counts_once(self):
@@ -435,8 +437,10 @@ class Scores(GameTest):
     def test_broken_progress_is_ignored(self):
         good = {'round': 2, 'score': 5, 'weapon': 'axe', 'upgrades': {'max_health': 100, 'max_energy': 60, 'strength': 1.2}}
         highscore.save_progress(good)
-        self.assertEqual(highscore.load_progress(), good)
-        for change in ({'round': 'two'}, {'round': 1}, {'score': None}, {'weapon': 'spoon'}, {'weapon': []}, {'upgrades': {}},
+        self.assertEqual({**highscore.load_progress()['upgrades'], **good['upgrades']}, highscore.load_progress()['upgrades'])
+        self.assertEqual(highscore.load_progress()['upgrades']['luck'], 1) # an older save without luck
+        self.assertEqual({**highscore.load_progress(), 'upgrades': good['upgrades']}, good)
+        for change in ({'round': 'two'}, {'round': 1}, {'score': None}, {'weapon': 'spoon'}, {'weapon': []}, {'upgrades': None}, {'upgrades': {'luck': 0}},
                        {'upgrades': {'max_health': float('nan'), 'max_energy': 60, 'strength': 1}}):
             highscore.save_progress({**good, **change})
             self.assertIsNone(highscore.load_progress(), change)
@@ -453,6 +457,47 @@ class Scores(GameTest):
         self.player.take_damage = lambda amount: False
         self.frames(FPS * COMBO_TIME // 1000 + 1)
         self.assertEqual([kill(), kill()], [1, 1.5])
+
+    def test_three_different_upgrades_are_offered_and_do_not_change(self):
+        for enemy in list(self.level.enemy_sprites):
+            enemy.kill()
+        self.frames()
+        offers = list(self.level.offers)
+        self.assertEqual(len(set(offers)), UPGRADES_OFFERED)
+        self.frames(UPGRADE_DELAY)
+        self.assertEqual(self.level.offers, offers)
+        self.game.handle_key(pygame.K_2)
+        self.assertAlmostEqual(getattr(self.player, offers[1]), UPGRADES[offers[1]][1] + UPGRADES[offers[1]][2])
+
+    def test_a_new_player_has_the_starting_values(self):
+        for name, (_, _, start) in UPGRADES.items():
+            self.assertEqual(getattr(self.player, name), start, name)
+
+    def test_speed_dodge_and_luck_upgrades_work(self):
+        self.open_ground()
+        def walked():
+            before = self.player.pos.x
+            self.hold(pygame.K_LEFT)
+            self.frames(20)
+            self.hold()
+            self.frames()
+            return before - self.player.pos.x
+        slow = walked()
+        self.player.speed += UPGRADES['speed'][1]
+        self.assertGreater(walked(), slow)
+
+        self.player.dodge_rate = 2
+        self.player.dodge()
+        self.frames(int(FPS * DODGE_COOLDOWN / 2000) + 2)
+        self.assertTrue(self.player.can_dodge())
+
+        bamboo = [e for e in self.level.enemy_sprites if e.name == 'bamboo']
+        with mock.patch('level.random', return_value = MONSTERS['bamboo']['drop'] * 1.4):
+            self.level.hit_enemy(bamboo[0], 999, object(), (0, 0))
+            self.assertFalse(self.level.pickup_sprites)
+            self.player.luck += UPGRADES['luck'][1]
+            self.level.hit_enemy(bamboo[1], 999, object(), (0, 0))
+            self.assertTrue(self.level.pickup_sprites)
 
     def test_best_score_is_kept(self):
         best = self.win(10)
