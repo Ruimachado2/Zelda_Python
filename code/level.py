@@ -26,6 +26,7 @@ class Level:
         self.enemy_sprites = pygame.sprite.Group()
         self.grass_sprites = pygame.sprite.Group()
         self.pickup_sprites = pygame.sprite.Group()
+        self.flame_sprites = pygame.sprite.Group() # thrown by monsters
 
         # sprite setup
         self.create_map()
@@ -97,7 +98,7 @@ class Level:
                             if col == PLAYER_ID:
                                 self.player = Player((x,y), [self.visible_sprites], self.obstacle_sprites)
                             else:
-                                Enemy(MONSTER_IDS[col], (x,y), [self.visible_sprites, self.enemy_sprites], self.obstacle_sprites,
+                                Enemy(MONSTER_IDS[col], (x,y), [self.visible_sprites, self.enemy_sprites], self.obstacle_sprites, self.flame_sprites,
                                       1 + ROUND_GROWTH * (self.round_number - 1))
 
                 
@@ -138,6 +139,18 @@ class Level:
             if touched or self.cut_grass(spell) or self.obstacle_sprites.touching(spell.rect.inflate(-10, -20)):
                 Effect('smoke_orange', spell.rect.center, self.visible_sprites)
                 spell.kill()
+
+    def flame_hits(self):
+        for flame in self.flame_sprites:
+            if flame.hitbox.colliderect(self.player.hitbox):
+                if self.player.dodging():
+                    continue # rolls right through it
+                if self.player.take_damage(flame.damage):
+                    Effect(flame.effect, self.player.rect.center, self.visible_sprites)
+                flame.kill()
+            elif self.obstacle_sprites.touching(flame.hitbox):
+                Effect('smoke_orange', flame.rect.center, self.visible_sprites)
+                flame.kill()
 
     def separate_enemies(self):
         enemies = self.enemy_sprites.sprites()
@@ -189,7 +202,7 @@ class Level:
         self.navigator.update(self.player.hitbox.center)
         if self.won():
             self.player.end_attack()
-            for spell in self.player.spell_sprites:
+            for spell in [*self.player.spell_sprites, *self.flame_sprites]:
                 spell.kill()
             # let the last death effect finish behind the message
             for sprite in self.visible_sprites:
@@ -208,6 +221,7 @@ class Level:
         if self.player.weapon:
             self.cut_grass(self.player.weapon.swing)
         self.spell_hits()
+        self.flame_hits()
         self.collect_pickups()
 
     

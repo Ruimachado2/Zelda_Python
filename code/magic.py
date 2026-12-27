@@ -4,22 +4,47 @@ from particles import frames_for
 
 DIRECTIONS = {'up': (0, -1), 'down': (0, 1), 'left': (-1, 0), 'right': (1, 0)}
 
-class Fireball(pygame.sprite.Sprite):
+class Flame(pygame.sprite.Sprite):
     """Flies straight ahead until it hits something or burns out."""
-    def __init__(self, player, groups):
+    def __init__(self, start, direction, speed, reach, groups):
         super().__init__(groups)
         self.frames = frames_for('flame/frames')
         self.frame_index = 0
-        self.direction = pygame.math.Vector2(DIRECTIONS[player.facing])
+        self.direction = pygame.math.Vector2(direction)
+        self.speed = speed
+        self.reach = reach
         self.travelled = 0
         self.image = self.frames[0]
-        self.rect = self.image.get_rect(center = player.rect.center + self.direction * 40)
+        self.pos = pygame.math.Vector2(start)
+        self.rect = self.image.get_rect(center = self.pos)
 
     def update(self):
-        self.rect.center += self.direction * FIREBALL_SPEED
-        self.travelled += FIREBALL_SPEED
+        self.pos += self.direction * self.speed
+        self.travelled += self.speed
         self.frame_index = (self.frame_index + 0.3) % len(self.frames)
         self.image = self.frames[int(self.frame_index)]
-        self.rect = self.image.get_rect(center = self.rect.center)
-        if self.travelled >= FIREBALL_RANGE:
+        self.rect = self.image.get_rect(center = self.pos)
+        if self.travelled >= self.reach:
             self.kill()
+
+class Fireball(Flame):
+    """The player's spell."""
+    def __init__(self, player, groups):
+        direction = pygame.math.Vector2(DIRECTIONS[player.facing])
+        super().__init__(player.rect.center + direction * 40, direction, FIREBALL_SPEED, FIREBALL_RANGE, groups)
+
+class MonsterFlame(Flame):
+    """Thrown by a monster at where the player is standing."""
+    def __init__(self, enemy, target, groups):
+        direction = pygame.math.Vector2(target) - enemy.hitbox.center
+        if direction.magnitude() == 0:
+            direction.update(0, 1)
+        super().__init__(enemy.hitbox.center, direction.normalize(), FLAME_SPEED, FLAME_RANGE, groups)
+        self.damage = enemy.stats['damage']
+        self.effect = ATTACK_EFFECTS[enemy.name]
+
+    @property
+    def hitbox(self):
+        body = pygame.Rect((0, 0), FLAME_BODY)
+        body.center = self.rect.center
+        return body
