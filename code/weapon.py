@@ -15,3 +15,18 @@ class Weapon(pygame.sprite.Sprite):
             self.rect = self.image.get_rect(midtop = body.midbottom + pygame.math.Vector2(-10,0))
         else:
             self.rect = self.image.get_rect(midbottom = body.midtop + pygame.math.Vector2(-10,0))
+
+        # what the swing hits: the blade plus the half of the player facing it,
+        # so a monster pressed against the player cannot stand where no swing lands
+        front = body.copy()
+        if direction in ('left', 'right'):
+            front.width //= 2
+        else:
+            front.height //= 2
+        if direction == 'right':
+            front.right = body.right
+        elif direction == 'down':
+            front.bottom = body.bottom
+        self.swing = pygame.sprite.Sprite()
+        self.swing.rect = front.union(self.rect)
+        self.swing.mask = pygame.mask.Mask(self.swing.rect.size, fill = True)
