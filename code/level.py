@@ -5,7 +5,6 @@ from settings import *
 from tile import Tile
 from player import Player
 from enemy import Enemy
-from enemy import Enemy
 from support import *
 
 class Level:
