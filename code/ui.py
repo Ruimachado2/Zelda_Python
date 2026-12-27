@@ -40,6 +40,18 @@ class UI:
         area.width = int(area.width * max(enemy.health, 0) / enemy.stats['health'])
         pygame.draw.rect(self.display_surface, 'red', area)
 
+    def arrow(self, start, target):
+        """A small arrow beside the player that points towards something off screen."""
+        way = pygame.math.Vector2(target) - start
+        if way.magnitude() == 0:
+            return
+        way.scale_to_length(1)
+        side = way.rotate(90)
+        tip = start + way * 90
+        points = [tip, tip - way * 22 + side * 12, tip - way * 22 - side * 12]
+        pygame.draw.polygon(self.display_surface, '#e8433f', points)
+        pygame.draw.polygon(self.display_surface, '#111111', points, 3)
+
     def draw(self, player, score, monsters_left, round_number):
         for i, line in enumerate((f'SCORE {score}', f'MONSTERS LEFT {monsters_left}', f'ROUND {round_number}')):
             text = self.small_font.render(line, True, 'white', '#222222')
