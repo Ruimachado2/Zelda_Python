@@ -2,6 +2,7 @@ import pygame
 from settings import *
 from entity import Entity
 from support import import_folder
+from particles import Effect
 
 class Enemy(Entity):
     def __init__(self, name, pos, groups, obstacle_sprites):
@@ -42,6 +43,7 @@ class Enemy(Entity):
             self.knockback = away.normalize() * self.stats['knockback']
         if self.health <= 0:
             self.death_sound.play()
+            Effect(DEATH_EFFECTS[self.name], self.hitbox.center, self.groups()[0], 0.15)
             self.kill()
 
     def think(self, player):
@@ -53,6 +55,7 @@ class Enemy(Entity):
             self.status = 'attack'
             if player.take_damage(self.stats['damage']):
                 self.attack_sound.play()
+                Effect(ATTACK_EFFECTS[self.name], player.rect.center, self.groups()[0])
         elif distance <= self.stats['notice_radius']:
             self.status = 'move'
             self.direction.update(to_player)
