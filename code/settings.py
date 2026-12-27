@@ -49,7 +49,7 @@ STRIKE_REACH = 1.2 # a strike lands within this many times the attack radius
 
 # player
 PLAYER_HEALTH = 100
-LEAF_HEALING = 25 # 'drop' above is the chance of a monster leaving a leaf
+LEAF_HEALING = 0.25 # of full health; 'drop' above is the chance of a monster leaving a leaf
 DODGE_TIME = 200 # ms
 DODGE_SPEED = 13 # px per frame; walking is 5
 DODGE_COOLDOWN = 700 # ms from the start of one dodge to the next
@@ -66,7 +66,7 @@ ENERGY_PER_SECOND = 4
 GRASS_ENERGY = 5 # sometimes found in cut grass
 GRASS_ENERGY_CHANCE = 0.25
 HEAL_COST = 40
-HEAL_AMOUNT = 20
+HEAL_AMOUNT = 0.2 # of full health
 FIREBALL_COST = 20
 FIREBALL_DAMAGE = 35
 FIREBALL_SPEED = 9 # px per frame

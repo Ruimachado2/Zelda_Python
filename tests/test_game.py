@@ -553,6 +553,17 @@ class Healing(GameTest):
         self.assertFalse(leaf.alive())
         self.assertEqual(self.player.health, PLAYER_HEALTH)
 
+class HealingScales(GameTest):
+    def test_healing_grows_with_full_health(self):
+        self.open_ground()
+        self.player.max_health = 200
+        self.player.health = 50
+        HealingLeaf(self.player.hitbox.center, [self.level.visible_sprites, self.level.pickup_sprites])
+        self.frames()
+        self.assertEqual(self.player.health, 100)
+        self.player.cast_heal()
+        self.assertEqual(self.player.health, 140)
+
 class Magic(GameTest):
     def setUp(self):
         super().setUp()
@@ -589,7 +600,7 @@ class Magic(GameTest):
         self.player.health = 50
         self.frames()
         self.cast(pygame.K_r)
-        self.assertEqual(self.player.health, 50 + HEAL_AMOUNT)
+        self.assertEqual(self.player.health, 50 + HEAL_AMOUNT * PLAYER_HEALTH)
         self.assertLess(self.player.energy, PLAYER_ENERGY)
 
     def test_energy_runs_out_and_returns(self):
