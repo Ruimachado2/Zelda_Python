@@ -1,5 +1,4 @@
 import pygame
-import gameclock
 from random import choice, randint
 
 from settings import *
@@ -31,16 +30,17 @@ class Level:
         self.ui = UI()
         self.score = 0
 
-        # game over
-        self.death_time = None
+        self.death_played = False
         self.death_sound = pygame.mixer.Sound('./audio/death.wav')
 
     def won(self):
         return not self.enemy_sprites and self.player.health > 0
 
-    def game_over(self):
-        """True once the death screen has been shown long enough to restart."""
-        return self.death_time is not None and gameclock.now() - self.death_time >= DEATH_SCREEN_TIME
+    def lost(self):
+        return self.player.health <= 0
+
+    def finished(self):
+        return self.won() or self.lost()
 
     def create_map(self):
         layouts = {
@@ -115,16 +115,17 @@ class Level:
         #update and draw game
         self.draw()
 
-        if self.player.health <= 0:
+        if self.lost():
             # freeze the world and show the message
-            if self.death_time is None:
-                self.death_time = gameclock.now()
+            if not self.death_played:
+                self.death_played = True
                 self.death_sound.play()
-            self.ui.banner('YOU DIED', f'Score {self.score}')
+            self.ui.banner('YOU DIED', f'Score {self.score}', 'Press Enter to try again')
             return
 
         self.navigator.update(self.player.hitbox.center)
         if self.won():
+            self.player.end_attack()
             # let the last death effect finish behind the message
             for sprite in self.visible_sprites:
                 if isinstance(sprite, Effect):

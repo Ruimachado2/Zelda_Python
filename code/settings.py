@@ -35,7 +35,6 @@ ATTACK_POSE_TIME = 300
 # player
 PLAYER_HEALTH = 100
 INVULNERABLE_TIME = 600 # ms after being hit
-DEATH_SCREEN_TIME = 2000 # ms before the level restarts
 ATTACK_SOUNDS = {'squid': 'slash', 'raccoon': 'claw', 'spirit': 'fireball', 'bamboo': 'slash'}
 
 # particle folders (graphics/particles)

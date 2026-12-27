@@ -28,9 +28,9 @@ class Game():
             pygame.mixer.music.set_volume(0 if self.muted else MUSIC_VOLUME)
         elif self.state == 'title' and key == pygame.K_RETURN:
             self.state = 'playing'
-        elif self.state == 'playing' and key == pygame.K_RETURN and self.level.won():
+        elif self.state == 'playing' and key == pygame.K_RETURN and self.level.finished():
             self.level = Level()
-        elif self.state == 'playing' and key in (pygame.K_p, pygame.K_ESCAPE):
+        elif self.state == 'playing' and key in (pygame.K_p, pygame.K_ESCAPE) and not self.level.finished():
             self.state = 'paused'
             gameclock.pause()
         elif self.state == 'paused' and key in (pygame.K_p, pygame.K_ESCAPE):
@@ -49,8 +49,6 @@ class Game():
             self.level.ui.banner('PAUSED', 'Press P to continue')
         else:
             self.level.run()
-            if self.level.game_over():
-                self.level = Level()
 
     def run(self):
         while True:
