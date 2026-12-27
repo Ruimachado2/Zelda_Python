@@ -5,6 +5,7 @@ from settings import *
 from tile import Tile
 from player import Player
 from enemy import Enemy
+from enemy import Enemy
 from support import *
 
 class Level:
@@ -16,6 +17,7 @@ class Level:
         # sprite group setup
         self.visible_sprites = YSortCameraGroup()
         self.obstacle_sprites = pygame.sprite.Group()
+        self.enemy_sprites = pygame.sprite.Group()
 
         # sprite setup
         self.create_map()
@@ -24,7 +26,8 @@ class Level:
         layouts = {
             'boundary' : import_csv_layout('./map/map_FloorBlocks.csv'),
             'grass'    : import_csv_layout('./map/map_Grass.csv'),
-            'object'   : import_csv_layout('./map/map_Objects.csv')
+            'object'   : import_csv_layout('./map/map_Objects.csv'),
+            'entity'   : import_csv_layout('./map/map_Entities.csv')
         }
 
         graphics = {
@@ -46,13 +49,18 @@ class Level:
                         if style == 'object':
                             surf = graphics['object'][int(col)]
                             Tile( (x,y), [self.visible_sprites, self. obstacle_sprites], 'object', surf )
-
-        self.player = Player((2000,1400),[self.visible_sprites], self.obstacle_sprites)
+                        if style == 'entity':
+                            if col == PLAYER_ID:
+                                self.player = Player((x,y), [self.visible_sprites], self.obstacle_sprites)
+                            else:
+                                Enemy(MONSTER_IDS[col], (x,y), [self.visible_sprites, self.enemy_sprites], self.obstacle_sprites)
 
                 
     def run(self):
         #update and draw game
         self.visible_sprites.custom_draw(self.player)
+        for enemy in self.enemy_sprites:
+            enemy.think(self.player)
         self.visible_sprites.update()
 
     
