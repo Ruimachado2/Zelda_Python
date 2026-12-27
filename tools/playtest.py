@@ -137,7 +137,8 @@ def main():
         parser.error('--upgrades takes only the letters ' + ', '.join(UPGRADE_LETTERS))
     games = [(weapon, number, args.upgrades, seed, not args.no_dodge, args.seconds, args.difficulty)
              for number, seed, weapon in itertools.product(args.rounds, args.seeds, args.weapons)]
-    with multiprocessing.Pool(args.jobs) as pool:
+    # a new process per game: the clock and random numbers of one must not affect the next
+    with multiprocessing.Pool(args.jobs, maxtasksperchild = 1) as pool:
         for line in pool.imap(play, games):
             print(line, flush = True)
 
