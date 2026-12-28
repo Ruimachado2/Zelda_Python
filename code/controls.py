@@ -5,6 +5,8 @@ import pygame
 A, B, X, Y, LB, RB, BACK, START = range(8)
 HELD = {A: pygame.K_SPACE, B: pygame.K_LSHIFT, X: pygame.K_e, Y: pygame.K_r, RB: pygame.K_q}
 UPGRADES = {X: pygame.K_1, A: pygame.K_2, B: pygame.K_3}
+# what the hints call each move: on the keyboard, on a controller
+NAMES = {'move': ('Arrows or WASD', 'Left stick'), 'attack': ('Space', 'A'), 'dodge': ('Shift', 'B'), 'fire': ('E', 'X'), 'heal': ('R', 'Y')}
 DEAD_ZONE = 0.4 # how far the stick must be pushed
 
 _pads = {}
@@ -22,6 +24,9 @@ def disconnect(instance_id):
 
 def connected():
     return bool(_pads)
+
+def name_for(move):
+    return NAMES[move][connected()]
 
 def _pad_keys(pad):
     keys = {key for button, key in HELD.items() if button < pad.get_numbuttons() and pad.get_button(button)}

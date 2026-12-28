@@ -251,6 +251,23 @@ class Level:
                 a.shove(-gap)
                 b.shove(gap)
 
+    def hint(self):
+        """The most useful move the player has not tried yet, as text, or None. Only in the first round."""
+        if self.round_number > 1:
+            return None
+        player = self.player
+        me = pygame.math.Vector2(player.hitbox.center)
+        near = [enemy for enemy in self.enemy_sprites if enemy.alert and me.distance_to(enemy.pos) < HINT_DISTANCE]
+        for move, useful, text in (
+                ('heal', player.health <= player.max_health / 2 and player.ready()['Heal'], 'heals'),
+                ('dodge', any(enemy.winding_up or enemy.preparing_charge for enemy in near), 'dodges - monsters glow red before they strike'),
+                ('attack', near, 'attacks'),
+                ('fire', near and player.ready()['Fire'], 'throws a fireball'),
+                ('move', True, 'to move')):
+            if useful and move not in player.tried:
+                return f'{controls.name_for(move)} {text}'
+        return None
+
     def hidden_target(self):
         """The nearest monster, but only when none can be seen on screen."""
         view = self.display_surface.get_rect(topleft = self.visible_sprites.offset)
@@ -307,6 +324,9 @@ class Level:
             self.ui.banner('VICTORY', *self.finish(), *(choices if self.can_upgrade() else ()))
             return
 
+        hint = self.hint()
+        if hint:
+            self.ui.hint(hint)
         self.play_time += 1 / FPS
         health = self.player.health
         for enemy in self.enemy_sprites:

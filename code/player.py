@@ -32,6 +32,7 @@ class Player(Entity):
         self.hurt_time = None
         self.energy = self.max_energy
         self.spell_held = False
+        self.tried = set() # moves used so far, so hints for them can stop
         self.spell_sprites = pygame.sprite.Group()
 
         self.weapon_name = 'sword'
@@ -92,6 +93,7 @@ class Player(Entity):
             return
         self.end_attack() # a dodge may interrupt a swing
         self.dodge_time = gameclock.now()
+        self.tried.add('dodge')
         if self.direction.magnitude() == 0:
             self.direction.update(DIRECTIONS[self.facing])
         Effect('smoke', self.rect.center, self.groups()[0])
@@ -128,6 +130,8 @@ class Player(Entity):
             return
 
         self.read_direction(keys)
+        if self.direction.magnitude():
+            self.tried.add('move')
 
         # switch once per key press, not every frame the key is down
         if keys[pygame.K_q] and not self.switch_held:
@@ -160,6 +164,7 @@ class Player(Entity):
 
     def cast_fireball(self):
         if self.spend(FIREBALL_COST):
+            self.tried.add('fire')
             self.update_status() # face the way we are heading before casting
             Fireball(self, [self.groups()[0], self.spell_sprites])
             self.fire_sound.play()
@@ -167,12 +172,14 @@ class Player(Entity):
     def cast_heal(self):
         # do not waste energy at full health
         if self.health < self.max_health and self.spend(HEAL_COST):
+            self.tried.add('heal')
             self.heal(HEAL_AMOUNT * self.max_health)
             Effect('aura', self.rect.center, self.groups()[0])
 
     def start_attack(self):
         self.update_status() # face the way we are heading before swinging
         self.attacking = True
+        self.tried.add('attack')
         self.attack_time = gameclock.now()
         self.direction.update(0, 0)
         self.weapon = Weapon(self, self.weapon_name, self.groups()[0])

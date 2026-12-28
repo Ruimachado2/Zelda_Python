@@ -764,6 +764,35 @@ class Bamboo(GameTest):
         self.frames(2)
         self.assertFalse(self.level.number_sprites)
 
+class Hints(GameTest):
+    def test_each_shows_when_useful_until_tried(self):
+        self.open_ground()
+        self.assertEqual(self.level.hint(), 'Arrows or WASD to move')
+        self.hold(pygame.K_LEFT)
+        self.frames(2)
+        self.hold()
+        self.assertIsNone(self.level.hint())
+        squid = self.monster('squid', 200, speed = 0, attack_radius = 0)
+        self.frames(2)
+        self.assertEqual(self.level.hint(), 'Space attacks')
+        squid.winding_up = True
+        self.assertIn('Shift dodges', self.level.hint())
+        self.player.health = 40
+        self.assertEqual(self.level.hint(), 'R heals')
+        self.player.cast_heal()
+        self.player.dodge()
+        self.player.start_attack()
+        self.player.energy = FIREBALL_COST
+        self.assertEqual(self.level.hint(), 'E throws a fireball')
+        self.player.cast_fireball()
+        self.assertIsNone(self.level.hint())
+
+    def test_controller_names_and_later_rounds(self):
+        with mock.patch('controls.connected', return_value = True):
+            self.assertEqual(self.level.hint(), 'Left stick to move')
+        self.level.round_number = 2
+        self.assertIsNone(self.level.hint())
+
 class Map(GameTest):
     def test_dots_match_the_world(self):
         self.open_ground()
