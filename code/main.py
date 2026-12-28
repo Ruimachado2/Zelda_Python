@@ -190,7 +190,7 @@ class Game():
             self.level.ui.goals(self.goals)
         elif self.state == 'options':
             self.level.draw()
-            self.level.ui.banner('OPTIONS', *(f"{controls.prompt(key, 'XABY'[key - 1])}: {text} {'on' if options.on(name) else 'off'}"
+            self.level.ui.banner('OPTIONS', *(f"{controls.prompt(key, controls.OPTION_BUTTONS[key - 1])}: {text} {'on' if options.on(name) else 'off'}"
                 for key, (name, text) in enumerate(options.NAMES.items(), 1)), f"Press {controls.prompt('O', 'Start')} to go back")
         elif self.state == 'paused' and self.leaving:
             self.level.draw()

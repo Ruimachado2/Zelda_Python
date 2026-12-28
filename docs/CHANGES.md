@@ -1,7 +1,7 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–206
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–207
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 169 commits in 165 pull requests. Most PRs have one commit.
+There are 170 commits in 166 pull requests. Most PRs have one commit.
 PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 137, 139, 141, 143, 145, 147, 149, 151, 153, 155 and 166 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
@@ -101,6 +101,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 1
 - [Part 95: Three more challenges (PR 204)](#part-95-three-more-challenges-pr-204)
 - [Part 96: Untouched (PR 205)](#part-96-untouched-pr-205)
 - [Part 97: Where a hit came from (PR 206)](#part-97-where-a-hit-came-from-pr-206)
+- [Part 98: Damage numbers (PR 207)](#part-98-damage-numbers-pr-207)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -1308,6 +1309,12 @@ A new round now takes about 13 ms to start instead of 370 (one computer, no wind
 ### PR 206 · `7b3fa82` · Show which side a hit came from
 
 `code/player.py` remembers the place, and `code/ui.py` draws a red arc on that side of the player for a moment.
+
+## Part 98: Damage numbers (PR 207)
+
+### PR 207 · `85547c9` · Add an option to hide damage numbers
+
+`code/options.py`: a fifth option hides the numbers that hits show. On a controller it is LB.
 
 ## Merge commits
 

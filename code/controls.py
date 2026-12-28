@@ -5,7 +5,8 @@ import pygame
 A, B, X, Y, LB, RB, BACK, START = range(8)
 HELD = {A: pygame.K_SPACE, B: pygame.K_LSHIFT, X: pygame.K_e, Y: pygame.K_r, RB: pygame.K_q}
 UPGRADES = {X: pygame.K_1, A: pygame.K_2, B: pygame.K_3, Y: pygame.K_4} # the last one asks for others
-OPTIONS = UPGRADES
+OPTIONS = {**UPGRADES, LB: pygame.K_5}
+OPTION_BUTTONS = ('X', 'A', 'B', 'Y', 'LB') # their names, in the order of the options
 # what the hints call each move: on the keyboard, on a controller
 NAMES = {'move': ('Arrows or WASD', 'Left stick'), 'attack': ('Space', 'A'), 'dodge': ('Shift', 'B'), 'fire': ('E', 'X'), 'heal': ('R', 'Y')}
 LEFT_TRIGGER, RIGHT_TRIGGER = 4, 5 # axis numbers
