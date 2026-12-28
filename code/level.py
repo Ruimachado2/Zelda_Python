@@ -70,6 +70,10 @@ class Level:
         self.hunt = False # are the last monsters coming for the player?
         self.hunt_frames = 0 # of telling so
         self.boss_frames = None # of telling that the boss has seen the player; None before that
+        self.goals_known = goals.reached()
+        self.goals_reached = [] # texts of those reached in this round
+        self.goal_lines = [] # what is told about the last of them
+        self.goal_frames = 0 # of telling it
         self.kills = {} # by kind of monster
         self.weapons_used = set() # in hand when a monster died
         self.special_kills = set() # names of special powers
@@ -195,7 +199,7 @@ class Level:
                     self.result.append(f'Number {place} of your best runs')
             self.result += self.summary()
             self.result.append(f'Score {self.score}')
-            new = goals.check(self)
+            new = self.goals_reached + goals.check(self)
             if new:
                 self.result.append(f'Goal reached: {", ".join(new)}')
             self.result.append('New best score!' if highscore.submit(self.score) else f'Best {highscore.load()}')
@@ -236,6 +240,20 @@ class Level:
             highscore.add_totals(self.kills)
             highscore.add_stats(False, self.play_time, self.round_number, self.boss and not self.boss.alive())
             self.kills = {}
+        if self.result is None:
+            goals.check(self)
+
+    def look_at_goals(self):
+        """Once a second: save and tell the long-term goals that need no win."""
+        if round(self.play_time * FPS) % FPS:
+            return
+        new = [name for name in goals.EARLY if name not in self.goals_known and goals.GOALS[name][1](self)]
+        if new:
+            self.goals_known += new
+            texts = goals.check(self, new)
+            self.goals_reached += texts
+            self.goal_lines = [part for text in texts for part in self.ui.wrap(f'Goal reached: {text}')]
+            self.goal_frames = ANNOUNCE_FRAMES
 
     def create_map(self):
         layouts = {
@@ -805,10 +823,14 @@ class Level:
             if not self.announce_frames and not self.hunt_frames: # one message at a time
                 self.ui.announce('', [f'The giant {self.boss.name} has seen you'], min(1, self.boss_frames * 2 / ANNOUNCE_FRAMES))
             self.boss_frames -= 1
+        if self.goal_frames and not (self.announce_frames or self.hunt_frames or self.boss_frames):
+            self.ui.announce('', self.goal_lines, min(1, self.goal_frames * 2 / ANNOUNCE_FRAMES))
+            self.goal_frames -= 1
         hint = self.hint()
         if hint:
             self.ui.hint(hint)
         self.play_time += 1 / FPS
+        self.look_at_goals()
         health = self.player.health
         self.send_the_last()
         for enemy in self.enemy_sprites:

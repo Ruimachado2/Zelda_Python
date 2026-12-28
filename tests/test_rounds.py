@@ -1037,5 +1037,39 @@ class WonAndClosed(GameTest):
         highscore.save_progress({**good, 'round': 10 ** 400})
         self.assertIsNone(highscore.load_progress())
 
+class GoalsAtOnce(GameTest):
+    def test_one_that_needs_no_win_is_told_and_saved_during_the_round(self):
+        self.open_ground()
+        self.level.announce_frames = 0
+        self.level.chest.open()
+        with mock.patch.object(self.level.ui, 'announce') as announce:
+            self.frames(FPS + 2)
+            self.assertEqual(announce.call_args.args[1], ['Goal reached: Find a hidden chest'])
+            self.assertEqual(goals.reached(), ['chest'])
+            self.frames(ANNOUNCE_FRAMES)
+            announce.reset_mock()
+            self.frames(FPS + 2)
+            self.assertFalse(announce.called) # once
+        self.player.health = 0
+        self.assertIn('Goal reached: Find a hidden chest', self.level.finish()) # and in the summary
+
+    def test_leaving_the_round_keeps_them(self):
+        self.level.best_combo = 5
+        self.level.kills = {'squid': 1000}
+        self.game.handle_key(pygame.K_p)
+        for _ in range(2): # it asks first
+            self.game.handle_key(pygame.K_t)
+        self.assertEqual(goals.reached(), ['combo', 'total'])
+
+    def test_two_at_once_are_both_told(self):
+        self.level.chest.open()
+        self.level.special_kills = {'icy', 'healing', 'fiery'}
+        self.frames(FPS + 1)
+        text = ' '.join(self.level.goal_lines)
+        for name in ('chest', 'special'):
+            self.assertIn(f'Goal reached: {GOALS[name][0]}', text)
+        for line in self.level.goal_lines:
+            self.assertLess(self.level.ui.small_font.size(line)[0], WIDTH)
+
 if __name__ == '__main__':
     unittest.main()
