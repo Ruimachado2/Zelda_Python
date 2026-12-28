@@ -271,6 +271,13 @@ BARREL_DAMAGE = 20 # to the player
 BARREL_MONSTER_DAMAGE = 60 # grows with the health of monsters from round to round
 BARREL_DISTANCE = 400 # px from the player's start at least, and from one to the next
 
+# from the second round on, a shrine trades health for damage until the end of the round, when it is struck
+SHRINE_COST = 0.25 # of full health; it takes nothing from a player who has no more than that
+SHRINE_DAMAGE = 1.25 # times normal
+SHRINE_PEACE = 350 # px; it does nothing while a monster this near has noticed the player, so nobody uses it by accident in a fight
+SHRINE_NEAR = 140 # px at which the screen tells what it does
+SHRINE_COLOUR = '#e4dcc9' # on the map
+
 # every few rounds it is night: you see less, and so do the monsters
 NIGHT_EVERY = 4 # rounds
 EVENING_LIGHT = (255, 120, 40, 42) # over the round before a night: red, green, blue and strength

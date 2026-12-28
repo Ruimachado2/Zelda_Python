@@ -52,6 +52,8 @@ class MiniMap:
         pygame.draw.rect(surface, MAP_COLOURS['view'], view, 1)
         if level.spring.full:
             pygame.draw.circle(surface, MAP_COLOURS['spring'], self.spot(level.spring.rect.center), 4 * more)
+        if level.shrine and not level.shrine.used:
+            pygame.draw.circle(surface, SHRINE_COLOUR, self.spot(level.shrine.rect.center), 3 * more)
         for item in level.pickup_sprites:
             self.mark(surface, 'item', MAP_COLOURS[item.kind], self.spot(item.rect.center), 3 * more)
         for enemy in level.enemy_sprites:

@@ -303,6 +303,13 @@ class UI:
         for colour, radius in (('#111111', 14), ('white', 12), ('#e8433f', 9), ('white', 6), ('#e8433f', 3)):
             pygame.draw.circle(self.display_surface, colour, middle, radius)
 
+    def blessing_mark(self, head):
+        """The red gem of the shrine above the player."""
+        x, y = head[0], head[1] - 14 + 3 * math.sin(gameclock.now() / 250)
+        gem = [(x, y - 11), (x + 7, y), (x, y + 11), (x - 7, y)]
+        pygame.draw.polygon(self.display_surface, '#e8433f', gem)
+        pygame.draw.polygon(self.display_surface, '#111111', gem, 2)
+
     def stun_stars(self, head):
         """Three small stars that circle above a stunned monster."""
         for i in range(3):
