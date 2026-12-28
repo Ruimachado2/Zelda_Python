@@ -31,6 +31,7 @@ The best score is saved in `savegame.json`, and so is the start of each round af
 | D | Change the difficulty (on the title screen) |
 | S | Best runs (on the title screen) |
 | 1, 2 or 3 | Choose an upgrade after winning a round |
+| 4 | See three other upgrades, for 1000 points |
 | Arrow keys or WASD | Move |
 | Space | Attack |
 | Shift | Dodge |
@@ -67,7 +68,7 @@ Press D on the title screen to change it. It applies to new games; a saved round
 There is one best score for all three.
 
 ## Upgrades
-After each round you choose one of three, picked at random from this list. You can choose from one second after the win, with 1, 2 or 3. The screen tells if the next round has night, rain or a boss. Upgrades add up, and last until you die. The pause screen lists them.
+After each round you choose one of three, picked at random from this list. You can choose from one second after the win, with 1, 2 or 3. The screen tells if the next round has night, rain or a boss. Press 4 to see three others instead, once per round, for 1000 points. Upgrades add up, and last until you die. The pause screen lists them.
 
 | Upgrade | Effect |
 | --- | --- |

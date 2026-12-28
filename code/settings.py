@@ -142,6 +142,7 @@ UPGRADES = {
     'thrift'    : ('Cheaper spells', 0.25, 1), # divides their cost
 }
 UPGRADES_OFFERED = 3
+SWAP_COST = 1000 # points for three other upgrades, once per round
 
 UPGRADE_DELAY = FPS # frames after a win before an upgrade can be chosen
 

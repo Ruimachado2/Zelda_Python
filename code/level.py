@@ -75,6 +75,7 @@ class Level:
         self.challenge = Challenge(self) if round_number > 1 else None
         self.result = None
         self.offers = [] # upgrades to choose from after winning
+        self.swapped = False # has the player paid for others?
         self.won_frames = 0 # since the last monster died
 
         self.death_played = False
@@ -86,6 +87,16 @@ class Level:
     def can_upgrade(self):
         # number keys also choose weapons, so ignore them for a moment after the win
         return self.won() and self.won_frames >= UPGRADE_DELAY
+
+    def can_swap(self):
+        return self.can_upgrade() and not self.swapped and self.score >= SWAP_COST
+
+    def swap_offers(self):
+        """Three other upgrades, for points."""
+        self.swapped = True
+        self.score -= SWAP_COST
+        self.result = [f'Score {self.score}' if line.startswith('Score ') else line for line in self.result]
+        self.offers = sample([name for name in UPGRADES if name not in self.offers], UPGRADES_OFFERED)
 
     def lost(self):
         return self.player.health <= 0
@@ -526,6 +537,7 @@ class Level:
             ahead = preview(self.round_number + 1)
             choices = (f'Choose an upgrade for round {self.round_number + 1}' + (f' ({ahead})' if ahead else ''),
                 '   '.join(f'{key}: {text}' for key, text in enumerate((UPGRADES[name][0] for name in self.offers), 1)),
+                *([f"Press {controls.prompt('4', 'Y')} to see three others for {SWAP_COST} points"] if self.can_swap() else []),
                 *(['On a controller: X, A or B'] if controls.connected() else []))
             self.ui.banner('VICTORY', *self.finish(), *(choices if self.can_upgrade() else ()))
             return

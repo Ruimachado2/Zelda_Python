@@ -35,6 +35,7 @@ Defeat all the monsters to win the round. Each round makes them stronger, and le
 | D | Change the difficulty (on the title screen) |
 | S | Best runs (on the title screen) |
 | 1, 2 or 3 | Choose an upgrade after winning a round |
+| 4 | See three other upgrades, for 1000 points |
 | Arrow keys or WASD | Move |
 | Space | Attack |
 | Shift | Dodge |
@@ -67,6 +68,6 @@ Uses the button layout of an Xbox controller.
 | LB | Hide or show the map |
 | Start | Start, pause or try again |
 | Back | Continue the saved round on the title screen; quit while paused; title screen after dying |
-| X, A or B | Upgrade 1, 2 or 3 after winning a round |
+| X, A or B | Upgrade 1, 2 or 3 after winning a round. Y shows others |
 
 See [docs/](docs/README.md) for the full documentation.
