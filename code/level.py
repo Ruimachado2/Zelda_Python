@@ -127,7 +127,7 @@ class Level(Ending, Combat):
             self.goals_known += new
             texts = goals.check(self, new)
             self.goals_reached += texts
-            self.goal_lines = [part for text in texts for part in self.ui.wrap(f'Goal reached: {text}')]
+            self.goal_lines = [f'Goal reached: {text}' for text in texts]
             self.goal_frames = ANNOUNCE_FRAMES
 
     def create_map(self):
@@ -531,6 +531,9 @@ class Level(Ending, Combat):
         view = self.display_surface.get_rect(topleft = self.visible_sprites.offset)
         return self.spring.full and 0 < self.player.health <= self.player.max_health * LOW_HEALTH and not view.colliderect(self.spring.rect)
 
+    def boss_fights(self):
+        return self.boss and self.boss.alive() and self.boss.alert
+
     def draw(self):
         self.visible_sprites.custom_draw(self.player)
         for hazard in self.hazards:
@@ -578,7 +581,7 @@ class Level(Ending, Combat):
             self.display_surface.blit(number.image, number.rect.topleft - self.visible_sprites.offset)
         if self.map.shown:
             self.map.draw(self.display_surface, self)
-        if self.boss and self.boss.alive() and self.boss.alert:
+        if self.boss_fights():
             self.ui.boss_bar(self.boss)
         self.ui.draw(self.player, self.score, len(self.enemy_sprites), self.round_number, self.combo_factor(), self.difficulty, self.combo_left(),
                      self.challenge.progress() if self.challenge else None, record = 0 < self.best_before < self.score,
@@ -642,7 +645,7 @@ class Level(Ending, Combat):
             self.goal_frames -= 1
         hint = self.hint() or self.shrine_hint()
         if hint:
-            self.ui.hint(hint)
+            self.ui.hint(hint, self.boss_fights())
         self.play_time += 1 / FPS
         self.look_at_goals()
         health = self.player.health
