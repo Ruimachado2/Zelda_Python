@@ -187,6 +187,7 @@ HELPERS_COOLDOWN = 8000 # ms
 # from the second round on, one ordinary monster is golden: tougher, worth more, and it always leaves healing and energy
 GOLDEN_HEALTH = 2 # times normal
 GOLDEN_SCORE = 5
+GOLDEN_SPARKLE = 900 # ms between sparkles
 GOLDEN_TINT = (90, 60, 0) # added to its colours
 
 # a won round gets a grade; each of these costs one step

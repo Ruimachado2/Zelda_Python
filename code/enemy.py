@@ -26,6 +26,7 @@ class Enemy(Entity):
         self.stats['damage'] = round(self.stats['damage'] * strength)
         self.boss = boss
         self.golden = golden
+        self.next_sparkle = 0
         self.variant = None # the name of its special power
         if golden:
             self.stats['health'] *= GOLDEN_HEALTH
@@ -289,7 +290,15 @@ class Enemy(Entity):
         else:
             self.wander()
 
+    def sparkle(self):
+        now = gameclock.now()
+        if self.golden and now >= self.next_sparkle:
+            self.next_sparkle = now + GOLDEN_SPARKLE
+            turn = now % 360 # somewhere else each time
+            Effect('sparkle', self.hitbox.center + pygame.math.Vector2(self.stats['size'] / 2, 0).rotate(turn), self.groups()[0])
+
     def update(self):
+        self.sparkle()
         if self.charge_way:
             # nothing pushes a charging monster aside; only scenery stops it
             self.knockback.update(0, 0)

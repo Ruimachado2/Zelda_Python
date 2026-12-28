@@ -558,5 +558,15 @@ class FierySquid(GameTest):
         self.level.hit_enemy(squid, 10 ** 6, object(), (0, 0))
         self.assertFalse(self.level.hazards)
 
+class Sparkle(GameTest):
+    def test_only_a_golden_monster_sparkles(self):
+        self.game.level = Level(2)
+        with mock.patch('enemy.Effect') as effect:
+            self.frames(FPS * GOLDEN_SPARKLE * 3 // 1000)
+        golden = next(enemy for enemy in self.level.enemy_sprites if enemy.golden)
+        self.assertEqual([call.args[0] for call in effect.call_args_list], ['sparkle'] * 3)
+        for call in effect.call_args_list:
+            self.assertLess(golden.pos.distance_to(call.args[1]), golden.stats['size'] + WANDER_RANGE)
+
 if __name__ == '__main__':
     unittest.main()
