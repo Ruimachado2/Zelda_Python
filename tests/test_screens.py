@@ -710,5 +710,17 @@ class ControllerLayout(GameTest):
                     pad.axes[axis] = 1
                     self.assertEqual(bool(controls.Held()[pygame.K_v]), wanted)
 
+class RecordScore(GameTest):
+    def test_the_score_turns_gold_beyond_the_best(self):
+        def told(best, score):
+            highscore._write(best_score = best)
+            self.game.level = Level(1, score)
+            with mock.patch.object(self.level.ui, 'draw', wraps = self.level.ui.draw) as draw:
+                self.frames()
+            return draw.call_args.kwargs['record']
+        self.assertFalse(told(0, 50)) # the first game has nothing to beat
+        self.assertFalse(told(50, 50))
+        self.assertTrue(told(50, 51))
+
 if __name__ == '__main__':
     unittest.main()
