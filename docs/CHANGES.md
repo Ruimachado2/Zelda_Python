@@ -1,8 +1,8 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100 and 102–103
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103 and 105–107
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 91 commits in 87 pull requests. Most PRs have one commit.
-PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98 and 101 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
+There are 94 commits in 90 pull requests. Most PRs have one commit.
+PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101 and 104 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
 - [Part 2: Animation and attacks (PRs 8–10)](#part-2-animation-and-attacks-prs-810)
@@ -28,6 +28,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98 and 101 only chan
 - [Part 22: Best runs and totals (PRs 96–97)](#part-22-best-runs-and-totals-prs-9697)
 - [Part 23: Loading and saving (PRs 99–100)](#part-23-loading-and-saving-prs-99100)
 - [Part 24: Feedback (PRs 102–103)](#part-24-feedback-prs-102103)
+- [Part 25: Later rounds (PRs 105–107)](#part-25-later-rounds-prs-105107)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -706,6 +707,25 @@ A new round now takes about 13 ms to start instead of 370 (one computer, no wind
 ### PR 103 · `f89a6fd` · Flash the energy bar when a spell costs too much
 
 `code/player.py`: `short_of_energy` is true for a moment after a refused spell. `code/ui.py` draws a yellow frame around the bar.
+
+## Part 25: Later rounds (PRs 105–107)
+
+### PR 105 · `724d422` · Start later rounds with spirits far away
+
+`code/level.py`: spirits get far starting places like raccoons, so nothing throws at you in the first second.
+
+### PR 106 · `c1b3bdf` · Let monster damage grow more slowly
+
+`code/settings.py`: `ROUND_DAMAGE_GROWTH` is 12% per round; health still grows by 25%. `code/enemy.py` takes the two factors separately.
+
+### PR 107 · `2dbad90` · Add a giant spirit boss
+
+| File | Change |
+| --- | --- |
+| `code/settings.py` | `BOSSES` lists each boss with its health and size factors, `BOSS_FLAMES` the directions it throws in, `BOSS_REACH` its attack radius. |
+| `code/level.py` | Bosses take turns: raccoon in round 3, spirit in round 6, and so on. |
+| `code/enemy.py`, `code/magic.py` | A throwing boss throws three flames. |
+| `code/ui.py` | The bar and the announcement name the boss. |
 
 ## Merge commits
 

@@ -1,7 +1,7 @@
 # Playing and tuning the game
 
 ## Goal
-Defeat all 35 monsters to win a round. Your score carries over, and each round makes monsters 25% healthier and stronger. Dying starts a new game. When no monster is on screen, a red arrow points to the nearest one. Winning a round quickly earns a time bonus: 3000 points, minus 5 per second. From round 2 on, monsters are shuffled and three per round are swapped for tougher kinds.
+Defeat all 35 monsters to win a round. Your score carries over, and each round adds 25% to the health of monsters and 12% to their damage. Dying starts a new game. When no monster is on screen, a red arrow points to the nearest one. Winning a round quickly earns a time bonus: 3000 points, minus 5 per second. From round 2 on, monsters are shuffled and three per round are swapped for tougher kinds.
 
 Each kill within 5 seconds of the last is worth more: 1.5 times, then 2, 2.5 and at most 3 times the score.
 
@@ -107,6 +107,8 @@ Monsters need a clear view to notice you, so scenery and grass are cover. "Leaf"
 | Bamboo | 70 | 6 | 3 | 900 | 80 | 25% | 300 |
 
 Bamboo monsters that see you call any others within 250 px, marked with an exclamation mark. Spirits back away while waiting to throw again, but you are faster.
+
+Every third round has a boss, which heals you fully when defeated. A giant raccoon and a giant spirit take turns; the spirit throws three flames at once.
 
 You start with 100 health and have 600 ms of invulnerability after each hit.
 
