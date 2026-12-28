@@ -47,6 +47,8 @@ The best score is saved in `savegame.json`, and so is the start of each round af
 
 A controller works too, with the button layout listed in the [README](../README.md#controller).
 
+An attack, dodge or spell pressed up to a quarter of a second too early, such as during a swing, happens as soon as it can.
+
 In the first round, hints at the bottom of the screen suggest moves you have not tried yet.
 
 ## Difficulty
