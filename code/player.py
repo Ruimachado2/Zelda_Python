@@ -371,7 +371,7 @@ class Player(Entity):
             Effect('nova', self.rect.center, self.groups()[0])
             return False
         self.hits_taken += 1
-        self.health = max(self.health - amount, 0)
+        self.health = max(self.health - min(amount, round(self.max_health * MOST_DAMAGE)), 0)
         return True
 
     def healing(self, share):

@@ -99,6 +99,7 @@ PERFECT_DODGE_ENERGY = 10 # for dodging through an attack as it lands
 RIPOSTE_TIME = 1500 # ms after such a dodge in which the next swing is a finishing blow
 DASH_STRIKE_TIME = 250 # ms after a dodge ends in which a swing is a dash strike
 DASH_STRIKE_DAMAGE = 1.5 # times normal
+MOST_DAMAGE = 0.5 # share of full health that a single hit can take at most
 INVULNERABLE_TIME = 600 # ms after being hit
 PRESS_MEMORY = 250 # ms that a press waits for a swing or dodge to end
 ATTACK_SOUNDS = {'squid': 'slash', 'raccoon': 'claw', 'spirit': 'fireball', 'bamboo': 'slash'}

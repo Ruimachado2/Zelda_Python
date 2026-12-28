@@ -773,5 +773,13 @@ class Ghosts(GameTest):
         self.frames(20)
         self.assertEqual(ghosts(), [])
 
+class NoSingleBlow(GameTest):
+    def test_one_hit_takes_at_most_half_of_full_health(self):
+        self.player.max_health = self.player.health = 200
+        for amount, left in ((30, 170), (500, 70), (500, 0)):
+            self.player.hurt_time = None
+            self.assertTrue(self.player.take_damage(amount))
+            self.assertEqual(self.player.health, left)
+
 if __name__ == '__main__':
     unittest.main()
