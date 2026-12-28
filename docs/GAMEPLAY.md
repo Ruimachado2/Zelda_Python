@@ -138,6 +138,8 @@ You start with 60 energy, which refills by 4 per second. One in four pieces of c
 | Frost | 20 | Monsters within 200 px walk and recover at 40% of their pace for 3 seconds, a boss for one and a half |
 | Heal | 40 | Restores 20% of full health |
 
+A fireball does one and a half times the damage to a monster slowed by frost, which then thaws.
+
 A fireball that burns grass sets fire to the grass next to it, up to three pieces away. Monsters touching burning grass catch fire. Burned grass gives nothing, and it does not burn in the rain.
 
 ## Monsters
