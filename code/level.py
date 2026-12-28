@@ -686,7 +686,8 @@ class Level:
         target = self.hidden_target()
         if target:
             offset = self.visible_sprites.offset
-            self.ui.arrow(self.player.rect.center - offset, target.hitbox.center - offset)
+            kind = 'boss' if target.boss else 'golden' if target.golden else 'special' if target.variant else 'monster'
+            self.ui.arrow(self.player.rect.center - offset, target.hitbox.center - offset, MAP_COLOURS[kind])
         for enemy in self.enemy_sprites:
             if enemy.winding_up or enemy.preparing_charge:
                 self.ui.warning_mark(enemy.rect.midtop - self.visible_sprites.offset)

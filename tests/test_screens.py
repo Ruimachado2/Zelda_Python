@@ -735,5 +735,15 @@ class RoundClock(GameTest):
         options.toggle('clock')
         self.assertIsNone(clock())
 
+class ArrowColour(GameTest):
+    def test_it_has_the_colour_that_the_monster_has_on_the_map(self):
+        self.open_ground()
+        for number, change in enumerate((lambda e: None, lambda e: setattr(e, 'boss', True), lambda e: setattr(e, 'golden', True), lambda e: e.become_special())):
+            target = self.monster('squid', 3000 - number * 100, speed = 0)
+            change(target)
+            with mock.patch.object(self.level.ui, 'arrow') as arrow:
+                self.frames()
+            self.assertEqual(arrow.call_args_list[0].args[2], MAP_COLOURS[('monster', 'boss', 'golden', 'special')[number]])
+
 if __name__ == '__main__':
     unittest.main()
