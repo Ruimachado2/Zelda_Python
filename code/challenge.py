@@ -28,6 +28,14 @@ CHALLENGES = (
      lambda level: 'CHEST FOUND' if level.chest.opened else 'FIND THE CHEST'),
     ('Strike 3 monsters with one thunder', False, lambda level: level.best_thunder >= 3,
      lambda level: f'BEST THUNDER {min(level.best_thunder, 3)} OF 3'),
+    ('Knock 5 monsters into scenery', False, lambda level: level.slams >= 5,
+     lambda level: f'KNOCKED {min(level.slams, 5)} OF 5'),
+    ('Never fall below 30% of your health', True, lambda level: level.lowest_health >= 0.3,
+     lambda level: f'LOWEST HEALTH {level.lowest_health:.0%}'),
+    ('Defeat 2 monsters with explosions or lightning', False, lambda level: level.hazard_kills >= 2,
+     lambda level: f'EXPLOSIONS {min(level.hazard_kills, 2)} OF 2'),
+    ('Win without the healing pool', True, lambda level: level.spring.full,
+     lambda level: 'POOL NOT USED'),
 )
 
 class Challenge:

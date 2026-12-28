@@ -21,6 +21,10 @@ From round 2 on, each round has a challenge worth 1500 points, times the difficu
 - Land 5 swings right after a dodge
 - Find the hidden chest
 - Strike 3 monsters with one thunder
+- Knock 5 monsters into scenery
+- Never fall below 30% of your health
+- Defeat 2 monsters with explosions or lightning
+- Win without the healing pool
 
 Its progress is on the right of the screen, green once reached and grey when missed.
 
