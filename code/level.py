@@ -329,8 +329,9 @@ class Level:
             FloatingNumber(f'+{gained}', '#9dff7a', enemy.rect.midtop, self.number_sprites, 60)
         if enemy.health < health:
             self.player.sneak_attacks += unnoticed and own
+        strong = (finisher or stunned or unnoticed) and not blocked
         if enemy.health < health and options.on('numbers'):
-            FloatingNumber(health - enemy.health, '#a9b4bd' if blocked else '#ffd75e' if finisher or stunned or unnoticed else 'white', enemy.hitbox.midtop, self.number_sprites)
+            FloatingNumber(health - enemy.health, '#a9b4bd' if blocked else '#ffd75e' if strong else 'white', enemy.hitbox.midtop, self.number_sprites, size = 28 if strong else 20)
         if enemy.variant == 'fiery' and not enemy.alive():
             self.hazards.append(Hazard(enemy.hitbox.center, BLAST_RADIUS, BLAST_DELAY, BLAST_DAMAGE, BLAST_MONSTER_DAMAGE, enemy.title(), 'smoke_orange'))
         if enemy.boss and not enemy.alive():
