@@ -76,6 +76,15 @@ def add_stats(won, seconds):
     stats = load_stats()
     _write(stats = {'rounds': stats['rounds'] + bool(won), 'seconds': stats['seconds'] + int(seconds)})
 
+def load_deaths():
+    """What has defeated the player in all games: how often, by name."""
+    deaths = _read().get('deaths')
+    return {name: count for name, count in deaths.items() if type(count) is int and count > 0} if isinstance(deaths, dict) else {}
+
+def add_death(cause):
+    deaths = load_deaths()
+    _write(deaths = {**deaths, cause: deaths.get(cause, 0) + 1})
+
 def load_fastest():
     """The quickest win of a round on each difficulty, in seconds; those without a win are left out."""
     times = _read().get('fastest')
