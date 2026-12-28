@@ -367,12 +367,12 @@ class Options(GameTest):
     def test_each_can_be_switched_off_and_is_remembered(self):
         self.game.handle_key(pygame.K_p)
         self.game.handle_key(pygame.K_o)
-        for button in (controls.X, controls.A, controls.B, controls.Y):
+        for button in (controls.X, controls.A, controls.B, controls.Y, controls.LB):
             self.game.handle_key(controls.key_for(button, 'options', self.level))
         self.frames()
         gameclock.resume()
         self.game = Game()
-        self.assertEqual([options.on(name) for name in options.NAMES], [False] * 4)
+        self.assertEqual([options.on(name) for name in options.NAMES], [False] * len(options.NAMES))
         self.game.handle_key(pygame.K_RETURN)
         self.assertIsNone(self.level.hint())
         self.open_ground()
@@ -557,6 +557,23 @@ class HurtSide(GameTest):
             arc.reset_mock()
             self.frames()
             self.assertFalse(arc.called)
+
+class DamageNumbers(GameTest):
+    def test_they_can_be_switched_off(self):
+        self.open_ground()
+        squid = self.monster('squid', 50, speed = 0)
+        for shown in (True, False):
+            squid.health = 1000
+            self.level.number_sprites.empty()
+            self.level.hit_enemy(squid, 5, object(), (0, 0))
+            self.assertEqual(len(self.level.number_sprites), shown)
+            options.toggle('numbers')
+
+    def test_every_option_has_a_key_and_a_button(self):
+        self.assertEqual(len(controls.OPTION_BUTTONS), len(options.NAMES))
+        for place, name in enumerate(controls.OPTION_BUTTONS):
+            key = controls.key_for(getattr(controls, name), 'options', self.level)
+            self.assertEqual(key, pygame.K_1 + place)
 
 if __name__ == '__main__':
     unittest.main()

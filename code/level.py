@@ -271,6 +271,7 @@ class Level:
             FloatingNumber(f'+{gained}', '#9dff7a', enemy.rect.midtop, self.number_sprites, 60)
         if enemy.health < health:
             self.player.sneak_attacks += unnoticed and own
+        if enemy.health < health and options.on('numbers'):
             FloatingNumber(health - enemy.health, '#ffd75e' if finisher or stunned or unnoticed else 'white', enemy.hitbox.midtop, self.number_sprites)
         if enemy.variant == 'fiery' and not enemy.alive():
             self.hazards.append(Hazard(enemy.hitbox.center, BLAST_RADIUS, BLAST_DELAY, BLAST_DAMAGE, BLAST_MONSTER_DAMAGE, enemy.title(), 'smoke_orange'))
@@ -677,7 +678,8 @@ class Level:
         self.heal_monsters()
         self.hazards.update(self)
         if self.player.health < health:
-            FloatingNumber(health - self.player.health, '#ff5c57', self.player.hitbox.midtop, self.number_sprites)
+            if options.on('numbers'):
+                FloatingNumber(health - self.player.health, '#ff5c57', self.player.hitbox.midtop, self.number_sprites)
             self.visible_sprites.shake = SHAKE_FRAMES if options.on('shake') else 0
         self.collect_pickups()
         self.visit_spring()
