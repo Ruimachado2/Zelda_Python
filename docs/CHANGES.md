@@ -1,8 +1,8 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154 and 156–165
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 129 commits in 125 pull requests. Most PRs have one commit.
-PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 137, 139, 141, 143, 145, 147, 149, 151, 153 and 155 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
+There are 130 commits in 126 pull requests. Most PRs have one commit.
+PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 137, 139, 141, 143, 145, 147, 149, 151, 153, 155 and 166 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
 - [Part 2: Animation and attacks (PRs 8–10)](#part-2-animation-and-attacks-prs-810)
@@ -61,6 +61,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 1
 - [Part 55: Fastest win (PR 163)](#part-55-fastest-win-pr-163)
 - [Part 56: Stunned monsters (PR 164)](#part-56-stunned-monsters-pr-164)
 - [Part 57: Drifting leaves and stars (PR 165)](#part-57-drifting-leaves-and-stars-pr-165)
+- [Part 58: Sneak attacks (PR 167)](#part-58-sneak-attacks-pr-167)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -1012,6 +1013,12 @@ A new round now takes about 13 ms to start instead of 370 (one computer, no wind
 ### PR 165 · `0f1f002` · Let leaves and stars drift to the player
 
 `code/pickup.py`, `code/level.py`: items within `PICKUP_PULL` move to the player when `wanted`, which means that nothing of them would be wasted. `needed` and `give` replace `use`.
+
+## Part 58: Sneak attacks (PR 167)
+
+### PR 167 · `1147aba` · Reward hits on monsters that have not noticed the player
+
+`code/level.py`, `code/enemy.py`: hits on a monster that is not `alert` do `SNEAK_DAMAGE` times as much. Monsters that have the player in reach now count as alert too.
 
 ## Merge commits
 

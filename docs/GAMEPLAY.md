@@ -120,7 +120,7 @@ You start with 60 energy, which refills by 4 per second. One in four pieces of c
 | Heal | 40 | Restores 20% of full health |
 
 ## Monsters
-Monsters need a clear view to notice you, so scenery and grass are cover. "Leaf" is the chance of dropping a healing leaf that restores 25% of full health.
+Monsters need a clear view to notice you, so scenery and grass are cover. A hit on a monster that has not noticed you does double damage, except on a boss. "Leaf" is the chance of dropping a healing leaf that restores 25% of full health.
 
 | Monster | Health | Damage | Speed | Cooldown (ms) | Score | Leaf | Warning (ms) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
