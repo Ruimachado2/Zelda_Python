@@ -154,10 +154,11 @@ class Level:
                     names[names.index(weaker)] = tougher
         places = [pos for name, pos in spawns]
         shuffle(places)
-        # far places first, and hand them to the raccoons
+        # far places first, and hand them to the raccoons and then the spirits, which attack from a distance
         home = pygame.math.Vector2(self.player.rect.topleft)
         places.sort(key = lambda pos: home.distance_to(pos) < RACCOON_DISTANCE)
-        names.sort(key = lambda name: name != 'raccoon')
+        order = {'raccoon': 0, 'spirit': 1}
+        names.sort(key = lambda name: order.get(name, 2))
         return zip(names, places)
 
                 
