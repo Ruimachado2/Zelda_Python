@@ -129,6 +129,8 @@ So is "Large hints and news", which makes the hints at the bottom, the news in t
 
 "Slower game" lets everything run at 75% of its speed, for more time to react: you, monsters, spells and waits alike. It is off at first, and you can switch it during a round. Times, such as your fastest win, count the slower seconds of the game, so scores and records stay comparable.
 
+With the option "Flashing" off, nothing blinks quickly: whoever was hit is pale for a moment, a lit barrel glows, and the red edge at low health stays as it is.
+
 The map in the corner shows you in white. Everything on it has its own shape as well as its own colour:
 
 | Mark on the map | Meaning |

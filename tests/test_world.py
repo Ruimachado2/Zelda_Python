@@ -1,6 +1,7 @@
 from unittest import mock
 from helpers import *
 from hazards import Hazard
+import options
 from tile import Tile
 from level import Level
 from magic import MonsterFlame
@@ -600,6 +601,23 @@ class RustlingGrass(GameTest):
         del self.level.rustling[grass]
         self.put(self.player, *list(self.level.rustling)[0].hitbox.center)
         self.assertIsNone(self.level.rustle_hint())
+
+
+class CalmBarrels(GameTest):
+    def test_a_lit_barrel_only_glows_when_flashing_is_off(self):
+        self.addCleanup(options.load)
+        self.addCleanup(highscore.save_options, [])
+        for flashing in (True, False):
+            self.game.level = Level(2)
+            self.open_ground()
+            barrel = self.level.barrel_sprites.sprites()[0]
+            self.level.light_barrel(barrel)
+            seen = set()
+            for _ in range(FPS * BARREL_FUSE // 1000 - 2):
+                self.frames()
+                seen.add(barrel.pictures.index(barrel.image))
+            self.assertEqual(seen, {0, 1} if flashing else {1})
+            options.toggle('flashing')
 
 if __name__ == '__main__':
     unittest.main()

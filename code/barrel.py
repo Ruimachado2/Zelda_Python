@@ -1,5 +1,6 @@
 import pygame
 import gameclock
+import options
 from settings import *
 
 class Barrel(pygame.sprite.Sprite):
@@ -34,6 +35,6 @@ class Barrel(pygame.sprite.Sprite):
     def update(self):
         if self.burst_time is None:
             return
-        self.image = self.pictures[gameclock.now() // 120 % 2]
+        self.image = self.pictures[gameclock.now() // 120 % 2 if options.on('flashing') else 1] # or it just glows
         if gameclock.now() >= self.burst_time:
             self.kill()
