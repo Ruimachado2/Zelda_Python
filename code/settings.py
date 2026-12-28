@@ -75,6 +75,10 @@ RETURN_DAMAGE = 25
 RETURN_SPEED = 10 # px per frame
 STRIKE_REACH = 1.2 # a strike lands within this many times the attack radius
 
+WALL_DAMAGE = 6 # for a monster knocked into scenery
+WALL_SPEED = 6 # px per frame it must be flying at
+WALL_GAP = 1000 # ms before the same monster can be hurt this way again
+
 # player
 PLAYER_HEALTH = 100
 PLAYER_SPEED = 5 # px per frame

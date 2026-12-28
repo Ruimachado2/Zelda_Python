@@ -224,7 +224,8 @@ class Level:
             enemy.stats['attack_radius'] *= RAIN_FIRE # it comes closer before throwing
         return enemy
 
-    def hit_enemy(self, enemy, damage, swing, source, finisher = False, push = 1, sneak = SNEAK_DAMAGE):
+    def hit_enemy(self, enemy, damage, swing, source, finisher = False, push = 1, sneak = SNEAK_DAMAGE, own = True):
+        """Hurt a monster, and settle everything that follows if it dies. Upgrades count only for the player's own hits."""
         health = enemy.health
         if finisher:
             damage *= FINISHER_DAMAGE
@@ -234,7 +235,7 @@ class Level:
         unnoticed = not enemy.alert and not enemy.boss
         if unnoticed:
             damage *= sneak
-        points = enemy.take_damage(round(damage * self.player.damage_factor()), swing, source, push * (FINISHER_KNOCKBACK if finisher else 1))
+        points = enemy.take_damage(round(damage * (self.player.damage_factor() if own else 1)), swing, source, push * (FINISHER_KNOCKBACK if finisher else 1))
         if points:
             self.kills[enemy.name] = self.kills.get(enemy.name, 0) + 1
             self.combo = self.current_combo() + 1
@@ -325,6 +326,13 @@ class Level:
             if touched or self.cut_grass(spell) or self.obstacle_sprites.touching(spell.rect.inflate(-10, -20)):
                 Effect('smoke_orange', spell.rect.center, self.visible_sprites)
                 spell.kill()
+
+    def slam_enemies(self):
+        for enemy in self.enemy_sprites.sprites():
+            if enemy.slammed:
+                enemy.slammed = False
+                Effect('smoke2', enemy.hitbox.center, self.visible_sprites)
+                self.hit_enemy(enemy, WALL_DAMAGE, object(), enemy.hitbox.center, push = 0, own = False)
 
     def burn_enemies(self):
         for enemy in self.enemy_sprites.sprites():
@@ -555,6 +563,7 @@ class Level:
         self.return_flames()
         self.spell_hits()
         self.burn_enemies()
+        self.slam_enemies()
         self.thunder_hits()
         self.flame_hits()
         if self.player.health < health:
