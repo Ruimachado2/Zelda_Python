@@ -1,8 +1,8 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94 and 96–97
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97 and 99–100
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 87 commits in 83 pull requests. Most PRs have one commit.
-PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92 and 95 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
+There are 89 commits in 85 pull requests. Most PRs have one commit.
+PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95 and 98 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
 - [Part 2: Animation and attacks (PRs 8–10)](#part-2-animation-and-attacks-prs-810)
@@ -26,6 +26,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92 and 95 only changed this 
 - [Part 20: Help for new players (PRs 90–91)](#part-20-help-for-new-players-prs-9091)
 - [Part 21: Thunder (PRs 93–94)](#part-21-thunder-prs-9394)
 - [Part 22: Best runs and totals (PRs 96–97)](#part-22-best-runs-and-totals-prs-9697)
+- [Part 23: Loading and saving (PRs 99–100)](#part-23-loading-and-saving-prs-99100)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -678,6 +679,22 @@ The second commit raised the health upgrade from 20 to 30 and made energy upgrad
 | `code/level.py` | `kills` counts each kind during a round. |
 | `code/highscore.py` | `load_totals` and `add_totals`, saved at the end of a round. |
 | `code/ui.py` | Shown under the best runs. |
+
+## Part 23: Loading and saving (PRs 99–100)
+
+### PR 99 · `a860574` · Read each image only once
+
+| File | Change |
+| --- | --- |
+| `code/support.py` | `load_image` and `import_folder` remember what they have read. |
+| `code/level.py` | `load_floor` does the same for the ground. |
+| `code/ui.py`, `code/weapon.py`, `code/pickup.py`, `code/particles.py` | Use them. |
+
+A new round now takes about 13 ms to start instead of 370 (one computer, no window).
+
+### PR 100 · `b857ffd` · Save without risking the old file
+
+`code/highscore.py`: writes a new file and then swaps it in, so a crash while saving no longer loses the scores.
 
 ## Merge commits
 
