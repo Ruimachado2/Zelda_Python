@@ -1,8 +1,8 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136 and 138
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138 and 140
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 111 commits in 107 pull requests. Most PRs have one commit.
-PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134 and 137 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
+There are 112 commits in 108 pull requests. Most PRs have one commit.
+PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 137 and 139 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
 - [Part 2: Animation and attacks (PRs 8–10)](#part-2-animation-and-attacks-prs-810)
@@ -43,6 +43,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 1
 - [Part 37: Screenshot (PR 133)](#part-37-screenshot-pr-133)
 - [Part 38: Saved rounds and totals (PRs 135–136)](#part-38-saved-rounds-and-totals-prs-135136)
 - [Part 39: Finishing blows (PR 138)](#part-39-finishing-blows-pr-138)
+- [Part 40: Orange stars (PR 140)](#part-40-orange-stars-pr-140)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -853,6 +854,16 @@ A new round now takes about 13 ms to start instead of 370 (one computer, no wind
 | `code/player.py` | Counts swings that hit, once per swing. |
 | `code/weapon.py` | `glow` marks a finishing blow. |
 | `code/level.py`, `code/enemy.py` | More damage and a harder push. |
+
+## Part 40: Orange stars (PR 140)
+
+### PR 140 · `875fea0` · Let squids drop stars that add damage
+
+| File | Change |
+| --- | --- |
+| `code/pickup.py` | `PowerStar`. |
+| `code/player.py` | `power_up`, and `damage_factor` for weapons and spells. |
+| `code/ui.py` | Shows the seconds left; the help page explains all stars. |
 
 ## Merge commits
 
