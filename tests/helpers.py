@@ -45,6 +45,10 @@ class GameTest(unittest.TestCase):
             _ticks += 1000 / FPS
             self.game.frame()
 
+    def without_drawing(self):
+        """For long tests that check nothing on the screen; it lasts for this round."""
+        self.level.draw = lambda: None
+
     def hold(self, *keys):
         _keys.clear()
         for key in keys:

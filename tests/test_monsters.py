@@ -1,0 +1,384 @@
+from unittest import mock
+from helpers import *
+from tile import Tile
+from level import Level
+
+class MonsterBehaviour(GameTest):
+    def test_stacked_monsters_spread_out(self):
+        self.open_ground()
+        self.player.take_damage = lambda amount: False
+        pack = [self.monster('squid', 200 + i) for i in range(4)]
+        self.frames(200)
+        gaps = [pygame.math.Vector2(a.hitbox.center).distance_to(b.hitbox.center)
+                for i, a in enumerate(pack) for b in pack[i + 1:]]
+        self.assertGreater(min(gaps), 40)
+
+    def test_monsters_find_a_way_round(self):
+        self.player.take_damage = lambda amount: False
+        enemy, *others = [e for e in self.level.enemy_sprites if e.name == 'squid']
+        for other in self.level.enemy_sprites:
+            if other is not enemy:
+                other.kill()
+        enemy.stats = dict(enemy.stats, notice_radius = 5000)
+        self.frames()
+        cells = sorted(c for c, steps in self.level.navigator.steps.items() if 4 <= steps <= 10)
+        for x, y in random.sample(cells, 15):
+            self.put(enemy, x * TILESIZE + 32, y * TILESIZE + 32)
+            enemy.alert = True
+            for _ in range(400):
+                self.frames()
+                if enemy.status != 'move':
+                    break
+            self.assertNotEqual(enemy.status, 'move', f'stuck starting from tile {x, y}')
+
+    def test_walls_block_sight_until_hit(self):
+        self.open_ground()
+        x, y = self.player.hitbox.center
+        for i in range(-2, 3):
+            Tile((x + 80, y + i * TILESIZE - 32), [self.level.obstacle_sprites], 'invisible')
+        enemy = self.monster('squid', 220)
+        self.frames(30)
+        self.assertEqual(enemy.status, 'idle')
+        enemy.take_damage(1, 'test', (x, y))
+        self.frames(30)
+        self.assertEqual(enemy.status, 'move')
+
+    def test_monsters_see_across_open_ground_and_give_up(self):
+        self.open_ground()
+        enemy = self.monster('squid', 300)
+        self.frames(2)
+        self.assertEqual(enemy.status, 'move')
+        self.put(enemy, self.player.hitbox.centerx + 700, self.player.hitbox.centery)
+        self.frames(2)
+        self.assertEqual(enemy.status, 'idle')
+
+class Volleys(GameTest):
+    def test_spirits_take_turns(self):
+        self.open_ground()
+        self.player.take_damage = lambda amount: False
+        spirits = [self.monster('spirit', dx, dy, speed = 0) for dx, dy in ((200, 0), (-200, 0), (0, 200))]
+        throws = set()
+        for _ in range(FPS * 6):
+            self.frames()
+            throws.update(enemy.last_attack for enemy in spirits if enemy.winding_up)
+        times = sorted(throws)
+        self.assertGreater(len(times), 4)
+        self.assertGreaterEqual(min(b - a for a, b in zip(times, times[1:])), THROW_GAP)
+        self.assertTrue(all(enemy.last_attack > 0 for enemy in spirits)) # nobody is left out
+
+class Spirits(GameTest):
+    def test_they_back_off_between_throws_but_can_be_caught(self):
+        self.open_ground()
+        spirit = self.monster('spirit', 100)
+        self.frames(32)
+        self.assertTrue(self.level.flame_sprites) # it throws first, standing still
+        self.assertAlmostEqual(spirit.pos.x - self.player.pos.x, 100, delta = 5)
+        self.frames(FPS // 2)
+        self.assertGreater(spirit.pos.x - self.player.pos.x, 135)
+        gap = spirit.pos.x - self.player.pos.x
+        spirit.last_attack = gameclock.now()
+        self.assertGreater(self.player.speed, spirit.stats['speed'])
+        for _ in range(FPS):
+            self.hold(pygame.K_RIGHT)
+            self.frames()
+        self.assertLess(spirit.pos.x - self.player.pos.x, gap)
+
+    def test_others_do_not_back_off(self):
+        self.open_ground()
+        squid = self.monster('squid', 50)
+        squid.last_attack = gameclock.now()
+        self.frames(20)
+        self.assertLessEqual(squid.pos.x - self.player.pos.x, 51)
+
+class Bamboo(GameTest):
+    def test_they_call_others_nearby_once(self):
+        self.open_ground()
+        seer = self.monster('bamboo', 280)
+        near = self.monster('bamboo', 430)
+        next_in_line = self.monster('bamboo', 440, 260)
+        far = self.monster('bamboo', 500)
+        squid = self.monster('squid', 480, 100)
+        self.frames(2)
+        self.assertTrue(seer.alert)
+        self.assertTrue(near.alert)
+        self.assertFalse(next_in_line.alert) # calls are not passed on
+        self.assertFalse(squid.alert)
+        self.assertFalse(far.alert) # too far from the player to join in
+        self.assertEqual(len(self.level.number_sprites), 2) # a mark over each
+        self.frames(60)
+        self.assertFalse(next_in_line.alert)
+
+    def test_a_lone_one_calls_nobody(self):
+        self.open_ground()
+        self.monster('bamboo', 280)
+        self.frames(2)
+        self.assertFalse(self.level.number_sprites)
+
+class AngrySquid(GameTest):
+    def walked(self, name, share):
+        monster = self.monster(name, 300, attack_radius = 0)
+        monster.health = monster.stats['health'] * share
+        monster.alert = True
+        before = monster.pos.x
+        self.frames(20)
+        monster.kill()
+        return before - monster.pos.x
+
+    def test_only_a_badly_hurt_squid_is_faster_but_not_than_the_player(self):
+        self.open_ground()
+        calm = self.walked('squid', 0.5)
+        angry = self.walked('squid', 0.3)
+        self.assertAlmostEqual(angry, calm * ANGRY_SPEED, delta = 3)
+        self.assertLess(MONSTERS['squid']['speed'] * ANGRY_SPEED, PLAYER_SPEED)
+        self.assertAlmostEqual(self.walked('bamboo', 0.3), self.walked('bamboo', 1), delta = 1)
+
+class Charge(GameTest):
+    def setUp(self):
+        super().setUp()
+        self.open_ground()
+        self.raccoon = self.monster('raccoon', 300)
+        self.raccoon.alert = True
+
+    def wait_for_charge(self):
+        self.frames()
+        self.assertTrue(self.raccoon.preparing_charge)
+        start = self.raccoon.pos.copy()
+        while not self.raccoon.charge_way:
+            self.assertEqual(self.raccoon.pos, start) # stands still as a warning
+            self.frames()
+
+    def test_standing_still_gets_hit_once(self):
+        self.wait_for_charge()
+        while self.raccoon.charge_way:
+            self.frames()
+        self.assertEqual(self.player.health, PLAYER_HEALTH - MONSTERS['raccoon']['damage'])
+        self.assertFalse(self.raccoon.preparing_charge) # has to rest before the next
+
+    def test_stepping_aside_avoids_it(self):
+        self.wait_for_charge()
+        self.hold(pygame.K_UP)
+        while self.raccoon.charge_way:
+            self.frames()
+        self.assertEqual(self.player.health, PLAYER_HEALTH)
+
+    def test_no_charge_begins_during_another_warning(self):
+        self.put(self.raccoon, self.player.pos.x + 80, self.player.pos.y)
+        self.frames(2)
+        self.assertTrue(self.raccoon.winding_up)
+        self.put(self.raccoon, self.player.pos.x + 300, self.player.pos.y)
+        self.frames(2)
+        self.assertFalse(self.raccoon.preparing_charge) # its strike would land later without a warning
+        self.assertTrue(self.raccoon.winding_up)
+
+    def test_scenery_stops_and_stuns_it(self):
+        self.wait_for_charge()
+        x, y = self.player.hitbox.center
+        Tile((x + 80, y - 32), [self.level.obstacle_sprites], 'invisible')
+        while self.raccoon.charge_way:
+            self.frames()
+        stopped = self.raccoon.pos.copy()
+        self.assertGreater(stopped.x, x + 80)
+        self.frames(FPS)
+        self.assertEqual((self.raccoon.pos, self.raccoon.status), (stopped, 'idle'))
+        self.assertEqual(self.player.health, PLAYER_HEALTH)
+        self.frames(FPS)
+        self.assertNotEqual(self.raccoon.pos, stopped)
+
+class Stunned(GameTest):
+    def test_hits_do_more_until_it_recovers(self):
+        self.open_ground()
+        raccoon = self.monster('raccoon', 300, speed = 0, attack_radius = 0, charges = False)
+        raccoon.alert = True
+        def hit():
+            before = raccoon.health
+            self.level.hit_enemy(raccoon, 20, object(), (0, 0))
+            return before - raccoon.health
+        raccoon.stunned_until = gameclock.now() + STUN_TIME
+        with mock.patch.object(self.level.ui, 'stun_stars', wraps = self.level.ui.stun_stars) as stars:
+            self.assertEqual(hit(), 20 * STUNNED_DAMAGE)
+            self.frames()
+            stars.assert_called_once()
+            self.frames(FPS * 2)
+            stars.reset_mock()
+            self.assertEqual(hit(), 20)
+            self.frames()
+            stars.assert_not_called()
+
+class WarningMark(GameTest):
+    def test_it_shows_exactly_while_a_monster_prepares(self):
+        self.open_ground()
+        squid = self.monster('squid', 50, speed = 0)
+        with mock.patch.object(self.level.ui, 'warning_mark', wraps = self.level.ui.warning_mark) as mark:
+            seen = set()
+            for _ in range(FPS):
+                mark.reset_mock()
+                preparing = squid.winding_up # it is drawn before the monster acts again
+                self.frames()
+                self.assertEqual(mark.called, preparing)
+                seen.add(preparing)
+            self.assertEqual(seen, {True, False})
+
+class Boss(GameTest):
+    def test_every_third_round_has_one_boss(self):
+        for number, expected in ((1, 0), (2, 0), (3, 1), (4, 0), (6, 1)):
+            level = Level(number)
+            bosses = [e for e in level.enemy_sprites if e.boss]
+            self.assertEqual(len(bosses), expected, number)
+            self.assertEqual(level.boss, bosses[0] if bosses else None)
+
+    def test_boss_is_bigger_and_tougher_but_can_be_killed(self):
+        self.game.level = Level(BOSS_EVERY)
+        boss = self.level.boss
+        other = next(e for e in self.level.enemy_sprites if e.name == 'raccoon' and not e.boss)
+        self.assertEqual(boss.stats['health'], other.stats['health'] * BOSSES['raccoon'][0])
+        self.assertGreater(boss.image.get_width(), other.image.get_width())
+        self.assertEqual(boss.hitbox.size, other.hitbox.size) # still fits everywhere
+        boss.alert = True
+        self.frames() # draws its bar
+        self.player.health = 1
+        self.level.hit_enemy(boss, 10 ** 6, object(), (0, 0))
+        self.assertFalse(boss.alive())
+        self.assertEqual(self.player.health, self.player.max_health)
+        self.assertEqual(self.level.score, MONSTERS['raccoon']['score'] * BOSS_SCORE)
+        self.frames(3)
+
+class SpiritBoss(GameTest):
+    def test_bosses_take_turns(self):
+        self.assertEqual([Level(n).boss and Level(n).boss.name for n in (1, 3, 4, 6, 9, 12, 18, 36)],
+                         [None, 'raccoon', None, 'spirit', 'bamboo', 'raccoon', 'bamboo', 'bamboo'])
+
+    def test_it_throws_three_flames_apart(self):
+        self.game.level = Level(6)
+        self.open_ground()
+        boss = self.level.boss
+        x, y = self.player.hitbox.center
+        self.put(boss, x + 300, y)
+        for _ in range(FPS):
+            self.frames()
+            if self.level.flame_sprites:
+                break
+        flames = self.level.flame_sprites.sprites()
+        self.assertEqual(len(flames), 3)
+        self.assertEqual(sorted(round(f.direction.angle_to((-1, 0))) % 360 for f in flames), [0, 22, 338])
+        self.frames(FPS)
+        self.assertEqual(self.player.health, PLAYER_HEALTH - boss.stats['damage']) # only the middle one can hit
+
+class BambooBoss(GameTest):
+    def setUp(self):
+        super().setUp()
+        self.game.level = Level(9)
+        self.open_ground()
+        self.player.take_damage = lambda amount: False
+        self.boss = self.level.boss
+        self.put(self.boss, self.player.pos.x + 300, self.player.pos.y)
+        self.boss.stats['speed'] = 0
+        self.boss.last_call = gameclock.now()
+
+    def test_it_brings_helpers_up_to_a_limit(self):
+        self.without_drawing()
+        before = len(self.level.enemy_sprites)
+        self.frames(FPS * HELPERS_COOLDOWN // 1000 - 5)
+        self.assertEqual(len(self.level.enemy_sprites), before)
+        self.frames(10)
+        self.assertEqual(len(self.level.enemy_sprites), before + HELPERS)
+        self.frames(FPS * HELPERS_COOLDOWN // 1000 * 3)
+        self.assertEqual(len(self.level.enemy_sprites), before + HELPERS_LIMIT)
+        helper = self.boss.helpers[0]
+        self.player.luck = 100
+        self.level.hit_enemy(helper, 10 ** 6, object(), (0, 0))
+        self.assertFalse(helper.alive())
+        self.assertEqual((self.level.score, self.level.kills, len(self.level.pickup_sprites)), (0, {}, 0))
+        self.boss.kill()
+        self.frames(FPS * HELPERS_COOLDOWN // 1000 + 5)
+        self.assertEqual(len(self.level.enemy_sprites), before + HELPERS_LIMIT - 2)
+
+    def test_it_starts_far_away(self):
+        for number in (9, 18, 27, 36):
+            level = Level(number)
+            self.assertGreaterEqual(level.boss.pos.distance_to(level.player.pos), RACCOON_DISTANCE - TILESIZE)
+
+    def test_helpers_never_appear_inside_scenery(self):
+        self.without_drawing()
+        x, y = self.boss.hitbox.center
+        for dx, dy in ((TILESIZE, 0), (0, TILESIZE), (0, -TILESIZE)): # only the left side is free
+            for shift in range(-3, 4):
+                Tile((x - 32 + dx + (shift * TILESIZE if dy else 0), y - 32 + dy + (shift * TILESIZE if dx else 0)), [self.level.obstacle_sprites], 'invisible')
+        self.boss.alert = True
+        self.frames(FPS * HELPERS_COOLDOWN // 1000 + 1)
+        for helper in self.boss.helpers:
+            self.assertEqual(self.level.obstacle_sprites.touching(helper.hitbox), [])
+            self.assertLess(helper.hitbox.centerx, x)
+
+class BossFight(GameTest):
+    def test_quick_hits_cannot_keep_a_boss_from_attacking(self):
+        for number in (3, 6, 9):
+            self.game.level = Level(number)
+            self.without_drawing()
+            self.open_ground()
+            boss = self.level.boss
+            boss.health = 10 ** 6
+            self.put(boss, self.player.pos.x + 120, self.player.pos.y)
+            self.player.take_damage = lambda amount: False
+            attacks = set()
+            for _ in range(FPS * 6):
+                if _ % 21 == 0: # as fast as the rapier
+                    boss.take_damage(1, object(), self.player.hitbox.center)
+                self.frames()
+                attacks.add(boss.last_attack)
+            self.assertGreater(len(attacks), 2, boss.name)
+
+class FuriousBoss(GameTest):
+    def test_only_a_badly_hurt_boss_is_faster_but_not_than_the_player(self):
+        for number in (3, 6, 9):
+            level = self.game.level = Level(number)
+            boss = level.boss
+            self.assertEqual((boss.furious(), boss.pace()), (False, 1))
+            boss.health = int(boss.stats['health'] * FURIOUS_HEALTH)
+            self.assertEqual((boss.furious(), boss.pace()), (True, FURIOUS_PACE))
+            self.assertLess(boss.stats['speed'] * boss.pace(), PLAYER_SPEED)
+            level.ui.boss_bar(boss)
+            other = next(enemy for enemy in level.enemy_sprites if not enemy.boss and enemy.name != 'squid')
+            other.health = 1
+            self.assertEqual((other.furious(), other.pace()), (False, 1))
+
+    def test_it_charges_sooner(self):
+        self.game.level = Level(3)
+        self.open_ground()
+        boss = self.level.boss
+        x, y = self.player.hitbox.center
+        self.put(boss, x + 300, y)
+        boss.alert = True
+        boss.charge_start = gameclock.now() - BOSS_CHARGE_COOLDOWN + 200
+        self.assertFalse(boss.can_charge(self.player, self.level.navigator, 300))
+        boss.health = 1
+        self.assertTrue(boss.can_charge(self.player, self.level.navigator, 300))
+
+class Golden(GameTest):
+    def test_later_rounds_have_one_that_is_never_the_boss(self):
+        self.assertFalse([e for e in self.level.enemy_sprites if e.golden])
+        for number in (2, 3, 3, 3, 4, 6):
+            golden = [e for e in Level(number).enemy_sprites if e.golden]
+            self.assertEqual(len(golden), 1)
+            self.assertFalse([e for e in golden if e.boss])
+
+    def test_it_is_tougher_and_leaves_both_kinds_of_help(self):
+        level = self.game.level = Level(2)
+        golden = next(e for e in level.enemy_sprites if e.golden)
+        twin = next((e for e in level.enemy_sprites if e.name == golden.name and e is not golden))
+        self.assertEqual(golden.stats['health'], twin.stats['health'] * GOLDEN_HEALTH)
+        self.assertNotEqual(pygame.image.tobytes(golden.image, 'RGBA'), pygame.image.tobytes(twin.image, 'RGBA'))
+        level.hit_enemy(golden, 10 ** 6, object(), (0, 0))
+        self.assertEqual(level.score, MONSTERS[golden.name]['score'] * GOLDEN_SCORE)
+        self.assertEqual(sorted(item.kind for item in level.pickup_sprites), ['leaf', 'star'])
+
+class Mix(GameTest):
+    def test_late_rounds_keep_every_kind(self):
+        def mix(number):
+            return sorted(e.name for e in Level(number).enemy_sprites)
+        self.assertNotEqual(mix(PROMOTED_ROUNDS), mix(PROMOTED_ROUNDS + 1))
+        for number in (PROMOTED_ROUNDS + 1, PROMOTED_ROUNDS + 2, 30):
+            self.assertEqual(set(mix(number)), set(MONSTERS))
+            self.assertEqual(mix(number), mix(PROMOTED_ROUNDS + 1))
+
+if __name__ == '__main__':
+    unittest.main()
