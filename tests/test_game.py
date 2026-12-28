@@ -860,6 +860,23 @@ class Runs(GameTest):
             self.game.handle_key(pygame.K_s)
             self.assertEqual(self.game.state, 'title')
 
+class Totals(GameTest):
+    def test_kills_add_up_over_games_and_count_once(self):
+        for expected in (2, 4):
+            for name in ('squid', 'bamboo'):
+                enemy = next(e for e in self.level.enemy_sprites if e.name == name)
+                self.level.hit_enemy(enemy, 999, object(), (0, 0))
+            self.player.health = 0
+            self.frames(5)
+            totals = highscore.load_totals()
+            self.assertEqual((totals['squid'], sum(totals.values())), (expected // 2, expected))
+            self.game.handle_key(pygame.K_RETURN)
+
+    def test_broken_totals_are_ignored(self):
+        for totals in (None, [], {'squid': 'many', 'bamboo': -4}):
+            highscore._write(totals = totals)
+            self.assertEqual(sum(highscore.load_totals().values()), 0)
+
 class Map(GameTest):
     def test_dots_match_the_world(self):
         self.open_ground()

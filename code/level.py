@@ -44,6 +44,7 @@ class Level:
         self.ui = UI()
         self.score = score
         self.play_time = 0 # seconds
+        self.kills = {} # by kind of monster
         self.combo = 0 # kills in quick succession
         self.last_kill = 0
         self.result = None
@@ -83,6 +84,7 @@ class Level:
         """Settle the score once, and return the lines for the end screen."""
         if self.result is None:
             self.result = []
+            highscore.add_totals(self.kills)
             if self.won():
                 bonus = round(max(0, TIME_BONUS - int(self.play_time) * TIME_BONUS_LOSS) * self.reward)
                 self.score += bonus
@@ -161,6 +163,7 @@ class Level:
         health = enemy.health
         points = enemy.take_damage(round(damage * self.player.strength), swing, source)
         if points:
+            self.kills[enemy.name] = self.kills.get(enemy.name, 0) + 1
             self.combo = min(self.current_combo() + 1, COMBO_LIMIT)
             self.last_kill = gameclock.now()
             self.score += round(points * self.combo_factor() * self.reward)
