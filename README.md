@@ -7,7 +7,7 @@ Zelda-style game made in Python with pygame.
 - Five weapons, four spells and a dodge
 - Endless rounds with challenges, night, fog and thunderstorms, and a choice of upgrades after each one
 - Long-term goals, grades and statistics
-- Easy, normal and hard
+- Easy, normal, hard and expert
 - Keyboard or controller
 
 ## About this project

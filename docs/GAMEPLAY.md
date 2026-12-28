@@ -74,8 +74,9 @@ Press D on the title screen to change it. It applies to new games; a saved round
 | Easy | 70% | Half |
 | Normal | 100% | Normal |
 | Hard | 130% | One and a half times |
+| Expert | 160% | Double |
 
-There is one best score for all three.
+There is one best score for all four.
 
 ## Upgrades
 After each round you choose one of three, picked at random from this list. You can choose from one second after the win, with 1, 2 or 3. Each line says how many of that upgrade you already have. The screen tells if the next round has night, rain or a boss. Press 4 to see three others instead, once per round, for 1000 points, or for free after a boss. Upgrades add up, each up to five times, and last until you die. The pause screen lists them.
