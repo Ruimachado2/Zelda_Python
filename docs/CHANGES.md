@@ -1,8 +1,8 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112 and 114–115
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115 and 117
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 99 commits in 95 pull requests. Most PRs have one commit.
-PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111 and 113 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
+There are 100 commits in 96 pull requests. Most PRs have one commit.
+PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113 and 116 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
 - [Part 2: Animation and attacks (PRs 8–10)](#part-2-animation-and-attacks-prs-810)
@@ -32,6 +32,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 1
 - [Part 26: Back to the title screen (PRs 109–110)](#part-26-back-to-the-title-screen-prs-109110)
 - [Part 27: Freeze while pausing (PR 112)](#part-27-freeze-while-pausing-pr-112)
 - [Part 28: Second review (PRs 114–115)](#part-28-second-review-prs-114115)
+- [Part 29: Angry squids (PR 117)](#part-29-angry-squids-pr-117)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -755,6 +756,12 @@ A new round now takes about 13 ms to start instead of 370 (one computer, no wind
 ### PR 115 · `3863a1a` · Read the best runs once per visit
 
 `code/main.py`: `records` is read when the page opens instead of every frame.
+
+## Part 29: Angry squids (PR 117)
+
+### PR 117 · `a29ea24` · Make badly hurt squids faster
+
+`code/enemy.py`: `pace` speeds up walking and recovery for monsters with `angers` in `code/settings.py`.
 
 ## Merge commits
 

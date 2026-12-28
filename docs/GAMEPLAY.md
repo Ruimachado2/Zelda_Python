@@ -107,7 +107,7 @@ Monsters need a clear view to notice you, so scenery and grass are cover. "Leaf"
 | Spirit | 100 | 10 | 4 | 2400 | 150 | 35% | 500 |
 | Bamboo | 70 | 6 | 3 | 900 | 80 | 25% | 300 |
 
-Bamboo monsters that see you call any others within 250 px, marked with an exclamation mark. Spirits back away while waiting to throw again, but you are faster.
+Squids below 40% health move and recover one and a half times as fast. Bamboo monsters that see you call any others within 250 px, marked with an exclamation mark. Spirits back away while waiting to throw again, but you are faster.
 
 Every third round has a boss, which heals you fully when defeated. A giant raccoon and a giant spirit take turns; the spirit throws three flames at once.
 
