@@ -57,7 +57,7 @@ The best score is saved in `savegame.json`, and so is the start of each round af
 | O | Options: screen shake, flashing, hints, music and damage numbers (on the title and pause screens) |
 | P or Esc | Pause (also happens when you switch to another window) |
 | Q while paused | Quit. Like T, it asks first if you have defeated a monster in this round |
-| F11 | Fullscreen |
+| F11 | Fullscreen, remembered for the next time |
 
 A controller works too, with the button layout listed in the [README](../README.md#controller).
 
