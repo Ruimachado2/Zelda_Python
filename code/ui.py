@@ -124,6 +124,9 @@ class UI:
         if page == 3:
             self.help_with_later_rounds()
             return
+        if page == 4:
+            self.help_with_bosses()
+            return
         y = 150
         for name, (label, tip) in MONSTER_TIPS.items():
             picture = load_image(f'./graphics/monsters/{name}/idle/0.png')
@@ -165,10 +168,25 @@ class UI:
             self.display_surface.blit(self.small_font.render(tip, True, 'white'), (200, y + 2))
             y += 80
         y += 10
-        for line in (*PLACE_TIPS, f"Press {controls.prompt('H', 'X')} to go back"):
+        for line in (*PLACE_TIPS, f"Press {controls.prompt('H', 'X')} for the next page"):
             text = self.small_font.render(line, True, 'white')
             self.display_surface.blit(text, text.get_rect(center = (WIDTH // 2, y)))
             y += 42
+
+    def help_with_bosses(self):
+        y = 140
+        for name, tip in BOSS_TIPS.items():
+            picture = load_image(f'./graphics/monsters/{name}/idle/0.png')
+            picture = pygame.transform.scale_by(picture, 76 / max(picture.get_size()))
+            self.display_surface.blit(picture, picture.get_rect(center = (130, y)))
+            self.display_surface.blit(self.small_font.render(f'Giant {name}', True, '#ffd75e'), (200, y - 26))
+            self.display_surface.blit(self.small_font.render(tip, True, 'white'), (200, y + 2))
+            y += 84
+        y += 10
+        for line in (*LATER_TIPS, f"Press {controls.prompt('H', 'X')} to go back"):
+            text = self.small_font.render(line, True, 'white')
+            self.display_surface.blit(text, text.get_rect(center = (WIDTH // 2, y)))
+            y += 40
 
     def scores(self, runs, totals, fastest, stats, deaths):
         lines = [f'{place}.  {score}  -  round {number}  -  {difficulty}' for place, (score, number, difficulty) in enumerate(runs, 1)]

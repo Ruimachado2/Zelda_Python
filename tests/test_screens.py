@@ -828,5 +828,12 @@ class MusicVolume(GameTest):
             highscore._write(music_volume = bad)
             self.assertEqual(highscore.load_music_volume(), 1)
 
+class BossHelp(GameTest):
+    def test_every_boss_is_explained_and_it_fits(self):
+        self.assertEqual(set(BOSS_TIPS), set(BOSSES))
+        width = lambda text: self.level.ui.small_font.size(text)[0]
+        self.assertLess(200 + max(width(tip) for tip in BOSS_TIPS.values()), WIDTH)
+        self.assertLess(max(width(tip) for tip in LATER_TIPS), WIDTH - 40)
+
 if __name__ == '__main__':
     unittest.main()
