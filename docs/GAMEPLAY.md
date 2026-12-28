@@ -163,7 +163,7 @@ Monsters glow red before they strike, with a white mark above them. Move out of 
 
 Spirits throw a flame from a distance at where you are standing. Step aside, dodge through it, or let scenery or grass stop it. A swing that begins within 150 ms before the flame reaches your weapon sends it back, for 25 damage. It costs no energy and does not count as a spell.
 
-Raccoons charge straight at you from a distance after glowing red for 700 ms. Step aside, or stand so that they run into scenery, which stuns them for 1.2 seconds. Stars circle above a stunned monster, and hits on it do one and a half times the damage. A charge also hurts other monsters in the way, and you get the points if one dies. They rest 5 seconds between charges.
+Raccoons charge straight at you from a distance after glowing red for 700 ms. Step aside, or stand so that they run into scenery, also at an angle, which stuns them for 1.2 seconds. Only a wall that they barely graze does not stop them. Stars circle above a stunned monster, and hits on it do one and a half times the damage. A charge also hurts other monsters in the way, and you get the points if one dies. They rest 5 seconds between charges.
 
 The giant raccoon has three times the health, more damage and reach, and only 3 seconds between charges.
 

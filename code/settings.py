@@ -67,6 +67,7 @@ CHARGE_DISTANCE = (180, 380) # px from the player when it starts
 CHARGE_WINDUP = 700 # ms
 CHARGE_TIME = 600 # ms
 CHARGE_SPEED = 9 # px per frame
+CHARGE_BLOCKED = 0.6 # of its speed; one that gets ahead more slowly than this has run into something
 CHARGE_WIDTH = 30 # px around the hitbox that hurts
 CHARGE_COOLDOWN = 5000 # ms from the start of one charge to the next
 STUN_TIME = 1200 # ms
