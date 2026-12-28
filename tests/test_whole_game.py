@@ -51,7 +51,7 @@ class RandomInput(GameTest):
                     enemy.kill()
             elif frame % 300 == 299:
                 self.player.health = 0
-            self.frames()
+            self.frames(seen = False)
             states.add(self.game.state)
             self.assertTrue(0 <= self.player.health <= self.player.max_health)
             self.assertTrue(0 <= self.player.energy <= self.player.max_energy)

@@ -23,6 +23,8 @@ The numbers of controller buttons on Linux follow its driver for Xbox controller
 
 It runs on a fake clock, so timing is the same on every machine. GitHub runs it on Windows and Linux for every pull request and every change to `main`.
 
+`self.frames(n)` in a test plays `n` frames. All the drawing code runs, but only the last picture is really painted, because that takes most of the time. With `seen = False` not even that one is.
+
 To look at a later round yourself, start it directly. It gives you random upgrades and saves nothing:
 ```
 python code/main.py --round 9 --difficulty Hard

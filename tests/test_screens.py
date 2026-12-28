@@ -1,4 +1,5 @@
 from unittest import mock
+import helpers
 from helpers import *
 import gameclock
 import sound
@@ -1692,6 +1693,40 @@ class EitherShift(GameTest):
             self.hold(held)
             self.frames()
             self.assertEqual(self.player.dodging(), dodges, held)
+
+class QuickMenus(GameTest):
+    def test_menus_dim_the_screen_without_a_new_sheet_each_time(self):
+        ui, screen = self.level.ui, self.game.screen
+        for page, strength in ((lambda: ui.banner('PAUSED', 'a line'), 180), (ui.help, 200), (lambda: ui.goals([]), 200)):
+            page() # what is drawn only once is there now
+            screen.fill((200, 120, 40))
+            with mock.patch('ui.pygame.Surface', side_effect = AssertionError('a new sheet')):
+                page()
+            for place in ((3, 3), (WIDTH - 3, HEIGTH - 3)): # where nothing is written
+                for value, before in zip(screen.get_at(place)[:3], (200, 120, 40)):
+                    self.assertAlmostEqual(value, before * (1 - strength / 255), delta = 1)
+
+class UnseenFrames(GameTest):
+    def test_only_the_last_of_many_frames_is_painted_but_all_are_drawn(self):
+        screen, draw, painted = self.game.screen, self.level.draw, []
+        self.level.draw = lambda: (draw(), painted.append(screen.get_clip().size))
+        self.frames(3)
+        self.frames(1)
+        self.frames(2, seen = False)
+        whole, spot = (WIDTH, HEIGTH), (1, 1)
+        self.assertEqual(painted, [spot, spot, whole, whole, spot, spot])
+        self.assertEqual(screen.get_clip().size, whole)
+
+    def test_the_picture_afterwards_is_the_same(self):
+        self.addCleanup(setattr, helpers, '_ticks', helpers._ticks)
+        def picture(play):
+            random.seed(5)
+            helpers._ticks = 10 ** 5
+            gameclock.reset()
+            self.game.level = Level(4)
+            play()
+            return pygame.image.tobytes(self.game.screen, 'RGB')
+        self.assertTrue(picture(lambda: self.frames(90)) == picture(lambda: [self.frames() for _ in range(90)]))
 
 if __name__ == '__main__':
     unittest.main()
