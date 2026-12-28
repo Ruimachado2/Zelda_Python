@@ -70,6 +70,7 @@ class Enemy(Entity):
         self.volleys = 0 # how often it has thrown flames
         self.stunned_until = 0
         self.chilled_until = 0
+        self.scared_until = 0
         self.last_healing = -HEALING_GAP # when it last healed others
         self.fleeing_to = None # the monster it runs to for help
         self.fled = False # it does so only once
@@ -161,6 +162,17 @@ class Enemy(Entity):
 
     def stunned(self):
         return gameclock.now() < self.stunned_until
+
+    def scare(self):
+        """Run from the player for a moment. Raccoons and bosses are too big for that."""
+        if self.boss or self.stats.get('charges') or not self.alert:
+            return False
+        self.interrupt()
+        self.scared_until = gameclock.now() + SCARE_TIME
+        return True
+
+    def scared(self):
+        return gameclock.now() < self.scared_until
 
     def tire(self):
         """A boss stands still for a moment after a big attack, which gives the player an opening."""
@@ -359,6 +371,8 @@ class Enemy(Entity):
             self.asleep = False
         if self.stunned() or self.asleep:
             self.status = 'idle'
+        elif self.scared():
+            self.back_away(to_player, navigator)
         elif self.preparing_charge:
             self.prepare_charge(to_player)
         elif self.charge_way:

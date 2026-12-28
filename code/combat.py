@@ -56,6 +56,8 @@ class Combat:
             FloatingNumber(health - enemy.health, '#a9b4bd' if blocked else '#ffd75e' if strong else 'white', enemy.hitbox.midtop, self.number_sprites, size = 28 if strong else 20)
         if enemy.variant == 'fiery' and not enemy.alive():
             self.hazards.append(Hazard(enemy.hitbox.center, BLAST_RADIUS, BLAST_DELAY, BLAST_DAMAGE, BLAST_MONSTER_DAMAGE, enemy.title(), 'smoke_orange'))
+        if not enemy.alive():
+            self.scare_others(enemy)
         if enemy.boss and not enemy.alive():
             self.player.heal(self.player.max_health) # the reward for a boss
             self.end_attacks_of(enemy)

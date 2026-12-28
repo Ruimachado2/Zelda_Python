@@ -1135,5 +1135,44 @@ class FetchingHelp(GameTest):
         self.assertIsNone(self.hurt.fleeing_to)
         self.assertFalse(self.hurt.calling)
 
+class LosingHeart(GameTest):
+    def fell(self, name, **stats):
+        """A squid and a spirit are fighting beside this monster when it falls."""
+        self.open_ground()
+        big = self.monster(name, 150, 0, speed = 0, **stats)
+        others = [self.monster('squid', 60, 0), self.monster('spirit', 100, 100)]
+        for enemy in (big, *others):
+            enemy.alert = True
+        self.player.take_damage = lambda amount: False
+        self.frames(5)
+        self.assertTrue(others[0].winding_up)
+        self.level.hit_enemy(big, 10 ** 6, object(), self.player.pos)
+        return others
+
+    def test_small_ones_run_when_a_raccoon_falls_and_then_come_back(self):
+        others = self.fell('raccoon', charges = False)
+        self.assertFalse(any(enemy.scared() for enemy in others)) # it only counts as big because it charges
+        self.setUp()
+        others = self.fell('raccoon', attack_radius = 0)
+        before = [self.player.pos.distance_to(enemy.pos) for enemy in others]
+        self.assertFalse(any(enemy.winding_up for enemy in others))
+        self.frames(FPS)
+        for enemy, distance in zip(others, before):
+            self.assertGreater(self.player.pos.distance_to(enemy.pos), distance + 100)
+        away = self.player.pos.distance_to(others[0].pos)
+        self.frames(FPS * 2)
+        self.assertLess(self.player.pos.distance_to(others[0].pos), away)
+
+    def test_a_small_one_scares_nobody(self):
+        self.assertFalse(any(enemy.scared() for enemy in self.fell('bamboo')))
+
+    def test_only_those_near_it_that_fight(self):
+        self.open_ground()
+        raccoon = self.monster('raccoon', 200)
+        far, unaware, other = self.monster('squid', 210 + SCARE_RANGE), self.monster('squid', 250), self.monster('raccoon', 300)
+        far.alert = other.alert = True
+        self.level.hit_enemy(raccoon, 10 ** 6, object(), self.player.pos)
+        self.assertFalse(any(enemy.scared() for enemy in (far, unaware, other)))
+
 if __name__ == '__main__':
     unittest.main()

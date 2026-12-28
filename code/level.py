@@ -406,6 +406,14 @@ class Level(Ending, Combat):
                 enemy.flee_to(min(friends, key = lambda other: enemy.pos.distance_to(other.pos)))
                 FloatingNumber('Help!', '#ffd75e', enemy.rect.midtop, self.number_sprites)
 
+    def scare_others(self, fallen):
+        """The small monsters around a raccoon or boss lose heart when it falls."""
+        if not (fallen.boss or fallen.stats.get('charges')):
+            return
+        for enemy in self.enemy_sprites:
+            if fallen.pos.distance_to(enemy.pos) <= SCARE_RANGE and enemy.scare():
+                FloatingNumber('Run!', '#dcebff', enemy.rect.midtop, self.number_sprites)
+
     def guard_healers(self):
         """Healing monsters stay behind as long as one that does not heal fights beside them."""
         for healer in [enemy for enemy in self.enemy_sprites if enemy.variant == 'healing']:

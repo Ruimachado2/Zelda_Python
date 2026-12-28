@@ -83,6 +83,9 @@ FLEE_ALONE = 250 # px within which nobody else may be fighting
 FLEE_RANGE = 600 # px at most to the other, with nothing in between
 FLEE_PACE = 1.3 # times normal speed; the player is still faster
 FLEE_TIME = 3000 # ms before it gives up and turns round
+# monsters fight bravely beside a raccoon or a boss; when it falls, the smaller ones near it run away for a moment
+SCARE_RANGE = 280 # px
+SCARE_TIME = 2000 # ms
 # monsters that anger move and attack faster when badly hurt
 ANGRY_HEALTH = 0.4 # of full health
 ANGRY_SPEED = 1.5 # times normal
