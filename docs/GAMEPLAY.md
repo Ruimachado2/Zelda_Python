@@ -156,7 +156,7 @@ Squids below 40% health move and recover one and a half times as fast. Bamboo mo
 
 Spirits near each other take turns throwing.
 
-From round 2 on, one monster is golden: twice the health and five times the score. It sparkles, always leaves a healing leaf and a blue star, and is a yellow dot on the map.
+From round 2 on, one monster is golden, two from round 7 and three from round 13: twice the health and five times the score. It sparkles, always leaves a healing leaf and a blue star, and is a yellow dot on the map.
 
 In later rounds some monsters have their own colour and a special power. There is one of each at first, one more every three rounds, and at most four:
 
