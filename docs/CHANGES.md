@@ -1,8 +1,8 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138 and 140
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140 and 142
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 112 commits in 108 pull requests. Most PRs have one commit.
-PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 137 and 139 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
+There are 113 commits in 109 pull requests. Most PRs have one commit.
+PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 137, 139 and 141 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
 - [Part 2: Animation and attacks (PRs 8–10)](#part-2-animation-and-attacks-prs-810)
@@ -44,6 +44,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 1
 - [Part 38: Saved rounds and totals (PRs 135–136)](#part-38-saved-rounds-and-totals-prs-135136)
 - [Part 39: Finishing blows (PR 138)](#part-39-finishing-blows-pr-138)
 - [Part 40: Orange stars (PR 140)](#part-40-orange-stars-pr-140)
+- [Part 41: Golden monsters (PR 142)](#part-41-golden-monsters-pr-142)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -864,6 +865,16 @@ A new round now takes about 13 ms to start instead of 370 (one computer, no wind
 | `code/pickup.py` | `PowerStar`. |
 | `code/player.py` | `power_up`, and `damage_factor` for weapons and spells. |
 | `code/ui.py` | Shows the seconds left; the help page explains all stars. |
+
+## Part 41: Golden monsters (PR 142)
+
+### PR 142 · `1b22db9` · Hide a golden monster in every later round
+
+| File | Change |
+| --- | --- |
+| `code/enemy.py` | `golden` colours copies of the pictures and raises health and score. |
+| `code/level.py` | Picks one, never the boss; `news` collects the lines of the announcement. |
+| `code/minimap.py` | Its own dot. |
 
 ## Merge commits
 
