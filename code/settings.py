@@ -10,12 +10,18 @@ SOUND_VOLUME = 0.3
 ATTACK_TIME = 300 # ms, plus the weapon's cooldown
 # the shorter the reach, the more damage per second
 WEAPONS = {
-    'sword'  : {'cooldown': 100, 'damage': 15},
-    'lance'  : {'cooldown': 400, 'damage': 23},
-    'axe'    : {'cooldown': 300, 'damage': 25},
-    'rapier' : {'cooldown': 50,  'damage': 12},
-    'sai'    : {'cooldown': 80,  'damage': 16},
+    'sword'  : {'cooldown': 100, 'damage': 15, 'returns': 250},
+    'lance'  : {'cooldown': 400, 'damage': 23, 'push': 1.6},
+    'axe'    : {'cooldown': 300, 'damage': 25, 'interrupts': True},
+    'rapier' : {'cooldown': 50,  'damage': 12, 'sneak': 3},
+    'sai'    : {'cooldown': 80,  'damage': 16, 'energy': 2},
 }
+
+# what each is best at: 'returns' ms from the start of a swing that send flames back (others RETURN_TIME),
+# 'push' times the normal knockback, 'interrupts' attacks being prepared, 'sneak' damage on
+# monsters that have not noticed the player (others SNEAK_DAMAGE), 'energy' for each swing that hits
+WEAPON_TRAITS = {'sword': 'Easier to hit flames back', 'lance': 'Pushes further', 'axe': 'Stops attacks being prepared',
+                 'rapier': 'Triple damage when unnoticed', 'sai': 'Hits give energy'}
 
 # every third hit in a row is a finishing blow
 FINISHER_HITS = 3

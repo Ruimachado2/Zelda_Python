@@ -2315,6 +2315,79 @@ class ThunderInterrupts(GameTest):
             self.assertEqual(raccoon.preparing_charge, not stopped)
         self.assertFalse(other.interrupt()) # nothing to stop
 
+class WeaponTraits(GameTest):
+    def setUp(self):
+        super().setUp()
+        self.open_ground()
+
+    def target(self, weapon, alert = True, **stats):
+        self.player.weapon_name = weapon
+        self.player.streak = 0
+        enemy = self.monster('raccoon', 80, speed = 0, attack_radius = 0, charges = False, **stats)
+        enemy.alert = alert
+        enemy.recent_hits.clear() # the clock may not have moved since the last weapon
+        return enemy
+
+    def test_every_weapon_has_one(self):
+        self.assertEqual(set(WEAPON_TRAITS), set(WEAPONS))
+
+    def test_the_sai_gives_energy_once_per_swing_that_hits(self):
+        for weapon, gain in (('sai', 2), ('sword', 0)):
+            self.player.energy = 10
+            enemy = self.target(weapon)
+            with mock.patch.object(self.player, 'gain_energy', wraps = self.player.gain_energy) as gained:
+                self.swing()
+            self.assertEqual(sum(call.args[0] for call in gained.call_args_list if call.args[0] == 2), gain)
+            self.put(enemy, 20000, 20000)
+
+    def test_the_axe_interrupts(self):
+        for weapon in ('axe', 'sword'):
+            enemy = self.target(weapon)
+            enemy.winding_up = True
+            self.player.facing = 'right'
+            self.player.start_attack()
+            self.level.player_attack()
+            self.assertEqual(enemy.winding_up, weapon != 'axe')
+            self.player.end_attack()
+            self.put(enemy, 20000, 20000)
+
+    def test_the_lance_pushes_further(self):
+        pushes = {}
+        for weapon in ('lance', 'sword'):
+            enemy = self.target(weapon)
+            self.player.facing = 'right'
+            self.player.start_attack()
+            self.level.player_attack()
+            pushes[weapon] = enemy.knockback.length()
+            self.player.end_attack()
+            self.put(enemy, 20000, 20000)
+        self.assertAlmostEqual(pushes['lance'], pushes['sword'] * WEAPONS['lance']['push'])
+
+    def test_the_rapier_is_best_when_unnoticed(self):
+        for weapon, factor in (('rapier', 3), ('sword', SNEAK_DAMAGE)):
+            enemy = self.target(weapon, False)
+            health = enemy.health
+            self.player.facing = 'right'
+            self.player.start_attack()
+            self.level.player_attack()
+            self.assertEqual(health - enemy.health, WEAPONS[weapon]['damage'] * factor)
+            self.player.end_attack()
+            self.put(enemy, 20000, 20000)
+
+    def test_the_sword_has_longer_to_hit_flames_back(self):
+        for weapon in ('sword', 'lance'):
+            self.player.weapon_name = weapon
+            self.player.facing = 'right'
+            spirit = self.monster('spirit', 300, speed = 0, attack_radius = 0)
+            self.player.start_attack()
+            self.player.attack_time -= 200
+            flame = MonsterFlame(spirit, self.player.hitbox.center, [self.level.visible_sprites, self.level.flame_sprites])
+            flame.rect.center = self.player.weapon.rect.center
+            self.level.return_flames()
+            self.assertEqual(flame.alive(), weapon != 'sword')
+            flame.kill()
+            self.player.end_attack()
+
 class RandomInput(GameTest):
     def test_no_sequence_of_keys_breaks_the_game(self):
         r = random.Random(1)

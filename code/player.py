@@ -271,11 +271,13 @@ class Player(Entity):
         self.attack_sound.play()
 
     def landed(self):
-        """This swing hit something; it counts once, however many monsters it touches."""
-        if self.streak_time != self.attack_time:
+        """This swing hit something; it counts once, however many monsters it touches. Returns True that once."""
+        first = self.streak_time != self.attack_time
+        if first:
             self.streak_time = self.attack_time
             self.finishers += self.finisher
             self.streak = 0 if self.finisher else self.streak + 1
+        return first
 
     def avoid(self):
         """An attack would have landed but for the dodge; it counts once per dodge."""
