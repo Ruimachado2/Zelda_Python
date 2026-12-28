@@ -1,7 +1,7 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–298
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–299
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 262 commits in 257 pull requests. Most PRs have one commit.
+There are 263 commits in 258 pull requests. Most PRs have one commit.
 PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 137, 139, 141, 143, 145, 147, 149, 151, 153, 155 and 166 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
@@ -193,6 +193,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 1
 - [Part 187: Finishing blows are felt (PR 296)](#part-187-finishing-blows-are-felt-pr-296)
 - [Part 188: A win is saved at once (PR 297)](#part-188-a-win-is-saved-at-once-pr-297)
 - [Part 189: Goals during the round (PR 298)](#part-189-goals-during-the-round-pr-298)
+- [Part 190: A best score for each difficulty (PR 299)](#part-190-a-best-score-for-each-difficulty-pr-299)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -1952,6 +1953,12 @@ Closing the game on the victory screen, before choosing an upgrade, lost the rou
 ### PR 298 · `55d66be` · Tell and save goals as soon as they are reached
 
 A long-term goal reached in a round that was then left, such as finding a chest, was lost. `Level.look_at_goals` checks those that need no win once a second, saves them and tells it on the screen; `Level.leave` checks the rest.
+
+## Part 190: A best score for each difficulty (PR 299)
+
+### PR 299 · `d749010` · Keep a best score for each difficulty
+
+All difficulties shared one best score, so a record on easy or normal could hardly be recognised after a game on expert. `highscore.submit` now keeps one for each, listed on the page with the best runs; older saves are filled in from the list of runs.
 
 ## Merge commits
 

@@ -160,7 +160,7 @@ class Game():
         elif self.state == 'title' and key == pygame.K_s:
             self.before_help = self.state
             self.state = 'scores'
-            self.records = highscore.load_runs(), highscore.load_totals(), highscore.load_fastest(), highscore.load_stats(), highscore.load_deaths()
+            self.records = highscore.load_runs(), highscore.load_totals(), highscore.load_fastest(), highscore.load_stats(), highscore.load_deaths(), highscore.load_bests()
         elif self.state == 'title' and key == pygame.K_g:
             self.before_help = self.state
             self.state = 'goals'
