@@ -43,7 +43,7 @@ class Documentation(unittest.TestCase):
             self.assertTrue(f'- {text}\n' in self.text, text)
 
     def test_how_many_goals(self):
-        words = {10: 'Ten', 15: 'Fifteen'}
+        words = {10: 'Ten', 15: 'Fifteen', 20: 'Twenty'}
         self.assertTrue(f'{words[len(GOALS)]} long-term goals' in self.text, len(GOALS))
 
     def test_links_between_documents_work(self):

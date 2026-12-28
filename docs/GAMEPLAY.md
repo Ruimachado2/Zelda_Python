@@ -28,7 +28,7 @@ The end of a round shows the hits you took, the attacks you dodged and the most 
 
 The five best finished games and the number of monsters you have defeated are listed under S on the title screen, with your fastest win of any round on each difficulty, the rounds you have won, the furthest round, the bosses you have defeated, the time you have played and what defeats you most often. A game counts as finished when you die, and monsters are added when a round ends or you leave it.
 
-Fifteen long-term goals are listed under G on the title screen. Each is reached once and then kept.
+Twenty long-term goals are listed under G on the title screen. Each is reached once and then kept.
 
 The best score is saved in `savegame.json`, and so is the start of each round after the first. The title screen shows its round, difficulty and score. Dying in round 2 or later clears the saved round, and reaching round 2 in a new game replaces it. A file that cannot be read is kept as `savegame.json.damaged`, and the game starts a new one.
 

@@ -492,7 +492,8 @@ class Goals(GameTest):
             self.assertEqual(set(goals.reached()) - before, names)
             self.assertEqual(len(lines), 1)
             self.assertFalse([line for line in self.end(**options) if line.startswith('Goal reached')]) # not again
-        self.assertEqual(goals.reached(), list(goals.GOALS))
+        others = {'chest', 'thunder', 'squid', 'expert', 'round20'} # in LastGoals
+        self.assertEqual(goals.reached(), [name for name in goals.GOALS if name not in others])
 
     def test_the_page_opens_from_the_title_and_ignores_broken_lists(self):
         for saved, count in ((None, 0), ('win', 0), ([1, 'silly', 'win'], 1), (list(goals.GOALS), len(goals.GOALS))):
@@ -838,7 +839,7 @@ class MoreGoals(GameTest):
     def test_the_page_fits(self):
         width = max(self.level.ui.small_font.size(text)[0] for text, _ in GOALS.values())
         self.assertLess(270 + width, WIDTH)
-        self.assertLess(140 + len(GOALS) * 33, HEIGTH - 60)
+        self.assertLess(130 + len(GOALS) * 26, HEIGTH - 60)
 
 class Growth(GameTest):
     def test_late_rounds_get_harder_faster(self):
@@ -970,6 +971,22 @@ class DeathTips(GameTest):
             self.assertEqual(self.level.ui.wrap(tip), [tip])
         self.player.hurt_by = 'a giant squid'
         self.assertIn('Keep moving', self.level.summary()[1])
+
+class LastGoals(GameTest):
+    def test_the_five_newest(self):
+        def met(name, number = 1, difficulty = 'Normal', change = lambda level: None):
+            level = Level(number, 0, difficulty)
+            before = bool(GOALS[name][1](level))
+            change(level)
+            return before, bool(GOALS[name][1](level))
+        win = lambda level: level.enemy_sprites.empty()
+        self.assertEqual(met('chest', change = lambda level: level.chest.open()), (False, True))
+        self.assertEqual(met('thunder', change = lambda level: setattr(level, 'best_thunder', 5)), (False, True))
+        self.assertEqual(met('squid', 12, change = lambda level: level.boss.kill()), (False, True))
+        self.assertEqual(met('squid', 3, change = lambda level: level.boss.kill()), (False, False))
+        self.assertEqual(met('expert', 5, 'Expert', win), (False, True))
+        self.assertEqual(met('expert', 5, 'Hard', win), (False, False))
+        self.assertEqual(met('round20', 20, change = win), (False, True))
 
 if __name__ == '__main__':
     unittest.main()
