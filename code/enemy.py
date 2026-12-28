@@ -74,6 +74,7 @@ class Enemy(Entity):
         self.status = 'idle'
         self.image = self.animations[self.status][0]
         self.rect = self.image.get_rect(center = (pos[0] + TILESIZE // 2, pos[1] + TILESIZE // 2))
+        self.cast_shadow()
         # a body smaller than a tile, so every monster fits through one-tile gaps
         self.hitbox = pygame.Rect((0, 0), MONSTER_BODY)
         self.hitbox.center = self.rect.center

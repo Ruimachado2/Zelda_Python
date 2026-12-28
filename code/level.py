@@ -727,6 +727,8 @@ class YSortCameraGroup(pygame.sprite.Group):
         self.display_surface.blit(self.floor_surface, floor_offset_pos)
 
         for sprite in sorted(self.sprites(), key = lambda sprite: (not getattr(sprite, 'flat', False), sprite.rect.centery)):
+            if hasattr(sprite, 'shadow'):
+                self.display_surface.blit(sprite.shadow, sprite.shadow_place().topleft - self.offset)
             offset_position = sprite.rect.topleft - self.offset
             self.display_surface.blit(sprite.image, offset_position)
 

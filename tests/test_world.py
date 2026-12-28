@@ -289,5 +289,17 @@ class MapView(GameTest):
         self.assertEqual(self.game.screen.get_at((round(corner.x) + 5, int(corner.y))), pygame.Color(MAP_COLOURS['view']))
         self.assertTrue(area.rect.contains(pygame.Rect(corner, (WIDTH * MAP_SCALE, HEIGTH * MAP_SCALE))))
 
+class Shadows(GameTest):
+    def test_everyone_stands_on_a_shadow_of_their_size(self):
+        level = Level(3)
+        widths = {}
+        for one in (level.player, *level.enemy_sprites):
+            place = one.shadow_place()
+            self.assertLess(abs(place.centerx - one.rect.centerx), 2)
+            self.assertTrue(one.rect.top < place.centery < one.rect.bottom + 4, one)
+            widths['boss' if getattr(one, 'boss', False) else getattr(one, 'name', 'player')] = place.width
+        self.assertGreater(widths['boss'], widths['raccoon'])
+        self.assertGreater(widths['raccoon'], widths['squid'])
+
 if __name__ == '__main__':
     unittest.main()
