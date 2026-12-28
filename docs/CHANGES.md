@@ -1,7 +1,7 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–318
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–319
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 282 commits in 277 pull requests. Most PRs have one commit.
+There are 283 commits in 278 pull requests. Most PRs have one commit.
 PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 137, 139, 141, 143, 145, 147, 149, 151, 153, 155 and 166 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
@@ -213,6 +213,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 1
 - [Part 207: Fire that goes through, and dodges that hurt (PR 316)](#part-207-fire-that-goes-through-and-dodges-that-hurt-pr-316)
 - [Part 208: A locked save file is not emptied (PR 317)](#part-208-a-locked-save-file-is-not-emptied-pr-317)
 - [Part 209: A damaged saved round no longer stops the start (PR 318)](#part-209-a-damaged-saved-round-no-longer-stops-the-start-pr-318)
+- [Part 210: The weapon stays when a round starts again (PR 319)](#part-210-the-weapon-stays-when-a-round-starts-again-pr-319)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -2092,6 +2093,12 @@ Two new upgrades: `pierce` lets fireballs go through one more monster, and `dodg
 ### PR 318 · `cf71309` · Refuse a saved round with impossibly large numbers
 
 `load_progress` in `highscore.py` refuses numbers above `MOST_SAVED`. A whole number of hundreds of digits stopped the game at its start with an OverflowError, and 1e308 did so at the first hit.
+
+## Part 210: The weapon stays when a round starts again (PR 319)
+
+### PR 319 · `10286dc` · Switch weapons only when asked to
+
+A new `Player` remembers that RB is still down, so starting a round again with a controller no longer changes the weapon. `Game.handle_event` ignores a mouse wheel that is only moved sideways.
 
 ## Merge commits
 
