@@ -1494,5 +1494,49 @@ class LargeText(GameTest):
             self.frames()
         self.assertTrue(told.call_args.args[1])
 
+class Recharging(GameTest):
+    def colours(self, name):
+        """How many pixels of this name are white, grey and gold, as it is drawn now."""
+        ui = self.level.ui
+        picture = ui.move_name(name, self.player.ready()[name], self.player.recharged()[name]).convert()
+        return [pygame.mask.from_threshold(picture, colour, (2, 2, 2)).count() for colour in ('white', '#777777', '#ffd75e')]
+
+    def test_the_name_of_a_spell_fills_up_with_energy(self):
+        self.assertEqual(self.colours('Fire')[1:], [0, 0])
+        whites = []
+        for energy in (0, 8, 13, 17):
+            self.player.energy = energy
+            white, grey, gold = self.colours('Fire')
+            self.assertEqual(gold, 0)
+            self.assertGreater(grey, 0, energy)
+            whites.append(white)
+        self.assertEqual(whites[0], 0)
+        self.assertEqual(whites, sorted(set(whites)))
+
+    def test_a_dodge_is_gold_for_a_moment_once_it_works_again(self):
+        self.open_ground()
+        self.frames(2)
+        self.player.dodge()
+        self.frames(int(DODGE_COOLDOWN * FPS / 1000 / 2))
+        self.assertTrue(0.4 < self.player.recharged()['Dodge'] < 0.6)
+        while not self.player.can_dodge():
+            self.assertLess(self.player.recharged()['Dodge'], 1)
+            self.frames()
+        self.assertGreater(self.colours('Dodge')[2], 0)
+        self.frames(READY_FRAMES + 1)
+        white, grey, gold = self.colours('Dodge')
+        self.assertGreater(white, 0)
+        self.assertEqual((grey, gold), (0, 0))
+
+    def test_a_shorter_wait_and_full_health_count(self):
+        self.frames(60)
+        self.player.dodge_rate = 2
+        self.player.dodge()
+        self.frames(int(DODGE_COOLDOWN * FPS / 1000 / 2) + 1)
+        self.assertEqual(self.player.recharged()['Dodge'], 1)
+        self.assertEqual(self.player.recharged()['Heal'], 0)
+        self.player.health -= 30
+        self.assertEqual(self.player.recharged()['Heal'], 1)
+
 if __name__ == '__main__':
     unittest.main()

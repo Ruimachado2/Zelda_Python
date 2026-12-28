@@ -417,6 +417,7 @@ HINT_WIDTH = 918 # px, between the weapon and the map; a longer hint takes two l
 NOTICE_TIME = 1200 # ms that a few words, such as a new volume, stay at the top
 ANNOUNCE_FRAMES = 2 * FPS # how long the round number shows at the start
 
+READY_FRAMES = 20 # in which the name of a move is gold once it works again
 REFUSED_TIME = 300 # ms the energy bar flashes when a spell costs too much
 
 OUTLINE = 3 # px around monsters, if the player wants it, with a dark edge of 1 px around that

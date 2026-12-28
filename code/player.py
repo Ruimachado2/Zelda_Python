@@ -162,6 +162,14 @@ class Player(Entity):
                 'Frost': self.energy >= self.cost(FROST_COST),
                 'Heal': self.energy >= self.cost(HEAL_COST) and self.health < self.max_health}
 
+    def recharged(self):
+        """How far each of these moves is on its way to working again, from 0 to 1."""
+        shares = {name: min(1, self.energy / self.cost(energy)) for name, energy in
+                  (('Fire', FIREBALL_COST), ('Thunder', THUNDER_COST), ('Frost', FROST_COST), ('Heal', HEAL_COST))}
+        if self.health >= self.max_health:
+            shares['Heal'] = 0 # nothing to heal
+        return {'Dodge': min(1, (gameclock.now() - self.dodge_time) * self.dodge_rate / DODGE_COOLDOWN), **shares}
+
     def can_dodge(self):
         return gameclock.now() - self.dodge_time >= DODGE_COOLDOWN / self.dodge_rate
 
