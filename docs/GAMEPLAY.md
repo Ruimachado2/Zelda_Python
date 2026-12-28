@@ -78,7 +78,7 @@ You can choose other keys for seven of the moves (press O, then K). Keys that do
 
 A controller works too, with the button layout listed in the [README](../README.md#controller). With both connected, the texts on the screen name the keys or buttons of whichever you used last.
 
-An attack, dodge or spell pressed up to a quarter of a second too early, such as during a swing, happens as soon as it can.
+An attack, dodge or spell pressed up to a quarter of a second too early, such as during a swing, happens as soon as it can. A button that is still down from choosing a line in a menu does nothing in the game until you let it go.
 
 In the first round, hints at the bottom of the screen suggest moves you have not tried yet.
 
