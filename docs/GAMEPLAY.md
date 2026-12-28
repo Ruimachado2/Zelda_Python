@@ -35,14 +35,14 @@ The best score is saved in `savegame.json`, and so is the start of each round af
 ## Controls
 | Key | Action |
 | --- | --- |
-| Enter | Start, or try again after dying |
+| Enter | Start, or try again after dying. In menus: do what the marked line says |
 | C | Continue the saved round (on the title screen) |
 | D | Change the difficulty (on the title screen) |
 | S | Best runs (on the title screen) |
 | G | Goals (on the title screen) |
 | 1, 2 or 3 | Choose an upgrade after winning a round |
 | 4 | See three other upgrades, for 1000 points |
-| Arrow keys or WASD | Move |
+| Arrow keys or WASD | Move. In menus: the arrows move the cursor and turn the help pages |
 | Space or left mouse button | Attack |
 | Shift or right mouse button | Dodge |
 | Q or mouse wheel | Next weapon |
@@ -63,6 +63,8 @@ The best score is saved in `savegame.json`, and so is the start of each round af
 | Q while paused or on the title screen | Quit. While paused, like T, it asks first if you have defeated a monster in this round |
 | F11 | Fullscreen, remembered for the next time |
 | F12 | Save a picture of the screen in the folder `screenshots` |
+
+On the title and pause screens you can also move a cursor with the arrow keys or the stick, and press Enter or A. When you leave a round that you have begun, it starts at the line that goes back.
 
 A controller works too, with the button layout listed in the [README](../README.md#controller). With both connected, the texts on the screen name the keys or buttons of whichever you used last.
 

@@ -41,6 +41,7 @@ class UI:
         self.small_font = pygame.font.Font('./graphics/font/joystix.ttf', 20)
         self.tiny_font = pygame.font.Font('./graphics/font/joystix.ttf', 12)
         self.edge = pygame.Surface(self.display_surface.get_size(), pygame.SRCALPHA)
+        self.chosen = None # the line of a banner that the cursor is on
         self.trails = {} # bar -> the share it showed before the last hit, shrinking
         self.health_rect = pygame.Rect(10, 10, 200, 20)
         self.energy_rect = pygame.Rect(10, 34, 140, 14)
@@ -57,15 +58,19 @@ class UI:
         self.display_surface.blit(shade, (0, 0))
 
         y = HEIGTH // 2 - 60
-        lines = [part for line in lines for part in self.wrap(line)]
-        surfaces = [font.render(text, True, 'white') for font, text in [(self.big_font, title)] + [(self.small_font, line) for line in lines]]
+        parts = [(part, line == self.chosen) for line in lines for part in self.wrap(line)]
+        surfaces = [self.big_font.render(title, True, 'white')] + [self.small_font.render(part, True, '#ffd75e' if chosen else 'white') for part, chosen in parts]
         # a long list starts higher, to end above the bottom of the screen; a very long one also moves closer together
         heights = [surface.get_height() for surface in surfaces]
         highest = 10 + heights[0] // 2
         gap = max(0, min(16, (HEIGTH - 10 - highest - sum(heights)) // len(surfaces)))
         y = max(highest, min(y, HEIGTH - 10 - sum(heights) - gap * len(surfaces)))
-        for surface in surfaces:
-            self.display_surface.blit(surface, surface.get_rect(center = (WIDTH // 2, y)))
+        for surface, chosen in zip(surfaces, (False, *(chosen for _, chosen in parts))):
+            place = surface.get_rect(center = (WIDTH // 2, y))
+            self.display_surface.blit(surface, place)
+            if chosen:
+                x, middle = place.left - 28, place.centery
+                pygame.draw.polygon(self.display_surface, '#ffd75e', [(x, middle - 9), (x + 14, middle), (x, middle + 9)])
             y += surface.get_height() + gap
 
     def wrap(self, line):
@@ -115,6 +120,10 @@ class UI:
             y = (i * 211 + now * down * speed) % height - 20
             pygame.draw.line(self.display_surface, '#dcebff', (x, y), (x + across * 30, y + down * 30), 2)
 
+    @staticmethod
+    def page_line(end = 'for the next page'):
+        return f"Press {controls.prompt('H', 'X')} {end} - {controls.prompt('Left and Right turn', 'the stick turns')} pages"
+
     def help(self, page = 1):
         shade = pygame.Surface(self.display_surface.get_size(), pygame.SRCALPHA)
         shade.fill((0, 0, 0, 200))
@@ -141,7 +150,7 @@ class UI:
         for line in ('Quick kills in a row score more, and so does a fast win',
                      'Leaves heal - blue stars and grass give energy - orange stars add damage',
                      'Scenery and grass hide you from monsters',
-                     f"Press {controls.prompt('H', 'X')} for the next page"):
+                     self.page_line()):
             text = self.small_font.render(line, True, 'white')
             self.display_surface.blit(text, text.get_rect(center = (WIDTH // 2, y)))
             y += 38
@@ -155,7 +164,7 @@ class UI:
             self.display_surface.blit(self.small_font.render(trait, True, 'white'), (500, y - 12))
             y += 66
         y += 10
-        for line in (*MOVE_TIPS, f"Press {controls.prompt('H', 'X')} for the next page"):
+        for line in (*MOVE_TIPS, self.page_line()):
             text = self.small_font.render(line, True, 'white')
             self.display_surface.blit(text, text.get_rect(center = (WIDTH // 2, y)))
             y += 38
@@ -171,7 +180,7 @@ class UI:
             self.display_surface.blit(self.small_font.render(tip, True, 'white'), (200, y + 2))
             y += 80
         y += 10
-        for line in (*PLACE_TIPS, f"Press {controls.prompt('H', 'X')} for the next page"):
+        for line in (*PLACE_TIPS, self.page_line()):
             text = self.small_font.render(line, True, 'white')
             self.display_surface.blit(text, text.get_rect(center = (WIDTH // 2, y)))
             y += 42
@@ -186,7 +195,7 @@ class UI:
             self.display_surface.blit(self.small_font.render(tip, True, 'white'), (200, y + 2))
             y += 84
         y += 10
-        for line in (*LATER_TIPS, f"Press {controls.prompt('H', 'X')} to go back"):
+        for line in (*LATER_TIPS, self.page_line('to go back')):
             text = self.small_font.render(line, True, 'white')
             self.display_surface.blit(text, text.get_rect(center = (WIDTH // 2, y)))
             y += 40

@@ -22,6 +22,10 @@ OPTION_KEYS = {key: name for row in NUMBER_ROWS for key, name in zip(row, option
 VOLUME_KEYS = {pygame.K_MINUS: -0.1, pygame.K_KP_MINUS: -0.1, pygame.K_EQUALS: 0.1, pygame.K_PLUS: 0.1, pygame.K_KP_PLUS: 0.1}
 MUSIC_KEYS = {pygame.K_COMMA: -0.1, pygame.K_PERIOD: 0.1}
 
+ENTER_KEYS = (pygame.K_RETURN, pygame.K_KP_ENTER)
+STEPS = {pygame.K_UP: -1, pygame.K_DOWN: 1, pygame.K_LEFT: -1, pygame.K_RIGHT: 1}
+FIRST_CHOICE = {'title': pygame.K_RETURN, 'leaving': pygame.K_p} # where the cursor starts, if not at the top
+
 PICTURES = './screenshots'
 
 class Game():
@@ -53,6 +57,7 @@ class Game():
         self.wants_picture = False
         controls.used(True) # if there is one, until a key is pressed
         self.leaving = None # the key that would leave this round if it is pressed again
+        self.cursors = {} # screen -> the key that its chosen line stands for, once it was moved
         self.best = highscore.load()
         self.saved = highscore.load_progress()
 
@@ -64,10 +69,35 @@ class Game():
             return False # not every display can do it; stay in the window
         return True
 
+    def screen_name(self):
+        return 'leaving' if self.state == 'paused' and self.leaving else self.state
+
+    def choices(self):
+        """The lines of this screen that can be chosen, each with the key that it stands for."""
+        lines = {'title': self.title_lines, 'paused': self.pause_lines, 'leaving': self.leaving_lines}.get(self.screen_name())
+        return lines() if lines else []
+
+    def chosen(self):
+        """The line that the cursor is on, with its key; None twice on a screen without a choice."""
+        choices = self.choices()
+        wanted = self.cursors.get(self.screen_name(), FIRST_CHOICE.get(self.screen_name()))
+        return next((choice for choice in choices if choice[1] == wanted), choices[0] if choices else (None, None))
+
+    def move_cursor(self, step):
+        keys = [key for _, key in self.choices()]
+        self.cursors[self.screen_name()] = keys[(keys.index(self.chosen()[1]) + step) % len(keys)]
+
     def handle_key(self, key):
+        if key in STEPS and self.choices():
+            if key in (pygame.K_UP, pygame.K_DOWN):
+                self.move_cursor(STEPS[key])
+            return
+        if key in ENTER_KEYS:
+            key = self.chosen()[1] or pygame.K_RETURN
         asked, self.leaving = self.leaving, None
         if self.state == 'paused' and key in (pygame.K_t, pygame.K_q, pygame.K_r) and self.level.kills and key != asked:
             self.leaving = key # the monsters defeated so far would be back, so ask first
+            self.cursors.pop('leaving', None)
         elif key == pygame.K_m:
             sound.apply(muted = not sound.muted())
             self.tell_volume()
@@ -93,6 +123,8 @@ class Game():
             self.help_page = 1
         elif self.state == 'help' and key == pygame.K_h and self.help_page < HELP_PAGES:
             self.help_page += 1
+        elif self.state == 'help' and key in (pygame.K_LEFT, pygame.K_RIGHT):
+            self.help_page = max(1, min(HELP_PAGES, self.help_page + STEPS[key]))
         elif self.state == 'title' and key == pygame.K_s:
             self.before_help = self.state
             self.state = 'scores'
@@ -165,6 +197,7 @@ class Game():
         self.level = Level(difficulty = self.difficulty)
         self.best = highscore.load()
         self.saved = highscore.load_progress()
+        self.cursors.clear()
         self.state = 'title'
 
     def restart(self):
@@ -174,6 +207,7 @@ class Game():
 
     def pause(self):
         self.state = 'paused'
+        self.cursors.clear()
         gameclock.pause()
         sound.pause()
 
@@ -196,6 +230,12 @@ class Game():
             self.handle_key(event.key)
         elif event.type == pygame.MOUSEWHEEL and self.state == 'playing' and not self.level.finished():
             self.level.player.next_weapon(-1 if event.y > 0 else 1)
+        elif event.type in (pygame.JOYAXISMOTION, pygame.JOYHATMOTION):
+            key = controls.steer(event)
+            if key: # a stick is never quite still, and that must not count as an answer
+                self.handle_key(key)
+        elif event.type == pygame.JOYBUTTONDOWN and self.leaving and event.button == controls.B:
+            self.leaving = None # back to the pause screen
         elif event.type == pygame.JOYBUTTONDOWN:
             self.handle_key(controls.key_for(event.button, self.state, self.level))
         elif event.type == pygame.JOYDEVICEADDED:
@@ -212,6 +252,28 @@ class Game():
             return f"Press {controls.prompt('C', 'Back')} to continue {saved}", f"Press {controls.prompt('Enter', 'Start')} for a new game"
         return (f"Press {controls.prompt('Enter', 'Start')} to start",)
 
+    def title_lines(self):
+        lines = list(self.start_lines())
+        if self.cursors.get('title', pygame.K_RETURN) != pygame.K_RETURN:
+            lines[-1] = 'Start a new game' # Enter chooses another line now
+        return [*zip(lines[::-1], (pygame.K_RETURN, pygame.K_c))][::-1] + [
+            (f"Difficulty: {self.difficulty} - press {controls.prompt('D', 'Y')} to change", pygame.K_d),
+            (f"Press {controls.prompt('S', 'RB')} for best runs", pygame.K_s),
+            (f"Press {controls.prompt('G', 'LB')} for goals", pygame.K_g),
+            (f"Press {controls.prompt('H', 'X')} for help", pygame.K_h),
+            (f"Press {controls.prompt('O', 'B')} for options", pygame.K_o),
+            (controls.prompt('Press Q to quit', 'Quit'), pygame.K_q)]
+
+    @staticmethod
+    def pause_lines():
+        return [(f'Press {controls.prompt(name, button)} {what}', key) for name, button, what, key in (
+            ('P', 'Start', 'to continue', pygame.K_p), ('H', 'X', 'for help', pygame.K_h), ('O', 'B', 'for options', pygame.K_o),
+            ('R', 'RB', 'to start this round again', pygame.K_r), ('T', 'Y', 'for the title screen', pygame.K_t), ('Q', 'Back', 'to quit', pygame.K_q))]
+
+    def leaving_lines(self):
+        name, button, what = {pygame.K_t: ('T', 'Y', 'go to the title screen'), pygame.K_q: ('Q', 'Back', 'quit'), pygame.K_r: ('R', 'RB', 'start it again')}[self.leaving]
+        return [(f"Press {controls.prompt(name, button)} again to {what}", self.leaving), (f"Press {controls.prompt('P', 'Start')} to continue playing", pygame.K_p)]
+
     def show_cursor(self):
         """The mouse only has buttons to fight with, so hide the cursor while playing."""
         wanted = self.state != 'playing'
@@ -221,18 +283,17 @@ class Game():
     def frame(self):
         self.show_cursor()
         self.screen.fill('black')
+        self.level.ui.chosen = self.chosen()[0]
         if self.state == 'title':
             self.level.draw()
-            self.level.ui.banner('PROJETO ESPASMA', f"Best score {self.best} - press {controls.prompt('S', 'RB')} for best runs, {controls.prompt('G', 'LB')} for goals", *self.start_lines(),
-                f"Difficulty: {self.difficulty} - press {controls.prompt('D', 'Y')} to change",
+            self.level.ui.banner('PROJETO ESPASMA', f'Best score {self.best}', *(line for line, _ in self.title_lines()),
                 *controls.prompt((
                 'Arrows or WASD move - Space attacks - Q or 1-5 switch weapon',
                 'Shift dodges - E fireball - F thunder - V frost - R heals',
-                'P pauses - M mutes - Tab hides the map - F11 fullscreen',
-                'H for help - O options - Q quits'), (
+                'P pauses - M mutes - Tab changes the map - F11 fullscreen'), (
                 'Left stick moves - A attacks - RB switches weapon',
                 'B dodges - X fireball - RT thunder - LT frost - Y heals',
-                'Start pauses - LB hides the map - X help - A options')))
+                'Start pauses - LB changes the map')))
         elif self.state == 'help':
             self.level.draw()
             self.level.ui.help(self.help_page)
@@ -248,14 +309,12 @@ class Game():
                 for key, (name, text) in enumerate(options.NAMES.items(), 1)), f"Press {controls.prompt('O', 'Start')} to go back")
         elif self.state == 'paused' and self.leaving:
             self.level.draw()
-            key, button, what = {pygame.K_t: ('T', 'Y', 'go to the title screen'), pygame.K_q: ('Q', 'Back', 'quit'), pygame.K_r: ('R', 'RB', 'start it again')}[self.leaving]
             self.level.ui.banner('LEAVE THIS ROUND?', 'You would have to start it again' if self.level.round_number > 1 else 'This game would be over',
-                f"Press {controls.prompt(key, button)} again to {what}", f"Press {controls.prompt('P', 'Start')} to continue playing")
+                *(line for line, _ in self.leaving_lines()))
         elif self.state == 'paused':
             self.level.draw()
             upgrades = self.level.player.upgrades()
-            self.level.ui.banner('PAUSED', *(f'Press {controls.prompt(key, button)} {what}' for key, button, what in (
-                ('P', 'Start', 'to continue'), ('H', 'X', 'for help'), ('O', 'A', 'for options'), ('R', 'RB', 'to start this round again'), ('T', 'Y', 'for the title screen'), ('Q', 'Back', 'to quit'))),
+            self.level.ui.banner('PAUSED', *(line for line, _ in self.pause_lines()),
                 'Sound off - M turns it on' if sound.muted() else f'Volume {sound.level():.0%} - change with - and + (music with , and .)',
                 self.level.so_far(),
                 *([self.level.challenge.describe()] if self.level.challenge else []),

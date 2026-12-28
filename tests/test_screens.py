@@ -64,7 +64,6 @@ class Controller(GameTest):
 
     def test_whole_game_flow(self):
         self.game.state = 'title'
-        self.press(controls.B)
         self.press(controls.BACK) # nothing saved
         self.assertEqual(self.game.state, 'title')
         self.press(controls.START)
@@ -118,7 +117,7 @@ class Prompts(GameTest):
     def test_every_button_that_is_named_does_what_it_says(self):
         with mock.patch('controls.connected', return_value = True):
             for state, wanted in (('title', {'Start': pygame.K_RETURN, 'RB': pygame.K_s, 'Y': pygame.K_d}),
-                                  ('paused', {'Start': pygame.K_p, 'X': pygame.K_h, 'A': pygame.K_o, 'Y': pygame.K_t, 'Back': pygame.K_q})):
+                                  ('paused', {'Start': pygame.K_p, 'X': pygame.K_h, 'B': pygame.K_o, 'Y': pygame.K_t, 'Back': pygame.K_q})):
                 self.game.state = state
                 text = '\n'.join(self.lines())
                 for name, key in wanted.items():
@@ -882,6 +881,114 @@ class LastUsed(GameTest):
             self.assertEqual(after(kind, **details), wanted, (kind, details))
         controls._pads.clear()
         self.assertEqual(controls.prompt('keys', 'buttons'), 'keys')
+
+class MenuCursor(GameTest):
+    def steer(self, *keys):
+        for key in keys:
+            self.game.handle_key(key)
+
+    def chosen(self):
+        self.frames()
+        return self.level.ui.chosen
+
+    def test_enter_does_what_the_chosen_line_says(self):
+        self.steer(pygame.K_p)
+        self.assertEqual(self.chosen(), 'Press P to continue')
+        self.steer(pygame.K_DOWN, pygame.K_DOWN)
+        self.assertEqual(self.chosen(), 'Press O for options')
+        self.steer(pygame.K_RETURN, pygame.K_o)
+        self.assertEqual((self.game.state, self.chosen()), ('paused', 'Press O for options')) # it stays there
+        self.steer(pygame.K_UP, pygame.K_UP, pygame.K_UP, pygame.K_UP, pygame.K_KP_ENTER) # around, from the first to the last
+        self.assertEqual(self.game.state, 'title')
+        self.assertEqual(self.chosen(), 'Press Enter to start')
+        self.steer(pygame.K_RETURN)
+        self.assertEqual((self.game.state, self.chosen()), ('playing', None))
+
+    def test_the_title_screen_names_no_key_that_would_do_something_else(self):
+        self.game.saved = {'round': 5, 'difficulty': 'Hard', 'score': 8200, **self.player.gear()}
+        self.game.state = 'title'
+        self.assertEqual(self.chosen(), 'Press Enter for a new game')
+        self.steer(pygame.K_UP)
+        self.assertIn('continue round 5', self.chosen())
+        self.assertFalse(any('Enter' in line for line, _ in self.game.choices()))
+        self.steer(pygame.K_RETURN)
+        self.assertEqual((self.game.state, self.level.round_number), ('playing', 5))
+
+    def test_leaving_a_round_starts_at_the_harmless_line(self):
+        self.level.kills = {'squid': 1}
+        for steps, state in ((0, 'playing'), (1, 'title')):
+            self.steer(pygame.K_p, pygame.K_t, pygame.K_LEFT)
+            self.assertEqual(self.chosen(), 'Press P to continue playing')
+            self.steer(*[pygame.K_UP] * steps, pygame.K_RETURN)
+            self.assertEqual(self.game.state, state)
+
+    def test_only_the_chosen_line_is_marked(self):
+        gold = lambda: pygame.mask.from_threshold(self.game.screen, '#ffd75e', (2, 2, 2)).count()
+        self.game.screen.fill('black')
+        self.level.ui.banner('PAUSED', 'one', 'two')
+        self.assertEqual(gold(), 0)
+        self.level.ui.chosen = 'two'
+        self.level.ui.banner('PAUSED', 'one', 'two')
+        self.assertGreater(gold(), 100)
+
+class MenuStick(GameTest):
+    def setUp(self):
+        super().setUp()
+        self.addCleanup(controls._pads.clear)
+        self.addCleanup(controls._tilt.clear)
+        controls._pads[7] = FakePad()
+
+    def send(self, kind, **details):
+        self.game.handle_event(pygame.event.Event(kind, **details))
+
+    def test_the_stick_and_the_d_pad_move_one_line_per_push(self):
+        self.game.pause()
+        for value in (0.5, 0.8, 1, 0.5, 0, 1): # two pushes
+            self.send(pygame.JOYAXISMOTION, axis = 1, value = value)
+        self.send(pygame.JOYHATMOTION, value = (0, 1))
+        self.send(pygame.JOYHATMOTION, value = (0, 0))
+        self.assertEqual(self.game.chosen(), ('Press X for help', pygame.K_h))
+        self.send(pygame.JOYBUTTONDOWN, button = controls.A)
+        self.assertEqual(self.game.state, 'help')
+        self.send(pygame.JOYAXISMOTION, axis = 0, value = 1)
+        self.assertEqual(self.game.help_page, 2)
+        self.send(pygame.JOYBUTTONDOWN, button = controls.B)
+        self.assertEqual(self.game.state, 'paused')
+
+    def test_every_line_of_the_title_screen_can_be_reached(self):
+        self.game.state = 'title'
+        for _, key in self.game.choices():
+            self.assertEqual(self.game.chosen()[1], key)
+            self.send(pygame.JOYHATMOTION, value = (0, -1))
+
+    def test_b_takes_back_the_wish_to_leave(self):
+        self.level.kills = {'squid': 1}
+        self.game.pause()
+        self.send(pygame.JOYBUTTONDOWN, button = controls.Y)
+        self.assertEqual(self.game.screen_name(), 'leaving')
+        self.send(pygame.JOYBUTTONDOWN, button = controls.B)
+        self.assertEqual(self.game.screen_name(), 'paused')
+
+class HelpPages(GameTest):
+    def test_left_and_right_turn_the_pages(self):
+        self.game.state = 'title'
+        self.game.handle_key(pygame.K_h)
+        for key, page in ((pygame.K_LEFT, 1), (pygame.K_RIGHT, 2), (pygame.K_RIGHT, 3), (pygame.K_LEFT, 2), *[(pygame.K_RIGHT, page) for page in (3, 4, 4)]):
+            self.game.handle_key(key)
+            self.assertEqual((self.game.state, self.game.help_page), ('help', page))
+        for pad in (False, True):
+            with mock.patch('controls.connected', return_value = pad):
+                for end in ('for the next page', 'to go back'):
+                    self.assertEqual(len(self.level.ui.wrap(self.level.ui.page_line(end))), 1)
+
+class RestlessStick(GameTest):
+    def test_a_stick_that_trembles_does_not_answer_a_question(self):
+        self.level.kills = {'squid': 1}
+        self.game.handle_key(pygame.K_p)
+        self.game.handle_key(pygame.K_t)
+        for value in (0.02, -0.03, 0):
+            self.game.handle_event(pygame.event.Event(pygame.JOYAXISMOTION, axis = 0, value = value, instance_id = 7))
+        self.assertEqual(self.game.leaving, pygame.K_t)
 
 if __name__ == '__main__':
     unittest.main()

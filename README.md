@@ -31,14 +31,14 @@ Defeat all the monsters to win the round. Each round makes them stronger, and le
 ## Controls
 | Key | Action |
 | --- | --- |
-| Enter | Start, or try again after dying |
+| Enter | Start, or try again after dying. In menus: do what the marked line says |
 | C | Continue the saved round (on the title screen) |
 | D | Change the difficulty (on the title screen) |
 | S | Best runs (on the title screen) |
 | G | Goals (on the title screen) |
 | 1, 2 or 3 | Choose an upgrade after winning a round |
 | 4 | See three other upgrades, for 1000 points |
-| Arrow keys or WASD | Move |
+| Arrow keys or WASD | Move. In menus: the arrows move the cursor and turn the help pages |
 | Space or left mouse button | Attack |
 | Shift or right mouse button | Dodge |
 | Q or mouse wheel | Next weapon |
@@ -64,9 +64,9 @@ Uses the button layout of an Xbox controller.
 
 | Button | Action |
 | --- | --- |
-| Left stick or D-pad | Move |
-| A | Attack; options on the title and pause screens |
-| B | Dodge |
+| Left stick or D-pad | Move, also through menus and help pages |
+| A | Attack; do what the marked line says in menus |
+| B | Dodge; options on the title and pause screens; back |
 | X | Fireball; help on the title and pause screens |
 | Y | Heal; change the difficulty on the title screen; title screen while paused |
 | RT | Thunder |

@@ -36,6 +36,22 @@ def notice_use(event):
     elif event.type == pygame.JOYAXISMOTION and (abs(event.value) if event.axis < 2 else event.value) > DEAD_ZONE: # a trigger rests at -1
         used(True)
 
+_tilt = {} # stick axis -> the way it was pushed
+
+def steer(event):
+    """The arrow key for a stick or D-pad that was pushed just now, or None. For menus."""
+    if event.type == pygame.JOYHATMOTION:
+        x, y = event.value[0], -event.value[1] # up is positive on a hat
+    elif event.type == pygame.JOYAXISMOTION and event.axis < 2:
+        way = (event.value > DEAD_ZONE) - (event.value < -DEAD_ZONE)
+        if _tilt.get(event.axis, 0) == way:
+            return None # still held
+        _tilt[event.axis] = way
+        x, y = (0, way) if event.axis else (way, 0)
+    else:
+        return None
+    return {(0, -1): pygame.K_UP, (0, 1): pygame.K_DOWN, (-1, 0): pygame.K_LEFT, (1, 0): pygame.K_RIGHT}.get((x, y))
+
 def connect(index):
     try:
         pad = pygame.joystick.Joystick(index)
@@ -110,7 +126,11 @@ def key_for(button, state, level):
     if state == 'options' and button in OPTIONS:
         return OPTIONS[button]
     if button == A and state in ('title', 'paused'):
+        return pygame.K_RETURN
+    if button == B and state in ('title', 'paused'):
         return pygame.K_o
+    if state in ('help', 'scores', 'goals') and button in (A, B):
+        return pygame.K_h if button == A else pygame.K_ESCAPE # on, or back
     if button == LB and state in ('title', 'goals'):
         return pygame.K_g
     if button == LB:
