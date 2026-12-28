@@ -168,6 +168,12 @@ GOLDEN_HEALTH = 2 # times normal
 GOLDEN_SCORE = 5
 GOLDEN_TINT = (90, 60, 0) # added to its colours
 
+# a won round gets a grade; each of these costs one step
+GRADES = 'SABC'
+GRADE_HITS = 3 # every so many hits taken
+GRADE_TIMES = (240, 360) # s; longer than each of these
+# and missing the challenge
+
 CHALLENGE_BONUS = 1500 # points for meeting the extra goal of a round, from the second round on
 
 # feedback when the player is hurt
