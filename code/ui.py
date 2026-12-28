@@ -297,6 +297,12 @@ class UI:
         pygame.draw.line(self.display_surface, '#111111', (x, y - 34), (x, y - 26), 4)
         pygame.draw.line(self.display_surface, '#111111', (x, y - 22), (x, y - 19), 4)
 
+    def bounty_mark(self, head):
+        """A small target high above the marked monster."""
+        middle = head[0], head[1] - 58
+        for colour, radius in (('#111111', 14), ('white', 12), ('#e8433f', 9), ('white', 6), ('#e8433f', 3)):
+            pygame.draw.circle(self.display_surface, colour, middle, radius)
+
     def stun_stars(self, head):
         """Three small stars that circle above a stunned monster."""
         for i in range(3):

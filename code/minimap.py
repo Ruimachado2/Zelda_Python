@@ -60,5 +60,7 @@ class MiniMap:
                 self.mark(surface, kind, MAP_COLOURS[kind], self.spot(enemy.hitbox.center), (4 if enemy.boss else 3) * more)
             else:
                 pygame.draw.circle(surface, MAP_COLOURS['monster'], self.spot(enemy.hitbox.center), 2 * more)
+        if level.bounty:
+            pygame.draw.circle(surface, BOUNTY_COLOUR, self.spot(level.bounty.hitbox.center), 5 * more, 1)
         pygame.draw.circle(surface, MAP_COLOURS['player'], self.spot(level.player.hitbox.center), 3 * more)
         pygame.draw.rect(surface, '#111111', self.rect, 2)
