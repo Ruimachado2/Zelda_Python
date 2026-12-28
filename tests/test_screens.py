@@ -745,5 +745,10 @@ class ArrowColour(GameTest):
                 self.frames()
             self.assertEqual(arrow.call_args_list[0].args[2], MAP_COLOURS[('monster', 'boss', 'golden', 'special')[number]])
 
+class MoveKeys(GameTest):
+    def test_every_move_on_the_list_has_a_key(self):
+        for name in self.player.ready():
+            self.assertTrue(controls.name_for(name.lower()))
+
 if __name__ == '__main__':
     unittest.main()

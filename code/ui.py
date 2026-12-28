@@ -334,11 +334,13 @@ class UI:
         for name, ready in player.ready().items():
             text = self.small_font.render(name, True, 'white' if ready else '#777777', '#222222')
             self.display_surface.blit(text, (x, 56))
-            x += text.get_width() + 8
+            key = self.tiny_font.render(controls.name_for(name.lower()), True, '#ffd75e' if ready else '#777777', '#222222')
+            self.display_surface.blit(key, (x, 56 + text.get_height()))
+            x += max(text.get_width(), key.get_width()) + 8
 
         if player.power_left():
             text = self.small_font.render(f'Power {math.ceil(player.power_left() / 1000)}', True, '#ff9a3d', '#222222')
-            self.display_surface.blit(text, (10, 84))
+            self.display_surface.blit(text, (10, 98))
 
         # current weapon
         pygame.draw.rect(self.display_surface, '#222222', self.weapon_box)
