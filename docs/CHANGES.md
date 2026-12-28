@@ -1,7 +1,7 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–186
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–187
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 149 commits in 145 pull requests. Most PRs have one commit.
+There are 150 commits in 146 pull requests. Most PRs have one commit.
 PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 137, 139, 141, 143, 145, 147, 149, 151, 153, 155 and 166 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
@@ -81,6 +81,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 1
 - [Part 75: Window icon and pointer (PR 184)](#part-75-window-icon-and-pointer-pr-184)
 - [Part 76: Second help page (PR 185)](#part-76-second-help-page-pr-185)
 - [Part 77: Furious bosses (PR 186)](#part-77-furious-bosses-pr-186)
+- [Part 78: Tests by subject (PR 187)](#part-78-tests-by-subject-pr-187)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -1163,6 +1164,16 @@ A new round now takes about 13 ms to start instead of 370 (one computer, no wind
 ### PR 186 · `65f875a` · Make badly hurt bosses furious
 
 `code/enemy.py`, `code/ui.py`: below `FURIOUS_HEALTH` a boss moves and attacks `FURIOUS_PACE` times as fast, and its bar turns red.
+
+## Part 78: Tests by subject (PR 187)
+
+### PR 187 · `1f8a0fc` · Split the tests by subject and run them in parallel
+
+| File | Change |
+| --- | --- |
+| `tests/` | `test_game.py` is split into seven files by subject, with the same tests. |
+| `tools/run_tests.py` | Runs them in several processes. |
+| `tests/helpers.py` | `without_drawing`, for long tests that check nothing on the screen. |
 
 ## Merge commits
 
