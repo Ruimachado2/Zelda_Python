@@ -227,7 +227,8 @@ class Game():
         name = time.strftime('%Y-%m-%d %H-%M-%S')
         try:
             os.makedirs(PICTURES, exist_ok = True)
-            pygame.image.save(self.screen, os.path.join(PICTURES, f'{name}.png'))
+            same = sum(one.startswith(name) for one in os.listdir(PICTURES)) # taken within this second
+            pygame.image.save(self.screen, os.path.join(PICTURES, f'{name} ({same + 1}).png' if same else f'{name}.png'))
             self.tell('Picture saved in screenshots')
         except (OSError, pygame.error):
             self.tell('The picture could not be saved')

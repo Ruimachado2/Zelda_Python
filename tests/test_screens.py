@@ -1333,5 +1333,13 @@ class UnwantedSwitching(GameTest):
         self.frames(2)
         self.assertEqual(self.player.weapon_name, 'lance')
 
+class QuickPictures(GameTest):
+    def test_pictures_taken_within_a_second_are_all_kept(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch('main.PICTURES', folder), mock.patch('main.time.strftime', return_value = 'now'):
+            for _ in range(3):
+                self.game.handle_key(pygame.K_F12)
+                self.frames()
+            self.assertEqual(sorted(os.listdir(folder)), ['now (2).png', 'now (3).png', 'now.png'])
+
 if __name__ == '__main__':
     unittest.main()
