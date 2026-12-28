@@ -15,7 +15,7 @@
 | `navigation.py` | Path search from the player, shared by all monsters. |
 | `particles.py` | One-off effect animations and damage numbers. |
 | `magic.py` | The fireball and the flames spirits throw. |
-| `pickup.py` | Healing leaves. |
+| `pickup.py` | Healing leaves and energy stars. |
 | `highscore.py` | Loads and saves the best score and runs, totals, the current round, difficulty and volume. |
 | `ui.py` | Health and energy bars, monster bars, weapon icon, score, banners, arrow to hidden monsters. |
 | `gameclock.py` | Game time that stops while paused. |
