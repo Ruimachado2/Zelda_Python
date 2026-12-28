@@ -3,6 +3,7 @@ from helpers import *
 import sound
 from magic import MonsterFlame
 from tile import Tile
+from hazards import Hazard
 from level import Level
 
 class MonsterBehaviour(GameTest):
@@ -857,6 +858,47 @@ class HuntingHelpers(GameTest):
         self.frames(FPS)
         self.assertTrue(helper.alert)
         self.assertLess(helper.pos.x - self.player.pos.x, 800)
+
+class AfterTheBoss(GameTest):
+    def boss_of(self, number):
+        self.game.level = Level(number)
+        self.without_drawing()
+        self.open_ground()
+        boss = self.level.boss
+        self.put(boss, self.player.pos.x + 380, self.player.pos.y)
+        boss.stats['speed'] = 0
+        boss.alert = True
+        boss.last_ink = gameclock.now() - INK_GAP
+        return boss
+
+    def test_ink_vanishes_with_the_squid_but_lightning_stays(self):
+        boss = self.boss_of(12)
+        self.frames(2)
+        self.assertEqual(len(self.level.hazards), INK_SPOTS)
+        lightning = Hazard((0, 0), STORM_RADIUS, STORM_WARNING, STORM_DAMAGE, STORM_MONSTER_DAMAGE, 'lightning', 'thunder')
+        self.level.hazards.append(lightning)
+        self.level.hit_enemy(boss, 10 ** 6, object(), (0, 0))
+        self.assertEqual(self.level.hazards, [lightning])
+        self.frames(FPS * INK_WARNING // 1000 + 5)
+        self.assertEqual(self.player.health, PLAYER_HEALTH)
+
+    def test_flames_vanish_with_the_spirit_but_not_those_of_others(self):
+        boss = self.boss_of(6)
+        other = next(enemy for enemy in self.level.enemy_sprites if enemy.name == 'spirit' and not enemy.boss)
+        for enemy in (boss, other):
+            MonsterFlame(enemy, (0, 0), [self.level.visible_sprites, self.level.flame_sprites])
+        self.level.hit_enemy(boss, 10 ** 6, object(), (0, 0))
+        self.assertEqual([flame.thrower for flame in self.level.flame_sprites], [other.title()])
+
+    def test_lightning_that_kills_the_squid_as_its_ink_lands(self):
+        boss = self.boss_of(12)
+        boss.last_ink = gameclock.now()
+        boss.health = 1
+        for cause, damage in (('lightning', 40), (boss.title(), 0)):
+            self.level.hazards.append(Hazard(boss.pos, STORM_RADIUS, 1, STORM_DAMAGE, damage, cause, 'thunder'))
+        self.frames(2)
+        self.assertFalse(boss.alive())
+        self.assertFalse(self.level.hazards)
 
 if __name__ == '__main__':
     unittest.main()
