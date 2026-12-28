@@ -52,6 +52,7 @@ class Player(Entity):
         self.spell_sprites = pygame.sprite.Group()
         # counted for the round's challenge
         self.hits_taken = 0
+        self.hurt_by = None # what hit last, as text
         self.dodged_attacks = 0
         self.spells_cast = 0
         self.returned_flames = 0

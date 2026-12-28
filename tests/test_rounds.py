@@ -612,5 +612,29 @@ class SaveFileUse(GameTest):
             with mock.patch('highscore._read', side_effect = AssertionError(self.game.state)):
                 self.frames(3)
 
+class DeathCause(GameTest):
+    def die(self, name, distance, **stats):
+        self.open_ground()
+        self.player.health = 1
+        self.player.hurt_time = None
+        enemy = self.monster(name, distance, speed = 0, **stats)
+        for _ in range(FPS * 4):
+            self.frames()
+            if self.level.lost():
+                return self.level.summary()[0]
+        self.fail('the player survived')
+
+    def test_the_end_screen_names_the_killer(self):
+        self.assertTrue(self.die('squid', 50).startswith('Defeated by a squid - '))
+        for name, distance in (('spirit', 150), ('raccoon', 250)): # by a flame, and by a charge
+            self.game.level = Level()
+            self.assertTrue(self.die(name, distance).startswith(f'Defeated by a {name} - '))
+
+    def test_special_ones_have_their_own_name(self):
+        level = Level(3)
+        self.assertEqual(level.boss.title(), 'a giant raccoon')
+        golden = next(enemy for enemy in level.enemy_sprites if enemy.golden)
+        self.assertEqual(golden.title(), f'a golden {golden.name}')
+
 if __name__ == '__main__':
     unittest.main()

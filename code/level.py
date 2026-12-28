@@ -152,7 +152,8 @@ class Level:
                              count(player.dodged_attacks, 'attack dodged', 'attacks dodged'),
                              count(self.best_combo, 'monster in a row', 'monsters in a row')))]
         if self.lost():
-            lines.insert(0, f'{count(len(self.enemy_sprites), "monster", "monsters")} left in round {self.round_number}')
+            by = f'Defeated by {player.hurt_by} - ' if player.hurt_by else ''
+            lines.insert(0, f'{by}{count(len(self.enemy_sprites), "monster", "monsters")} left in round {self.round_number}')
         return lines
 
     def leave(self):
@@ -351,6 +352,7 @@ class Level:
                     self.player.avoid()
                     continue # rolls right through it
                 if self.player.take_damage(flame.damage):
+                    self.player.hurt_by = flame.thrower
                     Effect(flame.effect, self.player.rect.center, self.visible_sprites)
                 flame.kill()
             elif self.obstacle_sprites.touching(flame.hitbox):

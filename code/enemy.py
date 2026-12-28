@@ -71,6 +71,17 @@ class Enemy(Entity):
         self.hitbox.center = self.rect.center
         self.pos = pygame.math.Vector2(self.hitbox.center)
 
+    def title(self):
+        """What to call it, such as 'a giant raccoon'."""
+        return f"a {'giant ' if self.boss else 'golden ' if self.golden else ''}{self.name}"
+
+    def hurt(self, player):
+        """Hit the player. Returns False if they dodged or were safe."""
+        if not player.take_damage(self.stats['damage']):
+            return False
+        player.hurt_by = self.title()
+        return True
+
     def take_damage(self, amount, swing, source, push = 1):
         # a swing touches the monster for many frames but only counts once
         if swing in self.recent_hits:
@@ -162,7 +173,7 @@ class Enemy(Entity):
                 MonsterFlame(self, player.hitbox.center, [self.groups()[0], self.flame_sprites], turn)
             return
         # the player may have moved away or behind something during the wind-up
-        if self.in_reach(player, navigator, distance, STRIKE_REACH) and player.take_damage(self.stats['damage']):
+        if self.in_reach(player, navigator, distance, STRIKE_REACH) and self.hurt(player):
             self.attack_sound.play()
             Effect(ATTACK_EFFECTS[self.name], player.rect.center, self.groups()[0])
 
@@ -201,7 +212,7 @@ class Enemy(Entity):
     def charge(self, player):
         self.status = 'move'
         self.direction.update(self.charge_way)
-        if self.hitbox.inflate(CHARGE_WIDTH, CHARGE_WIDTH).colliderect(player.hitbox) and player.take_damage(self.stats['damage']):
+        if self.hitbox.inflate(CHARGE_WIDTH, CHARGE_WIDTH).colliderect(player.hitbox) and self.hurt(player):
             Effect(ATTACK_EFFECTS[self.name], player.rect.center, self.groups()[0])
         if gameclock.now() - self.charge_start >= CHARGE_WINDUP + CHARGE_TIME:
             self.charge_way = None
