@@ -23,6 +23,24 @@ python tools/playtest.py --weapons sword lance --rounds 1 3 --upgrades hd
 ```
 Run it with `--help` for the options.
 
+Results as of PR 154, with sword, lance and axe:
+
+| Round | Difficulty | Upgrades | Won |
+| --- | --- | --- | --- |
+| 1 | Normal | none | 9 of 9 |
+| 1 | Hard | none | 5 of 6 |
+| 3 (raccoon boss) | Normal | `hd` | 7 of 9 |
+| 3 (raccoon boss) | Hard | `hd` | 3 of 6 |
+| 5 (rain) | Normal | `hdhd` | 5 of 6 |
+| 6 (spirit boss) | Normal | `hdhde` | 9 of 9 |
+| 8 (night) | Normal | `hdhdehd` | 4 of 6 |
+| 9 (bamboo boss) | Normal | `hdhdehdh` | 5 of 9 |
+| 10 (rain) | Normal | `hdhdehdhd` | 5 of 9 |
+| 12 (raccoon boss, night) | Normal | `hdhdehdhdhd` | 2 of 6 |
+
+Rounds 1 to 6 were measured just before that PR, which does not change them. With this few games, a difference of one or two wins means little.
+
+### Earlier results
 Results as of PR 131, with sword, lance and axe:
 
 | Round | Difficulty | Upgrades | Won |
@@ -36,7 +54,6 @@ Results as of PR 131, with sword, lance and axe:
 
 Just before that PR, the first round on normal was won in all 9 games, and rounds 4 and 5 in 7 of 9 each. With this few games, a difference of one or two wins means little.
 
-### Earlier results
 Rounds won out of 3 (seeds 1 to 3) with `--upgrades hd`, as of PR 70:
 
 | Weapon | Round 2 | Round 3 (boss) |
