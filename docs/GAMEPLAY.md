@@ -95,7 +95,7 @@ Press D on the title screen to change it. It applies to new games; a saved round
 Each has its own best score, listed under S on the title screen; the title screen itself shows the best of all four.
 
 ## Upgrades
-After each round you choose one of three, picked at random from this list. You can choose from one second after the win, with 1, 2 or 3. Each line shows the number before and after: health, energy, the wait between dodges, the cost of a fireball, the monsters a fireball goes through, the damage of a dodge, or a share of what you started with. The screen tells if the next round has night, fog, rain, a boss or a bounty, and what it brings for the first time. Press 4 to see three others instead, once per round, for 1000 points, or for free after a boss. Upgrades add up, each up to five times, and last until you die. The pause screen lists them.
+After each round you choose one of three, picked at random from this list. You can choose from one second after the win, with 1, 2 or 3. Each line shows the number before and after: health, energy, the wait between dodges, the cost of a fireball, the monsters a fireball goes through, the damage of a dodge, or a share of what you started with. The screen tells if the next round has night, fog, rain, a boss, a bounty or falling stars, and what it brings for the first time. Press 4 to see three others instead, once per round, for 1000 points, or for free after a boss. Upgrades add up, each up to five times, and last until you die. The pause screen lists them.
 
 | Upgrade | Effect |
 | --- | --- |
@@ -228,6 +228,8 @@ Monsters hidden by darkness or fog count as not on the screen: when you can see 
 Every seventh round there is fog: monsters notice you only from half the normal distance, which is good for sneaking up on them.
 
 Every fifth round it rains: fireballs and flames fly 30% less far, and thunder reaches 40% further. Every 4 to 7 seconds lightning strikes near you. A yellow circle shows where 1.1 seconds before, and fills with orange until then. It does 12 damage to you and 40 to monsters, so it pays to lure them in.
+
+Rounds from the second on that have no night, fog, rain, boss or bounty, such as 11, 13 and 17, have falling stars instead: every 7 to 11 seconds a blue, orange or purple star comes down with a bright tail 180 to 420 px from you. It fades after 12 seconds, so be quick.
 
 Every third round has a boss, which heals you fully when defeated. Its flames and ink vanish with it. A giant raccoon, spirit, bamboo monster and squid take turns. A line on the screen tells when it has seen you. After a charge, throwing flames, spitting ink or calling helpers a boss stands still for 0.9 seconds, with a puff of breath above it: your moment to strike. Below 40% health, marked on its bar, a boss is furious: it moves and attacks 1.2 times as fast, and its bar turns red. The spirit throws three flames at once. Every third time it glows yellow instead of red, and ten flames fly out in a ring with a gap where you stand: stay there, and do not walk sideways. The bamboo monster brings two small ones every 8 seconds, up to four at once, which give no points and leave nothing. The squid spits ink every 4.5 seconds: yellow circles appear at your feet and on two sides, and after a second they do 60% of its normal damage. When furious, the raccoon charges again after 1.8 seconds, the spirit throws five flames and the bamboo monster brings three helpers, up to five at once. The squid makes five circles, every 3.75 seconds.
 

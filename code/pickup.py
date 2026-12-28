@@ -1,4 +1,5 @@
 import pygame
+import gameclock
 from functools import lru_cache
 from settings import *
 from support import load_image
@@ -6,12 +7,23 @@ from support import load_image
 class Pickup(pygame.sprite.Sprite):
     """Lies on the ground until the player comes near and can use it."""
     kind = None # its name in MAP_COLOURS
+    end = None # when it is gone, if it does not stay
 
     def __init__(self, pos, groups):
         super().__init__(groups)
         self.image = self.picture()
         self.rect = self.image.get_rect(center = pos)
         self.hitbox = self.rect.inflate(-24, -24)
+
+    def update(self):
+        if self.end is None:
+            return
+        left = (self.end - gameclock.now()) / STARFALL_STAYS
+        if left <= 0:
+            self.kill()
+        elif left < 0.25:
+            self.image = self.picture().copy() # the original is shared
+            self.image.set_alpha(round(255 * left * 4))
 
     def needed(self, player):
         """Would it do anything now?"""
@@ -93,3 +105,27 @@ class PowerStar(Pickup):
 
     def give(self, player):
         player.power_up()
+
+class FallingStar(pygame.sprite.Sprite):
+    """Comes down from the sky with a bright tail, and then lies on the ground for a while."""
+    def __init__(self, kind, place, groups, ground_groups):
+        super().__init__(groups)
+        self.kind, self.place, self.ground_groups = kind, pygame.math.Vector2(place), ground_groups
+        self.start = gameclock.now()
+        self.way = pygame.math.Vector2(STARFALL_WAY)
+        self.image = pygame.Surface((110, 200), pygame.SRCALPHA)
+        head = pygame.math.Vector2(78, 168)
+        side = self.way.rotate(90).normalize() * 13
+        pygame.draw.polygon(self.image, (255, 244, 200, 130), [head + side, head - side, head - self.way * 0.24])
+        star = draw_star(MAP_COLOURS[kind.kind])
+        self.image.blit(star, star.get_rect(center = head))
+        self.head = head
+        self.rect = self.image.get_rect()
+        self.update()
+
+    def update(self):
+        share = (gameclock.now() - self.start) / STARFALL_TIME
+        self.rect.topleft = self.place - self.way * max(0, 1 - share) - self.head
+        if share >= 1:
+            self.kill()
+            self.kind(self.place, self.ground_groups).end = gameclock.now() + STARFALL_STAYS
