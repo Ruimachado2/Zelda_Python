@@ -10,7 +10,7 @@ from enemy import Enemy
 from ui import UI
 from particles import Effect, FloatingNumber
 from pickup import HealingLeaf
-from rounds import boss_of, is_foggy, is_night, is_rainy, line_up, preview
+from rounds import boss_of, is_foggy, is_night, is_rainy, line_up, preview, variants
 from navigation import Navigator
 from minimap import MiniMap
 from obstacles import ObstacleGroup
@@ -220,6 +220,10 @@ class Level:
             enemy = self.add_enemy(name, pos, is_boss, number == golden)
             if is_boss:
                 self.boss = enemy
+        for kind in VARIANTS:
+            ordinary = [enemy for enemy in self.enemy_sprites if enemy.name == kind and not enemy.boss and not enemy.golden]
+            for enemy in ordinary[:variants(self.round_number, kind)]:
+                enemy.become_special()
 
     def add_enemy(self, name, pos, boss = False, golden = False):
         enemy = Enemy(name, pos, [self.visible_sprites, self.enemy_sprites], self.obstacle_sprites, self.flame_sprites,
@@ -421,6 +425,8 @@ class Level:
                     continue # rolls right through it
                 if self.player.take_damage(flame.damage):
                     self.player.hurt_by = flame.thrower
+                    if flame.chills:
+                        self.player.chilled_until = gameclock.now() + CHILL_TIME
                     Effect(flame.effect, self.player.rect.center, self.visible_sprites)
                 flame.kill()
             elif self.obstacle_sprites.touching(flame.hitbox):

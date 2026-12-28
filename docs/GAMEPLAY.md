@@ -150,6 +150,10 @@ Spirits near each other take turns throwing.
 
 From round 2 on, one monster is golden: twice the health and five times the score. It always leaves a healing leaf and a blue star, and is a yellow dot on the map.
 
+In later rounds some monsters have their own colour and a special power. There is one of each at first, one more every three rounds, and at most four:
+
+- Icy spirits, from round 4: their blue flames slow you to 55% of your speed for 2 seconds. Dodging still works as usual.
+
 Every fourth round is at night: you see clearly only around you, and monsters notice you from three quarters of the normal distance.
 
 Every seventh round there is fog: monsters notice you only from half the normal distance, which is good for sneaking up on them.

@@ -40,6 +40,7 @@ class Player(Entity):
         self.health = self.max_health
         self.shield = False # stops the next hit
         self.hurt_time = None
+        self.chilled_until = 0
         self.energy = self.max_energy
         self.refused_time = -REFUSED_TIME # when a spell last cost too much
         # a button still down from choosing an upgrade is not a new press
@@ -325,6 +326,9 @@ class Player(Entity):
         self.heal_sound.play()
         Effect('heal/frames', self.rect.center, self.groups()[0])
 
+    def chilled(self):
+        return gameclock.now() < self.chilled_until
+
     def flicker(self):
         if self.hurt_time is None:
             return
@@ -352,8 +356,11 @@ class Player(Entity):
         self.cooldowns()
         self.input()
         self.update_status()
-        self.move(DODGE_SPEED if self.dodging() else self.speed)
+        self.move(DODGE_SPEED if self.dodging() else self.speed * (CHILL_PACE if self.chilled() else 1))
         self.animate()
+        if self.chilled():
+            self.image = self.image.copy()
+            self.image.fill(FROST_TINT, special_flags = pygame.BLEND_RGB_ADD)
         if self.dodging():
             self.image = self.image.copy()
             self.image.set_alpha(140)

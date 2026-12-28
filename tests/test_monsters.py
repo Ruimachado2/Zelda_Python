@@ -1,5 +1,6 @@
 from unittest import mock
 from helpers import *
+from magic import MonsterFlame
 from tile import Tile
 from level import Level
 
@@ -486,6 +487,33 @@ class Trampling(GameTest):
         self.assertEqual(health - squid.health, raccoon.stats['damage'])
         self.assertEqual(aside.health, aside.stats['health'])
         self.assertEqual(raccoon.health, raccoon.stats['health'])
+
+class IcySpirits(GameTest):
+    def test_more_of_them_in_later_rounds(self):
+        def count(number):
+            return sum(enemy.variant == 'icy' for enemy in Level(number).enemy_sprites)
+        self.assertEqual([count(3), count(4), count(7), count(30)], [0, 1, 2, VARIANTS_LIMIT])
+
+    def test_their_flame_slows_the_player(self):
+        self.game.level = Level(4)
+        self.open_ground()
+        spirit = next(enemy for enemy in self.level.enemy_sprites if enemy.variant == 'icy')
+        self.assertEqual(spirit.title(), 'an icy spirit')
+        def walked():
+            before = self.player.pos.x
+            self.hold(pygame.K_LEFT)
+            self.frames(20)
+            self.hold()
+            return before - self.player.pos.x
+        normal = walked()
+        flame = MonsterFlame(spirit, (0, 0), [self.level.visible_sprites, self.level.flame_sprites])
+        flame.pos.update(self.player.hitbox.center)
+        flame.speed = 0
+        self.frames(2)
+        self.assertTrue(self.player.chilled())
+        self.assertAlmostEqual(walked(), normal * CHILL_PACE, delta = 3)
+        self.frames(FPS * CHILL_TIME // 1000)
+        self.assertAlmostEqual(walked(), normal, delta = 3)
 
 if __name__ == '__main__':
     unittest.main()

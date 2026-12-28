@@ -10,9 +10,10 @@ from support import import_folder
 from particles import Effect
 from magic import MonsterFlame
 
-def golden_copy(frame):
+def tinted(frame, added, taken = (0, 0, 0)):
     frame = frame.copy() # the original is shared
-    frame.fill(GOLDEN_TINT, special_flags = pygame.BLEND_RGB_ADD)
+    frame.fill(taken, special_flags = pygame.BLEND_RGB_SUB)
+    frame.fill(added, special_flags = pygame.BLEND_RGB_ADD)
     return frame
 
 class Enemy(Entity):
@@ -25,6 +26,7 @@ class Enemy(Entity):
         self.stats['damage'] = round(self.stats['damage'] * strength)
         self.boss = boss
         self.golden = golden
+        self.variant = None # the name of its special power
         if golden:
             self.stats['health'] *= GOLDEN_HEALTH
             self.stats['score'] *= GOLDEN_SCORE
@@ -42,7 +44,7 @@ class Enemy(Entity):
             self.animations = {status: [pygame.transform.scale_by(frame, boss_size) for frame in frames]
                                for status, frames in self.animations.items()}
         if golden:
-            self.animations = {status: [golden_copy(frame) for frame in frames] for status, frames in self.animations.items()}
+            self.animations = {status: [tinted(frame, GOLDEN_TINT) for frame in frames] for status, frames in self.animations.items()}
         self.health = self.stats['health']
         self.hit_time = None
         self.recent_hits = deque(maxlen = 6) # the swings and spells that hit it last
@@ -79,9 +81,16 @@ class Enemy(Entity):
         self.stroll_to = None
         self.next_stroll = gameclock.now() + randint(0, WANDER_REST[1])
 
+    def become_special(self):
+        self.variant, _, added, taken = VARIANTS[self.name]
+        self.animations = {status: [tinted(frame, added, taken) for frame in frames] for status, frames in self.animations.items()}
+        self.image = self.animations[self.status][0]
+
     def title(self):
         """What to call it, such as 'a giant raccoon'."""
-        return f"a {'giant ' if self.boss else 'golden ' if self.golden else ''}{self.name}"
+        kind = 'giant' if self.boss else 'golden' if self.golden else self.variant
+        words = f'{kind} {self.name}' if kind else self.name
+        return f"{'an' if words[0] in 'aeiou' else 'a'} {words}"
 
     def hurt(self, player):
         """Hit the player. Returns False if they dodged or were safe."""

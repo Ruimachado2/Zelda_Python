@@ -197,6 +197,13 @@ GRADE_TIMES = (240, 360) # s; longer than each of these
 
 CHALLENGE_BONUS = 1500 # points for meeting the extra goal of a round, from the second round on
 
+# in later rounds some monsters have a special power: kind -> (name, first round, colours added, colours taken)
+# one from that round on, and one more every three rounds, up to the limit
+VARIANTS = {'spirit': ('icy', 4, (0, 30, 90), (70, 20, 0))}
+VARIANTS_LIMIT = 4
+CHILL_TIME = 2000 # ms that the flame of an icy spirit slows the player
+CHILL_PACE = 0.55 # of their normal speed; a dodge is as fast as ever
+
 # feedback when the player is hurt
 SHAKE_FRAMES = 12
 TRAIL_SPEED = 0.006 # share of a bar per frame; how fast the pale part after a hit goes away
