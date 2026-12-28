@@ -320,6 +320,7 @@ FOG_EVERY = 7 # rounds
 FOG_SIGHT = 0.5 # of a monster's normal notice radius
 FOG_LIGHT = 420 # px around the player that stay clear
 FOG_THICKNESS = 190 # 0 to 255
+SEEN_SHARE = 0.8 # of the light at night, or of the clear place in fog, in which something can still be made out
 
 # every few rounds it rains
 RAIN_EVERY = 5 # rounds

@@ -219,6 +219,8 @@ In later rounds some monsters have their own colour and a special power. There i
 
 Every fourth round is at night, after an evening with orange light: you see clearly only around you, and monsters notice you from three quarters of the normal distance. Anything that burns gives light too. One in three ordinary monsters is asleep: it wakes up when you come within 110 px or hit it, and that first hit does double damage.
 
+Monsters hidden by darkness or fog count as not on the screen: when you can see none, the arrow points to the nearest, however close it is. So does the arrow to the spring.
+
 Every seventh round there is fog: monsters notice you only from half the normal distance, which is good for sneaking up on them.
 
 Every fifth round it rains: fireballs and flames fly 30% less far, and thunder reaches 40% further. Every 4 to 7 seconds lightning strikes near you. A yellow circle shows where 1.1 seconds before, and fills with orange until then. It does 12 damage to you and 40 to monsters, so it pays to lure them in.
