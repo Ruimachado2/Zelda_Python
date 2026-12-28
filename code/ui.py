@@ -135,14 +135,15 @@ class UI:
             y += 38
 
     def help_with_later_rounds(self):
-        y = 160
+        y = 140
         for name, (label, tip) in VARIANT_TIPS.items():
             _, first, added, taken = VARIANTS[name]
             picture = tinted(load_image(f'./graphics/monsters/{name}/idle/0.png'), added, taken)
+            picture = pygame.transform.scale_by(picture, min(1, 72 / max(picture.get_size())))
             self.display_surface.blit(picture, picture.get_rect(center = (130, y)))
             self.display_surface.blit(self.small_font.render(f'{label} - from round {first}', True, '#ffd75e'), (200, y - 26))
             self.display_surface.blit(self.small_font.render(tip, True, 'white'), (200, y + 2))
-            y += 88
+            y += 80
         y += 10
         for line in (*PLACE_TIPS, f"Press {controls.prompt('H', 'X')} to go back"):
             text = self.small_font.render(line, True, 'white')

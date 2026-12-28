@@ -682,5 +682,20 @@ class SquidBoss(GameTest):
         self.frames(2)
         self.assertEqual(len(self.level.hazards), 0)
 
+class StonyRaccoon(GameTest):
+    def test_it_takes_half_unless_stunned(self):
+        self.assertFalse([e for e in Level(6).enemy_sprites if e.variant == 'stony'])
+        self.game.level = Level(7)
+        stony = next(e for e in self.level.enemy_sprites if e.variant == 'stony')
+        self.assertEqual((stony.name, stony.title()), ('raccoon', 'a stony raccoon'))
+        stony.alert = True
+        def loss():
+            before = stony.health
+            self.level.hit_enemy(stony, 40, object(), (0, 0))
+            return before - stony.health
+        self.assertEqual(loss(), round(40 * STONY_SHARE))
+        stony.stun(1000)
+        self.assertEqual(loss(), round(40 * STUNNED_DAMAGE))
+
 if __name__ == '__main__':
     unittest.main()

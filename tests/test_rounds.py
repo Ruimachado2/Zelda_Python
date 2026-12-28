@@ -822,7 +822,7 @@ class MoreGoals(GameTest):
         self.game.level = Level(6)
         self.open_ground()
         special = {enemy.variant: enemy for enemy in self.level.enemy_sprites if enemy.variant}
-        self.assertEqual(set(special), {name for name, *_ in VARIANTS.values()})
+        self.assertEqual(set(special), {'icy', 'healing', 'fiery'})
         for enemy in special.values():
             self.assertFalse(GOALS['special'][1](self.level))
             self.level.hit_enemy(enemy, 10 ** 6, object(), (0, 0))

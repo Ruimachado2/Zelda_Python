@@ -163,6 +163,7 @@ In later rounds some monsters have their own colour and a special power. There i
 - Icy spirits, from round 4: their blue flames slow you to 55% of your speed for 2 seconds. Dodging still works as usual.
 - Healing bamboo monsters, from round 5: every 3 seconds they give monsters within 220 px 12% of their health back, a boss 3%. Defeat them first.
 - Fiery squids, from round 6: 0.8 seconds after their death they explode, for 15 damage to you and 45 to monsters. A yellow circle shows how far it reaches.
+- Stony raccoons, from round 7: they take half damage, shown in grey, unless they are stunned. Lure them into scenery, or use the axe.
 
 Every fourth round is at night, after an evening with orange light: you see clearly only around you, and monsters notice you from three quarters of the normal distance.
 
