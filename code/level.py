@@ -350,10 +350,13 @@ class Level:
                     continue
                 if self.player.landed():
                     self.player.gain_energy(weapon.get('energy', 0))
-                if weapon.get('interrupts') and self.player.attack_time not in enemy.recent_hits:
+                new = self.player.attack_time not in enemy.recent_hits
+                if weapon.get('interrupts') and new:
                     enemy.interrupt()
                 self.hit_enemy(enemy, damage, self.player.attack_time, self.player.hitbox.center, self.player.finisher,
                                weapon.get('push', 1), weapon.get('sneak', SNEAK_DAMAGE))
+                if new and self.player.finisher and 'stuns' in weapon:
+                    enemy.stun(weapon['stuns'])
 
     def return_flames(self):
         """A swing that begins just as a flame arrives sends it back."""

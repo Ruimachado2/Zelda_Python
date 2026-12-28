@@ -663,5 +663,30 @@ class Riposte(GameTest):
         self.player.start_attack()
         self.assertFalse(self.player.finisher)
 
+class AxeStuns(GameTest):
+    def hit(self, weapon, streak, boss = False):
+        self.open_ground()
+        enemy = self.monster('raccoon', 90, speed = 0, health = 1000)
+        enemy.health, enemy.alert, enemy.boss = 1000, True, boss
+        self.player.weapon_name = weapon
+        self.player.streak, self.player.streak_time = streak, gameclock.now()
+        self.swing()
+        self.assertLess(enemy.health, 1000)
+        stunned = enemy.stunned()
+        self.put(enemy, 20000, 30000)
+        return stunned
+
+    def test_only_a_finishing_blow_of_the_axe_and_not_a_boss(self):
+        self.assertTrue(self.hit('axe', 2))
+        self.assertFalse(self.hit('axe', 0))
+        self.assertFalse(self.hit('lance', 2))
+        self.assertFalse(self.hit('axe', 2, boss = True))
+
+    def test_it_ends_a_charge(self):
+        raccoon = next(e for e in self.level.enemy_sprites if e.name == 'raccoon')
+        raccoon.charge_way = pygame.math.Vector2(1, 0)
+        raccoon.stun(500)
+        self.assertIsNone(raccoon.charge_way)
+
 if __name__ == '__main__':
     unittest.main()
