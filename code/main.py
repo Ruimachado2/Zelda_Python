@@ -44,6 +44,8 @@ class Game():
         self.level = Level(difficulty = self.difficulty)
         pygame.display.set_icon(self.level.player.image)
         self.state = 'title'
+        self.notice = '' # a few words at the top for a moment
+        self.notice_end = 0
         self.leaving = None # the key that would leave this round if it is pressed again
         self.best = highscore.load()
         self.saved = highscore.load_progress()
@@ -62,9 +64,11 @@ class Game():
             self.leaving = key # the monsters defeated so far would be back, so ask first
         elif key == pygame.K_m:
             sound.apply(muted = not sound.muted())
+            self.tell_volume()
         elif key in VOLUME_KEYS:
             sound.apply(sound.level() + VOLUME_KEYS[key], False)
             highscore.save_volume(sound.level())
+            self.tell_volume()
         elif key == pygame.K_TAB:
             MiniMap.shown = not MiniMap.shown
         elif key == pygame.K_F11:
@@ -123,6 +127,13 @@ class Game():
             self.pause()
         elif self.state == 'paused' and key in (pygame.K_p, pygame.K_ESCAPE):
             self.resume()
+
+    def tell(self, text):
+        self.notice = text
+        self.notice_end = pygame.time.get_ticks() + NOTICE_TIME # also while paused, when the game's clock stands still
+
+    def tell_volume(self):
+        self.tell('Sound off' if sound.muted() else f'Volume {sound.level():.0%}')
 
     def go_to_title(self):
         gameclock.resume()
@@ -217,6 +228,8 @@ class Game():
                 *([f'Your upgrades: {upgrades}'] if upgrades else []))
         else:
             self.level.run()
+        if pygame.time.get_ticks() < self.notice_end:
+            self.level.ui.notice(self.notice)
 
     def run(self):
         while True:

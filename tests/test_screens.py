@@ -607,5 +607,23 @@ class FadeIn(GameTest):
         self.assertLess(middle, brightness())
         self.assertEqual(self.level.fade_frames, 0)
 
+class VolumeNotice(GameTest):
+    def test_a_new_volume_is_shown_for_a_moment(self):
+        with mock.patch.object(self.level.ui, 'notice', wraps = self.level.ui.notice) as notice:
+            self.frames()
+            self.assertFalse(notice.called)
+            self.game.handle_key(pygame.K_MINUS)
+            self.frames()
+            self.assertEqual(notice.call_args.args, ('Volume 90%',))
+            self.game.handle_key(pygame.K_m)
+            self.frames()
+            self.assertEqual(notice.call_args.args, ('Sound off',))
+            self.game.handle_key(pygame.K_m)
+            self.game.handle_key(pygame.K_EQUALS)
+            self.frames(FPS * NOTICE_TIME // 1000 + 2)
+            notice.reset_mock()
+            self.frames()
+            self.assertFalse(notice.called)
+
 if __name__ == '__main__':
     unittest.main()
