@@ -986,7 +986,7 @@ class Boss(GameTest):
         self.game.level = Level(BOSS_EVERY)
         boss = self.level.boss
         other = next(e for e in self.level.enemy_sprites if e.name == 'raccoon' and not e.boss)
-        self.assertEqual(boss.stats['health'], other.stats['health'] * BOSS_HEALTH)
+        self.assertEqual(boss.stats['health'], other.stats['health'] * BOSSES['raccoon'][0])
         self.assertGreater(boss.image.get_width(), other.image.get_width())
         self.assertEqual(boss.hitbox.size, other.hitbox.size) # still fits everywhere
         boss.alert = True
@@ -997,6 +997,27 @@ class Boss(GameTest):
         self.assertEqual(self.player.health, self.player.max_health)
         self.assertEqual(self.level.score, MONSTERS['raccoon']['score'] * BOSS_SCORE)
         self.frames(3)
+
+class SpiritBoss(GameTest):
+    def test_bosses_take_turns(self):
+        self.assertEqual([Level(n).boss and Level(n).boss.name for n in (1, 3, 4, 6, 9, 12)],
+                         [None, 'raccoon', None, 'spirit', 'raccoon', 'spirit'])
+
+    def test_it_throws_three_flames_apart(self):
+        self.game.level = Level(6)
+        self.open_ground()
+        boss = self.level.boss
+        x, y = self.player.hitbox.center
+        self.put(boss, x + 300, y)
+        for _ in range(FPS):
+            self.frames()
+            if self.level.flame_sprites:
+                break
+        flames = self.level.flame_sprites.sprites()
+        self.assertEqual(len(flames), 3)
+        self.assertEqual(sorted(round(f.direction.angle_to((-1, 0))) % 360 for f in flames), [0, 22, 338])
+        self.frames(FPS)
+        self.assertEqual(self.player.health, PLAYER_HEALTH - boss.stats['damage']) # only the middle one can hit
 
 class Charge(GameTest):
     def setUp(self):

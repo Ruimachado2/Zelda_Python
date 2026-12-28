@@ -112,13 +112,14 @@ UPGRADE_DELAY = FPS # frames after a win before an upgrade can be chosen
 PROMOTIONS = (('bamboo', 'spirit'), ('bamboo', 'squid'), ('squid', 'raccoon'))
 RACCOON_DISTANCE = 600 # px; shuffled raccoons and spirits start at least this far from the player
 
-# every few rounds one raccoon is a boss: these multiply its normal numbers
+# every few rounds one monster is a boss; these multiply its normal numbers
 BOSS_EVERY = 3 # rounds
-BOSS_SIZE = 1.5
-BOSS_HEALTH = 3
+BOSSES = {'raccoon': (3, 1.5), 'spirit': (8, 2.5)} # they take turns; health and size
+BOSS_REACH = 1.5 # attack radius
 BOSS_DAMAGE = 1.25
 BOSS_SCORE = 4
 BOSS_CHARGE_COOLDOWN = 3000 # ms
+BOSS_FLAMES = (-22, 0, 22) # degrees; a throwing boss throws one each way
 
 # feedback when the player is hurt
 SHAKE_FRAMES = 12

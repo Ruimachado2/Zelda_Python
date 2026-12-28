@@ -136,8 +136,9 @@ class Level:
                                 spawns.append((MONSTER_IDS[col], (x,y)))
 
         self.boss = None
+        boss_name = list(BOSSES)[(self.round_number // BOSS_EVERY - 1) % len(BOSSES)] if self.round_number % BOSS_EVERY == 0 else None
         for name, pos in self.line_up(spawns):
-            is_boss = name == 'raccoon' and self.boss is None and self.round_number % BOSS_EVERY == 0
+            is_boss = name == boss_name and self.boss is None
             enemy = Enemy(name, pos, [self.visible_sprites, self.enemy_sprites], self.obstacle_sprites, self.flame_sprites,
                           self.toughness * (1 + ROUND_GROWTH * (self.round_number - 1)),
                           self.toughness * (1 + ROUND_DAMAGE_GROWTH * (self.round_number - 1)), is_boss)
@@ -347,7 +348,7 @@ class Level:
 
         if self.announce_frames:
             self.ui.announce(f'ROUND {self.round_number}',
-                             'A giant raccoon is waiting' if self.boss else f'Defeat all {len(self.enemy_sprites)} monsters',
+                             f'A giant {self.boss.name} is waiting' if self.boss else f'Defeat all {len(self.enemy_sprites)} monsters',
                              min(1, self.announce_frames * 2 / ANNOUNCE_FRAMES))
             self.announce_frames -= 1
         hint = self.hint()

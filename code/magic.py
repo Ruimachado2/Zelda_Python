@@ -35,11 +35,11 @@ class Fireball(Flame):
 
 class MonsterFlame(Flame):
     """Thrown by a monster at where the player is standing."""
-    def __init__(self, enemy, target, groups):
+    def __init__(self, enemy, target, groups, turn = 0):
         direction = pygame.math.Vector2(target) - enemy.hitbox.center
         if direction.magnitude() == 0:
             direction.update(0, 1)
-        super().__init__(enemy.hitbox.center, direction.normalize(), FLAME_SPEED, FLAME_RANGE, groups)
+        super().__init__(enemy.hitbox.center, direction.normalize().rotate(turn), FLAME_SPEED, FLAME_RANGE, groups)
         self.damage = enemy.stats['damage']
         self.effect = ATTACK_EFFECTS[enemy.name]
 

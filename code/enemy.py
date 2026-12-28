@@ -17,15 +17,16 @@ class Enemy(Entity):
         self.stats['damage'] = round(self.stats['damage'] * strength)
         self.boss = boss
         if boss:
-            for stat, factor in (('health', BOSS_HEALTH), ('damage', BOSS_DAMAGE), ('score', BOSS_SCORE),
-                                 ('size', BOSS_SIZE), ('attack_radius', BOSS_SIZE)):
+            boss_health, boss_size = BOSSES[name]
+            for stat, factor in (('health', boss_health), ('damage', BOSS_DAMAGE), ('score', BOSS_SCORE),
+                                 ('size', boss_size), ('attack_radius', BOSS_REACH)):
                 self.stats[stat] = round(self.stats[stat] * factor)
         self.animations = {
             status: import_folder(f'./graphics/monsters/{name}/{status}')
             for status in ('idle', 'move', 'attack')
         }
         if boss:
-            self.animations = {status: [pygame.transform.scale_by(frame, BOSS_SIZE) for frame in frames]
+            self.animations = {status: [pygame.transform.scale_by(frame, boss_size) for frame in frames]
                                for status, frames in self.animations.items()}
         self.health = self.stats['health']
         self.hit_time = None
@@ -93,7 +94,8 @@ class Enemy(Entity):
         self.winding_up = False
         if self.stats.get('throws'):
             self.attack_sound.play()
-            MonsterFlame(self, player.hitbox.center, [self.groups()[0], self.flame_sprites])
+            for turn in BOSS_FLAMES if self.boss else (0,):
+                MonsterFlame(self, player.hitbox.center, [self.groups()[0], self.flame_sprites], turn)
             return
         # the player may have moved away or behind something during the wind-up
         if self.in_reach(player, navigator, distance, STRIKE_REACH) and player.take_damage(self.stats['damage']):
