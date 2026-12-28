@@ -209,6 +209,7 @@ BOSS_KNOCKBACK = 0.25 # hard to push, or quick weapons could keep one from ever 
 BOSS_SCORE = 4
 FURIOUS_HEALTH = 0.4 # share of full health below which a boss is furious
 FURIOUS_PACE = 1.2 # how much faster it then moves and attacks; a spirit must stay slower than the player
+BOSS_REST = 900 # ms that a boss catches its breath after a charge, flames, ink or calling helpers; less when furious
 BOSS_CHARGE_COOLDOWN = 3000 # ms
 INK_GAP = 4500 # ms between the times that a giant squid spits ink
 INK_SPOTS = 3 # at a time, or two more when furious: one at the player, the others around
