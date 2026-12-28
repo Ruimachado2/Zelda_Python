@@ -32,6 +32,7 @@ class Player(Entity):
         self.thrift = 1
         self.mending = 1
         self.leech = 0
+        self.spell_reach = 1
         self.dodge_time = -DODGE_COOLDOWN # ready straight away
         self.dodge_rewarded = True # has this dodge already avoided an attack?
 
