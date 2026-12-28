@@ -279,5 +279,15 @@ class Storm(GameTest):
         self.frames(10)
         self.assertEqual(self.player.health, PLAYER_HEALTH)
 
+class MapView(GameTest):
+    def test_the_map_outlines_what_is_on_screen(self):
+        self.frames(2)
+        area = self.level.map
+        corner = area.spot(self.level.visible_sprites.offset)
+        self.level.enemy_sprites.empty()
+        area.draw(self.game.screen, self.level)
+        self.assertEqual(self.game.screen.get_at((round(corner.x) + 5, int(corner.y))), pygame.Color(MAP_COLOURS['view']))
+        self.assertTrue(area.rect.contains(pygame.Rect(corner, (WIDTH * MAP_SCALE, HEIGTH * MAP_SCALE))))
+
 if __name__ == '__main__':
     unittest.main()

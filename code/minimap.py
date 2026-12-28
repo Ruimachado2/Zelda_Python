@@ -21,6 +21,8 @@ class MiniMap:
 
     def draw(self, surface, level):
         surface.blit(self.background, self.rect)
+        view = pygame.Rect(self.spot(level.visible_sprites.offset), (round(WIDTH * MAP_SCALE), round(HEIGTH * MAP_SCALE)))
+        pygame.draw.rect(surface, MAP_COLOURS['view'], view, 1)
         if level.spring.full:
             pygame.draw.circle(surface, MAP_COLOURS['spring'], self.spot(level.spring.rect.center), 4)
         for item in level.pickup_sprites:
