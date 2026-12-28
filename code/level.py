@@ -1,8 +1,9 @@
 import pygame
-from random import choice, randint, random, sample, uniform
+from random import Random, choice, randint, random, sample, uniform
 
 from settings import *
 from camera import YSortCameraGroup
+from barrel import Barrel
 from chest import Chest
 from tile import Tile
 from spring import Spring
@@ -61,6 +62,10 @@ class Level:
         self.navigator = Navigator(self.obstacle_sprites)
         self.map = MiniMap(self.visible_sprites.floor_rect.size,
                            [sprite for sprite in self.obstacle_sprites if sprite not in self.grass_sprites])
+
+        self.barrel_sprites = pygame.sprite.Group()
+        if round_number > 1:
+            self.place_barrels() # after the map was drawn, since they do not stay
 
         self.ui = UI()
         self.score = score
@@ -322,6 +327,41 @@ class Level:
                 enemy.become_special()
         if self.night:
             self.put_to_sleep()
+
+    def open_places(self):
+        """Middles of tiles in the open that can be reached, in an order that depends only on the round."""
+        ways = Navigator(self.obstacle_sprites, 10 ** 4)
+        ways.update(self.player.hitbox.center)
+        # with nothing on any side, whatever stands there cannot close a way
+        cells = sorted((x, y) for x, y in ways.steps if all((x + i, y + j) in ways.steps for i in (-1, 0, 1) for j in (-1, 0, 1)))
+        Random(self.round_number).shuffle(cells) # a separate one, which leaves all other chances alone
+        places = [pygame.math.Vector2(x * TILESIZE + TILESIZE // 2, y * TILESIZE + TILESIZE // 2) for x, y in cells]
+        taken = [self.spring.rect.center, self.chest.rect.center, *(enemy.pos for enemy in self.enemy_sprites)]
+        return [place for place in places if all(place.distance_to(other) >= 2 * TILESIZE for other in taken)]
+
+    def place_barrels(self):
+        used = [self.player.pos]
+        for place in self.open_places():
+            if len(self.barrel_sprites) < BARRELS and all(place.distance_to(other) >= BARREL_DISTANCE for other in used):
+                Barrel(place, [self.visible_sprites, self.obstacle_sprites, self.barrel_sprites])
+                used.append(place)
+
+    def light_barrel(self, barrel):
+        if barrel.light():
+            damage = round(BARREL_MONSTER_DAMAGE * growth(self.round_number)[0])
+            self.hazards.append(Hazard(barrel.rect.center, BARREL_RADIUS, BARREL_FUSE, BARREL_DAMAGE, damage, 'an exploding barrel', 'smoke_orange'))
+
+    def strike_barrels(self):
+        """Swings, spells, flames and charging monsters light them."""
+        now = gameclock.now()
+        strikes = [spell.rect.inflate(-10, -20) for spell in self.player.spell_sprites] + [flame.hitbox for flame in self.flame_sprites]
+        strikes += [enemy.hitbox.inflate(CHARGE_WIDTH, CHARGE_WIDTH) for enemy in self.enemy_sprites
+                    if CHARGE_WINDUP <= now - enemy.charge_start <= CHARGE_WINDUP + CHARGE_TIME] # also when it stopped here
+        if self.player.weapon:
+            strikes.append(self.player.weapon.swing.rect)
+        for barrel in self.barrel_sprites:
+            if barrel.hitbox.collidelist(strikes) >= 0:
+                self.light_barrel(barrel)
 
     def choose_bounty(self):
         """An ordinary monster, neither near the start nor at the other end of the map."""
@@ -876,6 +916,7 @@ class Level:
         if self.player.weapon:
             self.cut_grass(self.player.weapon.swing)
         self.return_flames()
+        self.strike_barrels() # before the spells that hit them are gone
         self.spell_hits()
         self.burn_enemies()
         self.burn_grass()

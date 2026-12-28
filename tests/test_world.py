@@ -401,5 +401,67 @@ class FullCircle(GameTest):
         self.assertEqual(looks[0], (0, 0, 0))
         self.assertGreater(looks[1][0], 50)
 
+class Barrels(GameTest):
+    def start(self, number = 2):
+        """One barrel to the right of the player, on open ground."""
+        self.game.level = Level(number)
+        self.open_ground()
+        barrel, *others = self.level.barrel_sprites
+        for other in others:
+            other.kill()
+        barrel.rect.center = barrel.hitbox.center = self.player.hitbox.centerx + 70, self.player.hitbox.centery
+        self.level.obstacle_sprites.add(barrel)
+        return barrel
+
+    def test_they_stand_in_the_open_and_close_no_way(self):
+        self.assertFalse(self.level.barrel_sprites)
+        for number in range(2, 20):
+            level = Level(number)
+            self.assertEqual(len(level.barrel_sprites), BARRELS)
+            for barrel in level.barrel_sprites:
+                self.assertEqual(level.obstacle_sprites.touching(barrel.rect.inflate(60, 60)), [barrel.hitbox])
+                self.assertFalse(barrel.rect.colliderect(level.chest.rect) or barrel.rect.colliderect(level.spring.rect))
+                self.assertFalse([enemy for enemy in level.enemy_sprites if enemy.hitbox.colliderect(barrel.hitbox)])
+                self.assertGreaterEqual(level.player.pos.distance_to(barrel.rect.center), BARREL_DISTANCE)
+
+    def test_a_struck_one_hurts_everyone_near_it_and_is_gone(self):
+        barrel = self.start()
+        squid = self.monster('squid', 150, speed = 0, attack_radius = 0)
+        self.swing()
+        self.assertEqual(self.player.health, PLAYER_HEALTH)
+        self.assertEqual(len(self.level.hazards), 1)
+        self.frames(FPS * BARREL_FUSE // 1000 + 2)
+        self.assertEqual(self.player.health, PLAYER_HEALTH - BARREL_DAMAGE)
+        self.assertEqual(self.player.hurt_by, 'an exploding barrel')
+        self.assertEqual(squid.stats['health'] - squid.health, BARREL_MONSTER_DAMAGE * (1 + ROUND_GROWTH))
+        self.assertFalse(barrel.alive())
+        self.assertFalse(self.level.obstacle_sprites.touching(barrel.hitbox))
+
+    def test_there_is_time_to_get_away(self):
+        self.start()
+        self.swing()
+        self.hold(pygame.K_LEFT)
+        self.frames(FPS * BARREL_FUSE // 1000)
+        self.assertEqual((self.player.health, self.level.hazards), (PLAYER_HEALTH, []))
+
+    def test_fire_charges_and_other_explosions_light_one(self):
+        def fire(barrel):
+            self.player.facing = 'right'
+            self.player.cast_fireball()
+        def charge(barrel):
+            barrel.rect.y += 52 # beside its way, or it would not charge
+            barrel.hitbox.y += 52
+            raccoon = self.monster('raccoon', 300, speed = 0)
+            raccoon.alert = True
+            self.frames(FPS * (CHARGE_WINDUP + CHARGE_TIME) // 1000)
+        def lightning(barrel):
+            self.level.hazards.append(Hazard(barrel.rect.center, 50, 1, 0, 1, 'a test', 'thunder'))
+        for light in (fire, charge, lightning):
+            barrel = self.start()
+            self.player.take_damage = lambda amount: False
+            light(barrel)
+            self.frames(12)
+            self.assertIsNotNone(barrel.burst_time, light)
+
 if __name__ == '__main__':
     unittest.main()
