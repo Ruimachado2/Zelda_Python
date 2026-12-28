@@ -8,14 +8,14 @@ from settings import *
 from support import clock_time, load_image
 
 @lru_cache(maxsize = None)
-def draw_darkness():
-    """Darkness twice the size of the screen, with a round light in the middle."""
+def draw_shade(colour, strength, light):
+    """Darkness or fog twice the size of the screen, with a round clear place in the middle."""
     dark = pygame.Surface((WIDTH * 2, HEIGTH * 2), pygame.SRCALPHA)
-    dark.fill((5, 8, 30, NIGHT_DARKNESS))
+    dark.fill((*colour, strength))
     steps = 24
     for i in range(steps):
         share = i / steps # from the edge of the light inwards
-        pygame.draw.circle(dark, (5, 8, 30, int(NIGHT_DARKNESS * (1 - share) ** 1.5)), (WIDTH, HEIGTH), NIGHT_LIGHT * (1 - share * 0.6))
+        pygame.draw.circle(dark, (*colour, int(strength * (1 - share) ** 1.5)), (WIDTH, HEIGTH), light * (1 - share * 0.6))
     return dark
 
 class UI:
@@ -59,7 +59,10 @@ class UI:
         return parts
 
     def night(self, light):
-        self.display_surface.blit(draw_darkness(), (light[0] - WIDTH, light[1] - HEIGTH))
+        self.display_surface.blit(draw_shade((5, 8, 30), NIGHT_DARKNESS, NIGHT_LIGHT), (light[0] - WIDTH, light[1] - HEIGTH))
+
+    def fog(self, clear):
+        self.display_surface.blit(draw_shade((205, 214, 220), FOG_THICKNESS, FOG_LIGHT), (clear[0] - WIDTH, clear[1] - HEIGTH))
 
     def rain(self):
         width, height = WIDTH + 40, HEIGTH + 40

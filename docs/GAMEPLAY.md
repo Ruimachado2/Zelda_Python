@@ -141,6 +141,8 @@ From round 2 on, one monster is golden: twice the health and five times the scor
 
 Every fourth round is at night: you see clearly only around you, and monsters notice you from three quarters of the normal distance.
 
+Every seventh round there is fog: monsters notice you only from half the normal distance, which is good for sneaking up on them.
+
 Every fifth round it rains: fireballs and flames fly 30% less far, and thunder reaches 40% further.
 
 Every third round has a boss, which heals you fully when defeated. A giant raccoon, a giant spirit and a giant bamboo monster take turns. The spirit throws three flames at once. The bamboo monster brings two small ones every 8 seconds, up to four at once, which give no points and leave nothing.

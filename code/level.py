@@ -27,6 +27,9 @@ def is_night(round_number):
 def is_rainy(round_number):
     return round_number % RAIN_EVERY == 0
 
+def is_foggy(round_number):
+    return round_number % FOG_EVERY == 0
+
 def boss_of(round_number):
     """The kind of monster that is the boss of this round, or None."""
     return list(BOSSES)[(round_number // BOSS_EVERY - 1) % len(BOSSES)] if round_number % BOSS_EVERY == 0 else None
@@ -34,7 +37,7 @@ def boss_of(round_number):
 def preview(round_number):
     """What will be special about a round, as a few words, or nothing."""
     boss = boss_of(round_number)
-    return ', '.join([word for word, true in (('night', is_night(round_number)), ('rain', is_rainy(round_number))) if true]
+    return ', '.join([word for word, true in (('night', is_night(round_number)), ('fog', is_foggy(round_number)), ('rain', is_rainy(round_number))) if true]
                      + ([f'giant {boss}'] if boss else []))
 
 class Level:
@@ -44,6 +47,7 @@ class Level:
         self.toughness, self.reward = DIFFICULTIES[difficulty]
         self.night = is_night(round_number)
         self.rain = is_rainy(round_number)
+        self.fog = is_foggy(round_number)
 
         # get display surface
         self.display_surface = pygame.display.get_surface()
@@ -222,6 +226,10 @@ class Level:
                       self.toughness * (1 + ROUND_DAMAGE_GROWTH * (self.round_number - 1)), boss, golden)
         if self.night:
             enemy.stats['notice_radius'] *= NIGHT_SIGHT
+        if self.fog:
+            enemy.stats['notice_radius'] *= FOG_SIGHT
+            if enemy.stats.get('throws'):
+                enemy.stats['attack_radius'] = min(enemy.stats['attack_radius'], enemy.stats['notice_radius']) # not at what it cannot see
         if self.rain and enemy.stats.get('throws'):
             enemy.fire_reach = RAIN_FIRE
             enemy.stats['attack_radius'] *= RAIN_FIRE # it comes closer before throwing
@@ -448,6 +456,8 @@ class Level:
         news = []
         if self.night:
             news.append('It is night - monsters see less too')
+        if self.fog:
+            news.append('There is fog - monsters only notice you from nearby')
         if self.rain:
             news.append('It is raining - fire flies less far but thunder reaches further')
         if self.boss:
@@ -484,6 +494,8 @@ class Level:
         self.visible_sprites.custom_draw(self.player)
         if self.night:
             self.ui.night(self.player.rect.center - self.visible_sprites.offset)
+        if self.fog:
+            self.ui.fog(self.player.rect.center - self.visible_sprites.offset)
         if self.rain:
             self.ui.rain()
         if self.player.shield:
