@@ -97,6 +97,7 @@ class Enemy(Entity):
         if not player.take_damage(self.stats['damage']):
             return False
         player.remember_hit(self.title(), self.pos)
+        player.attackers.append(self)
         return True
 
     def take_damage(self, amount, swing, source, push = 1):

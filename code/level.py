@@ -466,6 +466,12 @@ class Level:
                     # once per charge
                     self.hit_enemy(enemy, charger.stats['damage'], (charger, charger.charge_start), charger.hitbox.center, sneak = 1, own = False)
 
+    def thorn_hits(self):
+        attackers, self.player.attackers = self.player.attackers, []
+        for enemy in attackers:
+            if self.player.thorns and enemy.alive():
+                self.hit_enemy(enemy, self.player.thorns, object(), self.player.hitbox.center, sneak = 1, own = False)
+
     def slam_enemies(self):
         for enemy in self.enemy_sprites.sprites():
             if enemy.slammed:
@@ -770,6 +776,7 @@ class Level:
         self.burn_enemies()
         self.burn_grass()
         self.slam_enemies()
+        self.thorn_hits()
         self.trample()
         self.thunder_hits()
         self.frost_hits()

@@ -176,6 +176,7 @@ UPGRADES = {
     'thrift'    : ('Cheaper spells', 0.25, 1), # divides their cost
     'leech'     : ('2 health per kill', 2, 0),
     'spell_reach': ('Spells reach +20%', 0.2, 1),
+    'thorns'    : ('Attackers take 15 damage', 15, 0),
 }
 UPGRADES_OFFERED = 3
 UPGRADE_LIMIT = 5 # how often the same one can be chosen

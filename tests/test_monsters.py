@@ -738,5 +738,22 @@ class MoreGolden(GameTest):
             self.assertEqual(len(golden), count, number)
             self.assertFalse([e for e in golden if e.boss or e.variant])
 
+class Thorns(GameTest):
+    def test_who_hurts_the_player_is_hurt_too(self):
+        for thorns in (0, 15):
+            self.open_ground()
+            self.player.thorns, self.player.health, self.player.hurt_time = thorns, PLAYER_HEALTH, None
+            squid = self.monster('squid', 60, speed = 0)
+            while self.player.health == PLAYER_HEALTH:
+                self.frames()
+            self.assertEqual(squid.stats['health'] - squid.health, thorns)
+            squid.kill()
+
+    def test_a_dodged_attack_does_not_count(self):
+        self.player.thorns = 15
+        self.player.dodge()
+        self.assertFalse(self.level.enemy_sprites.sprites()[0].hurt(self.player))
+        self.assertEqual(self.player.attackers, [])
+
 if __name__ == '__main__':
     unittest.main()
