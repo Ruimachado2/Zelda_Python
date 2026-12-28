@@ -100,7 +100,7 @@ class Game():
                 self.state = self.before_help
         elif key == pygame.K_t and (self.state == 'paused' or self.state == 'playing' and self.level.lost()):
             self.go_to_title()
-        elif self.state == 'paused' and key == pygame.K_q:
+        elif self.state in ('paused', 'title') and key == pygame.K_q:
             pygame.event.post(pygame.event.Event(pygame.QUIT)) # fullscreen has no close button
         elif self.state == 'title' and key == pygame.K_RETURN:
             if self.level.difficulty != self.difficulty:
@@ -196,7 +196,7 @@ class Game():
                 *controls.prompt((
                 'Arrows or WASD move - Space attacks - Q or 1-5 switch weapon',
                 'Shift dodges - E fireball - F thunder - V frost - R heals - H for help',
-                'P pauses - M mutes - Tab hides the map - F11 fullscreen - O options'), (
+                'P pauses - M mutes - Tab hides the map - F11 fullscreen - O options - Q quits'), (
                 'Left stick moves - A attacks - RB switches weapon',
                 'B dodges - X fireball - RT thunder - LT frost - Y heals',
                 'Start pauses - LB hides the map - X help - A options')))

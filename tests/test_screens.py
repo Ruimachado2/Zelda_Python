@@ -665,5 +665,15 @@ class ThirdHelpPage(GameTest):
         self.assertLess(200 + max(width(tip) for _, tip in VARIANT_TIPS.values()), WIDTH)
         self.assertLess(max(width(tip) for tip in PLACE_TIPS), WIDTH - 40)
 
+class QuitFromTitle(GameTest):
+    def test_q_quits_on_the_title_screen_but_not_in_a_fight(self):
+        pygame.event.clear()
+        self.game.handle_key(pygame.K_q)
+        self.assertFalse(pygame.event.peek(pygame.QUIT))
+        self.game.go_to_title()
+        self.game.handle_key(pygame.K_q)
+        self.assertTrue(pygame.event.peek(pygame.QUIT))
+        pygame.event.clear()
+
 if __name__ == '__main__':
     unittest.main()
