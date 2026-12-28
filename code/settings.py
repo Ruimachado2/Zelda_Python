@@ -211,6 +211,8 @@ HELPERS_LIMIT = 4 # alive at once
 HELPERS_COOLDOWN = 8000 # ms
 
 # from the second round on, one ordinary monster is golden: tougher, worth more, and it always leaves healing and energy
+GOLDEN_MORE = 6 # one more after every so many rounds
+GOLDEN_LIMIT = 3
 GOLDEN_HEALTH = 2 # times normal
 GOLDEN_SCORE = 5
 GOLDEN_SPARKLE = 900 # ms between sparkles
