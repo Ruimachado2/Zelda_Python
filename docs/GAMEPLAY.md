@@ -99,7 +99,7 @@ Spirits throw a flame from a distance at where you are standing. Step aside, dod
 
 Raccoons charge straight at you from a distance after glowing red for 700 ms. Step aside, or stand so that they run into scenery, which stuns them for 1.2 seconds. They rest 5 seconds between charges.
 
-Every third round has a giant raccoon with three times the health, more damage and reach, and only 3 seconds between charges. Beating it restores all your health.
+The giant raccoon has three times the health, more damage and reach, and only 3 seconds between charges.
 
 Dodging through a strike, charge or flame as it lands gives 10 energy, once per dodge.
 
@@ -132,7 +132,7 @@ Every fourth round is at night: you see clearly only around you, and monsters no
 
 Every fifth round it rains: fireballs and flames fly 30% less far, and thunder reaches 40% further.
 
-Every third round has a boss, which heals you fully when defeated. A giant raccoon and a giant spirit take turns; the spirit throws three flames at once.
+Every third round has a boss, which heals you fully when defeated. A giant raccoon, a giant spirit and a giant bamboo monster take turns. The spirit throws three flames at once. The bamboo monster brings two small ones every 8 seconds, up to four at once, which give no points and leave nothing.
 
 When a spirit leaves no leaf, half of the time it leaves a blue star that restores 50% of full energy. When a squid leaves no leaf, one time in four it leaves an orange star that adds 50% damage for 10 seconds. Double luck applies to stars too.
 
