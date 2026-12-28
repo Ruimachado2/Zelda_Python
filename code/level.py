@@ -210,6 +210,17 @@ class Level:
                 Effect('smoke_orange', spell.rect.center, self.visible_sprites)
                 spell.kill()
 
+    def thunder_hits(self):
+        if not self.player.thunder:
+            return
+        self.player.thunder = False
+        strike = object() # marks the hits as one attack
+        me = pygame.math.Vector2(self.player.hitbox.center)
+        for enemy in self.enemy_sprites.sprites():
+            if me.distance_to(enemy.hitbox.center) <= THUNDER_RANGE:
+                Effect('thunder', enemy.rect.center, self.visible_sprites, 0.3)
+                self.hit_enemy(enemy, THUNDER_DAMAGE, strike, me)
+
     def flame_hits(self):
         for flame in self.flame_sprites:
             if flame.hitbox.colliderect(self.player.hitbox):
@@ -339,6 +350,7 @@ class Level:
         if self.player.weapon:
             self.cut_grass(self.player.weapon.swing)
         self.spell_hits()
+        self.thunder_hits()
         self.flame_hits()
         if self.player.health < health:
             FloatingNumber(health - self.player.health, '#ff5c57', self.player.hitbox.midtop, self.number_sprites)

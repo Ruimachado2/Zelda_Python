@@ -24,6 +24,7 @@ Defeat all the monsters to win the round. Each round makes them stronger, and le
 | Q | Next weapon |
 | 1 to 5 | Choose a weapon |
 | E | Fireball (uses energy) |
+| F | Thunder: hits all monsters near you (uses energy) |
 | R | Heal (uses energy) |
 | Tab | Hide or show the map |
 | M | Turn all sound off or on |
@@ -42,6 +43,7 @@ Uses the button layout of an Xbox controller.
 | B | Dodge |
 | X | Fireball; help on the title and pause screens |
 | Y | Heal; change the difficulty on the title screen |
+| RT | Thunder |
 | RB | Next weapon |
 | LB | Hide or show the map |
 | Start | Start, pause or try again |
