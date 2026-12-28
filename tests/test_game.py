@@ -2132,6 +2132,20 @@ class Sneaking(GameTest):
         self.game.level = Level(3)
         self.assertEqual(self.hit(self.level.boss), 20)
 
+class WarningMark(GameTest):
+    def test_it_shows_exactly_while_a_monster_prepares(self):
+        self.open_ground()
+        squid = self.monster('squid', 50, speed = 0)
+        with mock.patch.object(self.level.ui, 'warning_mark', wraps = self.level.ui.warning_mark) as mark:
+            seen = set()
+            for _ in range(FPS):
+                mark.reset_mock()
+                preparing = squid.winding_up # it is drawn before the monster acts again
+                self.frames()
+                self.assertEqual(mark.called, preparing)
+                seen.add(preparing)
+            self.assertEqual(seen, {True, False})
+
 class RandomInput(GameTest):
     def test_no_sequence_of_keys_breaks_the_game(self):
         r = random.Random(1)

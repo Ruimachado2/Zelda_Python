@@ -442,6 +442,8 @@ class Level:
             offset = self.visible_sprites.offset
             self.ui.arrow(self.player.rect.center - offset, target.hitbox.center - offset)
         for enemy in self.enemy_sprites:
+            if enemy.winding_up or enemy.preparing_charge:
+                self.ui.warning_mark(enemy.rect.midtop - self.visible_sprites.offset)
             if enemy.stunned():
                 self.ui.stun_stars(enemy.rect.midtop - self.visible_sprites.offset)
             if enemy.health < enemy.stats['health'] and not enemy.boss:

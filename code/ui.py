@@ -131,6 +131,15 @@ class UI:
         area.right = text.right
         pygame.draw.rect(self.display_surface, '#ffd75e', area)
 
+    def warning_mark(self, head):
+        """Says the same as the red glow, for those who do not see red well."""
+        x, y = head
+        points = [(x - 14, y - 40), (x + 14, y - 40), (x, y - 10)]
+        pygame.draw.polygon(self.display_surface, 'white', points)
+        pygame.draw.polygon(self.display_surface, '#111111', points, 3)
+        pygame.draw.line(self.display_surface, '#111111', (x, y - 34), (x, y - 26), 4)
+        pygame.draw.line(self.display_surface, '#111111', (x, y - 22), (x, y - 19), 4)
+
     def stun_stars(self, head):
         """Three small stars that circle above a stunned monster."""
         for i in range(3):
