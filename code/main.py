@@ -1,5 +1,6 @@
-import os, sys, time
+import argparse, os, sys, tempfile, time
 import pygame
+from random import choice
 from settings import *
 from level import Level
 from minimap import MiniMap
@@ -274,7 +275,27 @@ class Game():
             pygame.display.update()
             self.clock.tick(FPS)
 
-if __name__ == '__main__':
+def try_round(number, difficulty):
+    """A game that begins in this round with random upgrades, and leaves the real save file alone."""
+    highscore.PATH = os.path.join(tempfile.mkdtemp(), 'savegame.json')
     game = Game()
-    game.run()
+    level = Level(1, 0, difficulty)
+    for _ in range(number - 1):
+        name = choice(level.open_upgrades())
+        setattr(level.player, name, getattr(level.player, name) + UPGRADES[name][1])
+    game.level = Level.resume({'round': number, 'score': 0, 'difficulty': difficulty, **level.player.gear()})
+    game.state = 'playing'
+    return game
+
+def main(words = None):
+    parser = argparse.ArgumentParser(description = 'Play the game.')
+    parser.add_argument('--round', type = int, help = 'try this round with random upgrades; nothing is saved')
+    parser.add_argument('--difficulty', choices = DIFFICULTIES, default = 'Normal', help = 'for --round')
+    args = parser.parse_args(words)
+    if args.round is not None and args.round < 1:
+        parser.error('--round starts at 1')
+    return try_round(args.round, args.difficulty) if args.round else Game()
+
+if __name__ == '__main__':
+    main().run()
 

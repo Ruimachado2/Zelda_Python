@@ -1,6 +1,8 @@
 import subprocess
 import unittest
 from helpers import *
+from unittest import mock
+import main
 from level import Level
 
 class PauseFreeze(unittest.TestCase):
@@ -91,6 +93,24 @@ class LateRounds(GameTest):
 
 for number in range(2, 13):
     setattr(LateRounds, f'test_round_{number}', lambda self, number = number: self.play(number))
+
+class TryRound(GameTest):
+    def test_it_starts_there_with_upgrades_and_saves_nothing_real(self):
+        real = highscore.PATH
+        self.addCleanup(setattr, highscore, 'PATH', real)
+        game = main.main(['--round', '9', '--difficulty', 'Hard'])
+        self.assertNotEqual(highscore.PATH, real)
+        self.assertEqual((game.state, game.level.round_number, game.level.difficulty), ('playing', 9, 'Hard'))
+        self.assertEqual(sum(game.level.player.taken(name) for name in UPGRADES), 8)
+        self.assertEqual(game.level.player.health, game.level.player.max_health)
+        game.level.player.health = 0
+        game.frame()
+        self.assertFalse(os.path.exists(real))
+
+    def test_without_it_the_game_starts_at_the_title(self):
+        self.assertEqual(main.main([]).state, 'title')
+        with mock.patch('sys.stderr'), self.assertRaises(SystemExit):
+            main.main(['--round', '0'])
 
 if __name__ == '__main__':
     unittest.main()
