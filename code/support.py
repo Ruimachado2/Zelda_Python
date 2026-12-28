@@ -1,5 +1,6 @@
 import pygame
 from csv import reader
+from functools import lru_cache
 from os import walk
 
 def import_csv_layout(path):
@@ -12,6 +13,12 @@ def import_csv_layout(path):
 
     return terrain_map
 
+@lru_cache(maxsize = None)
+def load_image(path):
+    """Each file is read once and shared, so copy an image before drawing on it."""
+    return pygame.image.load(path).convert_alpha()
+
+@lru_cache(maxsize = None)
 def import_folder(path):
     surface_list = []
 
@@ -19,7 +26,6 @@ def import_folder(path):
         # the map picks images by position, so the order must not depend on the OS
         for img in sorted(img_files):
             full_path = path + '/' + img
-            image_surface = pygame.image.load(full_path).convert_alpha()
-            surface_list.append(image_surface)
+            surface_list.append(load_image(full_path))
 
-    return surface_list
+    return tuple(surface_list)

@@ -1,12 +1,8 @@
 import pygame
 from support import import_folder
 
-_cache = {}
-
 def frames_for(name):
-    if name not in _cache:
-        _cache[name] = import_folder(f'./graphics/particles/{name}')
-    return _cache[name]
+    return import_folder(f'./graphics/particles/{name}')
 
 class FloatingNumber(pygame.sprite.Sprite):
     """Shows how much damage a hit did, drifting upwards for a moment."""

@@ -1,4 +1,5 @@
 import pygame
+from functools import lru_cache
 from random import choice, randint, random, sample, shuffle
 
 from settings import *
@@ -364,6 +365,10 @@ class Level:
         self.collect_pickups()
 
     
+@lru_cache(maxsize = None)
+def load_floor():
+    return pygame.image.load('./graphics/tilemap/ground.png').convert() # without transparency it draws faster
+
 class YSortCameraGroup(pygame.sprite.Group):
     def __init__(self):
 
@@ -376,7 +381,7 @@ class YSortCameraGroup(pygame.sprite.Group):
         self.shake = 0 # frames of camera shake left
 
         # creating floor
-        self.floor_surface = pygame.image.load('./graphics/tilemap/ground.png').convert()
+        self.floor_surface = load_floor()
         self.floor_rect = self.floor_surface.get_rect(topleft = (0,0))
 
     def custom_draw(self, player):
