@@ -836,5 +836,28 @@ class WaveAlongWalls(GameTest):
     def test_a_wall_ahead_does(self):
         self.assertLess(self.flown('right', 'ahead'), 60)
 
+class WaveLands(GameTest):
+    def test_a_wave_that_hits_is_the_finishing_blow_and_only_one_follows(self):
+        self.open_ground()
+        far = self.monster('raccoon', 200, speed = 0, attack_radius = 0, charges = False, knockback = 0)
+        far.health, far.alert = 500, True
+        self.player.facing = 'right'
+        self.player.streak, self.player.streak_time = FINISHER_HITS - 1, gameclock.now() - 400
+        self.swing()
+        self.assertEqual(500 - far.health, WAVE_DAMAGE)
+        self.assertEqual((self.player.finishers, self.player.streak), (1, 0))
+        self.swing() # an ordinary one
+        self.assertEqual(500 - far.health, WAVE_DAMAGE)
+        self.assertEqual(self.player.finishers, 1)
+
+    def test_blade_and_wave_count_once_together(self):
+        self.open_ground()
+        for dx in (80, 230):
+            raccoon = self.monster('raccoon', dx, speed = 0, attack_radius = 0, charges = False, knockback = 0)
+            raccoon.health, raccoon.alert = 500, True
+        self.player.streak, self.player.streak_time = FINISHER_HITS - 1, gameclock.now() - 400
+        self.swing()
+        self.assertEqual((self.player.finishers, self.player.streak), (1, 0))
+
 if __name__ == '__main__':
     unittest.main()

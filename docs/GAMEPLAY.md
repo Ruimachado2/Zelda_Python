@@ -148,6 +148,8 @@ A swing lasts 300 ms plus the cooldown, and you cannot move during it. A weapon 
 
 Every third swing in a row that hits is a finishing blow: the weapon glows, and it does one and a half times the damage and pushes further. At most 1.5 seconds may pass between hits, and a quick miss does not matter. Dots above your weapon at the bottom left count the hits, and turn gold when the next swing is a finishing blow. When it lands, a pale ring spreads from the monster and the picture shakes a little; the options "Flashing" and "Shake and rumble" switch these off.
 
+A sword's wave that hits counts as its finishing blow landing, also when the blade itself touches nothing.
+
 A swing that begins within a quarter of a second after a dodge is a dash strike: it glows too, and does one and a half times the damage.
 
 A monster knocked hard into scenery takes 6 more damage, at most once per second. The lance is good at this.
