@@ -441,6 +441,7 @@ class Enemy(Entity):
         elif self.direction.magnitude() != 0:
             self.move(self.stats['speed'] * self.pace() * self.gait * (1 if self.alert else WANDER_PACE))
         self.animate_frames(self.animations[self.status])
+        self.shape = self.image # shared, unlike the coloured or pale copies below, so its outline is drawn only once
 
         if self.chilled():
             self.image = self.image.copy()

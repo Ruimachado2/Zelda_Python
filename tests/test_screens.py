@@ -5,6 +5,7 @@ import sound
 import tempfile
 import controls
 import options
+from camera import draw_outline
 from level import Level
 from minimap import MARKS
 from particles import ring_frames
@@ -1631,6 +1632,42 @@ class SlowerGame(GameTest):
         places = [place for line, place in self.level.ui.places]
         self.assertTrue(any(line.startswith('9: Slower game off') for line, _ in self.level.ui.places))
         self.assertLessEqual(places[-1].bottom, HEIGTH)
+
+
+class SeeThroughOutlines(GameTest):
+    def setUp(self):
+        super().setUp()
+        self.addCleanup(options.load)
+        self.addCleanup(highscore.save_options, [])
+        self.open_ground()
+
+    def test_a_flickering_monster_is_as_pale_inside_its_outline_as_without(self):
+        squid = self.monster('squid', 150, speed = 0, attack_radius = 0)
+        self.frames()
+        squid.image = squid.image.copy()
+        squid.image.set_alpha(80)
+        inside = pygame.mask.from_surface(squid.image)
+        place = squid.rect.topleft - self.level.visible_sprites.offset
+        def picture():
+            self.level.visible_sprites.custom_draw(self.player)
+            return self.game.screen.subsurface((place, squid.rect.size)).copy()
+        plain = picture()
+        options.toggle('outlines')
+        outlined = picture()
+        same = pygame.mask.from_threshold(outlined, (0, 0, 0), (1, 1, 1), plain)
+        self.assertGreater(inside.count(), 500)
+        self.assertEqual(same.overlap_area(inside, (0, 0)), inside.count())
+        self.assertLess(same.count(), same.get_size()[0] * same.get_size()[1]) # the line is there
+
+    def test_an_outline_is_not_drawn_anew_for_each_flicker(self):
+        squid = self.monster('squid', 150, speed = 0, attack_radius = 0)
+        options.toggle('outlines')
+        self.frames(FPS) # every picture of it was seen
+        before = draw_outline.cache_info().misses
+        squid.hit_time = gameclock.now()
+        squid.chill()
+        self.frames(FPS * HIT_TIME // 1000)
+        self.assertEqual(draw_outline.cache_info().misses, before)
 
 if __name__ == '__main__':
     unittest.main()
