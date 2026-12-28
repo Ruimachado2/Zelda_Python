@@ -131,6 +131,7 @@ FIREBALL_RANGE = 450 # px
 BURN_DAMAGE = 4 # each time, for a monster hit by a fireball; not in the rain
 BURN_TIMES = 3
 BURN_GAP = 700 # ms
+MELT_DAMAGE = 1.5 # times normal, for a fireball on a monster slowed by frost; it thaws
 GRASS_FIRE_STEPS = 3 # how many pieces of grass away a fireball's fire spreads; not in the rain
 GRASS_FIRE_GAP = 350 # ms from one piece to the next
 
@@ -272,7 +273,7 @@ MOVE_TIPS = (
     'Every third hit in a row does more, and so does one after a dodge',
     'Monsters that are stunned or have not noticed you take more damage',
     'Swing just as a flame arrives to hit it back',
-    'Thunder stops attacks being prepared - frost slows monsters down',
+    'Thunder stops attacks being prepared - fire hurts slowed monsters more',
     'A purple star stops one hit',
 )
 
