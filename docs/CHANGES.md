@@ -1,7 +1,7 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–287
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–288
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 251 commits in 246 pull requests. Most PRs have one commit.
+There are 252 commits in 247 pull requests. Most PRs have one commit.
 PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 137, 139, 141, 143, 145, 147, 149, 151, 153, 155 and 166 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
@@ -182,6 +182,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 1
 - [Part 176: No single blow decides (PR 285)](#part-176-no-single-blow-decides-pr-285)
 - [Part 177: README again (PR 286)](#part-177-readme-again-pr-286)
 - [Part 178: Long lists fit (PR 287)](#part-178-long-lists-fit-pr-287)
+- [Part 179: Keys or buttons (PR 288)](#part-179-keys-or-buttons-pr-288)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -1875,6 +1876,12 @@ A fourth help page with a tip for each boss, and what later rounds bring.
 ### PR 287 · `b0d69a6` · Keep the heading of a long list on the screen
 
 With many bonuses and goals the heading of the victory screen was cut off at the top. `UI.banner` now moves the lines closer together when they would not fit, and dims the game behind them more.
+
+## Part 179: Keys or buttons (PR 288)
+
+### PR 288 · `6af6eea` · Name the keys or buttons of what was used last
+
+With a controller connected the texts always named its buttons, also for somebody who plays with the keyboard. `controls.notice_use` remembers which of the two was used last, and `controls.prompt` follows it.
 
 ## Merge commits
 

@@ -21,6 +21,20 @@ LEFT_TRIGGER, RIGHT_STICK = layout(sys.platform)
 DEAD_ZONE = 0.4 # how far the stick must be pushed
 
 _pads = {}
+_typing = False # was the keyboard or the mouse used last, although there is a controller?
+
+def used(controller):
+    """Remember what the player holds, so that the texts name its keys or buttons."""
+    global _typing
+    _typing = not controller
+
+def notice_use(event):
+    if event.type in (pygame.KEYDOWN, pygame.MOUSEBUTTONDOWN):
+        used(False)
+    elif event.type == pygame.JOYBUTTONDOWN or event.type == pygame.JOYHATMOTION and any(event.value):
+        used(True)
+    elif event.type == pygame.JOYAXISMOTION and (abs(event.value) if event.axis < 2 else event.value) > DEAD_ZONE: # a trigger rests at -1
+        used(True)
 
 def connect(index):
     try:
@@ -28,6 +42,7 @@ def connect(index):
     except pygame.error:
         return # unplugged again already
     _pads[pad.get_instance_id()] = pad
+    used(True)
 
 def disconnect(instance_id):
     """Returns True if a controller in use was removed."""
@@ -46,10 +61,10 @@ def connected():
 
 def prompt(keyboard, controller):
     """The text for whichever the player is using."""
-    return controller if connected() else keyboard
+    return controller if connected() and not _typing else keyboard
 
 def name_for(move):
-    return NAMES[move][connected()]
+    return prompt(*NAMES[move])
 
 def _pad_keys(pad):
     keys = {key for button, key in HELD.items() if button < pad.get_numbuttons() and pad.get_button(button)}

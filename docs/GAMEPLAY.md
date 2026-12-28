@@ -64,7 +64,7 @@ The best score is saved in `savegame.json`, and so is the start of each round af
 | F11 | Fullscreen, remembered for the next time |
 | F12 | Save a picture of the screen in the folder `screenshots` |
 
-A controller works too, with the button layout listed in the [README](../README.md#controller).
+A controller works too, with the button layout listed in the [README](../README.md#controller). With both connected, the texts on the screen name the keys or buttons of whichever you used last.
 
 An attack, dodge or spell pressed up to a quarter of a second too early, such as during a swing, happens as soon as it can.
 
