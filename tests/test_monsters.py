@@ -434,5 +434,18 @@ class Wandering(GameTest):
         self.assertLess(squid.pos.distance_to(place), WANDER_RANGE + 5)
         self.assertLess(squid.home.distance_to(place), 5)
 
+class GivingUp(GameTest):
+    def test_a_question_mark_shows_once_when_it_loses_the_player(self):
+        self.open_ground()
+        squid = self.monster('squid', 200, speed = 0)
+        self.frames(2)
+        self.assertTrue(squid.alert)
+        x, y = self.player.hitbox.center
+        self.put(self.player, x - 2000, y)
+        with mock.patch('level.FloatingNumber') as number:
+            self.frames(5)
+        self.assertEqual([call.args[0] for call in number.call_args_list], ['?'])
+        self.assertFalse(squid.alert)
+
 if __name__ == '__main__':
     unittest.main()

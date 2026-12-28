@@ -50,6 +50,7 @@ class Enemy(Entity):
         self.next_burn = 0
         self.fire_reach = 1 # less in the rain
         self.alert = False # has it noticed the player?
+        self.lost_track = False # has it just given up, and not yet shown it?
         self.hunting = False # one of the last, which come from anywhere
         self.helpers = [] # brought by a boss
         self.last_call = 0 # when it last brought some
@@ -187,6 +188,7 @@ class Enemy(Entity):
         elif self.alert:
             # keeps chasing round corners until the player gets well away
             self.alert = distance <= self.stats['notice_radius'] * LOSE_INTEREST
+            self.lost_track = not self.alert
         elif distance <= self.stats['notice_radius']:
             if navigator.clear_line(self.hitbox.center, player.hitbox.center, (2, 2)):
                 self.see()
