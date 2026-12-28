@@ -707,5 +707,24 @@ class Stats(GameTest):
             highscore._write(stats = stats)
             self.assertEqual(highscore.load_stats(), {'rounds': 0, 'seconds': 0})
 
+class Nemesis(GameTest):
+    def test_the_records_name_the_most_dangerous_monster(self):
+        for cause in ('a squid', 'a raccoon', 'a raccoon', None):
+            self.game.level = Level()
+            self.player.hurt_by = cause
+            self.player.health = 0
+            self.level.finish()
+        self.assertEqual(highscore.load_deaths(), {'a squid': 1, 'a raccoon': 2})
+        self.game.state = 'title'
+        self.game.handle_key(pygame.K_s)
+        with mock.patch.object(self.level.ui, 'banner') as banner:
+            self.frames()
+        self.assertIn('Most often defeated by a raccoon (2 of 3)', banner.call_args.args)
+
+    def test_a_damaged_file_is_ignored(self):
+        for deaths in (None, [], {'a squid': 'x'}):
+            highscore._write(deaths = deaths)
+            self.assertEqual(highscore.load_deaths(), {})
+
 if __name__ == '__main__':
     unittest.main()

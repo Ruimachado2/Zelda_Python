@@ -137,6 +137,8 @@ class Level:
             else:
                 if self.round_number > 1: # a new game that ends in round 1 leaves an older saved round alone
                     highscore.save_progress(None)
+                if self.player.hurt_by:
+                    highscore.add_death(self.player.hurt_by)
                 place = highscore.record_run(self.score, self.round_number, self.difficulty)
                 if place:
                     self.result.append(f'Number {place} of your best runs')

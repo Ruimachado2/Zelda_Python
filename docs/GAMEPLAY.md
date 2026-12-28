@@ -24,7 +24,7 @@ A won round gets a grade: S, A, B or C. It drops one step for every 3 hits you t
 
 The end of a round shows the hits you took, the attacks you dodged and the most monsters you defeated in quick succession. After dying it also names what defeated you.
 
-The five best finished games and the number of monsters you have defeated are listed under S on the title screen, with your fastest win of any round on each difficulty, the rounds you have won and the time you have played. A game counts as finished when you die, and monsters are added when a round ends or you leave it.
+The five best finished games and the number of monsters you have defeated are listed under S on the title screen, with your fastest win of any round on each difficulty, the rounds you have won, the time you have played and what defeats you most often. A game counts as finished when you die, and monsters are added when a round ends or you leave it.
 
 Ten long-term goals are listed under G on the title screen. Each is reached once and then kept.
 
