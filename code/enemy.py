@@ -73,6 +73,11 @@ class Enemy(Entity):
             return self.stats['score']
         return 0
 
+    def pace(self):
+        """How fast it moves and recovers, compared with normal."""
+        angry = self.stats.get('angers') and self.health <= self.stats['health'] * ANGRY_HEALTH
+        return ANGRY_SPEED if angry else 1
+
     def in_reach(self, player, navigator, distance, reach = 1):
         width = FLAME_BODY if self.stats.get('throws') else (2, 2)
         return (distance <= self.stats['attack_radius'] * reach
@@ -85,7 +90,7 @@ class Enemy(Entity):
     def attack(self):
         now = gameclock.now()
         # a monster being knocked back cannot start an attack
-        if now - self.last_attack >= self.stats['cooldown'] and self.knockback.magnitude() <= 1:
+        if (now - self.last_attack) * self.pace() >= self.stats['cooldown'] and self.knockback.magnitude() <= 1:
             self.last_attack = now
             self.winding_up = True
         posing = now - self.last_attack < self.stats['windup'] + ATTACK_POSE_TIME
@@ -183,7 +188,7 @@ class Enemy(Entity):
             self.move(self.knockback.magnitude())
             self.knockback *= 0.8
         elif self.direction.magnitude() != 0:
-            self.move(self.stats['speed'])
+            self.move(self.stats['speed'] * self.pace())
         self.animate_frames(self.animations[self.status])
 
         if self.winding_up or self.preparing_charge:
