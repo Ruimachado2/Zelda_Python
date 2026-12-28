@@ -78,6 +78,8 @@ A swing lasts 300 ms plus the cooldown, and you cannot move during it. The short
 | Rapier | 12 | 50 |
 | Sai | 16 | 80 |
 
+Every third swing in a row that hits is a finishing blow: the weapon glows, and it does one and a half times the damage and pushes further. At most 1.5 seconds may pass between hits, and a quick miss does not matter.
+
 ## Dodging
 A dodge lasts 200 ms. You cannot be hurt during it, it interrupts your own swing, and you can dodge again after 700 ms.
 
