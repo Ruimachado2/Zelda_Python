@@ -945,6 +945,33 @@ class ShortOfEnergy(GameTest):
             self.frames(FPS)
             self.assertFalse(self.player.short_of_energy())
 
+class BackToTitle(GameTest):
+    def test_from_pause_the_saved_round_can_be_continued(self):
+        for enemy in list(self.level.enemy_sprites):
+            enemy.kill()
+        self.frames(UPGRADE_DELAY + 1)
+        self.game.handle_key(pygame.K_1)
+        self.game.handle_key(pygame.K_t)
+        self.assertEqual(self.game.state, 'playing') # not in the middle of a round
+        self.game.handle_key(pygame.K_p)
+        self.game.handle_key(pygame.K_t)
+        self.frames()
+        self.assertEqual((self.game.state, self.level.round_number), ('title', 1))
+        before = gameclock.now()
+        self.frames(10)
+        self.assertGreater(gameclock.now(), before) # the clock runs again
+        self.game.handle_key(pygame.K_c)
+        self.assertEqual((self.game.state, self.level.round_number), ('playing', 2))
+
+    def test_after_dying_it_shows_the_new_best_score(self):
+        self.level.score = 700
+        self.player.health = 0
+        self.frames()
+        self.assertEqual(controls.key_for(controls.BACK, self.game.state, self.level), pygame.K_t)
+        self.game.handle_key(pygame.K_t)
+        self.assertEqual((self.game.state, self.game.best, self.game.saved), ('title', 700, None))
+        self.assertFalse(self.level.lost())
+
 class Map(GameTest):
     def test_dots_match_the_world(self):
         self.open_ground()

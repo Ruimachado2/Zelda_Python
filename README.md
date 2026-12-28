@@ -31,6 +31,7 @@ Defeat all the monsters to win the round. Each round makes them stronger, and le
 | M | Turn all sound off or on |
 | - and + | Volume |
 | H | Help (on the title and pause screens) |
+| T | Title screen (while paused or after dying) |
 | P or Esc | Pause (also happens when you switch to another window). Q quits while paused |
 | F11 | Fullscreen |
 
@@ -43,12 +44,12 @@ Uses the button layout of an Xbox controller.
 | A | Attack |
 | B | Dodge |
 | X | Fireball; help on the title and pause screens |
-| Y | Heal; change the difficulty on the title screen |
+| Y | Heal; change the difficulty on the title screen; title screen while paused |
 | RT | Thunder |
 | RB | Next weapon; best runs on the title screen |
 | LB | Hide or show the map |
 | Start | Start, pause or try again |
-| Back | Continue the saved round on the title screen; quit while paused |
+| Back | Continue the saved round on the title screen; quit while paused; title screen after dying |
 | X, A or B | Upgrade 1, 2 or 3 after winning a round |
 
 See [docs/](docs/README.md) for the full documentation.
