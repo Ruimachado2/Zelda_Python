@@ -463,7 +463,7 @@ class Level:
         blocked = enemy.variant == 'stony' and not stunned
         if blocked:
             damage *= STONY_SHARE
-        unnoticed = not enemy.alert and not enemy.boss
+        unnoticed = sneak > 1 and not enemy.alert and not enemy.boss
         if unnoticed:
             damage *= sneak
         points = enemy.take_damage(round(damage * (self.player.damage_factor() * self.blessing if own else 1)), swing, source, push * (FINISHER_KNOCKBACK if finisher else 1))
@@ -657,13 +657,13 @@ class Level:
                 enemy.slammed = False
                 self.slams += 1
                 Effect('smoke2', enemy.hitbox.center, self.visible_sprites)
-                self.hit_enemy(enemy, WALL_DAMAGE, object(), enemy.hitbox.center, push = 0, own = False)
+                self.hit_enemy(enemy, WALL_DAMAGE, object(), enemy.hitbox.center, push = 0, sneak = 1, own = False)
 
     def burn_enemies(self):
         for enemy in self.enemy_sprites.sprites():
             if enemy.burns_now():
                 Effect('flame/frames', enemy.rect.center, self.visible_sprites, 0.4)
-                self.hit_enemy(enemy, BURN_DAMAGE, object(), enemy.hitbox.center, push = 0)
+                self.hit_enemy(enemy, BURN_DAMAGE, object(), enemy.hitbox.center, push = 0, sneak = 1) # fire surprises nobody
 
     def thunder_hits(self):
         if not self.player.thunder:

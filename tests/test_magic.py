@@ -353,5 +353,26 @@ class Melting(GameTest):
             self.assertFalse(enemy.chilled())
             enemy.kill()
 
+class BurningIsNoSurprise(GameTest):
+    def test_fire_on_a_monster_that_lost_the_player_does_normal_damage(self):
+        self.open_ground()
+        squid = self.monster('squid', 5000, speed = 0)
+        squid.ignite()
+        self.assertFalse(squid.alert)
+        self.frames(FPS * 3)
+        self.assertEqual(squid.burns_left, 0)
+        self.assertEqual(squid.stats['health'] - squid.health, BURN_TIMES * BURN_DAMAGE)
+        self.assertEqual(self.player.sneak_attacks, 0)
+
+    def test_a_fireball_from_far_away_is_one_surprise(self):
+        self.open_ground()
+        squid = self.monster('squid', 400, speed = 0, notice_radius = 100, health = 500)
+        squid.health = 500
+        self.player.facing = 'right'
+        self.player.cast_fireball()
+        self.frames(FPS * 4)
+        self.assertEqual(500 - squid.health, FIREBALL_DAMAGE * SNEAK_DAMAGE + BURN_TIMES * BURN_DAMAGE)
+        self.assertEqual(self.player.sneak_attacks, 1)
+
 if __name__ == '__main__':
     unittest.main()
