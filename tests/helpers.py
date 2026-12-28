@@ -29,7 +29,7 @@ class GameTest(unittest.TestCase):
         highscore.PATH = os.path.join(folder.name, 'savegame.json')
         _keys.clear()
         MiniMap.shown, MiniMap.large = True, False # an earlier test may have hidden it
-        gameclock.resume() # an earlier test may have ended while paused
+        gameclock.reset() # an earlier test may have paused, or even left a time before zero
         self.game = Game()
         self.game.handle_key(pygame.K_RETURN)
         self.level.fade_frames = 0 # or the first pictures would be dark

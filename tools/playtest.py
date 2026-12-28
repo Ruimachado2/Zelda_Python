@@ -3,6 +3,7 @@
     python tools/playtest.py                                  every weapon, first round
     python tools/playtest.py --weapons sword axe --rounds 3 --upgrades hd
     python tools/playtest.py --seeds 1 2 3 --no-dodge
+    python tools/playtest.py --simple                         without frost, the healing pool or leaving circles
 
 It reacts instantly and never plans ahead, so compare its results with each other,
 not with what a person would do. The same options always give the same result.
@@ -26,7 +27,7 @@ def key_towards(way):
     return pygame.K_DOWN if way.y > 0 else pygame.K_UP
 
 class Bot(GameTest):
-    def start(self, weapon, round_number, upgrades, seed, dodges, difficulty = 'Normal'):
+    def start(self, weapon, round_number, upgrades, seed, dodges, difficulty = 'Normal', simple = False):
         self.setUp()
         random.seed(seed)
         gear = {name: start for name, (_, _, start) in UPGRADES.items()}
@@ -36,6 +37,7 @@ class Bot(GameTest):
         self.game.level = Level.resume({'round': round_number, 'score': 0, 'weapon': weapon, 'difficulty': difficulty, 'upgrades': gear})
         self.level.draw = lambda: None # nobody is watching, and it is much faster
         self.dodges = dodges
+        self.simple = simple # play as before it knew frost, the healing pool and circles
         self.monsters = self.level.enemy_sprites.sprites() # without those a boss brings later
         self.frame = 0
         self.stuck = 0
@@ -68,6 +70,31 @@ class Bot(GameTest):
                 return [pygame.K_LSHIFT, key_towards(me - enemy.pos)]
         return None
 
+    def circle_keys(self, me):
+        """Walk out of a circle that is about to hurt, and dodge if there is little time."""
+        # half a second is enough to walk out, so fight on until then
+        inside = [hazard for hazard in self.level.hazards if me.distance_to(hazard.pos) <= hazard.radius + 20 and (1 - hazard.share()) * hazard.delay < 500]
+        if not inside:
+            return None
+        hazard = max(inside, key = lambda one: one.share())
+        ways = {pygame.K_RIGHT: (40, 0), pygame.K_LEFT: (-40, 0), pygame.K_DOWN: (0, 40), pygame.K_UP: (0, -40)}
+        free = [key for key, way in ways.items() if not self.level.obstacle_sprites.touching(self.player.hitbox.move(way))]
+        if not free:
+            return None
+        key = max(free, key = lambda key: hazard.pos.distance_to(me + ways[key]))
+        left = (1 - hazard.share()) * hazard.delay
+        return [key, pygame.K_LSHIFT] if left < 200 else [key]
+
+    def in_trouble(self):
+        """Badly hurt, and without the energy to heal."""
+        return not self.simple and self.player.health <= self.player.max_health / 2 and self.player.energy < self.player.cost(HEAL_COST)
+
+    def frost_keys(self, me):
+        near = [e for e in self.level.enemy_sprites if me.distance_to(e.pos) < FROST_RANGE - 20 and not e.chilled()]
+        if len(near) >= 3 and self.player.energy >= self.player.cost(FROST_COST):
+            return [pygame.K_v] if self.frame % 2 else []
+        return None
+
     def fight_keys(self, me, gap):
         player = self.player
         side = min(abs(gap.x), abs(gap.y))
@@ -84,9 +111,9 @@ class Bot(GameTest):
             return [key_towards(gap), pygame.K_e]
         return None
 
-    def walk_keys(self, me):
-        self.navigator.update(self.target.hitbox.center)
-        way = pygame.math.Vector2(self.navigator.next_point(self.player.hitbox, self.target.hitbox.center)) - me
+    def walk_keys(self, me, place):
+        self.navigator.update(place)
+        way = pygame.math.Vector2(self.navigator.next_point(self.player.hitbox, place)) - me
         self.stuck = self.stuck + 1 if self.last_place == me and not self.player.attacking else 0
         if self.camp is None or me.distance_to(self.camp[0]) > 60:
             self.camp = me, self.frame
@@ -110,10 +137,17 @@ class Bot(GameTest):
             self.target = min(self.level.enemy_sprites, key = lambda enemy: me.distance_to(enemy.pos))
         gap = self.target.pos - me
         keys = self.threat_keys(me) if self.dodges else None
-        if keys is None:
+        if keys is None and not self.simple:
+            keys = self.circle_keys(me)
+        trouble = self.in_trouble()
+        if keys is None and trouble:
+            keys = self.frost_keys(me)
+        # turning its back on a monster nearby would only get it hurt
+        pool = trouble and self.level.spring.full and not any(e.alert and me.distance_to(e.pos) < 200 for e in self.level.enemy_sprites)
+        if keys is None and not pool:
             keys = self.fight_keys(me, gap)
         if keys is None:
-            keys = self.walk_keys(me)
+            keys = self.walk_keys(me, self.level.spring.rect.center if pool else self.target.hitbox.center)
         else:
             self.camp = None
         self.last_place = me
@@ -122,12 +156,12 @@ class Bot(GameTest):
         self.frame += 1
 
 def play(options):
-    weapon, round_number, upgrades, seed, dodges, seconds, difficulty = options
+    weapon, round_number, upgrades, seed, dodges, seconds, difficulty, simple = options
     helpers._ticks = 0 # how times round depends on when a game starts
     gameclock.reset() # or pauses before this would make the time negative
     bot = Bot()
     try:
-        bot.start(weapon, round_number, upgrades, seed, dodges, difficulty)
+        bot.start(weapon, round_number, upgrades, seed, dodges, difficulty, simple)
         while not bot.level.finished() and bot.frame < seconds * FPS:
             bot.step()
         end = 'won' if bot.level.won() else 'died' if bot.level.lost() else 'ran out of time'
@@ -152,13 +186,14 @@ def main():
     parser.add_argument('--seeds', nargs = '+', type = int, default = [1])
     parser.add_argument('--upgrades', default = '', help = 'one letter each: h health, e energy, d damage, s speed, o dodge more often, l luck, c cheaper spells, m more healing, k health per kill, r spells reach further, t attackers take damage, b longer combos, p fireballs go through monsters, a dodging hurts; for example hdd')
     parser.add_argument('--no-dodge', action = 'store_true')
+    parser.add_argument('--simple', action = 'store_true', help = 'never use frost or the healing pool, nor leave circles on purpose')
     parser.add_argument('--difficulty', choices = DIFFICULTIES, default = 'Normal')
     parser.add_argument('--seconds', type = int, default = 420, help = 'game time limit')
     parser.add_argument('--jobs', type = int, default = 3, help = 'games at the same time')
     args = parser.parse_args()
     if not set(args.upgrades) <= set(UPGRADE_LETTERS):
         parser.error('--upgrades takes only the letters ' + ', '.join(UPGRADE_LETTERS))
-    games = [(weapon, number, args.upgrades, seed, not args.no_dodge, args.seconds, args.difficulty)
+    games = [(weapon, number, args.upgrades, seed, not args.no_dodge, args.seconds, args.difficulty, args.simple)
              for number, seed, weapon in itertools.product(args.rounds, args.seeds, args.weapons)]
     # a new process per game: the clock and random numbers of one must not affect the next
     with multiprocessing.Pool(args.jobs, maxtasksperchild = 1) as pool:
