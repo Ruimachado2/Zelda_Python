@@ -21,6 +21,8 @@ class MiniMap:
 
     def draw(self, surface, level):
         surface.blit(self.background, self.rect)
+        if level.spring.full:
+            pygame.draw.circle(surface, MAP_COLOURS['spring'], self.spot(level.spring.rect.center), 4)
         for item in level.pickup_sprites:
             pygame.draw.circle(surface, MAP_COLOURS[item.kind], self.spot(item.rect.center), 2)
         for enemy in level.enemy_sprites:
