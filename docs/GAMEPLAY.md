@@ -101,6 +101,8 @@ After each round you choose one of three, picked at random from this list. You c
 ## On screen
 Under the health and energy bars, moves are white when they would work and grey when not, with their keys under them. The screen edge pulses red below 30% health. A red arc around you shows where a hit came from. The score turns gold once it is higher than your best.
 
+At the bottom left is your weapon, and beside it the one you used before.
+
 The map in the corner shows you in white, monsters in red, those with a special power in pink, a boss in orange and healing leaves in green. Stars have their own colour. The thin frame is what you see on screen.
 
 ## Weapons
