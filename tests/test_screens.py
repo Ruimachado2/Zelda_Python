@@ -675,5 +675,16 @@ class QuitFromTitle(GameTest):
         self.assertTrue(pygame.event.peek(pygame.QUIT))
         pygame.event.clear()
 
+class TitleLines(GameTest):
+    def test_no_line_of_the_title_screen_is_too_wide(self):
+        self.game.saved = {'round': 12}
+        self.game.best = 1234567
+        self.game.state = 'title'
+        for pad in (False, True):
+            with mock.patch('controls.connected', return_value = pad), mock.patch.object(self.level.ui, 'banner') as banner:
+                self.frames()
+            for line in banner.call_args.args[1:]:
+                self.assertEqual(self.level.ui.wrap(line), [line])
+
 if __name__ == '__main__':
     unittest.main()

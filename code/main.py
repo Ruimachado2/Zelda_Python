@@ -202,8 +202,9 @@ class Game():
                 f"Difficulty: {self.difficulty} - press {controls.prompt('D', 'Y')} to change",
                 *controls.prompt((
                 'Arrows or WASD move - Space attacks - Q or 1-5 switch weapon',
-                'Shift dodges - E fireball - F thunder - V frost - R heals - H for help',
-                'P pauses - M mutes - Tab hides the map - F11 fullscreen - O options - Q quits'), (
+                'Shift dodges - E fireball - F thunder - V frost - R heals',
+                'P pauses - M mutes - Tab hides the map - F11 fullscreen',
+                'H for help - O options - Q quits'), (
                 'Left stick moves - A attacks - RB switches weapon',
                 'B dodges - X fireball - RT thunder - LT frost - Y heals',
                 'Start pauses - LB hides the map - X help - A options')))
