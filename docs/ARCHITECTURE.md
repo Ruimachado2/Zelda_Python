@@ -16,7 +16,7 @@
 | `particles.py` | One-off effect animations and damage numbers. |
 | `magic.py` | The fireball, the flames spirits throw and those hit back. |
 | `pickup.py` | Healing leaves, energy stars and power stars. |
-| `highscore.py` | Loads and saves the best score and runs, totals, the current round, difficulty and volume. |
+| `highscore.py` | Loads and saves the best score and runs, fastest wins, totals, the current round, difficulty and volume. |
 | `ui.py` | Health and energy bars, monster bars, weapon icon, score, banners, arrow to hidden monsters. |
 | `challenge.py` | The extra goal of each round. |
 | `gameclock.py` | Game time that stops while paused. |
