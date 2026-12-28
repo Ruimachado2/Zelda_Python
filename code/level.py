@@ -96,6 +96,10 @@ class Level:
         self.result = [f'Score {self.score}' if line.startswith('Score ') else line for line in self.result]
         self.offers = sample([name for name in UPGRADES if name not in self.offers], UPGRADES_OFFERED)
 
+    def describe_offer(self, name):
+        count = self.player.taken(name)
+        return UPGRADES[name][0] + (f' (you have {count})' if count else '')
+
     def lost(self):
         return self.player.health <= 0
 
@@ -643,7 +647,7 @@ class Level:
             self.number_sprites.update()
             ahead = preview(self.round_number + 1)
             choices = (f'Choose an upgrade for round {self.round_number + 1}' + (f' ({ahead})' if ahead else ''),
-                '   '.join(f'{key}: {text}' for key, text in enumerate((UPGRADES[name][0] for name in self.offers), 1)),
+                *(f'{key}: {self.describe_offer(name)}' for key, name in enumerate(self.offers, 1)),
                 *([f"Press {controls.prompt('4', 'Y')} to see three others for {SWAP_COST} points"] if self.can_swap() else []),
                 *(['On a controller: X, A or B'] if controls.connected() else []))
             self.ui.banner(f'VICTORY - GRADE {self.grade()}', *self.finish(), *(choices if self.can_upgrade() else ()))

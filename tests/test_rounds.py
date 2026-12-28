@@ -726,5 +726,16 @@ class Nemesis(GameTest):
             highscore._write(deaths = deaths)
             self.assertEqual(highscore.load_deaths(), {})
 
+class OfferTexts(GameTest):
+    def test_each_offer_has_a_line_that_says_how_many_you_have(self):
+        self.player.strength += 2 * UPGRADES['strength'][1]
+        self.level.enemy_sprites.empty()
+        self.level.offers = ['max_health', 'strength', 'luck']
+        with mock.patch.object(self.level.ui, 'banner', wraps = self.level.ui.banner) as banner:
+            self.frames(UPGRADE_DELAY + 2)
+        lines = banner.call_args.args
+        for line in ('1: Health +30', '2: Damage +20% (you have 2)', '3: Double luck'):
+            self.assertIn(line, lines)
+
 if __name__ == '__main__':
     unittest.main()
