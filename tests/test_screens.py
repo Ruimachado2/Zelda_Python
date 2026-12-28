@@ -835,5 +835,20 @@ class BossHelp(GameTest):
         self.assertLess(200 + max(width(tip) for tip in BOSS_TIPS.values()), WIDTH)
         self.assertLess(max(width(tip) for tip in LATER_TIPS), WIDTH - 40)
 
+class OnlyTheScreen(GameTest):
+    def test_leaving_out_what_is_far_away_changes_nothing(self):
+        level = self.game.level = Level(3)
+        group, screen = level.visible_sprites, self.game.screen
+        for enemy in level.enemy_sprites.sprites()[::4]:
+            self.put(self.player, *enemy.pos)
+            group.custom_draw(self.player)
+            picture = pygame.image.tobytes(screen, 'RGB')
+            screen.blit(group.floor_surface, -group.offset)
+            for sprite in sorted(group.sprites(), key = lambda sprite: (not getattr(sprite, 'flat', False), sprite.rect.centery)):
+                if hasattr(sprite, 'shadow'):
+                    screen.blit(sprite.shadow, sprite.shadow_place().topleft - group.offset)
+                screen.blit(sprite.image, sprite.rect.topleft - group.offset)
+            self.assertTrue(pygame.image.tobytes(screen, 'RGB') == picture) # every pixel
+
 if __name__ == '__main__':
     unittest.main()

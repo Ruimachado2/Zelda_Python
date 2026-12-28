@@ -40,7 +40,10 @@ class YSortCameraGroup(pygame.sprite.Group):
         floor_offset_pos = self.floor_rect.topleft - self.offset
         self.display_surface.blit(self.floor_surface, floor_offset_pos)
 
-        for sprite in sorted(self.sprites(), key = lambda sprite: (not getattr(sprite, 'flat', False), sprite.rect.centery)):
+        # only what is on the screen; a shadow may reach a little further than its sprite
+        view = self.display_surface.get_rect(topleft = self.offset).inflate(40, 80)
+        near = [sprite for sprite in self.sprites() if view.colliderect(sprite.rect)]
+        for sprite in sorted(near, key = lambda sprite: (not getattr(sprite, 'flat', False), sprite.rect.centery)):
             if hasattr(sprite, 'shadow'):
                 self.display_surface.blit(sprite.shadow, sprite.shadow_place().topleft - self.offset)
             offset_position = sprite.rect.topleft - self.offset

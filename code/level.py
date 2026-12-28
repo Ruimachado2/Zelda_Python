@@ -616,8 +616,10 @@ class Level:
         enemies = self.enemy_sprites.sprites()
         for i, a in enumerate(enemies):
             for b in enemies[i + 1:]:
-                gap = pygame.math.Vector2(b.hitbox.center) - a.hitbox.center
                 wanted = (a.stats['size'] + b.stats['size']) / 2
+                if abs(b.hitbox.centerx - a.hitbox.centerx) >= wanted:
+                    continue # most are far apart, and this is quick to see
+                gap = pygame.math.Vector2(b.hitbox.center) - a.hitbox.center
                 distance = gap.length()
                 if distance >= wanted:
                     continue
