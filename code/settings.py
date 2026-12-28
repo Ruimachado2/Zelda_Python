@@ -74,6 +74,8 @@ STUN_TIME = 1200 # ms
 STUNNED_DAMAGE = 1.5 # times normal, for hits on a stunned monster
 SNEAK_DAMAGE = 2 # times normal, for the first hit on a monster that has not noticed the player; not on a boss
 # monsters that keep away back off when the player is nearer than that many px, unless ready to attack
+SIDESTEP_PACE = 0.5 # times normal speed; monsters that throw walk around the player while they wait to throw again
+SIDESTEP_ROOM = 40 # px that must be free on that side, or they turn round
 # monsters that call alert others of their kind within that many px when they see the player
 # monsters that anger move and attack faster when badly hurt
 ANGRY_HEALTH = 0.4 # of full health
