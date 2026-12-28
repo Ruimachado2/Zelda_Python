@@ -235,7 +235,7 @@ class Level:
         return zip(names, places)
 
                 
-    def hit_enemy(self, enemy, damage, swing, source, finisher = False):
+    def hit_enemy(self, enemy, damage, swing, source, finisher = False, push = 1):
         health = enemy.health
         if finisher:
             damage *= FINISHER_DAMAGE
@@ -245,7 +245,7 @@ class Level:
         unnoticed = not enemy.alert and not enemy.boss
         if unnoticed:
             damage *= SNEAK_DAMAGE
-        points = enemy.take_damage(round(damage * self.player.damage_factor()), swing, source, FINISHER_KNOCKBACK if finisher else 1)
+        points = enemy.take_damage(round(damage * self.player.damage_factor()), swing, source, FINISHER_KNOCKBACK if finisher else push)
         if points:
             self.kills[enemy.name] = self.kills.get(enemy.name, 0) + 1
             self.combo = self.current_combo() + 1
@@ -332,9 +332,17 @@ class Level:
             for enemy in touched:
                 # the spell itself marks the hit, and pushes the way it was flying
                 self.hit_enemy(enemy, spell.damage, spell, enemy.hitbox.center - spell.direction)
+                if spell.burns and not self.rain:
+                    enemy.ignite()
             if touched or self.cut_grass(spell) or self.obstacle_sprites.touching(spell.rect.inflate(-10, -20)):
                 Effect('smoke_orange', spell.rect.center, self.visible_sprites)
                 spell.kill()
+
+    def burn_enemies(self):
+        for enemy in self.enemy_sprites.sprites():
+            if enemy.burns_now():
+                Effect('flame/frames', enemy.rect.center, self.visible_sprites, 0.4)
+                self.hit_enemy(enemy, BURN_DAMAGE, object(), enemy.hitbox.center, push = 0)
 
     def thunder_hits(self):
         if not self.player.thunder:
@@ -529,6 +537,7 @@ class Level:
             self.cut_grass(self.player.weapon.swing)
         self.return_flames()
         self.spell_hits()
+        self.burn_enemies()
         self.thunder_hits()
         self.flame_hits()
         if self.player.health < health:

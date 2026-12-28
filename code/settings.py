@@ -101,6 +101,9 @@ FIREBALL_COST = 20
 FIREBALL_DAMAGE = 35
 FIREBALL_SPEED = 9 # px per frame
 FIREBALL_RANGE = 450 # px
+BURN_DAMAGE = 4 # each time, for a monster hit by a fireball; not in the rain
+BURN_TIMES = 3
+BURN_GAP = 700 # ms
 
 # each kill soon after the last one is worth more: 1x, 1.5x, 2x ...
 COMBO_TIME = 5000 # ms

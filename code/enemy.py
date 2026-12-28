@@ -1,4 +1,5 @@
 import pygame
+from collections import deque
 import gameclock
 import options
 import sound
@@ -43,7 +44,9 @@ class Enemy(Entity):
             self.animations = {status: [golden_copy(frame) for frame in frames] for status, frames in self.animations.items()}
         self.health = self.stats['health']
         self.hit_time = None
-        self.last_swing = None
+        self.recent_hits = deque(maxlen = 6) # the swings and spells that hit it last
+        self.burns_left = 0 # how often fire will still hurt it
+        self.next_burn = 0
         self.fire_reach = 1 # less in the rain
         self.alert = False # has it noticed the player?
         self.helpers = [] # brought by a boss
@@ -69,9 +72,9 @@ class Enemy(Entity):
 
     def take_damage(self, amount, swing, source, push = 1):
         # a swing touches the monster for many frames but only counts once
-        if swing == self.last_swing:
+        if swing in self.recent_hits:
             return 0
-        self.last_swing = swing
+        self.recent_hits.append(swing)
         self.alert = True
         self.hit_time = gameclock.now()
         self.hit_sound.play()
@@ -79,7 +82,7 @@ class Enemy(Entity):
 
         # get pushed away from whoever hit us
         away = pygame.math.Vector2(self.hitbox.center) - source
-        if away.magnitude() != 0:
+        if away.magnitude() != 0 and push:
             self.knockback = away.normalize() * self.stats['knockback'] * push
         if self.health <= 0:
             self.death_sound.play()
@@ -87,6 +90,18 @@ class Enemy(Entity):
             self.kill()
             return self.stats['score']
         return 0
+
+    def ignite(self):
+        self.burns_left = BURN_TIMES
+        self.next_burn = gameclock.now() + BURN_GAP
+
+    def burns_now(self):
+        """Does the fire hurt it at this moment? Counts it if so."""
+        if not self.burns_left or gameclock.now() < self.next_burn:
+            return False
+        self.burns_left -= 1
+        self.next_burn += BURN_GAP
+        return True
 
     def stunned(self):
         return gameclock.now() < self.stunned_until

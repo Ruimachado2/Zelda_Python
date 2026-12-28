@@ -6,6 +6,8 @@ DIRECTIONS = {'up': (0, -1), 'down': (0, 1), 'left': (-1, 0), 'right': (1, 0)}
 
 class Flame(pygame.sprite.Sprite):
     """Flies straight ahead until it hits something or burns out."""
+    burns = False # does it set monsters on fire?
+
     def __init__(self, start, direction, speed, reach, groups):
         super().__init__(groups)
         self.frames = frames_for('flame/frames')
@@ -29,6 +31,8 @@ class Flame(pygame.sprite.Sprite):
 
 class Fireball(Flame):
     """The player's spell. It flies the way the player walks, also diagonally, or else the way they face."""
+    burns = True
+
     def __init__(self, player, groups):
         direction = pygame.math.Vector2(player.direction if player.direction.magnitude() else DIRECTIONS[player.facing]).normalize()
         super().__init__(player.rect.center + direction * 40, direction, FIREBALL_SPEED, FIREBALL_RANGE * player.fire_reach, groups)
