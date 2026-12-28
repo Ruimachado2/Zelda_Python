@@ -525,5 +525,20 @@ class BarNumbers(GameTest):
         self.assertEqual(texts, [f'37/{PLAYER_HEALTH}', f'12/{PLAYER_ENERGY}'])
         self.assertLess(self.level.ui.tiny_font.size('60/60')[0], self.level.ui.energy_rect.width)
 
+class Trails(GameTest):
+    def test_lost_health_fades_from_the_bar(self):
+        self.open_ground()
+        trails = self.level.ui.trails
+        self.frames()
+        self.assertEqual(trails['health'], 1)
+        self.player.health = PLAYER_HEALTH // 2
+        self.frames()
+        self.assertGreater(trails['health'], 0.95)
+        self.frames(FPS * 2)
+        self.assertEqual(trails['health'], 0.5)
+        self.player.health = PLAYER_HEALTH # healing shows at once
+        self.frames()
+        self.assertEqual(trails['health'], 1)
+
 if __name__ == '__main__':
     unittest.main()
