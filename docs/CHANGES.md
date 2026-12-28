@@ -1,7 +1,7 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–313
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–314
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 277 commits in 272 pull requests. Most PRs have one commit.
+There are 278 commits in 273 pull requests. Most PRs have one commit.
 PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 137, 139, 141, 143, 145, 147, 149, 151, 153, 155 and 166 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
@@ -208,6 +208,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 1
 - [Part 202: Both weapons stay (PR 311)](#part-202-both-weapons-stay-pr-311)
 - [Part 203: Turning a swing (PR 312)](#part-203-turning-a-swing-pr-312)
 - [Part 204: A finishing blow for each weapon (PR 313)](#part-204-a-finishing-blow-for-each-weapon-pr-313)
+- [Part 205: Frost against flames (PR 314)](#part-205-frost-against-flames-pr-314)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -2057,6 +2058,12 @@ Another direction pressed in the first 100 ms of a swing still turns it, if it h
 ### PR 313 · `a75159d` · Give every weapon its own finishing blow
 
 The finishing blow of the lance now reaches 100 px further (`Weapon.lengthen`), the rapier's hits twice (`Level.hit_again`) and the sai's gives 5 more energy; the axe's no longer shortens a longer stun.
+
+## Part 205: Frost against flames (PR 314)
+
+### PR 314 · `230dbfc` · Let frost put out the flames of monsters
+
+Frost now also puts out the flames of monsters flying within its range, in `Level.frost_hits`.
 
 ## Merge commits
 
