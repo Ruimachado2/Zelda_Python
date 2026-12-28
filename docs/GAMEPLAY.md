@@ -112,6 +112,8 @@ Monsters need a clear view to notice you, so scenery and grass are cover. "Leaf"
 
 Squids below 40% health move and recover one and a half times as fast. Bamboo monsters that see you call any others within 250 px, marked with an exclamation mark. Spirits back away while waiting to throw again, but you are faster.
 
+Spirits near each other take turns throwing.
+
 Every fourth round is at night: you see clearly only around you, and monsters notice you from three quarters of the normal distance.
 
 Every third round has a boss, which heals you fully when defeated. A giant raccoon and a giant spirit take turns; the spirit throws three flames at once.
