@@ -40,11 +40,12 @@ The best score is saved in `savegame.json`, and so is the start of each round af
 | D | Change the difficulty (on the title screen) |
 | S | Best runs (on the title screen) |
 | G | Goals (on the title screen) |
-| 1, 2 or 3 | Choose an upgrade after winning a round |
+| 1, 2 or 3 | Choose an upgrade after winning a round, as do the arrow keys and Enter |
 | 4 | See three other upgrades, for 1000 points |
 | Arrow keys or WASD | Move. In menus: the arrows move the cursor and turn the help pages |
 | Space or left mouse button | Attack |
 | Shift or right mouse button | Dodge |
+| Mouse in menus | Click on a line to choose it |
 | Q or mouse wheel | Next weapon |
 | X | The weapon you used before |
 | 1 to 5 | Choose a weapon |
@@ -64,7 +65,7 @@ The best score is saved in `savegame.json`, and so is the start of each round af
 | F11 | Fullscreen, remembered for the next time |
 | F12 | Save a picture of the screen in the folder `screenshots` |
 
-On the title and pause screens you can also move a cursor with the arrow keys or the stick, and press Enter or A. When you leave a round that you have begun, it starts at the line that goes back.
+On the title and pause screens you can also move a cursor with the arrow keys or the stick, and press Enter or A. When you leave a round that you have begun, it starts at the line that goes back. Lines can be clicked too. After a round a click counts only once you have moved the mouse onto a line, so a late swing chooses nothing.
 
 A controller works too, with the button layout listed in the [README](../README.md#controller). With both connected, the texts on the screen name the keys or buttons of whichever you used last.
 

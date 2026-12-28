@@ -41,7 +41,8 @@ class UI:
         self.small_font = pygame.font.Font('./graphics/font/joystix.ttf', 20)
         self.tiny_font = pygame.font.Font('./graphics/font/joystix.ttf', 12)
         self.edge = pygame.Surface(self.display_surface.get_size(), pygame.SRCALPHA)
-        self.chosen = None # the line of a banner that the cursor is on
+        self.chosen = None # the line of a banner that the cursor is on, or how it begins
+        self.places = [] # each line of the banner on the screen, and where it is
         self.trails = {} # bar -> the share it showed before the last hit, shrinking
         self.health_rect = pygame.Rect(10, 10, 200, 20)
         self.energy_rect = pygame.Rect(10, 34, 140, 14)
@@ -58,16 +59,17 @@ class UI:
         self.display_surface.blit(shade, (0, 0))
 
         y = HEIGTH // 2 - 60
-        parts = [(part, line == self.chosen) for line in lines for part in self.wrap(line)]
-        surfaces = [self.big_font.render(title, True, 'white')] + [self.small_font.render(part, True, '#ffd75e' if chosen else 'white') for part, chosen in parts]
+        parts = [(part, line, bool(self.chosen) and line.startswith(self.chosen)) for line in lines for part in self.wrap(line)]
+        surfaces = [self.big_font.render(title, True, 'white')] + [self.small_font.render(part, True, '#ffd75e' if chosen else 'white') for part, _, chosen in parts]
         # a long list starts higher, to end above the bottom of the screen; a very long one also moves closer together
         heights = [surface.get_height() for surface in surfaces]
         highest = 10 + heights[0] // 2
         gap = max(0, min(16, (HEIGTH - 10 - highest - sum(heights)) // len(surfaces)))
         y = max(highest, min(y, HEIGTH - 10 - sum(heights) - gap * len(surfaces)))
-        for surface, chosen in zip(surfaces, (False, *(chosen for _, chosen in parts))):
+        for surface, (_, line, chosen) in zip(surfaces, ((title, '', False), *parts)):
             place = surface.get_rect(center = (WIDTH // 2, y))
             self.display_surface.blit(surface, place)
+            self.places.append((line, place.inflate(60, gap)))
             if chosen:
                 x, middle = place.left - 28, place.centery
                 pygame.draw.polygon(self.display_surface, '#ffd75e', [(x, middle - 9), (x + 14, middle), (x, middle + 9)])

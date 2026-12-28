@@ -422,6 +422,10 @@ class Window(GameTest):
             self.game.state = state
             self.frames(2)
             self.assertEqual(bool(pygame.mouse.get_visible()), visible, state)
+        self.game.state = 'playing'
+        self.player.health = 0
+        self.frames()
+        self.assertTrue(pygame.mouse.get_visible()) # there are lines to click on
 
     def test_the_window_has_the_player_as_its_icon(self):
         with mock.patch('pygame.display.set_icon') as icon:
@@ -1041,6 +1045,96 @@ class OptionsWithACursor(GameTest):
                     self.frames()
                 text = '\n'.join(banner.call_args.args)
                 self.assertNotRegex(text, r'\b[1-9M]: |with - and|\bM turns|Enter|Press [CDGHOPQRST] ')
+
+class UpgradesWithACursor(GameTest):
+    def win(self, score = 0):
+        for enemy in list(self.level.enemy_sprites):
+            enemy.kill()
+        self.level.score = score
+        self.frames(UPGRADE_DELAY + 1)
+
+    def test_arrows_and_enter_choose_an_upgrade(self):
+        self.win()
+        wanted = self.level.offers[2]
+        for key in (pygame.K_DOWN, pygame.K_DOWN):
+            self.game.handle_key(key)
+        self.frames()
+        self.assertTrue(any(line.startswith(self.level.ui.chosen) and UPGRADES[wanted][0] in line for line, _ in self.level.ui.places))
+        self.game.handle_key(pygame.K_RETURN)
+        self.assertEqual((self.level.round_number, self.player.taken(wanted)), (2, 1))
+        self.assertEqual(self.game.cursors, {}) # the next choice begins at the top
+
+    def test_the_line_for_others_can_be_chosen_only_while_it_is_there(self):
+        self.win(score = 5000)
+        before = list(self.level.offers)
+        self.game.handle_key(pygame.K_UP)
+        self.game.handle_key(pygame.K_RETURN)
+        self.assertFalse(set(before) & set(self.level.offers))
+        self.assertEqual(self.game.chosen()[1], pygame.K_1)
+        self.assertEqual(len(self.game.choices()), UPGRADES_OFFERED)
+
+    def test_enter_does_nothing_before_the_choice_appears(self):
+        for enemy in list(self.level.enemy_sprites):
+            enemy.kill()
+        self.frames(5)
+        self.game.handle_key(pygame.K_RETURN)
+        self.assertEqual(self.level.round_number, 1)
+
+    def test_a_takes_the_marked_one_once_the_stick_was_used(self):
+        self.addCleanup(controls._pads.clear)
+        controls._pads[7] = FakePad()
+        for pushes, place in ((0, 1), (1, 1), (2, 2)): # A alone stays the second
+            self.game.level = Level()
+            self.win()
+            wanted = self.level.offers[place]
+            for _ in range(pushes):
+                self.game.handle_event(pygame.event.Event(pygame.JOYHATMOTION, value = (0, -1)))
+            self.game.handle_event(pygame.event.Event(pygame.JOYBUTTONDOWN, button = controls.A))
+            self.assertEqual((self.level.round_number, self.player.taken(wanted)), (2, 1), pushes)
+
+class MouseInMenus(GameTest):
+    def point(self, start, click = True, move = True):
+        self.frames()
+        place = next(area.center for line, area in self.level.ui.places if line.startswith(start))
+        if move:
+            self.game.handle_event(pygame.event.Event(pygame.MOUSEMOTION, pos = place))
+        if click:
+            self.game.handle_event(pygame.event.Event(pygame.MOUSEBUTTONDOWN, pos = place, button = 1))
+
+    def test_a_click_does_what_the_line_says(self):
+        self.game.pause()
+        self.point('Press H', click = False)
+        self.assertEqual((self.game.state, self.game.chosen()[1]), ('paused', pygame.K_h))
+        self.point('Press H')
+        for _ in range(HELP_PAGES):
+            self.assertEqual(self.game.state, 'help')
+            self.game.handle_event(pygame.event.Event(pygame.MOUSEBUTTONDOWN, pos = (5, 5), button = 1))
+        self.point('Press O')
+        self.point('3: Hints', move = False)
+        self.assertFalse(options.on('hints'))
+        self.point('Press O')
+        self.point('Time') # no choice
+        self.assertEqual(self.game.state, 'paused')
+        self.point('Press P')
+        self.assertEqual(self.game.state, 'playing')
+
+    def test_a_late_swing_does_not_choose_an_upgrade(self):
+        for enemy in list(self.level.enemy_sprites):
+            enemy.kill()
+        self.frames(UPGRADE_DELAY + 1)
+        self.point('2: ', move = False)
+        self.assertEqual(self.level.round_number, 1)
+        wanted = self.level.offers[1]
+        self.point('2: ')
+        self.assertEqual((self.level.round_number, self.player.taken(wanted)), (2, 1))
+
+    def test_after_dying_the_arrows_change_nothing(self):
+        self.player.health = 0
+        self.frames()
+        self.game.handle_key(pygame.K_DOWN)
+        self.assertEqual(self.game.chosen()[1], pygame.K_RETURN)
+        self.point('Press T')
+        self.assertEqual(self.game.state, 'title')
 
 if __name__ == '__main__':
     unittest.main()
