@@ -1,8 +1,8 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117 and 119
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119 and 121
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 101 commits in 97 pull requests. Most PRs have one commit.
-PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116 and 118 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
+There are 102 commits in 98 pull requests. Most PRs have one commit.
+PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116, 118 and 120 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
 - [Part 2: Animation and attacks (PRs 8–10)](#part-2-animation-and-attacks-prs-810)
@@ -34,6 +34,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 1
 - [Part 28: Second review (PRs 114–115)](#part-28-second-review-prs-114115)
 - [Part 29: Angry squids (PR 117)](#part-29-angry-squids-pr-117)
 - [Part 30: Energy stars (PR 119)](#part-30-energy-stars-pr-119)
+- [Part 31: Well-timed dodges (PR 121)](#part-31-well-timed-dodges-pr-121)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -773,6 +774,12 @@ A new round now takes about 13 ms to start instead of 370 (one computer, no wind
 | `code/pickup.py` | `Pickup` is shared by `HealingLeaf` and the new `EnergyStar`; each knows how it is used. |
 | `code/level.py` | Drops them, and collects either kind. |
 | `code/minimap.py`, `code/settings.py` | A blue dot, `STAR_ENERGY` and `star_drop`. |
+
+## Part 31: Well-timed dodges (PR 121)
+
+### PR 121 · `b6989cb` · Reward a well-timed dodge
+
+`code/player.py`: `avoid` rewards the first attack that a dodge avoids. `code/level.py` calls it for flames.
 
 ## Merge commits
 
