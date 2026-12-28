@@ -204,7 +204,7 @@ class Level:
         if self.round_number == 1:
             return spawns
         names = [name for name, pos in spawns]
-        for _ in range(self.round_number - 1):
+        for _ in range(min(self.round_number - 1, PROMOTED_ROUNDS)):
             for weaker, tougher in PROMOTIONS:
                 if weaker in names:
                     names[names.index(weaker)] = tougher

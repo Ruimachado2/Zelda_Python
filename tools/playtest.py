@@ -143,7 +143,7 @@ def main():
     parser.add_argument('--upgrades', default = '', help = 'one letter each: h health, e energy, d damage, s speed, o dodge more often, l luck; for example hdd')
     parser.add_argument('--no-dodge', action = 'store_true')
     parser.add_argument('--difficulty', choices = DIFFICULTIES, default = 'Normal')
-    parser.add_argument('--seconds', type = int, default = 300, help = 'game time limit')
+    parser.add_argument('--seconds', type = int, default = 420, help = 'game time limit')
     parser.add_argument('--jobs', type = int, default = 3, help = 'games at the same time')
     args = parser.parse_args()
     if not set(args.upgrades) <= set(UPGRADE_LETTERS):
