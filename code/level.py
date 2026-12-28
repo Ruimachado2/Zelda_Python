@@ -354,6 +354,7 @@ class Level:
         for enemy in self.enemy_sprites.sprites():
             if me.distance_to(enemy.hitbox.center) <= reach:
                 Effect('thunder', enemy.rect.center, self.visible_sprites, 0.3)
+                enemy.interrupt()
                 self.hit_enemy(enemy, THUNDER_DAMAGE, strike, me)
 
     def flame_hits(self):

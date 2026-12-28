@@ -103,6 +103,14 @@ class Enemy(Entity):
         self.next_burn += BURN_GAP
         return True
 
+    def interrupt(self):
+        """Break off an attack that is being prepared. A boss does not let itself be stopped."""
+        if self.boss or not (self.winding_up or self.preparing_charge):
+            return False
+        self.winding_up = self.preparing_charge = False
+        self.last_attack = gameclock.now()
+        return True
+
     def stunned(self):
         return gameclock.now() < self.stunned_until
 

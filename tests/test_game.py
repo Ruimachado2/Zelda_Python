@@ -2286,6 +2286,35 @@ class Burning(GameTest):
         self.assertEqual(self.level.kills, {'squid': 1})
         self.assertGreater(self.level.score, 0)
 
+class ThunderInterrupts(GameTest):
+    def prepare(self, squid):
+        for _ in range(FPS * 2):
+            self.frames()
+            if squid.winding_up:
+                return
+        self.fail('it never attacked')
+
+    def test_it_stops_an_attack_being_prepared(self):
+        self.open_ground()
+        squid = self.monster('squid', 50, speed = 0, knockback = 0)
+        self.prepare(squid)
+        self.player.cast_thunder()
+        self.frames(FPS * squid.stats['windup'] // 1000 + 5)
+        self.assertEqual(self.player.health, PLAYER_HEALTH)
+        self.prepare(squid) # and later it tries again
+        self.frames(FPS * squid.stats['windup'] // 1000 + 5)
+        self.assertLess(self.player.health, PLAYER_HEALTH)
+
+    def test_it_stops_a_charge_but_not_a_boss(self):
+        self.game.level = Level(3)
+        boss = self.level.boss
+        other = next(e for e in self.level.enemy_sprites if e.name == 'raccoon' and not e.boss)
+        for raccoon, stopped in ((other, True), (boss, False)):
+            raccoon.preparing_charge = True
+            self.assertEqual(raccoon.interrupt(), stopped)
+            self.assertEqual(raccoon.preparing_charge, not stopped)
+        self.assertFalse(other.interrupt()) # nothing to stop
+
 class RandomInput(GameTest):
     def test_no_sequence_of_keys_breaks_the_game(self):
         r = random.Random(1)
