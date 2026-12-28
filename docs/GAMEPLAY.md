@@ -5,6 +5,14 @@ Defeat all 35 monsters to win a round. Your score carries over, and each round a
 
 Each kill within 5 seconds of the last is worth more: 1.5 times, then 2, 2.5 and at most 3 times the score.
 
+From round 2 on, each round has a challenge worth 1500 points, times the difficulty factor. They take turns:
+
+- Get hit at most 5 times
+- Dodge through 3 attacks
+- Cast no spells
+- Defeat 3 monsters in quick succession
+- Win within 5 minutes
+
 The five best finished games and the number of monsters you have defeated are listed under S on the title screen. A game counts as finished when you die, and monsters are added when a round ends or you leave it.
 
 The best score is saved in `savegame.json`, and so is the start of each round after the first. Dying in round 2 or later clears the saved round, and reaching round 2 in a new game replaces it.

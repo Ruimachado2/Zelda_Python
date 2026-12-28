@@ -18,6 +18,7 @@
 | `pickup.py` | Healing leaves, energy stars and power stars. |
 | `highscore.py` | Loads and saves the best score and runs, totals, the current round, difficulty and volume. |
 | `ui.py` | Health and energy bars, monster bars, weapon icon, score, banners, arrow to hidden monsters. |
+| `challenge.py` | The extra goal of each round. |
 | `gameclock.py` | Game time that stops while paused. |
 | `minimap.py` | The small map in the corner. |
 | `controls.py` | Turns controller input into keyboard keys. |
