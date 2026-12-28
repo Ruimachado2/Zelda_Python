@@ -1,7 +1,7 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–215
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–216
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 178 commits in 174 pull requests. Most PRs have one commit.
+There are 179 commits in 175 pull requests. Most PRs have one commit.
 PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 137, 139, 141, 143, 145, 147, 149, 151, 153, 155 and 166 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
@@ -110,6 +110,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 1
 - [Part 104: Shadows (PR 213)](#part-104-shadows-pr-213)
 - [Part 105: Fading in (PR 214)](#part-105-fading-in-pr-214)
 - [Part 106: The volume on screen (PR 215)](#part-106-the-volume-on-screen-pr-215)
+- [Part 107: Golden sparkles (PR 216)](#part-107-golden-sparkles-pr-216)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -1370,6 +1371,12 @@ A new round now takes about 13 ms to start instead of 370 (one computer, no wind
 ### PR 215 · `a58df5e` · Show the volume when it changes
 
 `code/main.py`, `code/ui.py`: changing the volume or muting shows the new state at the top for a moment.
+
+## Part 107: Golden sparkles (PR 216)
+
+### PR 216 · `55db6fd` · Let the golden monster sparkle
+
+`code/enemy.py`: the golden monster sparkles, so it stands out more than by its colour alone.
 
 ## Merge commits
 
