@@ -805,3 +805,5 @@ class Level:
         self.collect_pickups()
         self.visit_spring()
         self.visit_chest()
+        if self.player.health > health and options.on('numbers'):
+            FloatingNumber(f'+{self.player.health - health}', '#6fe36f', self.player.hitbox.midtop, self.number_sprites)
