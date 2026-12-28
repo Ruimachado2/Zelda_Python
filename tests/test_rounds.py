@@ -683,5 +683,29 @@ class Untouched(GameTest):
             return self.level.score
         self.assertEqual(score(0) - score(1), UNTOUCHED_BONUS)
 
+class Stats(GameTest):
+    def test_rounds_and_time_add_up(self):
+        self.level.play_time = 100.7
+        for enemy in self.level.enemy_sprites.sprites():
+            enemy.kill()
+        self.level.finish()
+        self.level.finish()
+        self.assertEqual(highscore.load_stats(), {'rounds': 1, 'seconds': 100})
+        self.game.level = Level()
+        self.level.play_time = 50
+        self.player.health = 0
+        self.level.finish()
+        self.assertEqual(highscore.load_stats(), {'rounds': 1, 'seconds': 150})
+        self.game.state = 'title'
+        self.game.handle_key(pygame.K_s)
+        with mock.patch.object(self.level.ui, 'banner') as banner:
+            self.frames()
+        self.assertIn('Rounds won: 1 - time played: 0 h 2 min', banner.call_args.args)
+
+    def test_a_damaged_file_counts_from_zero(self):
+        for stats in (None, [], {'rounds': 'x', 'seconds': -1}):
+            highscore._write(stats = stats)
+            self.assertEqual(highscore.load_stats(), {'rounds': 0, 'seconds': 0})
+
 if __name__ == '__main__':
     unittest.main()

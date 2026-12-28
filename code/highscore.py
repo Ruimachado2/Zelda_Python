@@ -66,6 +66,16 @@ def add_totals(kills):
     totals = load_totals()
     _write(totals = {name: totals[name] + kills.get(name, 0) for name in totals})
 
+def load_stats():
+    """Rounds won and seconds played in all games."""
+    stats = _read().get('stats')
+    stats = stats if isinstance(stats, dict) else {}
+    return {name: stats[name] if type(stats.get(name)) is int and stats[name] > 0 else 0 for name in ('rounds', 'seconds')}
+
+def add_stats(won, seconds):
+    stats = load_stats()
+    _write(stats = {'rounds': stats['rounds'] + bool(won), 'seconds': stats['seconds'] + int(seconds)})
+
 def load_fastest():
     """The quickest win of a round on each difficulty, in seconds; those without a win are left out."""
     times = _read().get('fastest')
