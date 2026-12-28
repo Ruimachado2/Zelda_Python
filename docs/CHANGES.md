@@ -1,7 +1,7 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–321
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–322
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 285 commits in 280 pull requests. Most PRs have one commit.
+There are 286 commits in 281 pull requests. Most PRs have one commit.
 PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 137, 139, 141, 143, 145, 147, 149, 151, 153, 155 and 166 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
@@ -216,6 +216,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 1
 - [Part 210: The weapon stays when a round starts again (PR 319)](#part-210-the-weapon-stays-when-a-round-starts-again-pr-319)
 - [Part 211: The guide matches the game (PR 320)](#part-211-the-guide-matches-the-game-pr-320)
 - [Part 212: Quick pictures no longer replace each other (PR 321)](#part-212-quick-pictures-no-longer-replace-each-other-pr-321)
+- [Part 213: The scripted player knows more moves (PR 322)](#part-213-the-scripted-player-knows-more-moves-pr-322)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -2113,6 +2114,12 @@ Statements in `docs/GAMEPLAY.md` were compared with the code. The effects of thr
 ### PR 321 · `e5dde2b` · Keep every picture taken within one second
 
 `take_picture` in `main.py` adds a number to the name when there is already a picture of the same second; before, the second one replaced the first although both were reported as saved.
+
+## Part 213: The scripted player knows more moves (PR 322)
+
+### PR 322 · `86d1309` · Let the scripted player use frost, the pool and avoid circles
+
+The player of `tools/playtest.py` walks out of yellow circles, and when it is badly hurt it slows groups with frost and goes to the healing pool; `--simple` plays as before.
 
 ## Merge commits
 
