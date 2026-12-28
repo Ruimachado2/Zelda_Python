@@ -70,7 +70,7 @@ The best score is saved in `savegame.json`, and so is the start of each round af
 | P or Esc | Pause (also happens when you switch to another window) |
 | Q while paused or on the title screen | Quit. While paused, like T, it asks first if you have defeated a monster in this round |
 | F11 | Fullscreen, remembered for the next time |
-| F12 | Save a picture of the screen in the folder `screenshots` |
+| F12 | Save a picture of the screen in the folder `screenshots`, named after the date and time |
 
 On the title and pause screens you can also move a cursor with the arrow keys or the stick, and press Enter or A. When you leave a round that you have begun, it starts at the line that goes back. Lines can be clicked too. After a round a click counts only once you have moved the mouse onto a line, so a late swing chooses nothing.
 
