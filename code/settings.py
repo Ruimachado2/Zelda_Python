@@ -122,6 +122,14 @@ LOW_HEALTH = 0.3 # the screen edge pulses red below this share of full health
 
 HINT_DISTANCE = 260 # px; a monster this near brings up hints about fighting
 
+# the help page: one line about each monster
+MONSTER_TIPS = {
+    'bamboo' : ('Bamboo', 'Weak, but calls others nearby when it sees you'),
+    'squid'  : ('Squid', 'Hits hard up close - dodge when it glows red'),
+    'spirit' : ('Spirit', 'Throws fire and backs away - you are faster'),
+    'raccoon': ('Raccoon', 'Charges - lure it into a tree to stun it'),
+}
+
 # the small map in the corner
 MAP_SCALE = 3 / TILESIZE # px on the map per px in the world
 MAP_COLOURS = {'ground': '#46572b', 'wall': '#151c0c', 'monster': '#ff5c57', 'boss': '#ffb347', 'leaf': '#9dff7a', 'player': 'white'}

@@ -53,6 +53,12 @@ class Game():
                 pygame.display.toggle_fullscreen()
             except pygame.error:
                 pass # not every display can do it; stay in the window
+        elif self.state in ('title', 'paused') and key == pygame.K_h:
+            self.before_help = self.state
+            self.state = 'help'
+        elif self.state == 'help':
+            if key in (pygame.K_h, pygame.K_ESCAPE, pygame.K_RETURN, pygame.K_p):
+                self.state = self.before_help
         elif self.state == 'paused' and key == pygame.K_q:
             pygame.event.post(pygame.event.Event(pygame.QUIT)) # fullscreen has no close button
         elif self.state == 'title' and key == pygame.K_RETURN:
@@ -121,11 +127,14 @@ class Game():
             self.level.ui.banner('PROJETO ESPASMA', f'Best score {self.best}', *self.start_lines(),
                 f'Difficulty: {self.difficulty} - press D to change',
                 'Arrows or WASD move - Space attacks - Q or 1-5 switch weapon',
-                'Shift dodges - E throws a fireball - R heals',
+                'Shift dodges - E throws a fireball - R heals - H for help',
                 'P pauses - M mutes - Tab hides the map - F11 fullscreen')
+        elif self.state == 'help':
+            self.level.draw()
+            self.level.ui.help()
         elif self.state == 'paused':
             self.level.draw()
-            self.level.ui.banner('PAUSED', 'Press P to continue', 'Press Q to quit',
+            self.level.ui.banner('PAUSED', 'Press P to continue', 'Press H for help', 'Press Q to quit',
                 'Sound off - M turns it on' if sound.muted() else f'Volume {sound.level():.0%} - change with - and +')
         else:
             self.level.run()

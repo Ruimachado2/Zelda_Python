@@ -28,6 +28,7 @@ Defeat all the monsters to win the round. Each round makes them stronger, and le
 | Tab | Hide or show the map |
 | M | Turn all sound off or on |
 | - and + | Volume |
+| H | Help (on the title and pause screens) |
 | P or Esc | Pause (also happens when you switch to another window). Q quits while paused |
 | F11 | Fullscreen |
 
@@ -39,7 +40,7 @@ Uses the button layout of an Xbox controller.
 | Left stick or D-pad | Move |
 | A | Attack |
 | B | Dodge |
-| X | Fireball |
+| X | Fireball; help on the title and pause screens |
 | Y | Heal; change the difficulty on the title screen |
 | RB | Next weapon |
 | LB | Hide or show the map |
