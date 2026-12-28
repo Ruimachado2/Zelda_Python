@@ -1,4 +1,4 @@
-"""Long-term goals, reached once and then kept. They are checked when a round ends."""
+"""Long-term goals, reached once and then kept. They are checked when a round ends or is left, and some during it."""
 import highscore
 
 # name in the save file: (text, check)
@@ -25,14 +25,17 @@ GOALS = {
     'total'    : ('Defeat 1000 monsters in all games', lambda level: sum(highscore.load_totals().values()) >= 1000),
 }
 
+# those that need no win, and no look at the save file: told as soon as they are reached
+EARLY = ('combo', 'flames', 'special', 'storm', 'chest', 'thunder', 'squid')
+
 def reached():
     """The names of the goals reached so far."""
     return [name for name in GOALS if name in highscore.load_goals()]
 
-def check(level):
+def check(level, names = tuple(GOALS)):
     """Save what this round has reached. Returns the texts of the new ones."""
     before = reached()
-    new = [name for name, (_, met) in GOALS.items() if name not in before and met(level)]
+    new = [name for name in names if name not in before and GOALS[name][1](level)]
     if new:
         highscore.save_goals(before + new)
     return [GOALS[name][0] for name in new]
