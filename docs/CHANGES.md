@@ -1,7 +1,7 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–350
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–351
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 314 commits in 309 pull requests. Most PRs have one commit.
+There are 315 commits in 310 pull requests. Most PRs have one commit.
 PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 137, 139, 141, 143, 145, 147, 149, 151, 153, 155 and 166 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
@@ -245,6 +245,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 1
 - [Part 239: Falling stars (PR 348)](#part-239-falling-stars-pr-348)
 - [Part 240: Times an upgrade was chosen (PR 349)](#part-240-times-an-upgrade-was-chosen-pr-349)
 - [Part 241: The whole game in one line (PR 350)](#part-241-the-whole-game-in-one-line-pr-350)
+- [Part 242: A slower game (PR 351)](#part-242-a-slower-game-pr-351)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -2316,6 +2317,12 @@ An offered upgrade that you have already taken tells how many of its five times 
 ### PR 350 · `08e296a` · Sum up the whole game when it ends
 
 After dying in round 2 or later, the end screen tells how many rounds were won, monsters defeated and minutes played since round 1 (`whole_game`). The numbers are kept in the saved round.
+
+## Part 242: A slower game (PR 351)
+
+### PR 351 · `85d6527` · Add an option for a slower game
+
+Option 9, "Slower game", runs everything at 75% of its speed: fewer frames per second, and a game clock that runs slower to match (`gameclock.set_speed`).
 
 ## Merge commits
 
