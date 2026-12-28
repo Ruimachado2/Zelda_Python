@@ -63,6 +63,8 @@ class Enemy(Entity):
         self.charge_start = -CHARGE_COOLDOWN # when the last charge began its warning
         self.charge_way = None # direction of the charge, once running
         self.preparing_charge = False
+        self.gait = 1 # how fast it walks at the moment, times its normal speed
+        self.side = 1 if pos[0] // TILESIZE % 2 else -1 # which way round the player it steps
         self.last_effort = -BOSS_REST # when a boss last finished a big attack
         self.volleys = 0 # how often it has thrown flames
         self.stunned_until = 0
@@ -202,6 +204,30 @@ class Enemy(Entity):
         waiting = (gameclock.now() - self.last_attack) * self.pace() < self.stats['cooldown'] # as in attack
         return waiting and distance < self.stats.get('keeps_away', 0)
 
+    def has_room(self, way, navigator):
+        """Can it take a step this way?"""
+        if not way.magnitude():
+            return False
+        middle = pygame.math.Vector2(self.hitbox.center)
+        return navigator.clear_line(middle, middle + way.normalize() * SIDESTEP_ROOM, self.hitbox.size)
+
+    def back_away(self, to_player, navigator):
+        """Walk away from the player, or along whatever is in the way."""
+        self.status = 'move'
+        ways = [(-to_player).rotate(turn * self.side) for turn in (0, 45, -45, 90, -90)]
+        self.direction.update(next((way for way in ways if self.has_room(way, navigator)), ways[0]))
+
+    def sidestep(self, to_player, navigator):
+        """Walk around the player, and turn round where there is no room."""
+        for side in (self.side, -self.side):
+            way = to_player.rotate(90 * side)
+            if self.has_room(way, navigator):
+                self.side = side
+                self.gait = SIDESTEP_PACE
+                self.status = 'move'
+                self.direction.update(way)
+                return
+
     def my_turn(self):
         return not self.stats.get('throws') or self.boss or gameclock.now() - self.flame_sprites.last_throw >= THROW_GAP
 
@@ -301,6 +327,7 @@ class Enemy(Entity):
         to_player = pygame.math.Vector2(player.hitbox.center) - self.hitbox.center
         distance = self.away = to_player.magnitude()
         self.direction.update(0, 0)
+        self.gait = 1
 
         if self.asleep and (self.alert or self.hunting or distance <= SLEEP_HEARING):
             self.asleep = False
@@ -321,11 +348,12 @@ class Enemy(Entity):
             if gameclock.now() - self.last_attack >= self.stats['windup']:
                 self.strike(player, navigator, distance)
         elif self.backing_off(distance):
-            self.status = 'move'
-            self.direction.update(-to_player)
+            self.back_away(to_player, navigator)
         elif self.in_reach(player, navigator, distance):
             self.see()
             self.attack()
+            if self.stats.get('throws') and self.status == 'idle':
+                self.sidestep(to_player, navigator)
         elif self.notice(player, navigator, distance):
             self.status = 'move'
             waypoint = navigator.next_point(self.hitbox, player.hitbox.center)
@@ -365,7 +393,7 @@ class Enemy(Entity):
                 self.last_slam = now
             self.knockback *= 0.8
         elif self.direction.magnitude() != 0:
-            self.move(self.stats['speed'] * self.pace() * (1 if self.alert else WANDER_PACE))
+            self.move(self.stats['speed'] * self.pace() * self.gait * (1 if self.alert else WANDER_PACE))
         self.animate_frames(self.animations[self.status])
 
         if self.chilled():

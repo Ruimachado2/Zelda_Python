@@ -1008,5 +1008,49 @@ class RingOfFlames(GameTest):
         self.assertFalse(spirit.ring_next())
         self.assertEqual(len(spirit.volley()), 1)
 
+class Sidestepping(GameTest):
+    def waiting_spirit(self, dx):
+        self.open_ground()
+        self.player.take_damage = lambda amount: False
+        spirit = self.monster('spirit', dx, cooldown = 10 ** 6)
+        spirit.alert = True
+        spirit.last_attack = gameclock.now() - 1000 # the pose is over
+        return spirit
+
+    def test_it_walks_around_the_player_while_waiting(self):
+        spirit = self.waiting_spirit(200)
+        self.frames(FPS)
+        self.assertGreater(abs(spirit.pos.y - self.player.pos.y), 80)
+        self.assertAlmostEqual(spirit.pos.distance_to(self.player.pos), 200, delta = 25)
+
+    def test_it_stands_still_as_a_warning(self):
+        spirit = self.waiting_spirit(200)
+        self.frames(10)
+        spirit.stats['cooldown'] = 0
+        self.frames(2)
+        self.assertTrue(spirit.winding_up)
+        place = spirit.pos.copy()
+        while spirit.winding_up:
+            self.frames()
+            self.assertEqual(spirit.pos, place)
+
+    def test_it_turns_round_at_a_wall(self):
+        spirit = self.waiting_spirit(200)
+        x, y = spirit.hitbox.center
+        for i in range(-4, 5):
+            Tile((x - 32 + i * TILESIZE, y - 32 - spirit.side * 110), [self.level.obstacle_sprites], 'invisible')
+        side = spirit.side
+        self.frames(FPS)
+        self.assertEqual(spirit.side, -side)
+        self.assertGreater((spirit.pos.y - y) * side, 20)
+
+    def test_it_slips_out_of_a_corner(self):
+        spirit = self.waiting_spirit(100)
+        x, y = spirit.hitbox.center
+        for i in range(-2, 3):
+            Tile((x + 34, y - 32 + i * TILESIZE), [self.level.obstacle_sprites], 'invisible')
+        self.frames(FPS)
+        self.assertGreater(spirit.pos.distance_to(self.player.pos), 135)
+
 if __name__ == '__main__':
     unittest.main()

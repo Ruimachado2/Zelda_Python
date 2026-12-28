@@ -1,7 +1,7 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–330
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–331
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 294 commits in 289 pull requests. Most PRs have one commit.
+There are 295 commits in 290 pull requests. Most PRs have one commit.
 PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 137, 139, 141, 143, 145, 147, 149, 151, 153, 155 and 166 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
@@ -225,6 +225,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 1
 - [Part 219: After the death of a giant (PR 328)](#part-219-after-the-death-of-a-giant-pr-328)
 - [Part 220: Bosses rest after big attacks (PR 329)](#part-220-bosses-rest-after-big-attacks-pr-329)
 - [Part 221: The giant spirit's ring of flames (PR 330)](#part-221-the-giant-spirits-ring-of-flames-pr-330)
+- [Part 222: Spirits on the move (PR 331)](#part-222-spirits-on-the-move-pr-331)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -2176,6 +2177,12 @@ A boss stands still for `BOSS_REST` after a charge, a volley, ink or calling hel
 ### PR 330 · `78a164d` · Give the giant spirit a ring of flames
 
 Every third throw of a giant spirit is a ring of ten flames with a gap at the player (`Enemy.volley`, `RING_GAP`). It glows yellow instead of red before it.
+
+## Part 222: Spirits on the move (PR 331)
+
+### PR 331 · `80c45e9` · Let spirits walk around the player while they wait
+
+Between throws spirits stood still, and one that backed into scenery stayed pinned there. `Enemy.sidestep` lets them walk slowly around the player and `back_away` takes them along obstacles.
 
 ## Merge commits
 
