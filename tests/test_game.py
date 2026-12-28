@@ -3,6 +3,7 @@ from unittest import mock
 import unittest
 from helpers import *
 import controls
+import options
 from tile import Tile
 from level import Level
 from magic import MonsterFlame
@@ -194,7 +195,7 @@ class Controller(GameTest):
 
     def test_whole_game_flow(self):
         self.game.state = 'title'
-        self.press(controls.A)
+        self.press(controls.B)
         self.press(controls.BACK) # nothing saved
         self.assertEqual(self.game.state, 'title')
         self.press(controls.START)
@@ -1044,6 +1045,44 @@ class Stars(GameTest):
             self.level.draw() # on the map too
             self.level.pickup_sprites.empty()
 
+class Options(GameTest):
+    def test_each_can_be_switched_off_and_is_remembered(self):
+        self.game.handle_key(pygame.K_p)
+        self.game.handle_key(pygame.K_o)
+        for key in (pygame.K_1, pygame.K_2, pygame.K_3):
+            self.game.handle_key(key)
+        self.frames()
+        gameclock.resume()
+        self.game = Game()
+        self.assertEqual([options.on(name) for name in options.NAMES], [False] * 3)
+        self.game.handle_key(pygame.K_RETURN)
+        self.assertIsNone(self.level.hint())
+        self.open_ground()
+        self.monster('squid', 50, speed = 0)
+        while self.player.health == PLAYER_HEALTH:
+            self.frames()
+        looks = set()
+        for _ in range(20):
+            looks.add(self.player.image.get_alpha())
+            self.assertEqual(self.level.visible_sprites.shake, 0)
+            self.frames()
+        self.assertEqual(looks, {150}) # see-through, but steady
+
+    def test_page_closes_and_broken_choices_are_ignored(self):
+        self.game.state = 'title'
+        self.game.handle_key(pygame.K_o)
+        self.frames()
+        self.game.handle_key(pygame.K_1)
+        self.assertFalse(options.on('shake'))
+        self.game.handle_key(pygame.K_1)
+        self.assertTrue(options.on('shake'))
+        self.game.handle_key(pygame.K_o)
+        self.assertEqual(self.game.state, 'title')
+        for off in (None, 'shake', [1, []], ['nonsense'], {}):
+            highscore._write(off = off)
+            options.load()
+            self.assertTrue(all(options.on(name) for name in options.NAMES), off)
+
 class Map(GameTest):
     def test_dots_match_the_world(self):
         self.open_ground()
@@ -1409,12 +1448,12 @@ class NoSpeakers(unittest.TestCase):
 class RandomInput(GameTest):
     def test_no_sequence_of_keys_breaks_the_game(self):
         r = random.Random(1)
-        keys = [getattr(pygame, 'K_' + name) for name in 'a c d e f h m p r s t w 1 2 3 SPACE RETURN ESCAPE TAB LSHIFT MINUS EQUALS'.split()]
+        keys = [getattr(pygame, 'K_' + name) for name in 'a c d e f h m o p r s t w 1 2 3 SPACE RETURN ESCAPE TAB LSHIFT MINUS EQUALS'.split()]
         states = set()
         for frame in range(1500):
             if frame % 8 == 0:
                 self.hold(*r.sample(keys, 3))
-            if frame % 12 == 0:
+            if frame % 5 == 0:
                 self.game.handle_key(r.choice(keys))
             if frame % 400 == 399: # visit the end screens too
                 for enemy in list(self.level.enemy_sprites):
@@ -1425,7 +1464,7 @@ class RandomInput(GameTest):
             states.add(self.game.state)
             self.assertTrue(0 <= self.player.health <= self.player.max_health)
             self.assertTrue(0 <= self.player.energy <= self.player.max_energy)
-        self.assertEqual(states, {'title', 'playing', 'paused', 'help', 'scores'})
+        self.assertEqual(states, {'title', 'playing', 'paused', 'help', 'scores', 'options'})
 
 class Playtest(unittest.TestCase):
     def test_the_scripted_player_can_play(self):

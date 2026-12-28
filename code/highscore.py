@@ -73,6 +73,14 @@ def load_volume():
 def save_volume(volume):
     _write(volume = volume)
 
+def load_options():
+    """Names of the options that are switched off."""
+    names = _read().get('off')
+    return [name for name in names if isinstance(name, str)] if type(names) is list else []
+
+def save_options(names):
+    _write(off = names)
+
 def load_difficulty():
     """The difficulty chosen last time."""
     name = _read().get('difficulty')

@@ -6,6 +6,7 @@ from minimap import MiniMap
 import controls
 import gameclock
 import highscore
+import options
 import sound
 
 # number row and number pad
@@ -14,6 +15,7 @@ NUMBER_ROWS = ((pygame.K_1, pygame.K_2, pygame.K_3, pygame.K_4, pygame.K_5),
 UPGRADE_KEYS = {key: place for row in NUMBER_ROWS for place, key in enumerate(row[:UPGRADES_OFFERED])}
 WEAPON_KEYS = {key: name for row in NUMBER_ROWS for key, name in zip(row, WEAPONS)}
 
+OPTION_KEYS = {key: name for row in NUMBER_ROWS for key, name in zip(row, options.NAMES)}
 VOLUME_KEYS = {pygame.K_MINUS: -0.1, pygame.K_KP_MINUS: -0.1, pygame.K_EQUALS: 0.1, pygame.K_PLUS: 0.1, pygame.K_KP_PLUS: 0.1}
 
 class Game():
@@ -34,6 +36,7 @@ class Game():
         pygame.mixer.music.load('./audio/main.ogg')
         sound.apply(highscore.load_volume(), False)
         pygame.mixer.music.play(-1) # loop forever
+        options.load()
         self.difficulty = highscore.load_difficulty()
         self.level = Level(difficulty = self.difficulty)
         self.state = 'title'
@@ -60,8 +63,13 @@ class Game():
             self.before_help = self.state
             self.state = 'scores'
             self.records = highscore.load_runs(), highscore.load_totals()
-        elif self.state in ('help', 'scores'):
-            if key in (pygame.K_h, pygame.K_s, pygame.K_ESCAPE, pygame.K_RETURN, pygame.K_p):
+        elif self.state in ('title', 'paused') and key == pygame.K_o:
+            self.before_help = self.state
+            self.state = 'options'
+        elif self.state == 'options' and key in OPTION_KEYS:
+            options.toggle(OPTION_KEYS[key])
+        elif self.state in ('help', 'scores', 'options'):
+            if key in (pygame.K_h, pygame.K_s, pygame.K_o, pygame.K_ESCAPE, pygame.K_RETURN, pygame.K_p):
                 self.state = self.before_help
         elif key == pygame.K_t and (self.state == 'paused' or self.state == 'playing' and self.level.lost()):
             self.go_to_title()
@@ -140,16 +148,20 @@ class Game():
                 f'Difficulty: {self.difficulty} - press D to change',
                 'Arrows or WASD move - Space attacks - Q or 1-5 switch weapon',
                 'Shift dodges - E fireball - F thunder - R heals - H for help',
-                'P pauses - M mutes - Tab hides the map - F11 fullscreen')
+                'P pauses - M mutes - Tab hides the map - F11 fullscreen - O options')
         elif self.state == 'help':
             self.level.draw()
             self.level.ui.help()
         elif self.state == 'scores':
             self.level.draw()
             self.level.ui.scores(*self.records)
+        elif self.state == 'options':
+            self.level.draw()
+            self.level.ui.banner('OPTIONS', *(f"{key}: {text} {'on' if options.on(name) else 'off'}"
+                for key, (name, text) in enumerate(options.NAMES.items(), 1)), 'Press O to go back')
         elif self.state == 'paused':
             self.level.draw()
-            self.level.ui.banner('PAUSED', 'Press P to continue', 'Press H for help', 'Press T for the title screen', 'Press Q to quit',
+            self.level.ui.banner('PAUSED', 'Press P to continue', 'Press H for help', 'Press O for options', 'Press T for the title screen', 'Press Q to quit',
                 'Sound off - M turns it on' if sound.muted() else f'Volume {sound.level():.0%} - change with - and +')
         else:
             self.level.run()
