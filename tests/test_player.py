@@ -781,5 +781,33 @@ class NoSingleBlow(GameTest):
             self.assertTrue(self.player.take_damage(amount))
             self.assertEqual(self.player.health, left)
 
+class TappedSwitch(GameTest):
+    def tap(self):
+        self.hold(pygame.K_q)
+        self.frames(2)
+        self.hold()
+
+    def test_a_tap_during_a_swing_or_dodge_changes_the_weapon_after_it(self):
+        self.open_ground()
+        self.player.start_attack()
+        self.frames(2)
+        self.tap()
+        self.assertEqual(self.player.weapon_name, 'sword')
+        self.frames(FPS // 2)
+        self.assertEqual(self.player.weapon_name, 'lance')
+        self.player.dodge()
+        self.tap()
+        self.frames(FPS // 2)
+        self.assertEqual(self.player.weapon_name, 'axe')
+
+    def test_two_taps_go_two_further(self):
+        self.open_ground()
+        self.player.start_attack()
+        for _ in range(2):
+            self.tap()
+            self.frames(2)
+        self.frames(FPS // 2)
+        self.assertEqual(self.player.weapon_name, 'axe')
+
 if __name__ == '__main__':
     unittest.main()
