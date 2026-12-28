@@ -8,7 +8,7 @@ from support import import_folder
 from entity import Entity
 from weapon import Weapon
 from particles import Effect
-from magic import Fireball, DIRECTIONS
+from magic import Fireball, Wave, DIRECTIONS
 
 # keys of the moves that are remembered when pressed a moment too early
 MOVE_KEYS = {'attack': (pygame.K_SPACE,), 'dodge': (pygame.K_LSHIFT, pygame.K_RSHIFT),
@@ -300,6 +300,8 @@ class Player(Entity):
         self.dash_strike = 0 <= gameclock.now() - self.dodge_time - DODGE_TIME < DASH_STRIKE_TIME
         if self.finisher or self.dash_strike:
             self.weapon.glow()
+        if self.finisher and self.weapon_name == 'sword' and self.health >= self.max_health:
+            Wave(self, [self.groups()[0], self.spell_sprites])
         self.attack_sound.play()
 
     def landed(self):

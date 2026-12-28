@@ -688,5 +688,32 @@ class AxeStuns(GameTest):
         raccoon.stun(500)
         self.assertIsNone(raccoon.charge_way)
 
+class SwordWave(GameTest):
+    def wave(self, weapon = 'sword', health = PLAYER_HEALTH, streak = 2):
+        self.player.weapon_name, self.player.health = weapon, health
+        self.player.streak, self.player.streak_time = streak, gameclock.now()
+        self.player.facing = 'right'
+        self.player.start_attack()
+        waves = self.player.spell_sprites.sprites()
+        return waves[0] if waves else None
+
+    def test_only_from_a_finishing_blow_of_the_sword_at_full_health(self):
+        self.open_ground()
+        self.assertIsNone(self.wave('lance'))
+        self.assertIsNone(self.wave(health = PLAYER_HEALTH - 1))
+        self.assertIsNone(self.wave(streak = 0))
+        self.assertIsNotNone(self.wave())
+        self.assertEqual(self.player.spells_cast, 0)
+
+    def test_it_hits_a_monster_further_away_but_none_twice(self):
+        self.open_ground()
+        near, far = self.monster('raccoon', 80, speed = 0, health = 500), self.monster('raccoon', 240, speed = 0, health = 500)
+        for enemy in (near, far):
+            enemy.health, enemy.alert, enemy.charge_start = 500, True, gameclock.now()
+        self.wave()
+        self.frames(FPS // 2)
+        self.assertEqual(500 - near.health, round(WEAPONS['sword']['damage'] * FINISHER_DAMAGE))
+        self.assertEqual(500 - far.health, WAVE_DAMAGE)
+
 if __name__ == '__main__':
     unittest.main()

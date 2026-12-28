@@ -23,7 +23,7 @@ WEAPONS = {
 # what each is best at: 'returns' ms from the start of a swing that send flames back (others RETURN_TIME),
 # 'push' times the normal knockback, 'interrupts' attacks being prepared, 'sneak' damage on
 # monsters that have not noticed the player (others SNEAK_DAMAGE), 'stuns' ms by a finishing blow, 'energy' for each swing that hits
-WEAPON_TRAITS = {'sword': 'Easier to hit flames back', 'lance': 'Pushes further', 'axe': 'Stops attacks, and third hits stun',
+WEAPON_TRAITS = {'sword': 'Hits flames back, sends out waves', 'lance': 'Pushes further', 'axe': 'Stops attacks, and third hits stun',
                  'rapier': 'Triple damage when unnoticed', 'sai': 'Hits give energy'}
 
 # every third hit in a row is a finishing blow
@@ -31,6 +31,10 @@ FINISHER_HITS = 3
 FINISHER_TIME = 1500 # ms allowed from one hit to the next
 FINISHER_DAMAGE = 1.5 # times normal
 FINISHER_KNOCKBACK = 1.5
+
+WAVE_DAMAGE = 12 # of the wave that a sword's finishing blow sends out at full health
+WAVE_RANGE = 260 # px
+WAVE_SPEED = 11 # px per frame
 
 # monsters (map ids come from map/map_Entities.csv)
 PLAYER_ID = '394'

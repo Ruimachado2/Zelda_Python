@@ -21,6 +21,7 @@ class Flame(pygame.sprite.Sprite):
 
     def __init__(self, start, direction, speed, reach, groups):
         super().__init__(groups)
+        self.mark = self # what tells its hits from others
         self.frames = frames_for('flame/frames')
         self.frame_index = 0
         self.direction = pygame.math.Vector2(direction)
@@ -48,6 +49,27 @@ class Fireball(Flame):
         direction = pygame.math.Vector2(player.direction if player.direction.magnitude() else DIRECTIONS[player.facing]).normalize()
         super().__init__(player.rect.center + direction * 40, direction, FIREBALL_SPEED, FIREBALL_RANGE * player.fire_reach * player.spell_reach, groups)
         self.damage = FIREBALL_DAMAGE
+
+@lru_cache(maxsize = None)
+def draw_wave(facing):
+    image = pygame.Surface((64, 64), pygame.SRCALPHA)
+    way = pygame.math.Vector2(DIRECTIONS[facing])
+    outer = [way.rotate(turn) * 30 for turn in range(-60, 61, 10)]
+    inner = [way.rotate(turn) * 26 - way * 10 for turn in range(60, -61, -10)]
+    points = [point - way * 12 + (32, 32) for point in outer + inner]
+    pygame.draw.polygon(image, '#ddfffe', points)
+    pygame.draw.polygon(image, '#3a7bd5', points, 2)
+    return image
+
+class Wave(Flame):
+    """Sent out by a sword at full health. It is part of the swing, so no monster is hit by both."""
+    def __init__(self, player, groups):
+        way = pygame.math.Vector2(DIRECTIONS[player.facing])
+        super().__init__(player.rect.center + way * 60, way, WAVE_SPEED, WAVE_RANGE, groups)
+        self.damage = WAVE_DAMAGE
+        self.mark = player.attack_time
+        self.frames = [draw_wave(player.facing)]
+        self.image = self.frames[0]
 
 class ReturnedFlame(Flame):
     """A monster's flame that the player hit back the way it came."""

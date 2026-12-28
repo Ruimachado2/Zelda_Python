@@ -407,7 +407,7 @@ class Level:
     def spell_hits(self):
         for spell in self.player.spell_sprites:
             touched = [enemy for enemy in pygame.sprite.spritecollide(spell, self.enemy_sprites, False)
-                       if pygame.sprite.collide_mask(spell, enemy)]
+                       if spell.mark not in enemy.recent_hits and pygame.sprite.collide_mask(spell, enemy)]
             for enemy in touched:
                 # the spell itself marks the hit, and pushes the way it was flying
                 damage = spell.damage
@@ -415,7 +415,7 @@ class Level:
                     damage *= MELT_DAMAGE
                     enemy.chilled_until = 0
                     Effect('smoke', enemy.rect.center, self.visible_sprites) # steam
-                self.hit_enemy(enemy, damage, spell, enemy.hitbox.center - spell.direction)
+                self.hit_enemy(enemy, damage, spell.mark, enemy.hitbox.center - spell.direction)
                 if spell.burns and not self.rain:
                     enemy.ignite()
             cut = [] if touched else self.cut_grass(spell)
