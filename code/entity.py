@@ -1,4 +1,11 @@
 import pygame
+from functools import lru_cache
+
+@lru_cache(maxsize = None)
+def draw_shadow(width):
+    shadow = pygame.Surface((width, width // 3), pygame.SRCALPHA)
+    pygame.draw.ellipse(shadow, (0, 0, 0, 70), shadow.get_rect())
+    return shadow
 
 class Entity(pygame.sprite.Sprite):
     """A sprite that moves and collides with obstacles. Used by the player and monsters."""
@@ -13,6 +20,15 @@ class Entity(pygame.sprite.Sprite):
         self.hitbox = self.rect.inflate(-narrower, -shorter)
         # Rect only stores whole numbers, so keep the exact position separately
         self.pos = pygame.math.Vector2(self.hitbox.center)
+
+    def cast_shadow(self):
+        """Give it a shadow that fits what is drawn in its picture."""
+        body = self.image.get_bounding_rect()
+        self.shadow = draw_shadow(max(12, round(body.width * 0.8)))
+        self.shadow_drop = body.bottom - self.image.get_height() // 2 # from the middle of the picture to its feet
+
+    def shadow_place(self):
+        return self.shadow.get_rect(center = (self.rect.centerx, self.rect.centery + self.shadow_drop - 3))
 
     def move(self, speed):
         if self.direction.magnitude() != 0:
