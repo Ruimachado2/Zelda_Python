@@ -233,6 +233,8 @@ Leaves and stars within 110 px drift to you when nothing of them would be wasted
 
 Each round has one spring, a light blue dot on the map. Step into it with 70% health or less to get back half of your full health and all your energy. It works once per round. Below 30% health a light blue arrow points to it.
 
+In each round three pieces of grass, far from each other, rustle now and then. Cut one to find a healing leaf, a blue star or an orange star; each is there once. In the first round one of them is near the start. Burned, they leave nothing.
+
 Each round also hides a chest. It is not on the map, but it sparkles. Touch it for 500 points, times the difficulty factor, and a blue, orange or purple star.
 
 From round 2 on, five barrels with a yellow sign stand in the open, in other places each round. A swing, spell, flame, charging monster or another explosion lights one, and 1.2 seconds later it explodes within 120 px: 20 damage to you and 60 to monsters, which grows from round to round as fast as their health. A yellow circle shows how far it reaches. A raccoon whose charge you stop before it runs lights nothing.

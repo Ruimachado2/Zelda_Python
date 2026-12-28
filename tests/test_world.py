@@ -555,5 +555,51 @@ class StoppedCharges(GameTest):
             self.frames(FPS * (CHARGE_WINDUP + CHARGE_TIME) // 1000)
             self.assertEqual(barrel.burst_time is None, stopped)
 
+class RustlingGrass(GameTest):
+    def test_it_can_be_reached_and_is_somewhere_else_each_round(self):
+        before = None
+        for number in range(1, 12):
+            level = Level(number)
+            places = [grass.hitbox.center for grass in level.rustling]
+            self.assertEqual(len(places), RUSTLING)
+            self.assertNotEqual(places, before)
+            self.assertEqual(len(set(level.rustling.values())), RUSTLING)
+            for place in places:
+                self.assertLessEqual(sum(pygame.math.Vector2(place).distance_to(other) < RUSTLING_APART for other in places), 1)
+            before = places
+        self.assertLess(min(self.player.pos.distance_to(grass.hitbox.center) for grass in self.level.rustling), RUSTLING_APART)
+
+    def test_it_moves_now_and_then_and_stays_where_it_is(self):
+        grass = list(self.level.rustling)[0]
+        places = []
+        for _ in range(FPS * RUSTLE_EVERY // 1000):
+            self.frames()
+            places.append(grass.rect.centerx - grass.hitbox.centerx)
+        self.assertGreater(len(set(places)), 4)
+        self.assertGreater(places.count(0), len(places) / 2)
+        self.assertLessEqual(max(map(abs, places)), RUSTLE_SWAY)
+
+    def test_cutting_it_gives_what_it_hides_once_but_fire_destroys_it(self):
+        for grass, kind in list(self.level.rustling.items())[:2]:
+            blade = pygame.sprite.Sprite()
+            blade.rect = grass.hitbox.inflate(-20, -20)
+            self.player.health = self.player.max_health # so no other leaves are found
+            self.level.cut_grass(blade)
+            self.assertEqual([type(item) for item in self.level.pickup_sprites], [kind])
+            self.level.pickup_sprites.empty()
+        burning = list(self.level.rustling)[0]
+        self.level.grass_fires[burning] = 0, 0
+        self.level.burn_grass()
+        self.assertEqual((self.level.rustling, len(self.level.pickup_sprites)), ({}, 0))
+
+    def test_the_first_round_explains_it_until_one_was_cut(self):
+        self.assertIsNone(self.level.rustle_hint())
+        grass = list(self.level.rustling)[0]
+        self.put(self.player, grass.hitbox.centerx - 100, grass.hitbox.centery)
+        self.assertIn('cut it', self.level.rustle_hint())
+        del self.level.rustling[grass]
+        self.put(self.player, *list(self.level.rustling)[0].hitbox.center)
+        self.assertIsNone(self.level.rustle_hint())
+
 if __name__ == '__main__':
     unittest.main()
