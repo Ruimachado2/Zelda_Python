@@ -5,7 +5,7 @@ import gameclock
 import controls
 import options
 from settings import *
-from support import load_image
+from support import clock_time, load_image
 
 @lru_cache(maxsize = None)
 def draw_darkness():
@@ -94,9 +94,10 @@ class UI:
             self.display_surface.blit(text, text.get_rect(center = (WIDTH // 2, y)))
             y += 38
 
-    def scores(self, runs, totals):
+    def scores(self, runs, totals, fastest):
         lines = [f'{place}.  {score}  -  round {number}  -  {difficulty}' for place, (score, number, difficulty) in enumerate(runs, 1)]
         self.banner('BEST RUNS', *(lines or ['No finished games yet']), '',
+                    *(['Fastest win: ' + ' - '.join(f'{name} {clock_time(time)}' for name, time in fastest.items())] if fastest else []),
                     f'Monsters defeated: {sum(totals.values())}',
                     ' - '.join(f'{MONSTER_TIPS[name][0]} {count}' for name, count in totals.items()), f"Press {controls.prompt('S', 'RB')} to go back")
 

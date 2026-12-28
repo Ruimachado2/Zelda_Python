@@ -3,6 +3,10 @@ from csv import reader
 from functools import lru_cache
 from os import walk
 
+def clock_time(seconds):
+    minutes, seconds = divmod(int(seconds), 60)
+    return f'{minutes}:{seconds:02}'
+
 def import_csv_layout(path):
     terrain_map = []
 

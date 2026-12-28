@@ -66,6 +66,20 @@ def add_totals(kills):
     totals = load_totals()
     _write(totals = {name: totals[name] + kills.get(name, 0) for name in totals})
 
+def load_fastest():
+    """The quickest win of a round on each difficulty, in seconds; those without a win are left out."""
+    times = _read().get('fastest')
+    times = times if isinstance(times, dict) else {}
+    return {name: times[name] for name in DIFFICULTIES if type(times.get(name)) is int and times[name] >= 0}
+
+def submit_time(seconds, difficulty):
+    """Save the time of a win if it is the quickest. Returns True if it was."""
+    times = load_fastest()
+    if seconds >= times.get(difficulty, math.inf):
+        return False
+    _write(fastest = {**times, difficulty: seconds})
+    return True
+
 def load_volume():
     volume = _read().get('volume')
     return volume if type(volume) in (int, float) and 0 <= volume <= 1 else 1

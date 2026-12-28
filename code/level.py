@@ -98,8 +98,8 @@ class Level:
             if self.won():
                 bonus = round(max(0, TIME_BONUS - int(self.play_time) * TIME_BONUS_LOSS) * self.reward)
                 self.score += bonus
-                minutes, seconds = divmod(int(self.play_time), 60)
-                self.result.append(f'Time {minutes}:{seconds:02} - bonus {bonus}')
+                record = ' - your fastest' if highscore.submit_time(int(self.play_time), self.difficulty) else ''
+                self.result.append(f'Time {clock_time(self.play_time)}{record} - bonus {bonus}')
                 if self.challenge:
                     met = self.challenge.met()
                     bonus = round(CHALLENGE_BONUS * self.reward) if met else 0
