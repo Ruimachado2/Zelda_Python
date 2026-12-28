@@ -80,7 +80,7 @@ class Player(Entity):
         self.last_weapon = None # the one before this
         self.weapon = None
         self.attacking = False
-        self.switch_held = False
+        self.switch_held = controls.Held()[pygame.K_q] # RB also starts a round again
         self.attack_time = 0
         self.streak = 0 # swings in a row that hit something
         self.streak_time = -FINISHER_TIME # when the last of them did

@@ -1299,5 +1299,39 @@ class Blows(GameTest):
         options.toggle('flashing')
         self.assertEqual(swing(True), (0, 0))
 
+
+class UnwantedSwitching(GameTest):
+    def setUp(self):
+        super().setUp()
+        self.open_ground()
+        self.pad = FakePad()
+        pads = mock.patch.dict(controls._pads, {7: self.pad})
+        pads.start()
+        self.addCleanup(pads.stop)
+
+    def send(self, kind, **details):
+        self.game.handle_event(pygame.event.Event(kind, **details))
+
+    def test_starting_again_with_rb_keeps_the_weapon(self):
+        self.send(pygame.JOYBUTTONDOWN, button = controls.START)
+        self.pad.buttons = {controls.RB}
+        self.send(pygame.JOYBUTTONDOWN, button = controls.RB)
+        self.assertEqual(self.game.state, 'playing')
+        self.frames(5)
+        self.assertEqual(self.player.weapon_name, 'sword')
+        self.pad.buttons = set()
+        self.frames()
+        self.pad.buttons = {controls.RB}
+        self.frames(2)
+        self.assertEqual(self.player.weapon_name, 'lance')
+
+    def test_a_wheel_moved_sideways_keeps_the_weapon(self):
+        self.send(pygame.MOUSEWHEEL, x = 1, y = 0)
+        self.frames(2)
+        self.assertEqual(self.player.weapon_name, 'sword')
+        self.send(pygame.MOUSEWHEEL, x = 0, y = -1)
+        self.frames(2)
+        self.assertEqual(self.player.weapon_name, 'lance')
+
 if __name__ == '__main__':
     unittest.main()
