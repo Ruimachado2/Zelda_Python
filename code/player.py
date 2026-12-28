@@ -7,7 +7,7 @@ from settings import *
 from support import import_folder
 from entity import Entity
 from weapon import Weapon
-from particles import Effect
+from particles import Effect, Ghost
 from magic import Fireball, Wave, DIRECTIONS
 
 # keys of the moves that are remembered when pressed a moment too early
@@ -37,6 +37,7 @@ class Player(Entity):
         self.combo_time = 0 # ms
         self.attackers = [] # that have just hurt the player from nearby
         self.dodge_time = -DODGE_COOLDOWN # ready straight away
+        self.ghost_wait = 0 # frames since the last shape left behind
         self.dodge_rewarded = True # has this dodge already avoided an attack?
 
         self.max_health = PLAYER_HEALTH
@@ -431,6 +432,9 @@ class Player(Entity):
         if self.dodging():
             self.image = self.image.copy()
             self.image.set_alpha(140)
+            self.ghost_wait = (self.ghost_wait + 1) % 3
+            if self.ghost_wait == 0:
+                Ghost(self, [self.groups()[0]])
         self.flicker()
 
 

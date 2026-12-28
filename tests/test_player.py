@@ -1,5 +1,6 @@
 from unittest import mock
 from helpers import *
+from particles import Ghost
 import controls
 from tile import Tile
 from level import Level
@@ -760,6 +761,17 @@ class Mouse(GameTest):
         self.game.handle_key(pygame.K_p)
         wheel(1)
         self.assertIsNone(self.player.wanted_weapon)
+
+class Ghosts(GameTest):
+    def test_a_dodge_leaves_fading_shapes_that_go_away(self):
+        self.open_ground()
+        ghosts = lambda: [sprite for sprite in self.level.visible_sprites if isinstance(sprite, Ghost)]
+        self.player.dodge()
+        self.frames(FPS * DODGE_TIME // 1000)
+        self.assertGreater(len(ghosts()), 2)
+        self.assertGreater(len({ghost.rect.y for ghost in ghosts()}), 1)
+        self.frames(20)
+        self.assertEqual(ghosts(), [])
 
 if __name__ == '__main__':
     unittest.main()
