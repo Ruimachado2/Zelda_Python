@@ -2388,6 +2388,17 @@ class WeaponTraits(GameTest):
             flame.kill()
             self.player.end_attack()
 
+class ComboEnergy(GameTest):
+    def test_only_kills_soon_after_another_give_energy(self):
+        self.player.energy = 0
+        def kill():
+            before = self.player.energy
+            self.level.hit_enemy(self.level.enemy_sprites.sprites()[-1], 10 ** 6, object(), (0, 0))
+            return self.player.energy - before
+        self.assertEqual([kill(), kill(), kill()], [0, COMBO_ENERGY, COMBO_ENERGY])
+        self.level.last_kill -= COMBO_TIME
+        self.assertEqual(kill(), 0)
+
 class RandomInput(GameTest):
     def test_no_sequence_of_keys_breaks_the_game(self):
         r = random.Random(1)

@@ -1,7 +1,7 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–175
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–176
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 138 commits in 134 pull requests. Most PRs have one commit.
+There are 139 commits in 135 pull requests. Most PRs have one commit.
 PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 137, 139, 141, 143, 145, 147, 149, 151, 153, 155 and 166 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
@@ -70,6 +70,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 1
 - [Part 64: Burning monsters (PR 173)](#part-64-burning-monsters-pr-173)
 - [Part 65: Thunder interrupts (PR 174)](#part-65-thunder-interrupts-pr-174)
 - [Part 66: A trait for each weapon (PR 175)](#part-66-a-trait-for-each-weapon-pr-175)
+- [Part 67: Energy for quick kills (PR 176)](#part-67-energy-for-quick-kills-pr-176)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -1075,6 +1076,12 @@ A new round now takes about 13 ms to start instead of 370 (one computer, no wind
 ### PR 175 · `650c11b` · Give each weapon its own strength
 
 `code/settings.py`, `code/level.py`, `code/player.py`: `WEAPONS` has one extra number per weapon, and `WEAPON_TRAITS` says what it does.
+
+## Part 67: Energy for quick kills (PR 176)
+
+### PR 176 · `b38fcd1` · Give energy for quick kills
+
+`code/level.py`: each kill in a combo after the first gives `COMBO_ENERGY`.
 
 ## Merge commits
 
