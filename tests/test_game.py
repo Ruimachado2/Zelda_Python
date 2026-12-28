@@ -1642,6 +1642,37 @@ class Flames(GameTest):
         self.assertEqual(self.player.health, PLAYER_HEALTH)
         self.assertFalse(self.level.flame_sprites)
 
+    def near(self, distance):
+        """Wait until the flame is that near the player."""
+        flame = next(iter(self.level.flame_sprites))
+        while flame.rect.centerx - self.player.rect.centerx > distance:
+            self.frames()
+        return flame
+
+    def test_a_swing_just_in_time_sends_it_back(self):
+        spirit = self.throw()
+        health = spirit.health
+        self.near(100)
+        self.swing()
+        self.assertEqual(self.player.returned_flames, 1)
+        self.frames(30)
+        self.assertEqual(spirit.health, health - RETURN_DAMAGE)
+        self.assertEqual(self.player.health, PLAYER_HEALTH)
+        self.assertEqual(self.player.spells_cast, 0)
+        self.assertFalse(self.player.spell_sprites)
+
+    def test_a_swing_too_early_or_the_other_way_does_not(self):
+        for distance, facing in ((190, 'right'), (100, 'left')):
+            self.player.hurt_time = None
+            self.player.health = PLAYER_HEALTH
+            spirit = self.throw()
+            self.near(distance)
+            self.swing(facing)
+            self.frames(30)
+            self.assertEqual(self.player.returned_flames, 0)
+            self.assertLess(self.player.health, PLAYER_HEALTH)
+            spirit.kill()
+
 class Camera(GameTest):
     def test_camera_stays_on_the_map(self):
         camera = self.level.visible_sprites

@@ -57,6 +57,9 @@ THROW_GAP = 1000 # ms between throws by different monsters, so a group takes tur
 FLAME_SPEED = 6 # px per frame; the player walks at 5
 FLAME_RANGE = 400 # px
 FLAME_BODY = (18, 18) # hitbox
+RETURN_TIME = 150 # ms from the start of a swing during which it sends flames back
+RETURN_DAMAGE = 25
+RETURN_SPEED = 10 # px per frame
 STRIKE_REACH = 1.2 # a strike lands within this many times the attack radius
 
 # player
@@ -170,7 +173,7 @@ HINT_DISTANCE = 260 # px; a monster this near brings up hints about fighting
 MONSTER_TIPS = {
     'bamboo' : ('Bamboo', 'Weak, but calls others nearby when it sees you'),
     'squid'  : ('Squid', 'Hits hard, and gets faster when badly hurt'),
-    'spirit' : ('Spirit', 'Throws fire and backs away - you are faster'),
+    'spirit' : ('Spirit', 'Throws fire - swing just in time to hit it back'),
     'raccoon': ('Raccoon', 'Charges - lure it into a tree to stun it'),
 }
 

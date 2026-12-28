@@ -51,6 +51,7 @@ class Player(Entity):
         self.hits_taken = 0
         self.dodged_attacks = 0
         self.spells_cast = 0
+        self.returned_flames = 0
 
         self.weapon_name = 'sword'
         self.wanted_weapon = None # chosen during a swing, taken up after it
