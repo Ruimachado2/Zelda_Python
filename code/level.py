@@ -96,6 +96,7 @@ class Level:
         self.last_kill = 0
         self.best_combo = 0
         self.challenge = Challenge(self) if round_number > 1 else None
+        self.series = 0 # challenges met in a row, over the rounds
         self.result = None
         self.offers = [] # upgrades to choose from after winning
         self.swapped = False # has the player paid for others?
@@ -142,7 +143,7 @@ class Level:
         return self.won() or self.lost()
 
     def next_round(self, upgrade):
-        progress = {'round': self.round_number + 1, 'score': self.score, 'difficulty': self.difficulty, **self.player.gear()}
+        progress = {'round': self.round_number + 1, 'score': self.score, 'difficulty': self.difficulty, 'series': self.series, **self.player.gear()}
         progress['upgrades'][upgrade] += UPGRADES[upgrade][1]
         highscore.save_progress(progress)
         return Level.resume(progress)
@@ -154,12 +155,13 @@ class Level:
             return cls.back_to_win(progress)
         level = cls(progress['round'], progress['score'], progress['difficulty'])
         level.player.equip(progress)
+        level.series = progress.get('series', 0) # none in older saves
         level.beginning = progress
         return level
 
     def keep_win(self):
         """Save a won round, so that closing the game before choosing an upgrade loses nothing."""
-        highscore.save_progress({'round': self.round_number + 1, 'score': self.score, 'difficulty': self.difficulty, **self.player.gear(),
+        highscore.save_progress({'round': self.round_number + 1, 'score': self.score, 'difficulty': self.difficulty, 'series': self.series, **self.player.gear(),
                                  'offers': self.offers, 'swapped': self.swapped, 'grade': self.grade()})
 
     @classmethod
@@ -167,6 +169,7 @@ class Level:
         """The end of a won round, where an upgrade is still to be chosen."""
         level = cls(progress['round'] - 1, progress['score'], progress['difficulty'])
         level.player.equip(progress)
+        level.series = progress.get('series', 0) # with that round
         for enemy in level.enemy_sprites.sprites():
             enemy.kill()
         level.bounty = None # settled before
@@ -200,7 +203,8 @@ class Level:
                     self.result.append(f'Not hit once - bonus {bonus}')
                 if self.challenge:
                     met = self.challenge.met()
-                    bonus = round(CHALLENGE_BONUS * self.reward) if met else 0
+                    bonus = self.challenge_bonus() if met else 0
+                    self.series = self.series + 1 if met else 0
                     self.score += bonus
                     self.result.append(f'{self.challenge.text} - bonus {bonus}' if met else f'Challenge missed: {self.challenge.text}')
             else:
@@ -220,6 +224,10 @@ class Level:
             self.result.append('New best score!' if highscore.submit(self.score, self.difficulty)
                                else f'New best score {on}!' if self.score > self.best_before else f'Best {on} {self.best_before}')
         return self.result
+
+    def challenge_bonus(self):
+        """What this round's challenge is worth; more after others were met."""
+        return round((CHALLENGE_BONUS + SERIES_BONUS * min(self.series, SERIES_LIMIT - 1)) * self.reward)
 
     def grade(self):
         """How well the round was won, as a letter."""
@@ -794,6 +802,8 @@ class Level:
         if self.bounty:
             news.append(f'Bounty: {round(BOUNTY_SCORE * self.reward)} points if you defeat the marked {self.bounty.name} first')
         news = news or [f'Defeat all {len(self.enemy_sprites)} monsters']
+        if self.challenge and self.series:
+            news.append(f"{self.series} {'challenge' if self.series == 1 else 'challenges'} met in a row - the next is worth {self.challenge_bonus()} points")
         return news + ([self.challenge.describe()] if self.challenge else [])
 
     def hint(self):

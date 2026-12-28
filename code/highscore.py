@@ -196,6 +196,8 @@ def load_progress():
                   and all(progress['upgrades'][name] > 0 or start == 0 for name, start in normal.items()))
     except (KeyError, TypeError, OverflowError):
         return None
+    if usable and not (type(progress.get('series', 0)) is int and progress.get('series', 0) >= 0):
+        del progress['series']
     if usable and 'offers' in progress and not _whole_win(progress):
         del progress['offers'] # it starts without an upgrade then
     return progress if usable else None

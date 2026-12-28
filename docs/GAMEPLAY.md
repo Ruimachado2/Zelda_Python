@@ -7,7 +7,7 @@ Each kill within 5 seconds of the last is worth more: 1.5 times, then 2, 2.5 and
 
 In rounds 2, 6, 10 and so on there is a bounty: 1000 points, times the difficulty factor, if you defeat one marked monster before any other. It has a small target above it and a white ring around its dot on the map, and a white arrow points to it. Once another monster dies first, the bounty is gone.
 
-From round 2 on, each round has a challenge worth 1500 points, times the difficulty factor. They take turns:
+From round 2 on, each round has a challenge worth 1500 points, times the difficulty factor. After meeting one, the next is worth 500 more, up to 3000 for the fourth in a row; missing one starts again at 1500. They take turns:
 
 - Get hit at most 5 times
 - Dodge through 3 attacks
