@@ -220,7 +220,7 @@ class UI:
         title = self.big_font.render(f'GOALS {len(reached)} OF {len(GOALS)}', True, 'white')
         self.display_surface.blit(title, title.get_rect(center = (WIDTH // 2, 80)))
         for i, (name, (text, _)) in enumerate(GOALS.items()):
-            done, y = name in reached, 130 + i * 26
+            done, y = name in reached, 130 + i * 21
             box = pygame.Rect(230, y + 2, 18, 18)
             pygame.draw.rect(self.display_surface, '#9dff7a' if done else '#777777', box, 0 if done else 3)
             self.display_surface.blit(self.small_font.render(text, True, 'white' if done else '#aaaaaa'), (270, y))

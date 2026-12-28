@@ -23,10 +23,16 @@ GOALS = {
     'expert'   : ('Win round 5 on expert', lambda level: level.won() and level.round_number >= 5 and level.difficulty == 'Expert'),
     'round20'  : ('Win round 20', lambda level: level.won() and level.round_number >= 20),
     'total'    : ('Defeat 1000 monsters in all games', lambda level: sum(highscore.load_totals().values()) >= 1000),
+    'bounty'   : ('Win a bounty', lambda level: level.bounty_won),
+    'blast'    : ('Defeat 3 monsters with one explosion or lightning', lambda level: level.best_blast >= 3),
+    'dodges'   : ('Dodge through 10 attacks in one round', lambda level: level.player.dodged_attacks >= 10),
+    'shrine'   : ('Win a round after using the shrine', lambda level: level.won() and level.blessing > 1),
+    'series'   : ('Meet 4 challenges in a row', lambda level: level.series >= 4),
 }
 
 # those that need no win, and no look at the save file: told as soon as they are reached
-EARLY = ('combo', 'flames', 'special', 'storm', 'chest', 'thunder', 'squid')
+EARLY = ('combo', 'flames', 'special', 'storm', 'chest', 'thunder', 'squid',
+         'bounty', 'blast', 'dodges')
 
 def reached():
     """The names of the goals reached so far."""
