@@ -686,5 +686,17 @@ class TitleLines(GameTest):
             for line in banner.call_args.args[1:]:
                 self.assertEqual(self.level.ui.wrap(line), [line])
 
+class SoFar(GameTest):
+    def test_the_pause_screen_tells_how_the_round_is_going(self):
+        self.level.play_time = 250
+        self.player.hits_taken = 1
+        self.game.handle_key(pygame.K_p)
+        with mock.patch.object(self.level.ui, 'banner', wraps = self.level.ui.banner) as banner:
+            self.frames()
+            self.assertIn('Time 4:10 - 1 hit taken - grade A so far', banner.call_args.args)
+            self.player.hits_taken = 7
+            self.frames()
+            self.assertIn('Time 4:10 - 7 hits taken - grade C so far', banner.call_args.args)
+
 if __name__ == '__main__':
     unittest.main()

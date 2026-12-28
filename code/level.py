@@ -176,6 +176,11 @@ class Level:
             steps += 1
         return GRADES[min(steps, len(GRADES) - 1)]
 
+    def so_far(self):
+        """For the pause screen: how the round is going."""
+        hits = self.player.hits_taken
+        return f"Time {clock_time(self.play_time)} - {hits} {'hit' if hits == 1 else 'hits'} taken - grade {self.grade()} so far"
+
     def summary(self):
         """How the round went, as lines of text."""
         def count(number, one, many):
