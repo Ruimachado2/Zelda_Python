@@ -113,6 +113,11 @@ POWER_DAMAGE = 1.5 # times normal
 THUNDER_COST = 20
 THUNDER_DAMAGE = 20 # to every monster in range
 THUNDER_RANGE = 170 # px from the player
+FROST_COST = 20
+FROST_RANGE = 200 # px from the player
+FROST_TIME = 3000 # ms that monsters near the player are slow; half as long for a boss
+FROST_PACE = 0.4 # of their normal pace, for walking and recovering
+FROST_TINT = (0, 40, 110) # added to its colours
 FIREBALL_COST = 20
 FIREBALL_DAMAGE = 35
 FIREBALL_SPEED = 9 # px per frame
@@ -226,7 +231,7 @@ MOVE_TIPS = (
     'Every third hit in a row does more, and so does one after a dodge',
     'Monsters that are stunned or have not noticed you take more damage',
     'Swing just as a flame arrives to hit it back',
-    'Thunder stops attacks being prepared - fireballs keep burning',
+    'Thunder stops attacks being prepared - frost slows monsters down',
     'A purple star stops one hit',
 )
 

@@ -12,7 +12,8 @@ from magic import Fireball, DIRECTIONS
 
 # keys of the moves that are remembered when pressed a moment too early
 MOVE_KEYS = {'attack': (pygame.K_SPACE,), 'dodge': (pygame.K_LSHIFT, pygame.K_RSHIFT),
-             'fire': (pygame.K_e,), 'thunder': (pygame.K_f,), 'heal': (pygame.K_r,)}
+             'fire': (pygame.K_e,), 'thunder': (pygame.K_f,), 'frost': (pygame.K_v,), 'heal': (pygame.K_r,)}
+SPELLS = {'fire', 'thunder', 'frost', 'heal'}
 
 class Player(Entity):
     def __init__(self, pos, groups, obstacle_sprites):
@@ -43,11 +44,12 @@ class Player(Entity):
         self.refused_time = -REFUSED_TIME # when a spell last cost too much
         # a button still down from choosing an upgrade is not a new press
         self.moves_held = self.held_moves(controls.Held())
-        self.spell_held = bool(self.moves_held & {'fire', 'thunder', 'heal'})
+        self.spell_held = bool(self.moves_held & SPELLS)
         self.pressed = None # the last move asked for and not yet made
         self.pressed_time = 0
         self.fire_reach = 1 # less in the rain
         self.thunder = False # cast this frame, and not yet handled by the level
+        self.frost = False # the same
         self.tried = set() # moves used so far, so hints for them can stop
         self.spell_sprites = pygame.sprite.Group()
         # counted for the round's challenge
@@ -120,6 +122,7 @@ class Player(Entity):
         return {'Dodge': self.can_dodge(),
                 'Fire': self.energy >= self.cost(FIREBALL_COST),
                 'Thunder': self.energy >= self.cost(THUNDER_COST),
+                'Frost': self.energy >= self.cost(FROST_COST),
                 'Heal': self.energy >= self.cost(HEAL_COST) and self.health < self.max_health}
 
     def can_dodge(self):
@@ -197,12 +200,12 @@ class Player(Entity):
             self.wanted_weapon = None
 
         # one spell per key press
-        for move, cast in (('fire', self.cast_fireball), ('thunder', self.cast_thunder), ('heal', self.cast_heal)):
+        for move, cast in (('fire', self.cast_fireball), ('thunder', self.cast_thunder), ('frost', self.cast_frost), ('heal', self.cast_heal)):
             if self.wants(move) or move in self.moves_held and not self.spell_held:
                 self.pressed = None
                 cast()
                 break
-        self.spell_held = bool(self.moves_held & {'fire', 'thunder', 'heal'})
+        self.spell_held = bool(self.moves_held & SPELLS)
 
         if 'attack' in self.moves_held or self.wants('attack'):
             self.pressed = None
@@ -248,6 +251,13 @@ class Player(Entity):
     def cast_thunder(self):
         if self.spend(THUNDER_COST):
             self.thunder = True
+            Effect('nova', self.rect.center, self.groups()[0])
+            self.fire_sound.play()
+
+    def cast_frost(self):
+        if self.spend(FROST_COST):
+            self.frost = True
+            self.tried.add('frost')
             Effect('nova', self.rect.center, self.groups()[0])
             self.fire_sound.play()
 
