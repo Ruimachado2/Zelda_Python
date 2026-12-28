@@ -646,9 +646,21 @@ class Level:
             cut = [] if touched else self.cut_grass(spell)
             if spell.burns:
                 self.set_fire([grass.rect for grass in cut], GRASS_FIRE_STEPS)
+            if touched and spell.pierces > 0:
+                spell.pierces -= 1
+                touched = [] # it flies on, unless something else stops it
             if touched or cut or self.obstacle_sprites.touching(spell.body()):
                 Effect('smoke_orange', spell.rect.center, self.visible_sprites)
                 spell.kill()
+
+    def dodge_hits(self):
+        """With the upgrade, a dodge hurts the monsters it goes through."""
+        player = self.player
+        if not player.dodge_hit or not player.dodging():
+            return
+        for enemy in self.enemy_sprites.sprites():
+            if enemy.hitbox.colliderect(player.hitbox):
+                self.hit_enemy(enemy, player.dodge_hit, ('dodge', player.dodge_time), player.hitbox.center, sneak = 1, own = False)
 
     def trample(self):
         """A charging monster also hurts the others in its way."""
@@ -1015,6 +1027,7 @@ class Level:
         self.burn_grass()
         self.slam_enemies()
         self.thorn_hits()
+        self.dodge_hits()
         self.trample()
         self.thunder_hits()
         self.frost_hits()

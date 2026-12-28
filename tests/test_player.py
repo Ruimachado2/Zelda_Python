@@ -1000,5 +1000,35 @@ class FinishingBlows(GameTest):
         for trait in WEAPON_TRAITS.values():
             self.assertLess(500 + self.level.ui.small_font.size(trait)[0], WIDTH - 10, trait)
 
+class DodgeHits(GameTest):
+    def through(self, level):
+        """Dodge through a monster, and return the damage it took."""
+        self.open_ground()
+        self.player.dodge_hit = level * UPGRADES['dodge_hit'][1]
+        squid = self.monster('squid', 60, speed = 0, attack_radius = 0, knockback = 0)
+        squid.alert = True
+        self.player.facing = 'right'
+        self.player.dodge()
+        self.frames(FPS // 3)
+        self.assertGreater(self.player.pos.x, squid.pos.x)
+        return squid.stats['health'] - squid.health
+
+    def test_only_with_the_upgrade(self):
+        self.assertEqual(self.through(0), 0)
+
+    def test_once_per_dodge_and_more_with_more(self):
+        self.assertEqual(self.through(2), 20)
+
+    def test_walking_through_does_nothing(self):
+        self.open_ground()
+        self.player.dodge_hit = 10
+        squid = self.monster('squid', 0, speed = 0, attack_radius = 0)
+        self.frames(10)
+        self.assertEqual(squid.health, squid.stats['health'])
+
+    def test_it_is_shown_as_a_number(self):
+        self.assertEqual(self.level.describe_offer('dodge_hit'), 'Dodging hits for 10 (0 to 10)')
+        self.assertEqual(self.level.describe_offer('pierce'), 'Fireballs go through one more (0 to 1)')
+
 if __name__ == '__main__':
     unittest.main()

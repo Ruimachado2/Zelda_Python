@@ -438,5 +438,35 @@ class ThunderJumps(GameTest):
         self.frames(FPS)
         self.assertFalse([sprite for sprite in self.level.visible_sprites if isinstance(sprite, Bolt)])
 
+class PiercingFire(GameTest):
+    def hit(self, pierce):
+        """How many of three monsters in a row a fireball hits, and what is left of it."""
+        self.open_ground()
+        self.player.pierce = pierce
+        row = [self.monster(name, dx, speed = 0, attack_radius = 0, knockback = 0, health = 500)
+               for name, dx in (('squid', 110), ('squid', 220), ('squid', 330))]
+        for squid in row:
+            squid.health, squid.alert, squid.ignite = 500, True, lambda: None
+        self.player.facing = 'right'
+        self.player.cast_fireball()
+        self.frames(FPS)
+        self.assertFalse(self.player.spell_sprites)
+        return [500 - squid.health for squid in row]
+
+    def test_it_stops_at_the_first_without_the_upgrade(self):
+        self.assertEqual(self.hit(0), [FIREBALL_DAMAGE, 0, 0])
+
+    def test_it_goes_through_as_many_as_were_chosen_and_hits_each_once(self):
+        self.assertEqual(self.hit(1), [FIREBALL_DAMAGE] * 2 + [0])
+
+    def test_scenery_still_stops_it(self):
+        self.open_ground()
+        self.player.pierce = 5
+        Tile((self.player.rect.right + 60, self.player.rect.top), [self.level.obstacle_sprites], 'invisible')
+        self.player.facing = 'right'
+        self.player.cast_fireball()
+        self.frames(20)
+        self.assertFalse(self.player.spell_sprites)
+
 if __name__ == '__main__':
     unittest.main()
