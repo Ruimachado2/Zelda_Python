@@ -1,7 +1,7 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–310
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–311
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 274 commits in 269 pull requests. Most PRs have one commit.
+There are 275 commits in 270 pull requests. Most PRs have one commit.
 PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 137, 139, 141, 143, 145, 147, 149, 151, 153, 155 and 166 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
@@ -205,6 +205,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 1
 - [Part 199: Waves along walls (PR 308)](#part-199-waves-along-walls-pr-308)
 - [Part 200: A wave counts as its swing (PR 309)](#part-200-a-wave-counts-as-its-swing-pr-309)
 - [Part 201: Burning is no surprise (PR 310)](#part-201-burning-is-no-surprise-pr-310)
+- [Part 202: Both weapons stay (PR 311)](#part-202-both-weapons-stay-pr-311)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -2036,6 +2037,12 @@ When only the wave of a sword's finishing blow hit something, the blow did not c
 ### PR 310 · `a738dd4` · Do not count burning as surprising a monster
 
 Each time fire hurt a monster that had lost sight of the player, it did double damage and counted as a surprise; `Level.hit_enemy` now leaves out fire, and also blows against scenery.
+
+## Part 202: Both weapons stay (PR 311)
+
+### PR 311 · `99efc9f` · Keep both weapons from round to round
+
+The weapon used before was forgotten after each round, so X did nothing, and so was one chosen during the last swing; `Player.gear` now keeps both, also in the save file.
 
 ## Merge commits
 
