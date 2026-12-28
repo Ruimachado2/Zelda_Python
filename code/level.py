@@ -557,6 +557,17 @@ class Level:
             Effect('smoke', helper.rect.center, self.visible_sprites)
             wanted -= 1
 
+    def spit_ink(self):
+        boss = self.boss
+        if not (boss and boss.alive() and boss.wants_ink()):
+            return
+        boss.last_ink = gameclock.now()
+        others = INK_SPOTS - 1 + (2 if boss.furious() else 0)
+        turn = uniform(0, 360)
+        around = [pygame.math.Vector2(INK_SPREAD, 0).rotate(turn + 360 * i / others) for i in range(others)]
+        for shift in (pygame.math.Vector2(), *around):
+            self.hazards.append(Hazard(self.player.pos + shift, INK_RADIUS, INK_WARNING, round(boss.stats['damage'] * INK_DAMAGE), 0, boss.title(), 'smoke2'))
+
     def separate_enemies(self):
         enemies = self.enemy_sprites.sprites()
         for i, a in enumerate(enemies):
@@ -707,6 +718,7 @@ class Level:
         self.answer_calls()
         self.show_who_gave_up()
         self.bring_helpers()
+        self.spit_ink()
         self.visible_sprites.update()
         self.number_sprites.update()
         self.separate_enemies()

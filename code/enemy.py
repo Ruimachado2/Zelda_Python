@@ -52,6 +52,7 @@ class Enemy(Entity):
         self.hunting = False # one of the last, which come from anywhere
         self.helpers = [] # brought by a boss
         self.last_call = 0 # when it last brought some
+        self.last_ink = 0 # when a giant squid last spat some
         self.calling = False # has it just seen the player, and not yet called others?
         self.last_attack = -self.stats['cooldown'] # ready straight away
         self.winding_up = False
@@ -168,6 +169,10 @@ class Enemy(Entity):
             return False
         self.helpers = [helper for helper in self.helpers if helper.alive()]
         return len(self.helpers) < self.most_helpers() and gameclock.now() - self.last_call >= HELPERS_COOLDOWN
+
+    def wants_ink(self):
+        return (self.boss and self.alert and self.name == 'squid' and self.away <= INK_RANGE
+                and (gameclock.now() - self.last_ink) * self.pace() >= INK_GAP)
 
     def most_helpers(self):
         return HELPERS_LIMIT + (FURIOUS_HELPERS - HELPERS if self.furious() else 0)
