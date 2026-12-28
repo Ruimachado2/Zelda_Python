@@ -927,6 +927,23 @@ class Announcement(GameTest):
             self.assertEqual(shown[0][2], 1)
             self.assertLess(shown[-1][2], 0.05)
 
+class ShortOfEnergy(GameTest):
+    def test_the_bar_flashes_only_after_a_refused_spell(self):
+        self.open_ground()
+        def cast(key):
+            self.hold(key)
+            self.frames(2)
+            self.hold()
+            self.frames()
+            return self.player.short_of_energy(), self.game.screen.get_at((9, 40))[:3] == (255, 215, 94)
+        self.assertEqual(cast(pygame.K_e), (False, False))
+        self.assertEqual(cast(pygame.K_r), (False, False)) # nothing to heal is no refusal
+        self.player.energy = 0
+        for key in (pygame.K_e, pygame.K_f):
+            self.assertEqual(cast(key), (True, True))
+            self.frames(FPS)
+            self.assertFalse(self.player.short_of_energy())
+
 class Map(GameTest):
     def test_dots_match_the_world(self):
         self.open_ground()

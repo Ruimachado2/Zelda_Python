@@ -128,6 +128,8 @@ class UI:
         self.energy_rect.width = min(140 * player.max_energy // PLAYER_ENERGY, 500)
         self.bar(self.health_rect, player.health / player.max_health, 'red')
         self.bar(self.energy_rect, player.energy / player.max_energy, '#3a7bd5')
+        if player.short_of_energy():
+            pygame.draw.rect(self.display_surface, '#ffd75e', self.energy_rect.inflate(4, 4), 4)
 
         # which moves are ready
         x = 10
