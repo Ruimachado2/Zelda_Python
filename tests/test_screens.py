@@ -369,8 +369,8 @@ class Options(GameTest):
     def test_each_can_be_switched_off_and_is_remembered(self):
         self.game.handle_key(pygame.K_p)
         self.game.handle_key(pygame.K_o)
-        for button in (controls.X, controls.A, controls.B, controls.Y, controls.LB, controls.RB):
-            self.game.handle_key(controls.key_for(button, 'options', self.level))
+        for key in range(pygame.K_1, pygame.K_1 + len(options.NAMES)):
+            self.game.handle_key(key)
         self.frames()
         gameclock.resume()
         self.game = Game()
@@ -570,12 +570,6 @@ class DamageNumbers(GameTest):
             self.level.hit_enemy(squid, 5, object(), (0, 0))
             self.assertEqual(len(self.level.number_sprites), shown)
             options.toggle('numbers')
-
-    def test_every_option_has_a_key_and_a_button(self):
-        self.assertEqual(len(controls.OPTION_BUTTONS), len(options.NAMES))
-        for place, name in enumerate(controls.OPTION_BUTTONS):
-            key = controls.key_for(getattr(controls, name), 'options', self.level)
-            self.assertEqual(key, pygame.K_1 + place)
 
 class Fullscreen(GameTest):
     def test_it_is_remembered(self):
@@ -989,6 +983,64 @@ class RestlessStick(GameTest):
         for value in (0.02, -0.03, 0):
             self.game.handle_event(pygame.event.Event(pygame.JOYAXISMOTION, axis = 0, value = value, instance_id = 7))
         self.assertEqual(self.game.leaving, pygame.K_t)
+
+
+class OptionsWithACursor(GameTest):
+    def setUp(self):
+        super().setUp()
+        self.addCleanup(sound.apply, 1, False, 1)
+        self.addCleanup(controls._pads.clear)
+        controls._pads[7] = FakePad()
+        self.game.pause()
+        self.press(controls.B)
+
+    def press(self, *buttons):
+        for button in buttons:
+            self.game.handle_event(pygame.event.Event(pygame.JOYBUTTONDOWN, button = button))
+
+    def push(self, x, y):
+        self.game.handle_event(pygame.event.Event(pygame.JOYHATMOTION, value = (x, y)))
+
+    def test_a_controller_reaches_every_option_and_goes_back(self):
+        for name in options.NAMES:
+            before = options.on(name)
+            self.press(controls.A)
+            self.assertNotEqual(options.on(name), before, name)
+            self.push(0, -1)
+        self.press(controls.A)
+        self.assertTrue(sound.muted())
+        self.push(0, -1)
+        self.press(controls.A)
+        self.assertEqual(self.game.state, 'paused')
+        self.press(controls.B, controls.B)
+        self.assertEqual(self.game.state, 'paused')
+
+    def test_left_and_right_change_the_volume_or_switch(self):
+        self.push(1, 0)
+        self.assertFalse(options.on('shake'))
+        self.push(-1, 0)
+        self.assertTrue(options.on('shake'))
+        while self.game.chosen()[1] != pygame.K_4:
+            self.push(0, -1)
+        self.push(-1, 0)
+        self.assertEqual((self.game.chosen()[0], sound.level()), ('Music on, 90%', 1))
+        while self.game.chosen()[1] != pygame.K_m:
+            self.push(0, -1)
+        self.push(-1, 0)
+        self.push(-1, 0)
+        self.assertEqual(self.game.chosen()[0], 'Volume 80%')
+        self.push(1, 0)
+        self.assertEqual(self.game.chosen()[0], 'Volume 90%')
+
+    def test_no_text_promises_a_key_that_a_controller_does_not_have(self):
+        for muted in (False, True):
+            sound.apply(muted = muted)
+            for state in ('options', 'paused', 'title'):
+                self.game.state = state
+                with mock.patch.object(self.level.ui, 'banner') as banner:
+                    self.frames()
+                text = '\n'.join(banner.call_args.args)
+                self.assertNotRegex(text, r'\b[1-9M]: |with - and|\bM turns|Enter|Press [CDGHOPQRST] ')
 
 if __name__ == '__main__':
     unittest.main()

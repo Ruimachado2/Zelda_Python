@@ -6,8 +6,6 @@ import pygame
 A, B, X, Y, LB, RB, BACK, START = range(8)
 HELD = {A: pygame.K_SPACE, B: pygame.K_LSHIFT, X: pygame.K_e, Y: pygame.K_r, RB: pygame.K_q}
 UPGRADES = {X: pygame.K_1, A: pygame.K_2, B: pygame.K_3, Y: pygame.K_4} # the last one asks for others
-OPTIONS = {**UPGRADES, LB: pygame.K_5, RB: pygame.K_6}
-OPTION_BUTTONS = ('X', 'A', 'B', 'Y', 'LB', 'RB') # their names, in the order of the options
 MOUSE = (pygame.K_SPACE, None, pygame.K_LSHIFT) # left, middle and right button
 # what the hints call each move: on the keyboard, on a controller
 NAMES = {'move': ('Arrows or WASD', 'Left stick'), 'attack': ('Space', 'A'), 'dodge': ('Shift', 'B'), 'fire': ('E', 'X'), 'thunder': ('F', 'RT'), 'frost': ('V', 'LT'), 'heal': ('R', 'Y')}
@@ -123,9 +121,9 @@ def key_for(button, state, level):
         return pygame.K_r
     if button == RB and state in ('title', 'scores'):
         return pygame.K_s
-    if state == 'options' and button in OPTIONS:
-        return OPTIONS[button]
-    if button == A and state in ('title', 'paused'):
+    if button == B and state == 'options':
+        return pygame.K_ESCAPE
+    if button == A and state in ('title', 'paused', 'options'):
         return pygame.K_RETURN
     if button == B and state in ('title', 'paused'):
         return pygame.K_o
