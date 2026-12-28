@@ -914,6 +914,19 @@ class Saving(GameTest):
             highscore.submit(500)
         self.assertEqual(highscore.load(), 0)
 
+class Announcement(GameTest):
+    def test_each_round_is_announced_briefly(self):
+        for number, words in ((1, 'Defeat all 35'), (3, 'giant raccoon')):
+            level = self.game.level = Level(number)
+            shown = []
+            level.ui.announce = lambda title, line, strength: shown.append((title, line, strength))
+            self.frames(ANNOUNCE_FRAMES + 30)
+            self.assertEqual(len(shown), ANNOUNCE_FRAMES)
+            self.assertEqual(shown[0][0], f'ROUND {number}')
+            self.assertIn(words, shown[0][1])
+            self.assertEqual(shown[0][2], 1)
+            self.assertLess(shown[-1][2], 0.05)
+
 class Map(GameTest):
     def test_dots_match_the_world(self):
         self.open_ground()

@@ -45,6 +45,7 @@ class Level:
         self.ui = UI()
         self.score = score
         self.play_time = 0 # seconds
+        self.announce_frames = ANNOUNCE_FRAMES
         self.kills = {} # by kind of monster
         self.combo = 0 # kills in quick succession
         self.last_kill = 0
@@ -342,6 +343,11 @@ class Level:
             self.ui.banner('VICTORY', *self.finish(), *(choices if self.can_upgrade() else ()))
             return
 
+        if self.announce_frames:
+            self.ui.announce(f'ROUND {self.round_number}',
+                             'A giant raccoon is waiting' if self.boss else f'Defeat all {len(self.enemy_sprites)} monsters',
+                             min(1, self.announce_frames * 2 / ANNOUNCE_FRAMES))
+            self.announce_frames -= 1
         hint = self.hint()
         if hint:
             self.ui.hint(hint)

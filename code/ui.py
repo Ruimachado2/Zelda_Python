@@ -57,6 +57,14 @@ class UI:
                     f'Monsters defeated: {sum(totals.values())}',
                     ' - '.join(f'{MONSTER_TIPS[name][0]} {count}' for name, count in totals.items()), 'Press S to go back')
 
+    def announce(self, title, line, strength):
+        """Words over the running game; strength goes from 1 to 0 as they fade."""
+        for font, text, y in ((self.big_font, title, 150), (self.small_font, line, 200)):
+            for colour, shift in (('#111111', 3), ('white', 0)):
+                surface = font.render(text, True, colour)
+                surface.set_alpha(int(255 * strength))
+                self.display_surface.blit(surface, surface.get_rect(center = (WIDTH // 2 + shift, y + shift)))
+
     def bar(self, area, fraction, colour):
         pygame.draw.rect(self.display_surface, '#222222', area)
         filled = area.copy()
