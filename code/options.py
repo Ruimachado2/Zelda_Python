@@ -1,7 +1,7 @@
 """What the player can switch off: shared by the whole game, and saved."""
 import highscore
 
-NAMES = {'shake': 'Shake and rumble', 'flashing': 'Flashing', 'hints': 'Hints', 'music': 'Music', 'numbers': 'Damage numbers'}
+NAMES = {'shake': 'Shake and rumble', 'flashing': 'Flashing', 'hints': 'Hints', 'music': 'Music', 'numbers': 'Damage numbers', 'clock': 'Round clock'}
 _off = set()
 
 def on(name):

@@ -368,7 +368,7 @@ class Options(GameTest):
     def test_each_can_be_switched_off_and_is_remembered(self):
         self.game.handle_key(pygame.K_p)
         self.game.handle_key(pygame.K_o)
-        for button in (controls.X, controls.A, controls.B, controls.Y, controls.LB):
+        for button in (controls.X, controls.A, controls.B, controls.Y, controls.LB, controls.RB):
             self.game.handle_key(controls.key_for(button, 'options', self.level))
         self.frames()
         gameclock.resume()
@@ -721,6 +721,19 @@ class RecordScore(GameTest):
         self.assertFalse(told(0, 50)) # the first game has nothing to beat
         self.assertFalse(told(50, 50))
         self.assertTrue(told(50, 51))
+
+class RoundClock(GameTest):
+    def test_it_is_shown_unless_switched_off(self):
+        self.addCleanup(options.load)
+        self.addCleanup(highscore.save_options, [])
+        def clock():
+            with mock.patch.object(self.level.ui, 'draw', wraps = self.level.ui.draw) as draw:
+                self.frames()
+            return draw.call_args.kwargs['clock']
+        self.level.play_time = 75
+        self.assertAlmostEqual(clock(), 75)
+        options.toggle('clock')
+        self.assertIsNone(clock())
 
 if __name__ == '__main__':
     unittest.main()

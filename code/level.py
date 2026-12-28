@@ -703,7 +703,8 @@ class Level:
         if self.boss and self.boss.alive() and self.boss.alert:
             self.ui.boss_bar(self.boss)
         self.ui.draw(self.player, self.score, len(self.enemy_sprites), self.round_number, self.combo_factor(), self.difficulty, self.combo_left(),
-                     self.challenge.progress() if self.challenge else None, record = 0 < self.best_before < self.score)
+                     self.challenge.progress() if self.challenge else None, record = 0 < self.best_before < self.score,
+                     clock = self.play_time if options.on('clock') else None)
 
     def run(self):
         #update and draw game
