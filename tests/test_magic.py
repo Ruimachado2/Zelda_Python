@@ -335,5 +335,23 @@ class SpellReach(GameTest):
         self.player.spell_reach += UPGRADES['spell_reach'][1]
         self.assertEqual(cast(), (True, True, FIREBALL_RANGE * 1.2))
 
+class Melting(GameTest):
+    def test_fire_does_more_to_a_slowed_monster_and_thaws_it(self):
+        self.open_ground()
+        for frosted, damage in ((False, FIREBALL_DAMAGE), (True, round(FIREBALL_DAMAGE * MELT_DAMAGE))):
+            enemy = self.monster('raccoon', 200, speed = 0)
+            enemy.alert = True
+            enemy.charge_start = gameclock.now()
+            if frosted:
+                enemy.chill()
+            self.player.facing = 'right'
+            self.player.energy = self.player.max_energy
+            self.player.cast_fireball()
+            while enemy.health == enemy.stats['health']:
+                self.frames()
+            self.assertEqual(enemy.stats['health'] - enemy.health, damage)
+            self.assertFalse(enemy.chilled())
+            enemy.kill()
+
 if __name__ == '__main__':
     unittest.main()

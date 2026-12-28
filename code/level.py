@@ -407,7 +407,12 @@ class Level:
                        if pygame.sprite.collide_mask(spell, enemy)]
             for enemy in touched:
                 # the spell itself marks the hit, and pushes the way it was flying
-                self.hit_enemy(enemy, spell.damage, spell, enemy.hitbox.center - spell.direction)
+                damage = spell.damage
+                if spell.burns and enemy.chilled():
+                    damage *= MELT_DAMAGE
+                    enemy.chilled_until = 0
+                    Effect('smoke', enemy.rect.center, self.visible_sprites) # steam
+                self.hit_enemy(enemy, damage, spell, enemy.hitbox.center - spell.direction)
                 if spell.burns and not self.rain:
                     enemy.ignite()
             cut = [] if touched else self.cut_grass(spell)
