@@ -753,6 +753,7 @@ class Magic(GameTest):
 
     def test_fireball_hits_one_target_once(self):
         enemy = self.monster('squid', 200, speed = 0)
+        enemy.ignite = lambda: None # burning is tested elsewhere
         self.player.facing = 'right'
         self.cast(pygame.K_e)
         self.frames(60)
@@ -2243,6 +2244,47 @@ class DashStrike(GameTest):
     def test_the_first_swing_of_a_game_is_a_normal_one(self):
         self.player.start_attack()
         self.assertFalse(self.player.dash_strike)
+
+class Burning(GameTest):
+    def burn(self, name = 'squid'):
+        self.open_ground()
+        enemy = self.monster(name, 100, speed = 0, attack_radius = 0)
+        enemy.alert = True
+        self.player.facing = 'right'
+        self.player.cast_fireball()
+        return enemy, enemy.health
+
+    def test_a_fireball_keeps_hurting_for_a_while(self):
+        squid, health = self.burn()
+        self.frames(20)
+        self.assertEqual(health - squid.health, FIREBALL_DAMAGE)
+        self.frames(FPS * 4)
+        self.assertEqual(health - squid.health, FIREBALL_DAMAGE + BURN_TIMES * BURN_DAMAGE)
+        self.assertFalse(squid.burns_left)
+
+    def test_not_in_the_rain(self):
+        self.game.level = Level(5)
+        squid, health = self.burn('raccoon')
+        self.frames(FPS * 4)
+        self.assertEqual(health - squid.health, FIREBALL_DAMAGE)
+
+    def test_a_burn_during_a_swing_does_not_let_it_hit_twice(self):
+        self.open_ground()
+        raccoon = self.monster('raccoon', 80, speed = 0, attack_radius = 0, charges = False)
+        raccoon.alert = True
+        health = raccoon.health
+        raccoon.ignite()
+        raccoon.next_burn = gameclock.now() + 100
+        self.swing()
+        self.assertEqual(health - raccoon.health, WEAPONS['sword']['damage'] + BURN_DAMAGE)
+
+    def test_a_kill_by_fire_counts(self):
+        squid, health = self.burn()
+        squid.health = FIREBALL_DAMAGE + 1
+        self.frames(FPS * 2)
+        self.assertFalse(squid.alive())
+        self.assertEqual(self.level.kills, {'squid': 1})
+        self.assertGreater(self.level.score, 0)
 
 class RandomInput(GameTest):
     def test_no_sequence_of_keys_breaks_the_game(self):

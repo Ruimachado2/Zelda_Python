@@ -1,7 +1,7 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–172
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–173
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 135 commits in 131 pull requests. Most PRs have one commit.
+There are 136 commits in 132 pull requests. Most PRs have one commit.
 PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 137, 139, 141, 143, 145, 147, 149, 151, 153, 155 and 166 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
@@ -67,6 +67,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 1
 - [Part 61: Asking before leaving (PR 170)](#part-61-asking-before-leaving-pr-170)
 - [Part 62: What comes next (PR 171)](#part-62-what-comes-next-pr-171)
 - [Part 63: Dash strikes (PR 172)](#part-63-dash-strikes-pr-172)
+- [Part 64: Burning monsters (PR 173)](#part-64-burning-monsters-pr-173)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -1054,6 +1055,12 @@ A new round now takes about 13 ms to start instead of 370 (one computer, no wind
 ### PR 172 · `02100e5` · Make a swing right after a dodge hit harder
 
 `code/player.py`, `code/level.py`: a swing begun within `DASH_STRIKE_TIME` after a dodge glows and does `DASH_STRIKE_DAMAGE` times as much.
+
+## Part 64: Burning monsters (PR 173)
+
+### PR 173 · `5cb5d54` · Let fireballs set monsters on fire
+
+`code/enemy.py`, `code/level.py`, `code/magic.py`: a fireball sets a monster on fire, which hurts it `BURN_TIMES` more times without pushing it. Rain puts it out. Monsters remember their last few hits in `recent_hits`, because a burn or fireball during a swing could let that swing hit twice.
 
 ## Merge commits
 
