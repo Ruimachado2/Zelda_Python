@@ -49,6 +49,16 @@ Before and after PRs 156 to 165 together, with sword, lance and axe, seeds 1 to 
 | 3 (raccoon boss) | 7 of 9 | 9 of 9 |
 | 9 (bamboo boss) | 0 of 9 | 0 of 9 |
 
+Before and after PRs 167 to 186 together, with sword, lance and axe, seeds 1 to 3, normal:
+
+| Round | Upgrades | Before | After |
+| --- | --- | --- | --- |
+| 6 (spirit boss) | `hdhde` | 7 of 9 | 9 of 9 |
+| 9 (bamboo boss) | `hdhdehdh` | 9 of 9 | 8 of 9 |
+| 12 (raccoon boss, night) | `hdhdehdhdhd` | 4 of 9 | 8 of 9 |
+
+Late rounds got easier. Furious bosses (PR 186) made no clear difference by themselves. The scripted player uses the new moves only by accident, so people may find it easier still.
+
 ### Earlier results
 Results as of PR 131, with sword, lance and axe:
 
