@@ -131,6 +131,15 @@ class UI:
         area.right = text.right
         pygame.draw.rect(self.display_surface, '#ffd75e', area)
 
+    def stun_stars(self, head):
+        """Three small stars that circle above a stunned monster."""
+        for i in range(3):
+            turn = math.radians(gameclock.now() * 0.36 + i * 120)
+            middle = pygame.math.Vector2(head) + (math.cos(turn) * 28, math.sin(turn) * 8 - 12)
+            points = [middle + pygame.math.Vector2(0, -8 if j % 2 == 0 else -3.5).rotate(j * 36) for j in range(10)]
+            pygame.draw.polygon(self.display_surface, '#ffd75e', points)
+            pygame.draw.polygon(self.display_surface, '#111111', points, 1)
+
     def boss_bar(self, boss):
         area = pygame.Rect(0, 0, 500, 20)
         area.midbottom = (WIDTH // 2, HEIGTH - 20)

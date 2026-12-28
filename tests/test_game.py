@@ -2044,6 +2044,25 @@ class FastestWin(GameTest):
             highscore._write(fastest = times)
             self.assertEqual(highscore.load_fastest(), {}, times)
 
+class Stunned(GameTest):
+    def test_hits_do_more_until_it_recovers(self):
+        self.open_ground()
+        raccoon = self.monster('raccoon', 300, speed = 0, attack_radius = 0, charges = False)
+        def hit():
+            before = raccoon.health
+            self.level.hit_enemy(raccoon, 20, object(), (0, 0))
+            return before - raccoon.health
+        raccoon.stunned_until = gameclock.now() + STUN_TIME
+        with mock.patch.object(self.level.ui, 'stun_stars', wraps = self.level.ui.stun_stars) as stars:
+            self.assertEqual(hit(), 20 * STUNNED_DAMAGE)
+            self.frames()
+            stars.assert_called_once()
+            self.frames(FPS * 2)
+            stars.reset_mock()
+            self.assertEqual(hit(), 20)
+            self.frames()
+            stars.assert_not_called()
+
 class RandomInput(GameTest):
     def test_no_sequence_of_keys_breaks_the_game(self):
         r = random.Random(1)

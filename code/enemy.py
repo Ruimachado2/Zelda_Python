@@ -88,6 +88,9 @@ class Enemy(Entity):
             return self.stats['score']
         return 0
 
+    def stunned(self):
+        return gameclock.now() < self.stunned_until
+
     def pace(self):
         """How fast it moves and recovers, compared with normal."""
         angry = self.stats.get('angers') and self.health <= self.stats['health'] * ANGRY_HEALTH
@@ -172,7 +175,7 @@ class Enemy(Entity):
         distance = to_player.magnitude()
         self.direction.update(0, 0)
 
-        if gameclock.now() < self.stunned_until:
+        if self.stunned():
             self.status = 'idle'
         elif self.preparing_charge:
             self.prepare_charge(to_player)
