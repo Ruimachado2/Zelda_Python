@@ -1456,8 +1456,8 @@ class Golden(GameTest):
 
 class SpiritBoss(GameTest):
     def test_bosses_take_turns(self):
-        self.assertEqual([Level(n).boss and Level(n).boss.name for n in (1, 3, 4, 6, 9, 12)],
-                         [None, 'raccoon', None, 'spirit', 'raccoon', 'spirit'])
+        self.assertEqual([Level(n).boss and Level(n).boss.name for n in (1, 3, 4, 6, 9, 12, 18, 36)],
+                         [None, 'raccoon', None, 'spirit', 'bamboo', 'raccoon', 'bamboo', 'bamboo'])
 
     def test_it_throws_three_flames_apart(self):
         self.game.level = Level(6)
@@ -1475,9 +1475,53 @@ class SpiritBoss(GameTest):
         self.frames(FPS)
         self.assertEqual(self.player.health, PLAYER_HEALTH - boss.stats['damage']) # only the middle one can hit
 
+class BambooBoss(GameTest):
+    def setUp(self):
+        super().setUp()
+        self.game.level = Level(9)
+        self.open_ground()
+        self.player.take_damage = lambda amount: False
+        self.boss = self.level.boss
+        self.put(self.boss, self.player.pos.x + 300, self.player.pos.y)
+        self.boss.stats['speed'] = 0
+        self.boss.last_call = gameclock.now()
+
+    def test_it_brings_helpers_up_to_a_limit(self):
+        before = len(self.level.enemy_sprites)
+        self.frames(FPS * HELPERS_COOLDOWN // 1000 - 5)
+        self.assertEqual(len(self.level.enemy_sprites), before)
+        self.frames(10)
+        self.assertEqual(len(self.level.enemy_sprites), before + HELPERS)
+        self.frames(FPS * HELPERS_COOLDOWN // 1000 * 3)
+        self.assertEqual(len(self.level.enemy_sprites), before + HELPERS_LIMIT)
+        helper = self.boss.helpers[0]
+        self.player.luck = 100
+        self.level.hit_enemy(helper, 10 ** 6, object(), (0, 0))
+        self.assertFalse(helper.alive())
+        self.assertEqual((self.level.score, self.level.kills, len(self.level.pickup_sprites)), (0, {}, 0))
+        self.boss.kill()
+        self.frames(FPS * HELPERS_COOLDOWN // 1000 + 5)
+        self.assertEqual(len(self.level.enemy_sprites), before + HELPERS_LIMIT - 2)
+
+    def test_it_starts_far_away(self):
+        for number in (9, 18, 27, 36):
+            level = Level(number)
+            self.assertGreaterEqual(level.boss.pos.distance_to(level.player.pos), RACCOON_DISTANCE - TILESIZE)
+
+    def test_helpers_never_appear_inside_scenery(self):
+        x, y = self.boss.hitbox.center
+        for dx, dy in ((TILESIZE, 0), (0, TILESIZE), (0, -TILESIZE)): # only the left side is free
+            for shift in range(-3, 4):
+                Tile((x - 32 + dx + (shift * TILESIZE if dy else 0), y - 32 + dy + (shift * TILESIZE if dx else 0)), [self.level.obstacle_sprites], 'invisible')
+        self.boss.alert = True
+        self.frames(FPS * HELPERS_COOLDOWN // 1000 + 1)
+        for helper in self.boss.helpers:
+            self.assertEqual(self.level.obstacle_sprites.touching(helper.hitbox), [])
+            self.assertLess(helper.hitbox.centerx, x)
+
 class BossFight(GameTest):
     def test_quick_hits_cannot_keep_a_boss_from_attacking(self):
-        for number in (3, 6):
+        for number in (3, 6, 9):
             self.game.level = Level(number)
             self.open_ground()
             boss = self.level.boss

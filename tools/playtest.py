@@ -35,7 +35,7 @@ class Bot(GameTest):
         self.game.level = Level.resume({'round': round_number, 'score': 0, 'weapon': weapon, 'difficulty': difficulty, 'upgrades': gear})
         self.level.draw = lambda: None # nobody is watching, and it is much faster
         self.dodges = dodges
-        self.total = len(self.level.enemy_sprites)
+        self.monsters = self.level.enemy_sprites.sprites() # without those a boss brings later
         self.frame = 0
         self.stuck = 0
         self.last_place = None
@@ -130,7 +130,7 @@ def play(options):
             bot.step()
         end = 'won' if bot.level.won() else 'died' if bot.level.lost() else 'ran out of time'
         return (f'{weapon:7} round {round_number}  seed {seed}  {difficulty}  {end} after {bot.frame // FPS} s, '
-                f'{bot.total - len(bot.level.enemy_sprites)} of {bot.total} killed, '
+                f'{sum(not enemy.alive() for enemy in bot.monsters)} of {len(bot.monsters)} killed, '
                 f'health {bot.player.health} of {bot.player.max_health}')
     finally:
         bot.doCleanups()
