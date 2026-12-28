@@ -1,14 +1,14 @@
 # Zelda_Python
 Zelda-style game made in Python with pygame.
 
-![The player fighting a raccoon and monsters with special powers, next to a healing pool](docs/screenshot.png)
+![The player fighting a golden spirit, with a giant raccoon, a hidden chest and a healing pool nearby](docs/screenshot.png)
 
 - Four kinds of monsters with their own behaviour, four bosses, and icy, healing, fiery and stony ones in later rounds
 - Five weapons, four spells and a dodge
-- Endless rounds with challenges, night, fog and thunderstorms, and a choice of upgrades after each one
+- Endless rounds with challenges, hidden chests, night, fog and thunderstorms, and a choice of upgrades after each one
 - Long-term goals, grades and statistics
 - Easy, normal, hard and expert
-- Keyboard or controller
+- Keyboard, with or without mouse buttons, or controller
 
 ## About this project
 This project started from a guide by Clear Code, to develop with and learn the pygame library:
