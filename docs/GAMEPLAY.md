@@ -153,6 +153,7 @@ From round 2 on, one monster is golden: twice the health and five times the scor
 In later rounds some monsters have their own colour and a special power. There is one of each at first, one more every three rounds, and at most four:
 
 - Icy spirits, from round 4: their blue flames slow you to 55% of your speed for 2 seconds. Dodging still works as usual.
+- Healing bamboo monsters, from round 5: every 3 seconds they give monsters within 220 px 12% of their health back, a boss 3%. Defeat them first.
 
 Every fourth round is at night: you see clearly only around you, and monsters notice you from three quarters of the normal distance.
 

@@ -1,7 +1,7 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–201
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–202
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 164 commits in 160 pull requests. Most PRs have one commit.
+There are 165 commits in 161 pull requests. Most PRs have one commit.
 PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 137, 139, 141, 143, 145, 147, 149, 151, 153, 155 and 166 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
@@ -96,6 +96,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 1
 - [Part 90: Grass fires (PR 199)](#part-90-grass-fires-pr-199)
 - [Part 91: Lightning (PR 200)](#part-91-lightning-pr-200)
 - [Part 92: Icy spirits (PR 201)](#part-92-icy-spirits-pr-201)
+- [Part 93: Healing bamboo (PR 202)](#part-93-healing-bamboo-pr-202)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -1273,6 +1274,12 @@ A new round now takes about 13 ms to start instead of 370 (one computer, no wind
 ### PR 201 · `4b62be4` · Add icy spirits
 
 `VARIANTS` in `code/settings.py` lists monsters with a special power, `code/rounds.py` says how many a round has, and `Enemy.become_special` gives one its power and colours.
+
+## Part 93: Healing bamboo (PR 202)
+
+### PR 202 · `52a6892` · Add healing bamboo monsters
+
+`code/level.py`: `heal_monsters` lets healing bamboo monsters that have noticed the player help the others around them.
 
 ## Merge commits
 

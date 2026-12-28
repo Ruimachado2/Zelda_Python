@@ -433,6 +433,21 @@ class Level:
                 Effect('smoke_orange', flame.rect.center, self.visible_sprites)
                 flame.kill()
 
+    def heal_monsters(self):
+        now = gameclock.now()
+        for healer in self.enemy_sprites:
+            if healer.variant != 'healing' or not healer.alert or healer.stunned() or now - healer.last_healing < HEALING_GAP:
+                continue
+            hurt = [enemy for enemy in self.enemy_sprites if enemy is not healer and enemy.health < enemy.stats['health']
+                    and healer.pos.distance_to(enemy.pos) <= HEALING_RANGE]
+            if hurt:
+                healer.last_healing = now
+                Effect('aura', healer.rect.center, self.visible_sprites)
+            for enemy in hurt:
+                share = HEALING_SHARE * (0.25 if enemy.boss else 1)
+                enemy.health = min(enemy.stats['health'], enemy.health + round(enemy.stats['health'] * share))
+                FloatingNumber('+', '#9dff7a', enemy.rect.midtop, self.number_sprites)
+
     def storm(self):
         now = gameclock.now()
         if self.rain and now >= self.next_strike:
@@ -646,6 +661,7 @@ class Level:
         self.frost_hits()
         self.flame_hits()
         self.storm()
+        self.heal_monsters()
         self.hazards.update(self)
         if self.player.health < health:
             FloatingNumber(health - self.player.health, '#ff5c57', self.player.hitbox.midtop, self.number_sprites)
