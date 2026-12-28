@@ -16,6 +16,7 @@ from challenge import Challenge
 from magic import ReturnedFlame
 import controls
 import gameclock
+import goals
 import highscore
 import options
 import sound
@@ -144,6 +145,9 @@ class Level:
                     self.result.append(f'Number {place} of your best runs')
             self.result += self.summary()
             self.result.append(f'Score {self.score}')
+            new = goals.check(self)
+            if new:
+                self.result.append(f'Goal reached: {", ".join(new)}')
             self.result.append('New best score!' if highscore.submit(self.score) else f'Best {highscore.load()}')
         return self.result
 

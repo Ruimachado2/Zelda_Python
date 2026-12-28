@@ -80,6 +80,14 @@ def submit_time(seconds, difficulty):
     _write(fastest = {**times, difficulty: seconds})
     return True
 
+def load_goals():
+    """Names of the long-term goals reached."""
+    names = _read().get('goals')
+    return [name for name in names if isinstance(name, str)] if type(names) is list else []
+
+def save_goals(names):
+    _write(goals = names)
+
 def load_volume():
     volume = _read().get('volume')
     return volume if type(volume) in (int, float) and 0 <= volume <= 1 else 1
