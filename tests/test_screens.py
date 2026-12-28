@@ -762,5 +762,16 @@ class SecondWeapon(GameTest):
         self.assertEqual((self.player.weapon_name, self.player.last_weapon), ('axe', 'sword'))
         self.assertEqual(self.game.screen.get_at(place), pygame.Color('#111111'))
 
+class HealingNumbers(GameTest):
+    def test_health_gained_is_shown(self):
+        self.open_ground()
+        self.player.health = 50
+        with mock.patch('level.FloatingNumber') as number:
+            self.frames()
+            number.assert_not_called()
+            self.hold(pygame.K_r)
+            self.frames()
+        self.assertEqual(number.call_args.args[:2], ('+20', '#6fe36f'))
+
 if __name__ == '__main__':
     unittest.main()
