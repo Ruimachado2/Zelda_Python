@@ -247,7 +247,7 @@ class Boss(GameTest):
 class SpiritBoss(GameTest):
     def test_bosses_take_turns(self):
         self.assertEqual([Level(n).boss and Level(n).boss.name for n in (1, 3, 4, 6, 9, 12, 18, 36)],
-                         [None, 'raccoon', None, 'spirit', 'bamboo', 'raccoon', 'bamboo', 'bamboo'])
+                         [None, 'raccoon', None, 'spirit', 'bamboo', 'squid', 'spirit', 'squid'])
 
     def test_it_throws_three_flames_apart(self):
         self.game.level = Level(6)
@@ -641,6 +641,46 @@ class MoreFury(GameTest):
         self.assertTrue(boss.can_charge(self.player, self.level.navigator, 250))
         boss.health = boss.stats['health']
         self.assertFalse(boss.can_charge(self.player, self.level.navigator, 250))
+
+class SquidBoss(GameTest):
+    def setUp(self):
+        super().setUp()
+        self.game.level = Level(12)
+        self.without_drawing()
+        self.open_ground()
+        self.boss = self.level.boss
+        self.put(self.boss, self.player.pos.x + 400, self.player.pos.y)
+        self.boss.stats['speed'] = 0
+        self.boss.alert = True
+        self.boss.last_ink = gameclock.now() - INK_GAP - 100
+
+    def test_it_spits_ink_at_the_player_and_around(self):
+        self.frames(2)
+        spots = self.level.hazards
+        self.assertEqual(len(spots), INK_SPOTS)
+        self.assertEqual(spots[0].pos, self.player.pos)
+        self.assertTrue(all(round(spot.pos.distance_to(self.player.pos)) == INK_SPREAD for spot in spots[1:]))
+        self.frames(FPS * INK_WARNING // 1000 + 2)
+        self.assertEqual(self.player.health, max(0, PLAYER_HEALTH - round(self.boss.stats['damage'] * INK_DAMAGE)))
+        self.assertEqual(self.player.hurt_by, 'a giant squid')
+
+    def test_ink_does_not_hurt_monsters_and_stepping_aside_helps(self):
+        other = self.monster('squid', 0, 10, speed = 0, attack_radius = 0)
+        self.frames(2)
+        self.put(self.player, self.player.pos.x - 2000, self.player.pos.y)
+        self.frames(FPS * INK_WARNING // 1000 + 2)
+        self.assertEqual(self.player.health, PLAYER_HEALTH)
+        self.assertEqual(other.health, other.stats['health'])
+
+    def test_more_when_furious_and_none_from_far_away(self):
+        self.boss.health = 1
+        self.frames(2)
+        self.assertEqual(len(self.level.hazards), INK_SPOTS + 2)
+        self.level.hazards.clear()
+        self.put(self.boss, self.player.pos.x + INK_RANGE + 50, self.player.pos.y)
+        self.boss.last_ink = gameclock.now() - INK_GAP * 2
+        self.frames(2)
+        self.assertEqual(len(self.level.hazards), 0)
 
 if __name__ == '__main__':
     unittest.main()

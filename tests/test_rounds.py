@@ -379,7 +379,7 @@ class Preview(GameTest):
             if level.boss:
                 self.assertIn(level.boss.name, text)
         self.assertEqual(level_module.preview(2), '')
-        self.assertEqual(level_module.preview(12), 'night, giant raccoon')
+        self.assertEqual(level_module.preview(12), 'night, giant squid')
 
     def test_it_is_shown_with_the_upgrades(self):
         self.game.level = Level(2)

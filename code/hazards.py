@@ -28,7 +28,7 @@ class Hazards(list):
             self.remove(hazard)
             Effect(hazard.effect, hazard.pos, level.visible_sprites, 0.3)
             for enemy in level.enemy_sprites.sprites():
-                if hazard.reaches(enemy):
+                if hazard.monster_damage and hazard.reaches(enemy):
                     level.hit_enemy(enemy, hazard.monster_damage, hazard, hazard.pos, sneak = 1, own = False)
             if hazard.reaches(level.player) and level.player.take_damage(hazard.damage):
                 level.player.remember_hit(hazard.cause, hazard.pos)

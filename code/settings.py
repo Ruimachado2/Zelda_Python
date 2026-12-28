@@ -188,13 +188,20 @@ RACCOON_DISTANCE = 600 # px; shuffled raccoons and spirits start at least this f
 
 # every few rounds one monster is a boss; these multiply its normal numbers
 BOSS_EVERY = 3 # rounds
-BOSSES = {'raccoon': (3, 1.5, 1.25), 'spirit': (8, 2.5, 1.25), 'bamboo': (10, 2.5, 3)} # they take turns; health, size and damage
+BOSSES = {'raccoon': (3, 1.5, 1.25), 'spirit': (8, 2.5, 1.25), 'bamboo': (10, 2.5, 3), 'squid': (8, 2.2, 1.5)} # they take turns; health, size and damage
 BOSS_REACH = 1.5 # attack radius
 BOSS_KNOCKBACK = 0.25 # hard to push, or quick weapons could keep one from ever attacking
 BOSS_SCORE = 4
 FURIOUS_HEALTH = 0.4 # share of full health below which a boss is furious
 FURIOUS_PACE = 1.2 # how much faster it then moves and attacks; a spirit must stay slower than the player
 BOSS_CHARGE_COOLDOWN = 3000 # ms
+INK_GAP = 4500 # ms between the times that a giant squid spits ink
+INK_SPOTS = 3 # at a time, or two more when furious: one at the player, the others around
+INK_RADIUS = 75 # px
+INK_WARNING = 1000 # ms
+INK_SPREAD = 150 # px
+INK_DAMAGE = 0.6 # of its normal damage
+INK_RANGE = 700 # px
 BOSS_FLAMES = (-22, 0, 22) # degrees; a throwing boss throws one each way
 FURIOUS_FLAMES = (-44, -22, 0, 22, 44)
 FURIOUS_CHARGE_COOLDOWN = 2200 # ms
