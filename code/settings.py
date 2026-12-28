@@ -103,6 +103,7 @@ DASH_STRIKE_TIME = 250 # ms after a dodge ends in which a swing is a dash strike
 DASH_STRIKE_DAMAGE = 1.5 # times normal
 MOST_DAMAGE = 0.5 # share of full health that a single hit can take at most
 INVULNERABLE_TIME = 600 # ms after being hit
+TURN_TIME = 100 # ms from the start of a swing in which another direction still turns it, if it has not hit yet
 PRESS_MEMORY = 250 # ms that a press waits for a swing or dodge to end
 ATTACK_SOUNDS = {'squid': 'slash', 'raccoon': 'claw', 'spirit': 'fireball', 'bamboo': 'slash'}
 

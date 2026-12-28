@@ -136,7 +136,7 @@ The map in the corner shows you in white. Everything on it has its own shape as 
 Monsters that are further away sound quieter. Swings, hits and spells are never played twice in a row at the same pitch, so a long fight sounds less monotonous.
 
 ## Weapons
-A swing lasts 300 ms plus the cooldown, and you cannot move during it. A weapon chosen during a swing or dodge is taken up right after it. The shorter the reach, the more damage per second.
+A swing lasts 300 ms plus the cooldown, and you cannot move during it. Pressing another direction in the first 100 ms still turns it, unless it has hit something. A weapon chosen during a swing or dodge is taken up right after it. The shorter the reach, the more damage per second.
 
 | Weapon | Damage | Cooldown (ms) | Best at |
 | --- | --- | --- | --- |

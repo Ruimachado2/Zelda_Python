@@ -890,5 +890,44 @@ class WeaponsStay(GameTest):
             self.game.level = Level.resume(highscore.load_progress())
             self.assertEqual(self.in_hand(), ('sword', None))
 
+class TurnedSwing(GameTest):
+    def setUp(self):
+        super().setUp()
+        self.open_ground()
+        self.player.facing = 'right'
+
+    def swing_then(self, wait, *keys):
+        self.hold(pygame.K_SPACE)
+        self.frames()
+        self.hold()
+        self.frames(wait)
+        self.hold(*keys)
+        self.frames()
+        self.hold()
+        return self.player.facing
+
+    def test_a_direction_just_after_the_button_turns_the_swing(self):
+        squid = self.monster('squid', 0, -70, speed = 0, attack_radius = 0)
+        start = self.player.pos.copy()
+        self.assertEqual(self.swing_then(2, pygame.K_UP), 'up')
+        self.frames(5)
+        self.assertLess(squid.health, squid.stats['health'])
+        self.assertEqual(self.player.pos, start) # it turns, but does not walk
+        weapons = [sprite for sprite in self.level.visible_sprites if hasattr(sprite, 'swing')]
+        self.assertEqual(weapons, [self.player.weapon])
+
+    def test_not_later(self):
+        self.assertEqual(self.swing_then(8, pygame.K_UP), 'right')
+
+    def test_not_once_it_has_hit(self):
+        self.monster('squid', 60, speed = 0, attack_radius = 0)
+        self.assertEqual(self.swing_then(2, pygame.K_UP), 'right')
+
+    def test_a_wave_turns_too(self):
+        self.player.riposte_end = gameclock.now() + 1000
+        self.swing_then(1, pygame.K_UP)
+        waves = self.player.spell_sprites.sprites()
+        self.assertEqual([tuple(wave.direction) for wave in waves], [(0, -1)])
+
 if __name__ == '__main__':
     unittest.main()
