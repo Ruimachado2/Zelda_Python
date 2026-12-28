@@ -1,5 +1,6 @@
 import pygame
 from collections import deque
+from random import randint, uniform
 import gameclock
 import options
 import sound
@@ -70,6 +71,9 @@ class Enemy(Entity):
         self.hitbox = pygame.Rect((0, 0), MONSTER_BODY)
         self.hitbox.center = self.rect.center
         self.pos = pygame.math.Vector2(self.hitbox.center)
+        self.home = self.pos.copy() # it strolls around here
+        self.stroll_to = None
+        self.next_stroll = gameclock.now() + randint(0, WANDER_REST[1])
 
     def title(self):
         """What to call it, such as 'a giant raccoon'."""
@@ -217,6 +221,21 @@ class Enemy(Entity):
         if gameclock.now() - self.charge_start >= CHARGE_WINDUP + CHARGE_TIME:
             self.charge_way = None
 
+    def wander(self):
+        """Take a short walk now and then."""
+        now = gameclock.now()
+        if self.stroll_to and (now > self.stroll_end or self.pos.distance_to(self.stroll_to) < 4):
+            self.stroll_to = None
+            self.next_stroll = now + randint(*WANDER_REST)
+        elif not self.stroll_to and now >= self.next_stroll:
+            if self.pos.distance_to(self.home) > WANDER_RANGE * 1.5:
+                self.home = self.pos.copy() # it chased the player here, and stays
+            self.stroll_to = self.home + pygame.math.Vector2(uniform(20, WANDER_RANGE), 0).rotate(uniform(0, 360))
+            self.stroll_end = now + WANDER_TIME
+        self.status = 'move' if self.stroll_to else 'idle'
+        if self.stroll_to:
+            self.direction.update(self.stroll_to - self.pos)
+
     def think(self, player, navigator):
         to_player = pygame.math.Vector2(player.hitbox.center) - self.hitbox.center
         distance = to_player.magnitude()
@@ -247,7 +266,7 @@ class Enemy(Entity):
             waypoint = navigator.next_point(self.hitbox, player.hitbox.center)
             self.direction.update(pygame.math.Vector2(waypoint) - self.hitbox.center)
         else:
-            self.status = 'idle'
+            self.wander()
 
     def update(self):
         if self.charge_way:
@@ -265,7 +284,7 @@ class Enemy(Entity):
             self.move(self.knockback.magnitude())
             self.knockback *= 0.8
         elif self.direction.magnitude() != 0:
-            self.move(self.stats['speed'] * self.pace())
+            self.move(self.stats['speed'] * self.pace() * (1 if self.alert else WANDER_PACE))
         self.animate_frames(self.animations[self.status])
 
         if self.winding_up or self.preparing_charge:
