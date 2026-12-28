@@ -347,7 +347,7 @@ class Summary(GameTest):
         with mock.patch.object(controls, 'connected', lambda: True), mock.patch.object(self.level.ui, 'banner', wraps = self.level.ui.banner) as banner:
             self.frames()
         heading, *lines = banner.call_args.args
-        self.assertIn('On a controller: X, A or B', lines)
+        self.assertIn('On a controller: A takes the marked line, X the first, B the third', lines)
         ui = self.level.ui
         height = ui.big_font.get_height() + 16 + sum(ui.small_font.get_height() + 16 for line in lines for part in ui.wrap(line))
         self.assertLess(height, HEIGTH - 40)

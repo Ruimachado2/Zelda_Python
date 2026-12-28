@@ -620,7 +620,7 @@ class Level(Ending, Combat):
             choices = (f'Choose an upgrade for round {self.round_number + 1}' + (f' ({ahead})' if ahead else ''),
                 *(f'{key}: {self.describe_offer(name)}' for key, name in enumerate(self.offers, 1)),
                 *([f"Press {controls.prompt('4', 'Y')} to see three others {f'for {self.swap_cost()} points' if self.swap_cost() else 'for free'}"] if self.can_swap() else []),
-                *(['On a controller: X, A or B'] if controls.connected() else []))
+                *(['On a controller: A takes the marked line, X the first, B the third'] if controls.connected() else []))
             self.ui.banner(f'VICTORY - GRADE {self.grade()}', *self.finish(), *(choices if self.can_upgrade() else ()))
             return
 

@@ -78,6 +78,6 @@ Uses the button layout of an Xbox controller.
 | Right stick, pressed | The weapon you used before |
 | Start | Start, pause or try again |
 | Back | Continue the saved round on the title screen; quit while paused; title screen after dying |
-| X, A or B | Upgrade 1, 2 or 3 after winning a round. Y shows others. Once you move the cursor with the stick, A takes the marked one |
+| X, A or B | Choose an upgrade after winning a round: A takes the marked one, at first the second, X the first and B the third. Y shows others |
 
 See [docs/](docs/README.md) for the full documentation.
