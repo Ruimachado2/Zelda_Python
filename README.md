@@ -1,6 +1,14 @@
 # Zelda_Python
 Zelda-style game made in Python with pygame.
 
+![The player fighting squids and a giant raccoon](docs/screenshot.png)
+
+- Four kinds of monsters with their own behaviour, and two bosses
+- Five weapons, three spells and a dodge
+- Endless rounds, with a choice of upgrades after each one
+- Easy, normal and hard
+- Keyboard or controller
+
 ## Run
 ```
 python -m venv .venv
