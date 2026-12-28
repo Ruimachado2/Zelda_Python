@@ -22,6 +22,7 @@ class Enemy(Entity):
         self.golden = golden
         self.away = 0 # px from the player
         self.next_sparkle = 0
+        self.asleep = False
         self.variant = None # the name of its special power
         if golden:
             self.stats['health'] *= GOLDEN_HEALTH
@@ -273,7 +274,9 @@ class Enemy(Entity):
         distance = self.away = to_player.magnitude()
         self.direction.update(0, 0)
 
-        if self.stunned():
+        if self.asleep and (self.alert or self.hunting or distance <= SLEEP_HEARING):
+            self.asleep = False
+        if self.stunned() or self.asleep:
             self.status = 'idle'
         elif self.preparing_charge:
             self.prepare_charge(to_player)
