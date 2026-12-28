@@ -358,5 +358,19 @@ class Treasure(GameTest):
         self.frames(3)
         self.assertEqual(self.level.score, round(CHEST_SCORE * DIFFICULTIES['Hard'][1]))
 
+class WayToSpring(GameTest):
+    def test_an_arrow_shows_it_when_badly_hurt(self):
+        def shown():
+            self.frames()
+            return self.level.points_to_spring()
+        self.assertFalse(shown())
+        self.player.health = PLAYER_HEALTH * LOW_HEALTH
+        self.assertTrue(shown())
+        self.level.spring.dry()
+        self.assertFalse(shown())
+        self.level.spring.fill()
+        self.put(self.player, self.level.spring.rect.centerx + 150, self.level.spring.rect.centery)
+        self.assertFalse(shown()) # it can be seen
+
 if __name__ == '__main__':
     unittest.main()
