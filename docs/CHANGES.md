@@ -1,7 +1,7 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–281
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–282
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 245 commits in 240 pull requests. Most PRs have one commit.
+There are 246 commits in 241 pull requests. Most PRs have one commit.
 PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 137, 139, 141, 143, 145, 147, 149, 151, 153, 155 and 166 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
@@ -176,6 +176,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 1
 - [Part 170: Twenty goals (PR 279)](#part-170-twenty-goals-pr-279)
 - [Part 171: Help about bosses (PR 280)](#part-171-help-about-bosses-pr-280)
 - [Part 172: Clearer circles (PR 281)](#part-172-clearer-circles-pr-281)
+- [Part 173: Trying a round (PR 282)](#part-173-trying-a-round-pr-282)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -1833,6 +1834,12 @@ A fourth help page with a tip for each boss, and what later rounds bring.
 ### PR 281 · `4b817c4` · Fill the circles on the ground
 
 `danger` in `code/ui.py`: the part of a circle that has filled up is orange, so the time left is easier to see.
+
+## Part 173: Trying a round (PR 282)
+
+### PR 282 · `3cbb371` · Start at any round to try it
+
+`python code/main.py --round 9` starts there with random upgrades and a temporary save file, to look at later rounds without playing up to them.
 
 ## Merge commits
 

@@ -23,6 +23,11 @@ The numbers of controller buttons on Linux follow its driver for Xbox controller
 
 It runs on a fake clock, so timing is the same on every machine. GitHub runs it on Windows and Linux for every pull request and every change to `main`.
 
+To look at a later round yourself, start it directly. It gives you random upgrades and saves nothing:
+```
+python code/main.py --round 9 --difficulty Hard
+```
+
 A simple scripted player is used to judge difficulty:
 ```
 python tools/playtest.py --weapons sword lance --rounds 1 3 --upgrades hd
