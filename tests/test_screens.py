@@ -515,5 +515,15 @@ class GameLoop(GameTest):
         self.frames()
         self.assertIsNone(self.player.weapon)
 
+class BarNumbers(GameTest):
+    def test_health_and_energy_are_written_out_and_fit(self):
+        self.player.health = 37
+        self.player.energy = 12.9
+        with mock.patch.object(self.level.ui, 'bar_numbers', wraps = self.level.ui.bar_numbers) as numbers:
+            self.frames()
+        texts = [call.args[1] for call in numbers.call_args_list]
+        self.assertEqual(texts, [f'37/{PLAYER_HEALTH}', f'12/{PLAYER_ENERGY}'])
+        self.assertLess(self.level.ui.tiny_font.size('60/60')[0], self.level.ui.energy_rect.width)
+
 if __name__ == '__main__':
     unittest.main()
