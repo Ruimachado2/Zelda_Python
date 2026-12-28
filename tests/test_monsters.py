@@ -380,5 +380,33 @@ class Mix(GameTest):
             self.assertEqual(set(mix(number)), set(MONSTERS))
             self.assertEqual(mix(number), mix(PROMOTED_ROUNDS + 1))
 
+class Hunters(GameTest):
+    def leave(self, count):
+        me = pygame.math.Vector2(self.player.hitbox.center)
+        enemies = sorted(self.level.enemy_sprites, key = lambda enemy: -me.distance_to(enemy.pos))
+        for enemy in enemies[count:]:
+            enemy.kill()
+        return enemies[:count]
+
+    def test_the_last_ones_come_from_anywhere(self):
+        self.without_drawing()
+        self.player.take_damage = lambda amount: False
+        me = pygame.math.Vector2(self.player.hitbox.center)
+        far = self.leave(HUNTERS)
+        self.assertGreater(min(me.distance_to(enemy.pos) for enemy in far), 1000)
+        self.frames(FPS * 20)
+        for enemy in far:
+            self.assertLess(me.distance_to(enemy.pos), 600, enemy.name)
+
+    def test_one_more_and_nobody_comes(self):
+        far = self.leave(HUNTERS + 1)
+        self.frames(30)
+        self.assertFalse(self.level.hunt)
+        self.assertFalse(any(enemy.hunting or enemy.alert for enemy in far))
+        far[0].kill()
+        with mock.patch.object(self.level.ui, 'announce', wraps = self.level.ui.announce) as announce:
+            self.frames(ANNOUNCE_FRAMES)
+        self.assertIn(['The last monsters are coming for you'], [call.args[1] for call in announce.call_args_list])
+
 if __name__ == '__main__':
     unittest.main()
