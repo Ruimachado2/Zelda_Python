@@ -1,8 +1,8 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148 and 150
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150 and 152
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 117 commits in 113 pull requests. Most PRs have one commit.
-PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 137, 139, 141, 143, 145, 147 and 149 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
+There are 118 commits in 114 pull requests. Most PRs have one commit.
+PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 137, 139, 141, 143, 145, 147, 149 and 151 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
 - [Part 2: Animation and attacks (PRs 8–10)](#part-2-animation-and-attacks-prs-810)
@@ -49,6 +49,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 1
 - [Part 43: Round summary (PR 146)](#part-43-round-summary-pr-146)
 - [Part 44: Rain (PR 148)](#part-44-rain-pr-148)
 - [Part 45: Music option (PR 150)](#part-45-music-option-pr-150)
+- [Part 46: A third boss (PR 152)](#part-46-a-third-boss-pr-152)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -914,6 +915,17 @@ A new round now takes about 13 ms to start instead of 370 (one computer, no wind
 | --- | --- |
 | `code/options.py`, `code/sound.py` | The new option. |
 | `code/main.py`, `code/controls.py` | Y changes it on a controller. |
+
+## Part 46: A third boss (PR 152)
+
+### PR 152 · `834bffb` · Add a giant bamboo boss that brings helpers
+
+| File | Change |
+| --- | --- |
+| `code/settings.py` | `BOSSES` has a third entry, and damage per boss instead of `BOSS_DAMAGE`; `HELPERS` and its limits. |
+| `code/enemy.py` | `wants_helpers`. |
+| `code/level.py` | `bring_helpers` puts them on free ground beside the boss; `add_enemy` is shared with the start of a round. |
+| `tools/playtest.py` | Counts only the monsters that were there at the start. |
 
 ## Merge commits
 
