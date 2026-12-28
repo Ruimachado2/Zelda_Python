@@ -173,23 +173,31 @@ class Level:
         self.boss = None
         boss_name = list(BOSSES)[(self.round_number // BOSS_EVERY - 1) % len(BOSSES)] if self.round_number % BOSS_EVERY == 0 else None
         spawns = list(self.line_up(spawns))
-        # the first of the boss's kind becomes the boss, so it cannot be the golden one
         names = [name for name, pos in spawns]
-        boss_place = names.index(boss_name) if boss_name in names else None
+        boss_place = None
+        if boss_name:
+            # the first places are far from the player; all of its kind may have been replaced by tougher ones
+            names.remove(boss_name) if boss_name in names else names.pop()
+            names.insert(0, boss_name)
+            boss_place = 0
+            spawns = list(zip(names, [pos for name, pos in spawns]))
         golden = choice([i for i in range(len(names)) if i != boss_place]) if self.round_number > 1 else None
         for number, (name, pos) in enumerate(spawns):
             is_boss = number == boss_place
-            enemy = Enemy(name, pos, [self.visible_sprites, self.enemy_sprites], self.obstacle_sprites, self.flame_sprites,
-                          self.toughness * (1 + ROUND_GROWTH * (self.round_number - 1)),
-                          self.toughness * (1 + ROUND_DAMAGE_GROWTH * (self.round_number - 1)), is_boss,
-                          number == golden)
+            enemy = self.add_enemy(name, pos, is_boss, number == golden)
             if is_boss:
                 self.boss = enemy
-            if self.night:
-                enemy.stats['notice_radius'] *= NIGHT_SIGHT
-            if self.rain and enemy.stats.get('throws'):
-                enemy.fire_reach = RAIN_FIRE
-                enemy.stats['attack_radius'] *= RAIN_FIRE # it comes closer before throwing
+
+    def add_enemy(self, name, pos, boss = False, golden = False):
+        enemy = Enemy(name, pos, [self.visible_sprites, self.enemy_sprites], self.obstacle_sprites, self.flame_sprites,
+                      self.toughness * (1 + ROUND_GROWTH * (self.round_number - 1)),
+                      self.toughness * (1 + ROUND_DAMAGE_GROWTH * (self.round_number - 1)), boss, golden)
+        if self.night:
+            enemy.stats['notice_radius'] *= NIGHT_SIGHT
+        if self.rain and enemy.stats.get('throws'):
+            enemy.fire_reach = RAIN_FIRE
+            enemy.stats['attack_radius'] *= RAIN_FIRE # it comes closer before throwing
+        return enemy
 
     def line_up(self, spawns):
         """The first round is as drawn on the map; later ones are tougher and shuffled."""
@@ -319,6 +327,28 @@ class Level:
                 for enemy in (caller, *heard):
                     FloatingNumber('!', '#ffd75e', enemy.rect.midtop, self.number_sprites)
 
+    def bring_helpers(self):
+        boss = self.boss
+        if not (boss and boss.alive() and boss.wants_helpers()):
+            return
+        boss.last_call = gameclock.now()
+        wanted = min(HELPERS, HELPERS_LIMIT - len(boss.helpers))
+        way = pygame.math.Vector2(110, 0)
+        for turn in (0, 180, 90, 270, 45, 225, 135, 315):
+            if wanted == 0:
+                break
+            place = boss.pos + way.rotate(turn)
+            body = pygame.Rect((0, 0), MONSTER_BODY)
+            body.center = place
+            if self.obstacle_sprites.touching(body) or not self.navigator.clear_line(boss.pos, place, MONSTER_BODY):
+                continue
+            helper = self.add_enemy(boss.name, place - (TILESIZE // 2, TILESIZE // 2))
+            helper.stats.update(score = 0, drop = 0)
+            helper.alert = True
+            boss.helpers.append(helper)
+            Effect('smoke', helper.rect.center, self.visible_sprites)
+            wanted -= 1
+
     def separate_enemies(self):
         enemies = self.enemy_sprites.sprites()
         for i, a in enumerate(enemies):
@@ -437,6 +467,7 @@ class Level:
         for enemy in self.enemy_sprites:
             enemy.think(self.player, self.navigator)
         self.answer_calls()
+        self.bring_helpers()
         self.visible_sprites.update()
         self.number_sprites.update()
         self.separate_enemies()

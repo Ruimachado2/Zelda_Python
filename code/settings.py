@@ -128,13 +128,15 @@ RACCOON_DISTANCE = 600 # px; shuffled raccoons and spirits start at least this f
 
 # every few rounds one monster is a boss; these multiply its normal numbers
 BOSS_EVERY = 3 # rounds
-BOSSES = {'raccoon': (3, 1.5), 'spirit': (8, 2.5)} # they take turns; health and size
+BOSSES = {'raccoon': (3, 1.5, 1.25), 'spirit': (8, 2.5, 1.25), 'bamboo': (10, 2.5, 3)} # they take turns; health, size and damage
 BOSS_REACH = 1.5 # attack radius
 BOSS_KNOCKBACK = 0.25 # hard to push, or quick weapons could keep one from ever attacking
-BOSS_DAMAGE = 1.25
 BOSS_SCORE = 4
 BOSS_CHARGE_COOLDOWN = 3000 # ms
 BOSS_FLAMES = (-22, 0, 22) # degrees; a throwing boss throws one each way
+HELPERS = 2 # small ones that a calling boss brings at a time; they give no points and leave nothing
+HELPERS_LIMIT = 4 # alive at once
+HELPERS_COOLDOWN = 8000 # ms
 
 # from the second round on, one ordinary monster is golden: tougher, worth more, and it always leaves healing and energy
 GOLDEN_HEALTH = 2 # times normal

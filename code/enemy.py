@@ -27,8 +27,8 @@ class Enemy(Entity):
             self.stats['health'] *= GOLDEN_HEALTH
             self.stats['score'] *= GOLDEN_SCORE
         if boss:
-            boss_health, boss_size = BOSSES[name]
-            for stat, factor in (('health', boss_health), ('damage', BOSS_DAMAGE), ('score', BOSS_SCORE),
+            boss_health, boss_size, boss_damage = BOSSES[name]
+            for stat, factor in (('health', boss_health), ('damage', boss_damage), ('score', BOSS_SCORE),
                                  ('size', boss_size), ('attack_radius', BOSS_REACH)):
                 self.stats[stat] = round(self.stats[stat] * factor)
             self.stats['knockback'] *= BOSS_KNOCKBACK
@@ -46,6 +46,8 @@ class Enemy(Entity):
         self.last_swing = None
         self.fire_reach = 1 # less in the rain
         self.alert = False # has it noticed the player?
+        self.helpers = [] # brought by a boss
+        self.last_call = 0 # when it last brought some
         self.calling = False # has it just seen the player, and not yet called others?
         self.last_attack = -self.stats['cooldown'] # ready straight away
         self.winding_up = False
@@ -90,6 +92,12 @@ class Enemy(Entity):
         """How fast it moves and recovers, compared with normal."""
         angry = self.stats.get('angers') and self.health <= self.stats['health'] * ANGRY_HEALTH
         return ANGRY_SPEED if angry else 1
+
+    def wants_helpers(self):
+        if not (self.boss and self.alert and 'calls' in self.stats):
+            return False
+        self.helpers = [helper for helper in self.helpers if helper.alive()]
+        return len(self.helpers) < HELPERS_LIMIT and gameclock.now() - self.last_call >= HELPERS_COOLDOWN
 
     def in_reach(self, player, navigator, distance, reach = 1):
         width = FLAME_BODY if self.stats.get('throws') else (2, 2)
