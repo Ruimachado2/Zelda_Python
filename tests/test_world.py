@@ -312,5 +312,17 @@ class Evening(GameTest):
         self.level.ui.evening()
         self.assertGreater(warmth(), before + 10)
 
+class SpecialOnMap(GameTest):
+    def test_a_special_monster_has_its_own_colour(self):
+        self.open_ground()
+        enemy = self.monster('bamboo', 600, 300, speed = 0)
+        spot = self.level.map.spot(enemy.pos)
+        colour = lambda: self.game.screen.get_at((int(spot.x), int(spot.y))) # circles are drawn at whole pixels
+        self.frames()
+        self.assertEqual(colour(), pygame.Color(MAP_COLOURS['monster']))
+        enemy.become_special()
+        self.frames()
+        self.assertEqual(colour(), pygame.Color(MAP_COLOURS['special']))
+
 if __name__ == '__main__':
     unittest.main()

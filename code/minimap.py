@@ -28,7 +28,7 @@ class MiniMap:
         for item in level.pickup_sprites:
             pygame.draw.circle(surface, MAP_COLOURS[item.kind], self.spot(item.rect.center), 2)
         for enemy in level.enemy_sprites:
-            colour, size = (MAP_COLOURS['boss'], 4) if enemy.boss else (MAP_COLOURS['golden'], 3) if enemy.golden else (MAP_COLOURS['monster'], 2)
+            colour, size = (MAP_COLOURS['boss'], 4) if enemy.boss else (MAP_COLOURS['golden'], 3) if enemy.golden else (MAP_COLOURS['special'], 3) if enemy.variant else (MAP_COLOURS['monster'], 2)
             pygame.draw.circle(surface, colour, self.spot(enemy.hitbox.center), size)
         pygame.draw.circle(surface, MAP_COLOURS['player'], self.spot(level.player.hitbox.center), 3)
         pygame.draw.rect(surface, '#111111', self.rect, 2)

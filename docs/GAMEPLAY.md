@@ -96,7 +96,7 @@ After each round you choose one of three, picked at random from this list. You c
 ## On screen
 Under the health and energy bars, moves are white when they would work and grey when not. The screen edge pulses red below 30% health. A red arc around you shows where a hit came from.
 
-The map in the corner shows you in white, monsters in red, a boss in orange and healing leaves in green. Stars have their own colour. The thin frame is what you see on screen.
+The map in the corner shows you in white, monsters in red, those with a special power in pink, a boss in orange and healing leaves in green. Stars have their own colour. The thin frame is what you see on screen.
 
 ## Weapons
 A swing lasts 300 ms plus the cooldown, and you cannot move during it. The shorter the reach, the more damage per second.
