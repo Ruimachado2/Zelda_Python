@@ -95,7 +95,7 @@ Press D on the title screen to change it. It applies to new games; a saved round
 Each has its own best score, listed under S on the title screen; the title screen itself shows the best of all four.
 
 ## Upgrades
-After each round you choose one of three, picked at random from this list. You can choose from one second after the win, with 1, 2 or 3. Each line shows the number before and after: health, energy, the wait between dodges, the cost of a fireball, the monsters a fireball goes through, the damage of a dodge, or a share of what you started with. The screen tells if the next round has night, fog, rain or a boss. Press 4 to see three others instead, once per round, for 1000 points, or for free after a boss. Upgrades add up, each up to five times, and last until you die. The pause screen lists them.
+After each round you choose one of three, picked at random from this list. You can choose from one second after the win, with 1, 2 or 3. Each line shows the number before and after: health, energy, the wait between dodges, the cost of a fireball, the monsters a fireball goes through, the damage of a dodge, or a share of what you started with. The screen tells if the next round has night, fog, rain, a boss or a bounty, and what it brings for the first time. Press 4 to see three others instead, once per round, for 1000 points, or for free after a boss. Upgrades add up, each up to five times, and last until you die. The pause screen lists them.
 
 | Upgrade | Effect |
 | --- | --- |
@@ -115,6 +115,8 @@ After each round you choose one of three, picked at random from this list. You c
 | Double luck | Doubles the normal chance of leaves and stars, and of energy in cut grass; with two it is three times the normal chance |
 
 ## On screen
+The news at the start of a round explain what you meet for the first time: barrels, the shrine and golden monsters in round 2, and each special power in its first round. The more lines, the longer they stay.
+
 The news at the start of a round, and everything else that is told in the middle of the screen, stand on a dark band, so they can be read on any ground.
 
 Under the health and energy bars, moves are white when they would work and grey when not, with their keys under them. While one recharges, its name turns white from left to right: for a dodge with time, for a spell with your energy. Once it works again it is gold for a third of a second. Heal stays grey while you are at full health. The screen edge pulses red below 30% health. A red arc around you shows where a hit came from. Damage to monsters floats up too, larger and yellow for finishing blows and for hits on stunned or unaware ones. Health you gain floats up in green, health you lose in red. The score turns gold once it is higher than your best on this difficulty.

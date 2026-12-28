@@ -48,6 +48,7 @@ class Ending:
         level = cls(progress['round'], progress['score'], progress['difficulty'])
         level.player.equip(progress)
         level.series = progress.get('series', 0) # none in older saves
+        level.announce_frames = level.news_frames() # one line more after a met challenge
         level.beginning = progress
         return level
 

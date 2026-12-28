@@ -379,7 +379,8 @@ class Preview(GameTest):
             self.assertEqual('giant' in text, bool(level.boss))
             if level.boss:
                 self.assertIn(level.boss.name, text)
-        self.assertEqual(level_module.preview(2), '')
+        self.assertEqual(level_module.preview(2), 'bounty, first barrels and a shrine')
+        self.assertEqual(level_module.preview(3), 'giant raccoon')
         self.assertEqual(level_module.preview(12), 'night, giant squid')
 
     def test_it_is_shown_with_the_upgrades(self):
@@ -1317,6 +1318,35 @@ class HugeNumbers(GameTest):
         self.game.go_to_title()
         self.frames()
         self.assertIsNone(self.game.saved)
+
+class FirstTimes(GameTest):
+    def test_what_is_new_is_explained_in_its_first_round_only(self):
+        for number in range(1, 12):
+            level = Level(number)
+            new = [line for line in level.news() if line.startswith('New: ')]
+            powers = {enemy.variant for enemy in level.enemy_sprites if enemy.variant and VARIANTS[enemy.name][1] == number}
+            self.assertEqual(len(new), 3 if number == 2 else len(powers), number)
+            for power in powers:
+                self.assertIn(power, new[0])
+                self.assertIn(f'first {power}', level_module.preview(number))
+            self.assertEqual('bounty' in level_module.preview(number), bool(level.bounty))
+
+    def test_the_texts_fit(self):
+        wrap = self.level.ui.wrap
+        for number in range(1, 40):
+            for line in (*Level(number, 0, 'Expert').news(), f'Choose an upgrade for round {number} ({level_module.preview(number)})'):
+                self.assertEqual(wrap(line), [line])
+
+    def test_more_news_stay_longer(self):
+        for number in (1, 2):
+            level = self.game.level = Level(number)
+            lines = len(level.news())
+            shown = []
+            level.ui.announce = lambda title, lines, strength: shown.append(strength)
+            self.frames(ANNOUNCE_FRAMES + 6 * NEWS_FRAMES)
+            self.assertEqual(len(shown), ANNOUNCE_FRAMES + NEWS_FRAMES * max(0, lines - 2))
+            self.assertEqual(shown[len(shown) - ANNOUNCE_FRAMES // 2 - 1], 1)
+        self.assertEqual(lines, 5)
 
 if __name__ == '__main__':
     unittest.main()

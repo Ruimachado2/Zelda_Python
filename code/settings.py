@@ -382,6 +382,10 @@ VARIANT_TIPS = {
     'squid' : ('Fiery squid', 'Explodes a moment after its death'),
     'raccoon': ('Stony raccoon', 'Takes half damage - stun it first'),
 }
+# told at the start of the round in which something is there for the first time, as are the special powers above
+FIRST_TIMES = {2: ('barrels and a shrine', ('New: barrels - they explode soon after a strike',
+                                            'New: a shrine - gives damage for some health',
+                                            'New: a golden monster - leaves healing and energy'))}
 PLACE_TIPS = (
     'Yellow circles on the ground: step out before they fill up',
     'They hurt monsters too, so lure them in',
@@ -423,6 +427,7 @@ LARGE_TEXT = 28 # px of hints and news if the player wants them larger; otherwis
 HINT_WIDTH = 918 # px, between the weapon and the map; a longer hint takes two lines
 NOTICE_TIME = 1200 # ms that a few words, such as a new volume, stay at the top
 ANNOUNCE_FRAMES = 2 * FPS # how long the round number shows at the start
+NEWS_FRAMES = 45 # longer for each line of news after the second
 
 READY_FRAMES = 20 # in which the name of a move is gold once it works again
 REFUSED_TIME = 300 # ms the energy bar flashes when a spell costs too much
