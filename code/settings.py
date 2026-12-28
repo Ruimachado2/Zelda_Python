@@ -5,6 +5,9 @@ FPS      = 60
 TILESIZE = 64
 MUSIC_VOLUME = 0.2
 SOUND_VOLUME = 0.3
+SOUND_NEAR = 250 # px from the player within which monsters are as loud as they can be
+SOUND_FADE = 700 # px further, and they would be silent
+SOUND_FAR = 0.15 # but they never get quieter than this
 
 # weapons
 ATTACK_TIME = 300 # ms, plus the weapon's cooldown

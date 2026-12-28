@@ -20,6 +20,7 @@ class Enemy(Entity):
         self.stats['damage'] = round(self.stats['damage'] * strength)
         self.boss = boss
         self.golden = golden
+        self.away = 0 # px from the player
         self.next_sparkle = 0
         self.variant = None # the name of its special power
         if golden:
@@ -103,7 +104,7 @@ class Enemy(Entity):
         self.recent_hits.append(swing)
         self.alert = True
         self.hit_time = gameclock.now()
-        self.hit_sound.play()
+        sound.play_at(self.hit_sound, self.away)
         self.health -= amount
 
         # get pushed away from whoever hit us
@@ -111,7 +112,7 @@ class Enemy(Entity):
         if away.magnitude() != 0 and push:
             self.knockback = away.normalize() * self.stats['knockback'] * push
         if self.health <= 0:
-            self.death_sound.play()
+            sound.play_at(self.death_sound, self.away)
             Effect(DEATH_EFFECTS[self.name], self.hitbox.center, self.groups()[0], 0.15)
             self.kill()
             return self.stats['score']
@@ -187,7 +188,7 @@ class Enemy(Entity):
     def strike(self, player, navigator, distance):
         self.winding_up = False
         if self.stats.get('throws'):
-            self.attack_sound.play()
+            sound.play_at(self.attack_sound, distance)
             for turn in BOSS_FLAMES if self.boss else (0,):
                 MonsterFlame(self, player.hitbox.center, [self.groups()[0], self.flame_sprites], turn)
             return
@@ -254,7 +255,7 @@ class Enemy(Entity):
 
     def think(self, player, navigator):
         to_player = pygame.math.Vector2(player.hitbox.center) - self.hitbox.center
-        distance = to_player.magnitude()
+        distance = self.away = to_player.magnitude()
         self.direction.update(0, 0)
 
         if self.stunned():
