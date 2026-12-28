@@ -124,6 +124,10 @@ class Level:
                 self.score += bonus
                 record = ' - your fastest' if highscore.submit_time(int(self.play_time), self.difficulty) else ''
                 self.result.append(f'Time {clock_time(self.play_time)}{record} - bonus {bonus}')
+                if self.player.hits_taken == 0:
+                    bonus = round(UNTOUCHED_BONUS * self.reward)
+                    self.score += bonus
+                    self.result.append(f'Not hit once - bonus {bonus}')
                 if self.challenge:
                     met = self.challenge.met()
                     bonus = round(CHALLENGE_BONUS * self.reward) if met else 0

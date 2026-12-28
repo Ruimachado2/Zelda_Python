@@ -195,6 +195,7 @@ GRADE_HITS = 3 # every so many hits taken
 GRADE_TIMES = (240, 360) # s; longer than each of these
 # and missing the challenge
 
+UNTOUCHED_BONUS = 2000 # points for a round won without being hit
 CHALLENGE_BONUS = 1500 # points for meeting the extra goal of a round, from the second round on
 
 # in later rounds some monsters have a special power: kind -> (name, first round, colours added, colours taken)
