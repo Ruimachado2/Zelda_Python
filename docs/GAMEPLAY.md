@@ -165,7 +165,7 @@ In later rounds some monsters have their own colour and a special power. There i
 - Fiery squids, from round 6: 0.8 seconds after their death they explode, for 15 damage to you and 45 to monsters. A yellow circle shows how far it reaches.
 - Stony raccoons, from round 7: they take half damage, shown in grey, unless they are stunned. Lure them into scenery, or use the axe.
 
-Every fourth round is at night, after an evening with orange light: you see clearly only around you, and monsters notice you from three quarters of the normal distance.
+Every fourth round is at night, after an evening with orange light: you see clearly only around you, and monsters notice you from three quarters of the normal distance. One in three ordinary monsters is asleep: it wakes up when you come within 110 px or hit it, and that first hit does double damage.
 
 Every seventh round there is fog: monsters notice you only from half the normal distance, which is good for sneaking up on them.
 

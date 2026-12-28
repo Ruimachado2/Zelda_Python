@@ -253,6 +253,8 @@ LOW_HEALTH = 0.3 # the screen edge pulses red below this share of full health
 NIGHT_EVERY = 4 # rounds
 EVENING_LIGHT = (255, 120, 40, 42) # over the round before a night: red, green, blue and strength
 NIGHT_SIGHT = 0.75 # of a monster's normal notice radius
+NIGHT_SLEEPERS = 3 # one in so many ordinary monsters is asleep at night
+SLEEP_HEARING = 110 # px at which it wakes up
 NIGHT_LIGHT = 330 # px of light around the player
 NIGHT_DARKNESS = 215 # 0 to 255
 

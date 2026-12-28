@@ -249,6 +249,14 @@ class UI:
             pygame.draw.polygon(self.display_surface, '#ffd75e', points)
             pygame.draw.polygon(self.display_surface, '#111111', points, 1)
 
+    def sleep_mark(self, head):
+        """Three letters z that rise from a sleeping monster."""
+        for i in range(3):
+            risen = (gameclock.now() / 2400 + i / 3) % 1 # from 0 to 1
+            letter = self.tiny_font.render('z', True, '#dcebff')
+            letter.set_alpha(round(255 * (1 - risen)))
+            self.display_surface.blit(letter, (head[0] + 6 + 14 * risen, head[1] - 4 - 26 * risen))
+
     def boss_bar(self, boss):
         area = pygame.Rect(0, 0, 500, 20)
         area.midbottom = (WIDTH // 2, HEIGTH - 20)

@@ -697,5 +697,39 @@ class StonyRaccoon(GameTest):
         stony.stun(1000)
         self.assertEqual(loss(), round(40 * STUNNED_DAMAGE))
 
+class Sleepers(GameTest):
+    def sleepers(self, number):
+        return [e for e in Level(number).enemy_sprites if e.asleep]
+
+    def test_some_ordinary_monsters_sleep_at_night(self):
+        self.assertFalse(self.sleepers(3))
+        asleep = self.sleepers(12)
+        self.assertGreater(len(asleep), 5)
+        self.assertFalse([e for e in asleep if e.boss or e.golden or e.variant])
+
+    def test_it_wakes_up_when_the_player_is_near_or_hits_it(self):
+        self.open_ground()
+        enemy = self.monster('squid', 200)
+        enemy.asleep = True
+        self.frames(FPS)
+        self.assertTrue(enemy.asleep) # an awake one would have come
+        self.assertEqual(enemy.pos.x, self.player.pos.x + 200)
+        before = enemy.health
+        self.level.hit_enemy(enemy, 10, object(), (0, 0))
+        self.assertEqual(before - enemy.health, 10 * SNEAK_DAMAGE)
+        self.frames(2)
+        self.assertFalse(enemy.asleep)
+        other = self.monster('bamboo', SLEEP_HEARING - 10)
+        other.asleep = True
+        self.frames(2)
+        self.assertFalse(other.asleep)
+
+    def test_a_spirit_does_not_throw_in_its_sleep(self):
+        self.open_ground()
+        spirit = self.monster('spirit', 200)
+        spirit.asleep = True
+        self.frames(FPS * 2)
+        self.assertEqual(self.player.health, PLAYER_HEALTH)
+
 if __name__ == '__main__':
     unittest.main()

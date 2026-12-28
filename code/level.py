@@ -261,6 +261,13 @@ class Level:
             ordinary = [enemy for enemy in self.enemy_sprites if enemy.name == kind and not enemy.boss and not enemy.golden]
             for enemy in ordinary[:variants(self.round_number, kind)]:
                 enemy.become_special()
+        if self.night:
+            self.put_to_sleep()
+
+    def put_to_sleep(self):
+        ordinary = [enemy for enemy in self.enemy_sprites if not (enemy.boss or enemy.golden or enemy.variant)]
+        for enemy in ordinary[::NIGHT_SLEEPERS]:
+            enemy.asleep = True
 
     def add_enemy(self, name, pos, boss = False, golden = False):
         health, damage = growth(self.round_number)
@@ -595,7 +602,7 @@ class Level:
         """What is special about this round, as lines of text."""
         news = []
         if self.night:
-            news.append('It is night - monsters see less too')
+            news.append('It is night - monsters see less, and some are asleep')
         if self.fog:
             news.append('There is fog - monsters only notice you from nearby')
         if self.rain:
@@ -656,6 +663,8 @@ class Level:
         for enemy in self.enemy_sprites:
             if enemy.winding_up or enemy.preparing_charge:
                 self.ui.warning_mark(enemy.rect.midtop - self.visible_sprites.offset)
+            if enemy.asleep:
+                self.ui.sleep_mark(enemy.rect.midtop - self.visible_sprites.offset)
             if enemy.stunned():
                 self.ui.stun_stars(enemy.rect.midtop - self.visible_sprites.offset)
             if enemy.health < enemy.stats['health'] and not enemy.boss:
