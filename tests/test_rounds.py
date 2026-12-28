@@ -1104,5 +1104,43 @@ class BestOnEachDifficulty(GameTest):
         height = ui.big_font.get_height() + 16 + sum(ui.small_font.get_height() + 16 for line in lines for part in ui.wrap(line))
         self.assertLess(height, HEIGTH - 20)
 
+class Bounty(GameTest):
+    def test_it_comes_every_fourth_round_and_marks_an_ordinary_monster(self):
+        self.assertEqual([number for number in range(1, 12) if Level(number).bounty], [2, 6, 10])
+        marked = Level(6).bounty
+        self.assertFalse(marked.boss or marked.golden or marked.variant)
+        self.assertTrue(any(line.startswith('Bounty: 2000 points') for line in Level(2, 0, 'Expert').news()))
+
+    def defeat(self, enemy):
+        before = self.level.score
+        self.level.hit_enemy(enemy, 10 ** 6, object(), (0, 0))
+        return self.level.score - before
+
+    def test_only_the_first_kill_wins_it(self):
+        level = self.game.level = Level(2, 0, 'Hard')
+        marked = level.bounty
+        points = marked.stats['score']
+        self.assertEqual(self.defeat(marked), round(points * 1.5) + round(BOUNTY_SCORE * 1.5))
+        self.assertTrue(level.bounty_won)
+        level = self.game.level = Level(2)
+        marked = level.bounty
+        self.defeat(next(enemy for enemy in level.enemy_sprites if enemy is not marked))
+        self.assertIsNone(level.bounty)
+        self.assertIsNone(Level.resume({'round': 3, 'score': 0, 'difficulty': 'Normal', **level.player.gear(), 'offers': list(UPGRADES)[:3], 'swapped': False, 'grade': 'S'}).bounty)
+        self.assertEqual(self.defeat(marked), round(marked.stats['score'] * 1.5)) # only for the second in a row
+        self.assertFalse(level.bounty_won)
+
+    def test_a_target_or_an_arrow_shows_where_it_is(self):
+        self.game.level = Level(2)
+        self.open_ground()
+        for place, mark, arrow in ((200, True, False), (3000, False, True)):
+            self.put(self.level.bounty, self.player.pos.x + place, self.player.pos.y)
+            with mock.patch.object(self.level.ui, 'bounty_mark') as target, mock.patch.object(self.level.ui, 'arrow') as arrows:
+                self.level.draw()
+            self.assertEqual(target.called, mark)
+            self.assertEqual(any(BOUNTY_COLOUR in call.args for call in arrows.call_args_list), arrow)
+        for line in self.level.news():
+            self.assertEqual(self.level.ui.wrap(line), [line])
+
 if __name__ == '__main__':
     unittest.main()

@@ -15,6 +15,9 @@ def is_rainy(round_number):
 def is_foggy(round_number):
     return round_number % FOG_EVERY == 0
 
+def has_bounty(round_number):
+    return round_number % BOUNTY_EVERY == 2
+
 def boss_of(round_number):
     """The kind of monster that is the boss of this round, or None."""
     return list(BOSSES)[(round_number // BOSS_EVERY - 1) % len(BOSSES)] if round_number % BOSS_EVERY == 0 else None

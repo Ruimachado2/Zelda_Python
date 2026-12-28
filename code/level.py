@@ -11,6 +11,7 @@ from enemy import Enemy
 from ui import UI
 from particles import Effect, FloatingNumber, Ghost, ring_frames
 from pickup import EnergyStar, HealingLeaf, PowerStar, ShieldStar
+from rounds import has_bounty
 from rounds import boss_of, golden_ones, growth, is_evening, is_foggy, is_night, is_rainy, line_up, preview, variants
 from navigation import Navigator
 from minimap import MiniMap
@@ -67,6 +68,8 @@ class Level:
         self.play_time = 0 # seconds
         self.announce_frames = ANNOUNCE_FRAMES
         self.fade_frames = FADE_FRAMES
+        self.bounty = self.choose_bounty() if has_bounty(round_number) else None # the marked monster
+        self.bounty_won = False
         self.hunt = False # are the last monsters coming for the player?
         self.hunt_frames = 0 # of telling so
         self.boss_frames = None # of telling that the boss has seen the player; None before that
@@ -156,6 +159,7 @@ class Level:
         level.player.equip(progress)
         for enemy in level.enemy_sprites.sprites():
             enemy.kill()
+        level.bounty = None # settled before
         level.offers, level.swapped, level.kept_grade = progress['offers'], progress['swapped'], progress['grade']
         level.result = [f'You won round {level.round_number}', f'Score {level.score}'] # settled before
         return level
@@ -319,6 +323,21 @@ class Level:
         if self.night:
             self.put_to_sleep()
 
+    def choose_bounty(self):
+        """An ordinary monster, neither near the start nor at the other end of the map."""
+        ordinary = [enemy for enemy in self.enemy_sprites if not (enemy.boss or enemy.golden or enemy.variant)]
+        return sorted(ordinary, key = lambda enemy: self.player.pos.distance_to(enemy.pos))[len(ordinary) // 2]
+
+    def settle_bounty(self, enemy):
+        """The first monster defeated decides about it."""
+        if not self.bounty:
+            return
+        self.bounty_won = enemy is self.bounty
+        self.bounty = None
+        points = round(BOUNTY_SCORE * self.reward) if self.bounty_won else 0
+        self.score += points
+        FloatingNumber(f'Bounty +{points}' if points else 'The bounty is gone', '#ffd75e' if points else '#a9b4bd', enemy.rect.move(0, -24).midtop, self.number_sprites, 90)
+
     def put_to_sleep(self):
         ordinary = [enemy for enemy in self.enemy_sprites if not (enemy.boss or enemy.golden or enemy.variant)]
         for enemy in ordinary[::NIGHT_SLEEPERS]:
@@ -361,6 +380,7 @@ class Level:
         if points and own:
             self.weapons_used.add(self.player.weapon_name)
         if points:
+            self.settle_bounty(enemy)
             self.kills[enemy.name] = self.kills.get(enemy.name, 0) + 1
             self.combo = self.current_combo() + 1
             self.best_combo = max(self.best_combo, self.combo)
@@ -693,6 +713,8 @@ class Level:
             news.append('It is raining - fire flies less far but thunder reaches further')
         if self.boss:
             news.append(f'A giant {self.boss.name} is waiting')
+        if self.bounty:
+            news.append(f'Bounty: {round(BOUNTY_SCORE * self.reward)} points if you defeat the marked {self.bounty.name} first')
         news = news or [f'Defeat all {len(self.enemy_sprites)} monsters']
         return news + ([self.challenge.describe()] if self.challenge else [])
 
@@ -753,6 +775,12 @@ class Level:
         if self.points_to_spring():
             offset = self.visible_sprites.offset
             self.ui.arrow(self.player.rect.center - offset, self.spring.rect.center - offset, MAP_COLOURS['spring'], 118)
+        if self.bounty:
+            offset = self.visible_sprites.offset
+            if self.display_surface.get_rect(topleft = offset).colliderect(self.bounty.rect):
+                self.ui.bounty_mark(self.bounty.rect.midtop - offset)
+            else:
+                self.ui.arrow(self.player.rect.center - offset, self.bounty.hitbox.center - offset, BOUNTY_COLOUR, 146)
         for enemy in self.enemy_sprites:
             if enemy.winding_up or enemy.preparing_charge:
                 self.ui.warning_mark(enemy.rect.midtop - self.visible_sprites.offset)

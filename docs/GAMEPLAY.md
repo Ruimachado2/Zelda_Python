@@ -5,6 +5,8 @@ Defeat all 35 monsters to win a round. Your score carries over, and each round a
 
 Each kill within 5 seconds of the last is worth more: 1.5 times, then 2, 2.5 and at most 3 times the score. It also gives 4 energy. The line under the combo shrinks until it ends. The points for each kill float up from the monster.
 
+In rounds 2, 6, 10 and so on there is a bounty: 1000 points, times the difficulty factor, if you defeat one marked monster before any other. It has a small target above it and a white ring around its dot on the map, and a white arrow points to it. Once another monster dies first, the bounty is gone.
+
 From round 2 on, each round has a challenge worth 1500 points, times the difficulty factor. They take turns:
 
 - Get hit at most 5 times
