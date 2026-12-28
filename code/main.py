@@ -13,6 +13,7 @@ import sound
 NUMBER_ROWS = ((pygame.K_1, pygame.K_2, pygame.K_3, pygame.K_4, pygame.K_5),
                (pygame.K_KP1, pygame.K_KP2, pygame.K_KP3, pygame.K_KP4, pygame.K_KP5))
 UPGRADE_KEYS = {key: place for row in NUMBER_ROWS for place, key in enumerate(row[:UPGRADES_OFFERED])}
+SWAP_KEYS = [row[UPGRADES_OFFERED] for row in NUMBER_ROWS]
 WEAPON_KEYS = {key: name for row in NUMBER_ROWS for key, name in zip(row, WEAPONS)}
 
 OPTION_KEYS = {key: name for row in NUMBER_ROWS for key, name in zip(row, options.NAMES)}
@@ -95,6 +96,8 @@ class Game():
             self.level = Level(difficulty = self.level.difficulty)
         elif self.state == 'playing' and key in UPGRADE_KEYS and self.level.can_upgrade():
             self.level = self.level.next_round(self.level.offers[UPGRADE_KEYS[key]])
+        elif self.state == 'playing' and key in SWAP_KEYS and self.level.can_swap():
+            self.level.swap_offers()
         elif self.state == 'playing' and key in WEAPON_KEYS and not self.level.finished():
             self.level.player.wanted_weapon = WEAPON_KEYS[key]
         elif self.state == 'playing' and key in (pygame.K_p, pygame.K_ESCAPE) and not self.level.finished():

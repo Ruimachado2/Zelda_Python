@@ -2458,6 +2458,36 @@ class BetterHealing(GameTest):
             self.assertEqual(self.player.health, 1 + round(PLAYER_HEALTH * share * 1.4))
         self.assertIn('Healing +40%', self.player.upgrades())
 
+class Swapping(GameTest):
+    def win(self, score):
+        self.level.score = score
+        self.level.play_time = 10 ** 6 # no bonus
+        self.level.enemy_sprites.empty()
+        self.frames(UPGRADE_DELAY + 1)
+
+    def test_it_costs_points_and_works_once(self):
+        self.win(SWAP_COST + 5)
+        before = list(self.level.offers)
+        self.game.handle_key(pygame.K_4)
+        self.assertFalse(set(before) & set(self.level.offers))
+        self.assertEqual((len(self.level.offers), self.level.score), (UPGRADES_OFFERED, 5))
+        self.assertIn('Score 5', self.level.finish())
+        self.level.score = 5000
+        after = list(self.level.offers)
+        self.game.handle_key(pygame.K_4)
+        self.assertEqual((self.level.offers, self.level.score), (after, 5000))
+        self.game.handle_key(pygame.K_1)
+        self.assertEqual((self.level.round_number, self.level.score), (2, 5000))
+
+    def test_it_needs_enough_points(self):
+        self.win(SWAP_COST - 1)
+        before = list(self.level.offers)
+        with mock.patch.object(self.level.ui, 'banner', wraps = self.level.ui.banner) as banner:
+            self.frames()
+        self.assertFalse([line for line in banner.call_args.args if 'three others' in line])
+        self.game.handle_key(controls.key_for(controls.Y, 'playing', self.level))
+        self.assertEqual((self.level.offers, self.level.score), (before, SWAP_COST - 1))
+
 class RandomInput(GameTest):
     def test_no_sequence_of_keys_breaks_the_game(self):
         r = random.Random(1)
