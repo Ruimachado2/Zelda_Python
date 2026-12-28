@@ -773,5 +773,16 @@ class HealingNumbers(GameTest):
             self.frames()
         self.assertEqual(number.call_args.args[:2], ('+20', '#6fe36f'))
 
+class StrongHits(GameTest):
+    def test_their_numbers_are_larger(self):
+        self.open_ground()
+        enemy = self.monster('raccoon', 300, speed = 0)
+        enemy.alert = True
+        def height(**kind):
+            self.level.number_sprites.empty()
+            self.level.hit_enemy(enemy, 10, object(), (0, 0), **kind)
+            return self.level.number_sprites.sprites()[0].image.get_height()
+        self.assertGreater(height(finisher = True), height())
+
 if __name__ == '__main__':
     unittest.main()

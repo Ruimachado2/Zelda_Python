@@ -233,9 +233,9 @@ class Points(GameTest):
     def test_a_kill_shows_the_points_it_gave(self):
         shown = []
         class Number(particles.FloatingNumber):
-            def __init__(number, amount, *rest):
+            def __init__(number, amount, *rest, **more):
                 shown.append(amount)
-                super().__init__(amount, *rest)
+                super().__init__(amount, *rest, **more)
         self.game.level = Level(1, 0, 'Hard')
         squids = [enemy for enemy in self.level.enemy_sprites if enemy.name == 'squid'][:2]
         with mock.patch('level.FloatingNumber', Number):
