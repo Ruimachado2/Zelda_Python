@@ -52,7 +52,7 @@ The best score is saved in `savegame.json`, and so is the start of each round af
 | F | Thunder |
 | V | Frost |
 | R | Heal. While paused: start this round again, with what you had at its start |
-| Tab | Hide or show the map |
+| Tab | Map: large, hidden, small |
 | M | Turn all sound off or on |
 | - and + | Volume |
 | H | Help, three pages (on the title and pause screens) |

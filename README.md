@@ -48,7 +48,7 @@ Defeat all the monsters to win the round. Each round makes them stronger, and le
 | F | Thunder: hits all monsters near you (uses energy) |
 | V | Frost: slows all monsters near you (uses energy) |
 | R | Heal (uses energy). While paused: start this round again |
-| Tab | Hide or show the map |
+| Tab | Map: large, hidden, small |
 | M | Turn all sound off or on |
 | - and + | Volume |
 | H | Help, three pages (on the title and pause screens) |
@@ -70,7 +70,7 @@ Uses the button layout of an Xbox controller.
 | RT | Thunder |
 | LT | Frost |
 | RB | Next weapon; best runs on the title screen; start the round again while paused |
-| LB | Hide or show the map; goals on the title screen |
+| LB | Map: large, hidden, small; goals on the title screen |
 | Right stick, pressed | The weapon you used before |
 | Start | Start, pause or try again |
 | Back | Continue the saved round on the title screen; quit while paused; title screen after dying |
