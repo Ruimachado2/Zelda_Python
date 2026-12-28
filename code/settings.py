@@ -333,7 +333,20 @@ PLACE_TIPS = (
     'The blue pool heals you once per round when you are badly hurt',
     'Fire spreads through grass, but not in the rain',
 )
-HELP_PAGES = 3
+# the fourth help page
+BOSS_TIPS = {
+    'raccoon': 'Charges often - stand near a tree, so it stuns itself',
+    'spirit' : 'Throws three flames at once - step between them',
+    'bamboo' : 'Keeps bringing small ones - go for the big one when you can',
+    'squid'  : 'Spits ink - leave the circles at your feet',
+}
+LATER_TIPS = (
+    'A boss comes every third round, and is furious when badly hurt',
+    'At night some monsters sleep - surprise them',
+    'Each round hides a chest that sparkles',
+    'Golden monsters are tough but leave healing and energy',
+)
+HELP_PAGES = 4
 
 RUNS_KEPT = 5 # on the list of best runs
 
