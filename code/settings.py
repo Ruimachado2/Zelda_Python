@@ -263,6 +263,14 @@ HURT_SIDE_TIME = 700 # ms that a red arc shows where a hit came from
 TRAIL_SPEED = 0.006 # share of a bar per frame; how fast the pale part after a hit goes away
 LOW_HEALTH = 0.3 # the screen edge pulses red below this share of full health
 
+# from the second round on, barrels stand around that explode a moment after something strikes them
+BARRELS = 5
+BARREL_FUSE = 1200 # ms
+BARREL_RADIUS = 120 # px
+BARREL_DAMAGE = 20 # to the player
+BARREL_MONSTER_DAMAGE = 60 # grows with the health of monsters from round to round
+BARREL_DISTANCE = 400 # px from the player's start at least, and from one to the next
+
 # every few rounds it is night: you see less, and so do the monsters
 NIGHT_EVERY = 4 # rounds
 EVENING_LIGHT = (255, 120, 40, 42) # over the round before a night: red, green, blue and strength
@@ -315,6 +323,7 @@ MOVE_TIPS = (
 # shown after dying, by what did it: the first whose words are in its name
 DEATH_TIPS = {
     'lightning'    : 'Leave the yellow circles before they fill up',
+    'barrel'       : 'Step back from a barrel at once when you have struck it',
     'giant raccoon': 'Stand near a tree, so that it runs into it and is stunned',
     'giant spirit' : 'Step between its flames, or swing to hit them back',
     'giant bamboo' : 'Defeat its helpers first, or they surround you',

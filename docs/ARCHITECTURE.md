@@ -16,6 +16,7 @@
 | `tile.py` | Scenery and invisible walls. |
 | `spring.py` | The healing pool. |
 | `chest.py` | The hidden chest. |
+| `barrel.py` | The barrels that explode. |
 | `obstacles.py` | Fast lookup of nearby obstacle hitboxes. |
 | `navigation.py` | Path search from the player, shared by all monsters. |
 | `particles.py` | One-off effect animations and damage numbers. |
@@ -59,6 +60,7 @@
 | `pickup_sprites` | Healing leaves on the ground. |
 | `player.spell_sprites` | Fireballs and returned flames in flight. |
 | `flame_sprites` | Flames thrown by monsters. |
+| `barrel_sprites` | Barrels that have not exploded; they are obstacles too. |
 | `number_sprites` | Damage numbers, drawn on top. |
 
 ## Map files (`map/`)
