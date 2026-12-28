@@ -36,6 +36,7 @@ class Player(Entity):
         self.strength = 1 # multiplies all damage dealt
         self.power_end = 0 # when the extra damage of a red star runs out
         self.health = self.max_health
+        self.shield = False # stops the next hit
         self.hurt_time = None
         self.energy = self.max_energy
         self.refused_time = -REFUSED_TIME # when a spell last cost too much
@@ -293,6 +294,10 @@ class Player(Entity):
         if self.hurt_time is not None or self.dodging():
             return False
         self.hurt_time = gameclock.now()
+        if self.shield:
+            self.shield = False
+            Effect('nova', self.rect.center, self.groups()[0])
+            return False
         self.hits_taken += 1
         self.health = max(self.health - amount, 0)
         return True

@@ -11,7 +11,7 @@ from tile import Tile
 from level import Level
 from magic import MonsterFlame
 from support import import_folder
-from pickup import EnergyStar, HealingLeaf, PowerStar
+from pickup import EnergyStar, HealingLeaf, PowerStar, ShieldStar
 
 class Movement(GameTest):
     def test_diagonals_are_even(self):
@@ -1201,7 +1201,7 @@ class Power(GameTest):
             for name, expected in (('squid', ['power']), ('bamboo', [])):
                 enemy = next(e for e in level.enemy_sprites if e.name == name)
                 level.hit_enemy(enemy, 999, object(), (0, 0))
-                self.assertEqual([item.kind for item in level.pickup_sprites], expected)
+                self.assertEqual([item.kind for item in level.pickup_sprites if item.kind != 'shield'], expected)
                 level.pickup_sprites.empty()
 
 class Options(GameTest):
@@ -2398,6 +2398,43 @@ class ComboEnergy(GameTest):
         self.assertEqual([kill(), kill(), kill()], [0, COMBO_ENERGY, COMBO_ENERGY])
         self.level.last_kill -= COMBO_TIME
         self.assertEqual(kill(), 0)
+
+class Shield(GameTest):
+    def test_it_stops_one_hit_which_does_not_count(self):
+        self.open_ground()
+        ShieldStar(self.player.hitbox.center, [self.level.visible_sprites, self.level.pickup_sprites])
+        with mock.patch.object(self.level.ui, 'shield_ring', wraps = self.level.ui.shield_ring) as ring:
+            self.frames(2)
+            ring.assert_called_once()
+        self.assertTrue(self.player.shield)
+        self.assertFalse(self.player.take_damage(30))
+        self.assertEqual((self.player.health, self.player.hits_taken, self.player.shield), (PLAYER_HEALTH, 0, False))
+        self.assertFalse(self.player.take_damage(30)) # safe for a moment, as after any hit
+        self.frames(FPS)
+        self.assertTrue(self.player.take_damage(30))
+        self.assertEqual(self.player.health, PLAYER_HEALTH - 30)
+
+    def test_a_dodge_does_not_use_it_up(self):
+        self.player.shield = True
+        self.player.dodge()
+        self.player.take_damage(30)
+        self.assertTrue(self.player.shield)
+
+    def test_a_second_one_stays_on_the_ground(self):
+        self.open_ground()
+        self.player.shield = True
+        star = ShieldStar(self.player.hitbox.center, [self.level.visible_sprites, self.level.pickup_sprites])
+        self.frames(3)
+        self.assertTrue(star.alive())
+
+    def test_only_bamboo_leaves_them(self):
+        with mock.patch.dict(MONSTERS['bamboo'], drop = 0):
+            level = self.game.level = Level()
+            level.player.luck = 1000 # certain, unless the chance is zero
+            for enemy in level.enemy_sprites.sprites():
+                level.hit_enemy(enemy, 10 ** 6, object(), (0, 0))
+        stars = [item for item in level.pickup_sprites if item.kind == 'shield']
+        self.assertEqual(len(stars), level.kills['bamboo'])
 
 class RandomInput(GameTest):
     def test_no_sequence_of_keys_breaks_the_game(self):
