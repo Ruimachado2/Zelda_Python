@@ -47,6 +47,7 @@ class UI:
         self.edge = pygame.Surface(self.display_surface.get_size(), pygame.SRCALPHA)
         self.chosen = None # the line of a banner that the cursor is on, or how it begins
         self.places = [] # each line of the banner on the screen, and where it is
+        self.fresh = {} # move -> frames for which it is still told that it works again
         self.trails = {} # bar -> the share it showed before the last hit, shrinking
         self.health_rect = pygame.Rect(10, 10, 200, 20)
         self.energy_rect = pygame.Rect(10, 34, 140, 14)
@@ -406,6 +407,17 @@ class UI:
             pygame.draw.rect(self.edge, colour, self.edge.get_rect().inflate(-12 * i, -12 * i), 6)
         self.display_surface.blit(self.edge, (0, 0))
 
+    def move_name(self, name, ready, share):
+        """White as far as the move has recharged, and gold for a moment once it works again."""
+        left = self.fresh.get(name, 0)
+        self.fresh[name] = max(0, left - 1) if ready else READY_FRAMES
+        if ready:
+            return self.small_font.render(name, True, '#ffd75e' if left else 'white', '#222222')
+        text = self.small_font.render(name, True, '#777777', '#222222').convert() # or it has no room for white
+        done = self.small_font.render(name, True, 'white', '#222222')
+        text.blit(done, (0, 0), (0, 0, int(text.get_width() * share), text.get_height()))
+        return text
+
     def draw(self, player, score, monsters_left, round_number, combo_factor, difficulty = 'Normal', combo_left = 0, challenge = None, record = False, clock = None):
         colours = {}
         lines = [f'SCORE {score}', f'MONSTERS LEFT {monsters_left}', f'ROUND {round_number}']
@@ -442,8 +454,9 @@ class UI:
 
         # which moves are ready
         x = 10
+        recharged = player.recharged()
         for name, ready in player.ready().items():
-            text = self.small_font.render(name, True, 'white' if ready else '#777777', '#222222')
+            text = self.move_name(name, ready, recharged[name])
             self.display_surface.blit(text, (x, 56))
             key = self.tiny_font.render(controls.name_for(name.lower()), True, '#ffd75e' if ready else '#777777', '#222222')
             self.display_surface.blit(key, (x, 56 + text.get_height()))
