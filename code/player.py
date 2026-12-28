@@ -39,6 +39,10 @@ class Player(Entity):
         self.thunder = False # cast this frame, and not yet handled by the level
         self.tried = set() # moves used so far, so hints for them can stop
         self.spell_sprites = pygame.sprite.Group()
+        # counted for the round's challenge
+        self.hits_taken = 0
+        self.dodged_attacks = 0
+        self.spells_cast = 0
 
         self.weapon_name = 'sword'
         self.wanted_weapon = None # chosen during a swing, taken up after it
@@ -179,6 +183,7 @@ class Player(Entity):
             self.refused_time = gameclock.now()
             return False
         self.energy -= energy
+        self.spells_cast += 1
         return True
 
     def short_of_energy(self):
@@ -242,6 +247,7 @@ class Player(Entity):
         """An attack would have landed but for the dodge; it counts once per dodge."""
         if not self.dodge_rewarded:
             self.dodge_rewarded = True
+            self.dodged_attacks += 1
             self.gain_energy(PERFECT_DODGE_ENERGY)
             Effect('sparkle', self.rect.center, self.groups()[0])
 
@@ -251,6 +257,7 @@ class Player(Entity):
         if self.hurt_time is not None or self.dodging():
             return False
         self.hurt_time = gameclock.now()
+        self.hits_taken += 1
         self.health = max(self.health - amount, 0)
         return True
 

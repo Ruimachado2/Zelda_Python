@@ -12,6 +12,7 @@ from pickup import EnergyStar, HealingLeaf, PowerStar
 from navigation import Navigator
 from minimap import MiniMap
 from obstacles import ObstacleGroup
+from challenge import Challenge
 import controls
 import gameclock
 import highscore
@@ -52,6 +53,8 @@ class Level:
         self.kills = {} # by kind of monster
         self.combo = 0 # kills in quick succession
         self.last_kill = 0
+        self.best_combo = 0
+        self.challenge = Challenge(self) if round_number > 1 else None
         self.result = None
         self.offers = [] # upgrades to choose from after winning
         self.won_frames = 0 # since the last monster died
@@ -95,6 +98,11 @@ class Level:
                 self.score += bonus
                 minutes, seconds = divmod(int(self.play_time), 60)
                 self.result.append(f'Time {minutes}:{seconds:02} - bonus {bonus}')
+                if self.challenge:
+                    met = self.challenge.met()
+                    bonus = round(CHALLENGE_BONUS * self.reward) if met else 0
+                    self.score += bonus
+                    self.result.append(f'{self.challenge.text} - bonus {bonus}' if met else f'Challenge missed: {self.challenge.text}')
             else:
                 if self.round_number > 1: # a new game that ends in round 1 leaves an older saved round alone
                     highscore.save_progress(None)
@@ -189,7 +197,8 @@ class Level:
         points = enemy.take_damage(round(damage * self.player.damage_factor()), swing, source, FINISHER_KNOCKBACK if finisher else 1)
         if points:
             self.kills[enemy.name] = self.kills.get(enemy.name, 0) + 1
-            self.combo = min(self.current_combo() + 1, COMBO_LIMIT)
+            self.combo = self.current_combo() + 1
+            self.best_combo = max(self.best_combo, self.combo)
             self.last_kill = gameclock.now()
             self.score += round(points * self.combo_factor() * self.reward)
         if enemy.health < health:
@@ -213,7 +222,7 @@ class Level:
         return self.combo if gameclock.now() - self.last_kill < COMBO_TIME else 0
 
     def combo_factor(self):
-        return 1 + COMBO_STEP * (max(self.current_combo(), 1) - 1)
+        return 1 + COMBO_STEP * (max(1, min(self.current_combo(), COMBO_LIMIT)) - 1)
 
     def collect_pickups(self):
         # they stay on the ground until they are needed
@@ -312,7 +321,8 @@ class Level:
             news.append('It is night - monsters see less too')
         if self.boss:
             news.append(f'A giant {self.boss.name} is waiting')
-        return news or [f'Defeat all {len(self.enemy_sprites)} monsters']
+        news = news or [f'Defeat all {len(self.enemy_sprites)} monsters']
+        return news + ([self.challenge.describe()] if self.challenge else [])
 
     def hint(self):
         """The most useful move the player has not tried yet, as text, or None. Only in the first round."""
