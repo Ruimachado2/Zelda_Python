@@ -1,5 +1,6 @@
 from unittest import mock
 from helpers import *
+from rounds import growth
 from hazards import Hazard
 from goals import GOALS
 import gameclock
@@ -837,6 +838,19 @@ class MoreGoals(GameTest):
         width = max(self.level.ui.small_font.size(text)[0] for text, _ in GOALS.values())
         self.assertLess(270 + width, WIDTH)
         self.assertLess(140 + len(GOALS) * 33, HEIGTH - 60)
+
+class Growth(GameTest):
+    def test_late_rounds_get_harder_faster(self):
+        self.assertEqual(growth(1), (1, 1))
+        steps = [[after - before for before, after in zip(growth(number), growth(number + 1))] for number in range(1, 15)]
+        for health, damage in steps[:LATE_ROUND - 1]:
+            self.assertAlmostEqual(health, ROUND_GROWTH)
+            self.assertAlmostEqual(damage, ROUND_DAMAGE_GROWTH)
+        for health, damage in steps[LATE_ROUND - 1:]:
+            self.assertAlmostEqual(health, ROUND_GROWTH + LATE_GROWTH)
+            self.assertAlmostEqual(damage, ROUND_DAMAGE_GROWTH + LATE_DAMAGE_GROWTH)
+        squid = next(enemy for enemy in Level(10).enemy_sprites if enemy.name == 'squid' and not enemy.golden)
+        self.assertEqual(squid.stats['damage'], round(MONSTERS['squid']['damage'] * growth(10)[1]))
 
 if __name__ == '__main__':
     unittest.main()

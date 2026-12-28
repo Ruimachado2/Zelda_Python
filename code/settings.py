@@ -147,6 +147,10 @@ TIME_BONUS_LOSS = 5 # points lost per second
 # each round after the first adds this much to monsters' health and damage
 ROUND_GROWTH = 0.25
 ROUND_DAMAGE_GROWTH = 0.12 # slower, as the player gains little health
+# by then upgrades add up, so each round after this one adds more on top of that
+LATE_ROUND = 7
+LATE_GROWTH = 0.1
+LATE_DAMAGE_GROWTH = 0.12
 
 # chosen on the title screen: monsters' health and damage, and what points are worth
 DIFFICULTIES = {'Easy': (0.7, 0.5), 'Normal': (1, 1), 'Hard': (1.3, 1.5)}

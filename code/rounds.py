@@ -25,6 +25,11 @@ def variants(round_number, kind):
         return 0
     return min(VARIANTS_LIMIT, 1 + (round_number - VARIANTS[kind][1]) // 3)
 
+def growth(round_number):
+    """How many times their normal health and damage monsters have in this round."""
+    before, late = round_number - 1, max(0, round_number - LATE_ROUND)
+    return 1 + ROUND_GROWTH * before + LATE_GROWTH * late, 1 + ROUND_DAMAGE_GROWTH * before + LATE_DAMAGE_GROWTH * late
+
 def preview(round_number):
     """What will be special about a round, as a few words, or nothing."""
     boss = boss_of(round_number)

@@ -63,6 +63,17 @@ Before and after PRs 167 to 186 together, with sword, lance and axe, seeds 1 to 
 | 9 (bamboo boss) | `hdhdehdh` | 9 of 9 | 8 of 9 |
 | 12 (raccoon boss, night) | `hdhdehdhdhd` | 4 of 9 | 8 of 9 |
 
+With PRs 187 to 230, before and after the faster growth from round 8 on (PR 235), with the same weapons and seeds:
+
+| Round | Upgrades | Before | After |
+| --- | --- | --- | --- |
+| 6 (spirit boss) | `hdhde` | 7 of 9 | the same numbers |
+| 9 (bamboo boss) | `hdhdehdh` | 8 of 9 | 7 of 9 |
+| 12 (raccoon boss, night) | `hdhdehdhdhd` | 9 of 9 | 7 of 9 |
+| 15 (spirit boss, rain) | `hdhdehdhdhdsmo` | 9 of 9 | 5 of 9 |
+
+Steeper growth (15% health and 20% damage more per round instead of 10% and 12%) left 1 of 9 in round 15. The scripted player does not use thunder on fewer than three monsters, nor frost, the spring or lightning on purpose.
+
 Late rounds got easier. Furious bosses (PR 186) made no clear difference by themselves. The scripted player uses the new moves only by accident, so people may find it easier still.
 
 ### Earlier results
