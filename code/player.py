@@ -53,6 +53,7 @@ class Player(Entity):
         self.dodged_attacks = 0
         self.spells_cast = 0
         self.returned_flames = 0
+        self.finishers = 0
 
         self.weapon_name = 'sword'
         self.wanted_weapon = None # chosen during a swing, taken up after it
@@ -271,6 +272,7 @@ class Player(Entity):
         """This swing hit something; it counts once, however many monsters it touches."""
         if self.streak_time != self.attack_time:
             self.streak_time = self.attack_time
+            self.finishers += self.finisher
             self.streak = 0 if self.finisher else self.streak + 1
 
     def avoid(self):

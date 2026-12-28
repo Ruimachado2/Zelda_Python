@@ -13,6 +13,10 @@ CHALLENGES = (
      lambda level: f'QUICK KILLS {3 if level.best_combo >= 3 else level.current_combo()} OF 3'),
     ('Win within 5 minutes', True, lambda level: level.play_time <= 300,
      lambda level: 'TIME {}:{:02}'.format(*divmod(max(0, 300 - int(level.play_time)), 60))),
+    ('Land 10 finishing blows', False, lambda level: level.player.finishers >= 10,
+     lambda level: f'FINISHERS {min(level.player.finishers, 10)} OF 10'),
+    ('Hit 3 flames back', False, lambda level: level.player.returned_flames >= 3,
+     lambda level: f'RETURNED {min(level.player.returned_flames, 3)} OF 3'),
 )
 
 class Challenge:

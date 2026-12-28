@@ -1394,7 +1394,16 @@ class Challenges(GameTest):
             self.level.score = 0
         def dawdle():
             self.level.play_time = 301
-        for number, change in enumerate((hurt, dodge, lambda: self.player.cast_fireball(), defeat, dawdle), 2):
+        def finish():
+            for swing in range(30): # every third is one
+                self.player.start_attack()
+                self.player.attack_time += swing # no two at the same moment
+                self.player.landed()
+                self.player.landed() # a second monster in one swing does not count
+                self.assertEqual(self.player.finishers, (swing + 1) // 3)
+        def give_back():
+            self.player.returned_flames = 3
+        for number, change in enumerate((hurt, dodge, lambda: self.player.cast_fireball(), defeat, dawdle, finish, give_back), 2):
             self.start(number)
             before = self.level.challenge.met()
             self.assertEqual(self.win(), CHALLENGE_BONUS * before, number)
@@ -1421,6 +1430,8 @@ class Challenges(GameTest):
         self.assertEqual(progress(5, best_combo = 2), ('QUICK KILLS 0 OF 3', 'white')) # those are over
         self.assertEqual(progress(5, best_combo = 3), ('QUICK KILLS 3 OF 3', '#9dff7a'))
         self.assertEqual(progress(6, play_time = 61.5), ('TIME 3:59', 'white'))
+        self.assertEqual(progress(7, finishers = 4), ('FINISHERS 4 OF 10', 'white'))
+        self.assertEqual(progress(8, returned_flames = 5), ('RETURNED 3 OF 3', '#9dff7a'))
         self.assertEqual(progress(6, play_time = 300.5), ('CHALLENGE MISSED', '#777777'))
 
     def test_it_is_shown_while_paused(self):
