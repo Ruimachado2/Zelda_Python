@@ -8,7 +8,7 @@ from player import Player
 from enemy import Enemy
 from ui import UI
 from particles import Effect, FloatingNumber
-from pickup import EnergyStar, HealingLeaf, PowerStar
+from pickup import EnergyStar, HealingLeaf, PowerStar, ShieldStar
 from navigation import Navigator
 from minimap import MiniMap
 from obstacles import ObstacleGroup
@@ -272,6 +272,8 @@ class Level:
                 EnergyStar(enemy.hitbox.center, groups)
             elif random() < enemy.stats.get('power_drop', 0) * self.player.luck:
                 PowerStar(enemy.hitbox.center, groups)
+            elif random() < enemy.stats.get('shield_drop', 0) * self.player.luck:
+                ShieldStar(enemy.hitbox.center, groups)
 
     def current_combo(self):
         return self.combo if gameclock.now() - self.last_kill < COMBO_TIME else 0
@@ -406,7 +408,7 @@ class Level:
             if self.obstacle_sprites.touching(body) or not self.navigator.clear_line(boss.pos, place, MONSTER_BODY):
                 continue
             helper = self.add_enemy(boss.name, place - (TILESIZE // 2, TILESIZE // 2))
-            helper.stats.update(score = 0, drop = 0)
+            helper.stats.update(score = 0, drop = 0, shield_drop = 0)
             helper.alert = True
             boss.helpers.append(helper)
             Effect('smoke', helper.rect.center, self.visible_sprites)
@@ -471,6 +473,8 @@ class Level:
             self.ui.night(self.player.rect.center - self.visible_sprites.offset)
         if self.rain:
             self.ui.rain()
+        if self.player.shield:
+            self.ui.shield_ring(self.player.rect.center - self.visible_sprites.offset)
         target = self.hidden_target()
         if target:
             offset = self.visible_sprites.offset

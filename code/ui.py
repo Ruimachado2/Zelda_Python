@@ -131,6 +131,11 @@ class UI:
         area.right = text.right
         pygame.draw.rect(self.display_surface, '#ffd75e', area)
 
+    def shield_ring(self, middle):
+        radius = 44 + round(2 * math.sin(gameclock.now() / 200))
+        pygame.draw.circle(self.display_surface, '#111111', middle, radius + 1, 5)
+        pygame.draw.circle(self.display_surface, MAP_COLOURS['shield'], middle, radius, 3)
+
     def warning_mark(self, head):
         """Says the same as the red glow, for those who do not see red well."""
         x, y = head

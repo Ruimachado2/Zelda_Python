@@ -67,6 +67,21 @@ class EnergyStar(Pickup):
     def give(self, player):
         player.gain_energy(STAR_ENERGY * player.max_energy)
 
+class ShieldStar(Pickup):
+    kind = 'shield'
+
+    def picture(self):
+        return draw_star(MAP_COLOURS[self.kind])
+
+    def needed(self, player):
+        return not player.shield
+
+    def wanted(self, player):
+        return not player.shield
+
+    def give(self, player):
+        player.shield = True
+
 class PowerStar(Pickup):
     kind = 'power'
 
