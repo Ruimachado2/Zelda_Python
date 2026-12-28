@@ -390,5 +390,16 @@ class FireLight(GameTest):
         for light in ((0, 0), (WIDTH, HEIGTH), (WIDTH // 2, HEIGTH // 2)):
             self.level.ui.night(light, [(0, 0), (WIDTH, 0), (-FIRE_LIGHT, 5), (99999, 5)] * 5)
 
+class FullCircle(GameTest):
+    def test_the_ground_in_a_circle_changes_colour_as_it_fills(self):
+        ui, screen = self.level.ui, self.game.screen
+        looks = []
+        for share in (0.1, 0.9):
+            screen.fill('black')
+            ui.danger((400, 300), 80, share)
+            looks.append(screen.get_at((440, 300))[:3])
+        self.assertEqual(looks[0], (0, 0, 0))
+        self.assertGreater(looks[1][0], 50)
+
 if __name__ == '__main__':
     unittest.main()
