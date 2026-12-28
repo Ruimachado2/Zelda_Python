@@ -514,5 +514,29 @@ class Shrines(GameTest):
         for text in (self.level.shrine_hint(), 'Strike the shrine: 99 health for 25% more damage'):
             self.assertLess(WIDTH // 2 + self.level.ui.small_font.size(f' {text} ')[0] // 2, self.level.map.rect.left) # beside the map
 
+class HiddenByTheDark(GameTest):
+    def start(self, number, away):
+        self.game.level = Level(number)
+        self.open_ground()
+        self.put(self.player, 1600, 1600) # away from the edges of the map
+        enemy = self.monster('squid', away, speed = 0, notice_radius = 0, attack_radius = 0)
+        self.level.spring.rect.center = enemy.hitbox.center
+        self.player.health = 1
+        self.frames()
+        return enemy
+
+    def test_an_arrow_points_to_what_the_dark_or_fog_hides(self):
+        for number, light in ((1, WIDTH), (4, NIGHT_LIGHT), (7, FOG_LIGHT)):
+            for away in (200, 500):
+                enemy = self.start(number, away)
+                self.assertEqual(self.level.hidden_target(), None if away < light else enemy, (number, away))
+                self.assertEqual(self.level.points_to_spring(), away >= light, (number, away))
+
+    def test_fire_shows_a_monster_at_night_but_not_in_fog(self):
+        for number, hidden in ((4, False), (7, True)):
+            enemy = self.start(number, 500)
+            enemy.ignite()
+            self.assertEqual(self.level.hidden_target() is enemy, hidden)
+
 if __name__ == '__main__':
     unittest.main()

@@ -519,17 +519,24 @@ class Level(Ending, Combat):
                 return f'{controls.name_for(move)} {text}'
         return None
 
+    def in_sight(self, area, burning = False):
+        """Is this on the screen, and not hidden by darkness or fog?"""
+        if not self.display_surface.get_rect(topleft = self.visible_sprites.offset).colliderect(area):
+            return False
+        if burning and not self.fog:
+            return True
+        lights = [NIGHT_LIGHT] * self.night + [FOG_LIGHT] * self.fog
+        return not lights or self.player.pos.distance_to(area.center) <= min(lights) * SEEN_SHARE
+
     def hidden_target(self):
         """The nearest monster, but only when none can be seen on screen."""
-        view = self.display_surface.get_rect(topleft = self.visible_sprites.offset)
-        if any(view.colliderect(enemy.hitbox) for enemy in self.enemy_sprites):
+        if any(self.in_sight(enemy.hitbox, enemy.burns_left) for enemy in self.enemy_sprites):
             return None
         me = pygame.math.Vector2(self.player.hitbox.center)
         return min(self.enemy_sprites, key = lambda enemy: me.distance_to(enemy.hitbox.center), default = None)
 
     def points_to_spring(self):
-        view = self.display_surface.get_rect(topleft = self.visible_sprites.offset)
-        return self.spring.full and 0 < self.player.health <= self.player.max_health * LOW_HEALTH and not view.colliderect(self.spring.rect)
+        return self.spring.full and 0 < self.player.health <= self.player.max_health * LOW_HEALTH and not self.in_sight(self.spring.rect)
 
     def boss_fights(self):
         return self.boss and self.boss.alive() and self.boss.alert
