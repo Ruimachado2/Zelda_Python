@@ -1,22 +1,33 @@
 """An extra goal in each round after the first, worth points if it is met when the round is won."""
 from settings import *
 
-# a limit can be broken; anything else has to be reached. Each has a text and a check
+# a limit can be broken; anything else has to be reached. Each has a text, a check, and a short state for the screen
 CHALLENGES = (
-    ('Get hit at most 5 times', True, lambda level: level.player.hits_taken <= 5),
-    ('Dodge through 3 attacks', False, lambda level: level.player.dodged_attacks >= 3),
-    ('Cast no spells', True, lambda level: level.player.spells_cast == 0),
-    ('Defeat 3 monsters in quick succession', False, lambda level: level.best_combo >= 3),
-    ('Win within 5 minutes', True, lambda level: level.play_time <= 300),
+    ('Get hit at most 5 times', True, lambda level: level.player.hits_taken <= 5,
+     lambda level: f'HITS {level.player.hits_taken} OF 5'),
+    ('Dodge through 3 attacks', False, lambda level: level.player.dodged_attacks >= 3,
+     lambda level: f'DODGED {min(level.player.dodged_attacks, 3)} OF 3'),
+    ('Cast no spells', True, lambda level: level.player.spells_cast == 0,
+     lambda level: 'NO SPELLS'),
+    ('Defeat 3 monsters in quick succession', False, lambda level: level.best_combo >= 3,
+     lambda level: f'QUICK KILLS {3 if level.best_combo >= 3 else level.current_combo()} OF 3'),
+    ('Win within 5 minutes', True, lambda level: level.play_time <= 300,
+     lambda level: 'TIME {}:{:02}'.format(*divmod(max(0, 300 - int(level.play_time)), 60))),
 )
 
 class Challenge:
     def __init__(self, level):
         self.level = level
-        self.text, self.limit, self.check = CHALLENGES[(level.round_number - 2) % len(CHALLENGES)]
+        self.text, self.limit, self.check, self.short = CHALLENGES[(level.round_number - 2) % len(CHALLENGES)]
 
     def met(self):
         return self.check(self.level)
+
+    def progress(self):
+        """A few words for the screen, and their colour."""
+        if self.met():
+            return self.short(self.level), 'white' if self.limit else '#9dff7a'
+        return ('CHALLENGE MISSED', '#777777') if self.limit else (self.short(self.level), 'white')
 
     def describe(self):
         state = ('' if self.met() else ' - missed') if self.limit else (' - done' if self.met() else '')

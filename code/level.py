@@ -438,7 +438,8 @@ class Level:
             self.map.draw(self.display_surface, self)
         if self.boss and self.boss.alive() and self.boss.alert:
             self.ui.boss_bar(self.boss)
-        self.ui.draw(self.player, self.score, len(self.enemy_sprites), self.round_number, self.combo_factor(), self.difficulty, self.combo_left())
+        self.ui.draw(self.player, self.score, len(self.enemy_sprites), self.round_number, self.combo_factor(), self.difficulty, self.combo_left(),
+                     self.challenge.progress() if self.challenge else None)
 
     def run(self):
         #update and draw game
