@@ -59,6 +59,15 @@ As of PR 88, round 3 (the first boss) with `--upgrades hd`, sword, lance and axe
 | Normal | 5 | 24.9 |
 | Hard | 1 | 13.1 |
 
+Games won out of 9 (sword, lance and axe, seeds 1 to 3) before and after PR 106. It includes PR 105, which made no clear difference by itself:
+
+| Round | Upgrades | Before | After |
+| --- | --- | --- | --- |
+| 3 | `hd` | 5 | 6 |
+| 5 | `hdhd` | 1 | 4 |
+
+Round 6 with the giant spirit (`hdhde`, seeds 1 and 2) was won in 2 of 6 games.
+
 ### Earlier results
 These come from older versions of the scripted player, which swung the axe and sai from too far away. On the first round, before PR 45:
 
