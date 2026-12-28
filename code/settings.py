@@ -163,6 +163,7 @@ UPGRADES = {
     'spell_reach': ('Spells reach +20%', 0.2, 1),
 }
 UPGRADES_OFFERED = 3
+UPGRADE_LIMIT = 5 # how often the same one can be chosen
 SWAP_COST = 1000 # points for three other upgrades, once per round
 
 UPGRADE_DELAY = FPS # frames after a win before an upgrade can be chosen
