@@ -48,7 +48,7 @@ The best score is saved in `savegame.json`, and so is the start of each round af
 | Tab | Hide or show the map |
 | M | Turn all sound off or on |
 | - and + | Volume |
-| H | Help (on the title and pause screens) |
+| H | Help, two pages (on the title and pause screens) |
 | T | Title screen (while paused or after dying); a round in progress is lost, the saved start of it is kept |
 | O | Options: screen shake, flashing, hints and music (on the title and pause screens) |
 | P or Esc | Pause (also happens when you switch to another window) |

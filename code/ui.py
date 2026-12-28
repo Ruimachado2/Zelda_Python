@@ -76,12 +76,15 @@ class UI:
             y = (i * 211 + now * down * speed) % height - 20
             pygame.draw.line(self.display_surface, '#dcebff', (x, y), (x + across * 30, y + down * 30), 2)
 
-    def help(self):
+    def help(self, page = 1):
         shade = pygame.Surface(self.display_surface.get_size(), pygame.SRCALPHA)
         shade.fill((0, 0, 0, 200))
         self.display_surface.blit(shade, (0, 0))
-        title = self.big_font.render('HELP', True, 'white')
+        title = self.big_font.render(f'HELP {page} OF 2', True, 'white')
         self.display_surface.blit(title, title.get_rect(center = (WIDTH // 2, 60)))
+        if page == 2:
+            self.help_with_moves()
+            return
         y = 150
         for name, (label, tip) in MONSTER_TIPS.items():
             picture = load_image(f'./graphics/monsters/{name}/idle/0.png')
@@ -93,7 +96,21 @@ class UI:
         for line in ('Quick kills in a row score more, and so does a fast win',
                      'Leaves heal - blue stars and grass give energy - orange stars add damage',
                      'Scenery and grass hide you from monsters',
-                     f"Press {controls.prompt('H', 'X')} to go back"):
+                     f"Press {controls.prompt('H', 'X')} for the next page"):
+            text = self.small_font.render(line, True, 'white')
+            self.display_surface.blit(text, text.get_rect(center = (WIDTH // 2, y)))
+            y += 38
+
+    def help_with_moves(self):
+        y = 140
+        for number, (name, trait) in enumerate(WEAPON_TRAITS.items(), 1):
+            icon = self.weapon_icons[name]
+            self.display_surface.blit(icon, icon.get_rect(center = (280, y)))
+            self.display_surface.blit(self.small_font.render(f'{number} {name.capitalize()}', True, '#ffd75e'), (340, y - 12))
+            self.display_surface.blit(self.small_font.render(trait, True, 'white'), (500, y - 12))
+            y += 66
+        y += 10
+        for line in (*MOVE_TIPS, f"Press {controls.prompt('H', 'X')} to go back"):
             text = self.small_font.render(line, True, 'white')
             self.display_surface.blit(text, text.get_rect(center = (WIDTH // 2, y)))
             y += 38

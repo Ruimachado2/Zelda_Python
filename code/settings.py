@@ -209,6 +209,15 @@ MONSTER_TIPS = {
     'raccoon': ('Raccoon', 'Charges - lure it into a tree, then hit it hard'),
 }
 
+# the second help page, under the weapons
+MOVE_TIPS = (
+    'Every third hit in a row does more, and so does a swing right after a dodge',
+    'Monsters that are stunned or have not noticed you take more damage',
+    'Swing just as a flame arrives to hit it back',
+    'Thunder stops attacks being prepared - fireballs keep burning',
+    'A purple star stops one hit',
+)
+
 RUNS_KEPT = 5 # on the list of best runs
 
 ANNOUNCE_FRAMES = 2 * FPS # how long the round number shows at the start
