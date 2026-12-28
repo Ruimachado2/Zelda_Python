@@ -1,9 +1,21 @@
 import pygame
+from functools import lru_cache
 import gameclock
 import controls
 import options
 from settings import *
 from support import load_image
+
+@lru_cache(maxsize = None)
+def draw_darkness():
+    """Darkness twice the size of the screen, with a round light in the middle."""
+    dark = pygame.Surface((WIDTH * 2, HEIGTH * 2), pygame.SRCALPHA)
+    dark.fill((5, 8, 30, NIGHT_DARKNESS))
+    steps = 24
+    for i in range(steps):
+        share = i / steps # from the edge of the light inwards
+        pygame.draw.circle(dark, (5, 8, 30, int(NIGHT_DARKNESS * (1 - share) ** 1.5)), (WIDTH, HEIGTH), NIGHT_LIGHT * (1 - share * 0.6))
+    return dark
 
 class UI:
     def __init__(self):
@@ -44,6 +56,9 @@ class UI:
             else:
                 parts[-1] = longer
         return parts
+
+    def night(self, light):
+        self.display_surface.blit(draw_darkness(), (light[0] - WIDTH, light[1] - HEIGTH))
 
     def help(self):
         shade = pygame.Surface(self.display_surface.get_size(), pygame.SRCALPHA)

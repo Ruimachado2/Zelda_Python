@@ -1127,6 +1127,28 @@ class Options(GameTest):
             options.load()
             self.assertTrue(all(options.on(name) for name in options.NAMES), off)
 
+class Night(GameTest):
+    def brightness(self, dx):
+        x, y = self.player.rect.center - self.level.visible_sprites.offset
+        area = self.game.screen.subsurface((int(x) + dx - 30, int(y) - 30, 60, 60))
+        return sum(pygame.transform.average_color(area)[:3])
+
+    def test_only_some_rounds_are_dark_away_from_the_player(self):
+        self.assertEqual([n for n in range(1, 13) if Level(n).night], [4, 8, 12])
+        seen = {}
+        for number in (3, 4):
+            random.seed(2)
+            self.game.level = Level(number)
+            self.level.announce_frames = 0
+            self.frames(2)
+            seen[number] = self.brightness(0), self.brightness(-450)
+        self.assertGreater(seen[4][0], seen[3][0] * 0.6)
+        self.assertLess(seen[4][1], seen[3][1] * 0.4)
+
+    def test_monsters_see_less_at_night(self):
+        sight = {n: next(e for e in Level(n).enemy_sprites if e.name == 'squid').stats['notice_radius'] for n in (4, 5)}
+        self.assertEqual(sight[4], sight[5] * NIGHT_SIGHT)
+
 class Map(GameTest):
     def test_dots_match_the_world(self):
         self.open_ground()
