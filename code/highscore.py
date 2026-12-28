@@ -1,16 +1,29 @@
 import json
 import math
 import os
+import time
 from settings import DIFFICULTIES, GRADES, MONSTERS, RUNS_KEPT, UPGRADES, UPGRADES_OFFERED, WEAPONS
 
 PATH = './savegame.json'
 
 def _read():
     try:
-        with open(PATH) as file:
-            data = json.load(file)
+        return _open()
     except OSError:
         return {}
+
+def _open(tries = 3):
+    """All that is saved. Raises an OSError if the file is there but cannot be opened."""
+    try:
+        with open(PATH) as file:
+            data = json.load(file)
+    except FileNotFoundError:
+        return {}
+    except OSError:
+        if tries == 1:
+            raise
+        time.sleep(0.01) # another program, such as a virus scanner, may hold it for a moment
+        return _open(tries - 1)
     except ValueError:
         data = None
     if isinstance(data, dict):
@@ -22,9 +35,9 @@ def _read():
     return {}
 
 def _write(**changes):
-    data = _read()
-    data.update(changes)
     try:
+        data = _open() # if this fails, writing would lose everything else in the file
+        data.update(changes)
         # write a new file and swap it in, so a crash halfway cannot damage the old one
         with open(PATH + '.new', 'w') as file:
             json.dump(data, file)
