@@ -5,7 +5,7 @@ Zelda-style game made in Python with pygame.
 
 - Four kinds of monsters with their own behaviour, and three bosses
 - Five weapons, three spells and a dodge
-- Endless rounds with challenges, night and rain, and a choice of upgrades after each one
+- Endless rounds with challenges, night, fog and rain, and a choice of upgrades after each one
 - Easy, normal and hard
 - Keyboard or controller
 
