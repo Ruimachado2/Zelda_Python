@@ -57,6 +57,8 @@ def key_for(button, state, level):
         return {'title': pygame.K_c, 'paused': pygame.K_q}.get(state)
     if button == Y and state == 'title':
         return pygame.K_d
+    if button == X and state in ('title', 'paused', 'help'):
+        return pygame.K_h
     if button == LB:
         return pygame.K_TAB
     if state == 'playing' and level.won():

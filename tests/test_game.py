@@ -793,6 +793,25 @@ class Hints(GameTest):
         self.level.round_number = 2
         self.assertIsNone(self.level.hint())
 
+class Help(GameTest):
+    def test_it_opens_from_title_and_pause_and_returns(self):
+        self.game.handle_key(pygame.K_h)
+        self.assertEqual(self.game.state, 'playing') # not in a fight
+        for state in ('title', 'paused'):
+            self.game.state = state
+            for close in (pygame.K_h, pygame.K_ESCAPE, pygame.K_RETURN):
+                self.game.handle_key(pygame.K_h)
+                self.frames()
+                self.assertEqual(self.game.state, 'help')
+                self.game.handle_key(close)
+                self.assertEqual(self.game.state, state)
+        self.assertEqual(controls.key_for(controls.X, 'title', self.level), pygame.K_h)
+
+    def test_every_monster_has_a_tip_that_fits(self):
+        self.assertEqual(set(MONSTER_TIPS), set(MONSTERS))
+        for _, tip in MONSTER_TIPS.values():
+            self.assertLess(200 + self.level.ui.small_font.size(tip)[0], WIDTH)
+
 class Map(GameTest):
     def test_dots_match_the_world(self):
         self.open_ground()

@@ -28,6 +28,28 @@ class UI:
             self.display_surface.blit(surface, surface.get_rect(center = (WIDTH // 2, y)))
             y += surface.get_height() + 16
 
+    def help(self):
+        shade = pygame.Surface(self.display_surface.get_size(), pygame.SRCALPHA)
+        shade.fill((0, 0, 0, 200))
+        self.display_surface.blit(shade, (0, 0))
+        title = self.big_font.render('HELP', True, 'white')
+        self.display_surface.blit(title, title.get_rect(center = (WIDTH // 2, 60)))
+        y = 150
+        for name, (label, tip) in MONSTER_TIPS.items():
+            picture = pygame.image.load(f'./graphics/monsters/{name}/idle/0.png').convert_alpha()
+            picture = pygame.transform.scale_by(picture, 72 / max(picture.get_size()))
+            self.display_surface.blit(picture, picture.get_rect(center = (130, y)))
+            self.display_surface.blit(self.small_font.render(label, True, '#ffd75e'), (200, y - 26))
+            self.display_surface.blit(self.small_font.render(tip, True, 'white'), (200, y + 2))
+            y += 88
+        for line in ('Quick kills in a row score more, and so does a fast win',
+                     'Leaves heal you, and cutting grass can give back energy',
+                     'Scenery and grass hide you from monsters',
+                     'Press H to go back'):
+            text = self.small_font.render(line, True, 'white')
+            self.display_surface.blit(text, text.get_rect(center = (WIDTH // 2, y)))
+            y += 38
+
     def bar(self, area, fraction, colour):
         pygame.draw.rect(self.display_surface, '#222222', area)
         filled = area.copy()
