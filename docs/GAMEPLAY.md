@@ -65,7 +65,7 @@ The best score is saved in `savegame.json`, and so is the start of each round af
 | , and . | Volume of the music alone |
 | H | Help, five pages (on the title and pause screens) |
 | T | Title screen (while paused or after dying); a round in progress is lost, the saved start of it is kept |
-| O | Options: shake and rumble, flashing, hints, music, damage numbers, the round clock, outlines around monsters, large hints and news, and the volume (on the title and pause screens). Press the number of one, or mark it and use Enter, Left or Right |
+| O | Options: shake and rumble, flashing, hints, music, damage numbers, the round clock, outlines around monsters, large hints and news, a slower game, and the volume (on the title and pause screens). Press the number of one, or mark it and use Enter, Left or Right |
 | K on the options page | Choose other keys for attacking, dodging, the spells and the next weapon |
 | P or Esc | Pause (also happens when you switch to another window) |
 | Q while paused or on the title screen | Quit. While paused, like T, it asks first if you have defeated a monster in this round |
@@ -126,6 +126,8 @@ At the bottom left is your weapon, and beside it the one you used before. Both s
 The option "Outlines around monsters" draws a white line around each, for those who find them hard to see on the grass. It is off at first.
 
 So is "Large hints and news", which makes the hints at the bottom, the news in the middle and the short messages at the top larger. What does not fit on one line takes two.
+
+"Slower game" lets everything run at 75% of its speed, for more time to react: you, monsters, spells and waits alike. It is off at first, and you can switch it during a round. Times, such as your fastest win, count the slower seconds of the game, so scores and records stay comparable.
 
 The map in the corner shows you in white. Everything on it has its own shape as well as its own colour:
 

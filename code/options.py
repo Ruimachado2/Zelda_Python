@@ -3,8 +3,9 @@ import highscore
 
 NAMES = {'shake': 'Shake and rumble', 'flashing': 'Flashing', 'hints': 'Hints', 'music': 'Music', 'numbers': 'Damage numbers', 'clock': 'Round clock',
          'outlines': 'Outlines around monsters',
-         'large_text': 'Large hints and news'}
-EXTRAS = {'outlines', 'large_text'} # these are off until they are chosen
+         'large_text': 'Large hints and news',
+         'slow': 'Slower game'}
+EXTRAS = {'outlines', 'large_text', 'slow'} # these are off until they are chosen
 _changed = set() # names that are not as they were at first
 
 def on(name):
