@@ -327,6 +327,15 @@ class Level:
                 Effect('smoke_orange', spell.rect.center, self.visible_sprites)
                 spell.kill()
 
+    def trample(self):
+        """A charging monster also hurts the others in its way."""
+        for charger in [enemy for enemy in self.enemy_sprites if enemy.charge_way]:
+            area = charger.hitbox.inflate(CHARGE_WIDTH, CHARGE_WIDTH)
+            for enemy in self.enemy_sprites.sprites():
+                if enemy is not charger and not enemy.boss and area.colliderect(enemy.hitbox):
+                    # once per charge
+                    self.hit_enemy(enemy, charger.stats['damage'], (charger, charger.charge_start), charger.hitbox.center, sneak = 1, own = False)
+
     def slam_enemies(self):
         for enemy in self.enemy_sprites.sprites():
             if enemy.slammed:
@@ -564,6 +573,7 @@ class Level:
         self.spell_hits()
         self.burn_enemies()
         self.slam_enemies()
+        self.trample()
         self.thunder_hits()
         self.flame_hits()
         if self.player.health < health:
