@@ -222,6 +222,8 @@ class Player(Entity):
         if self.dodging():
             return
         if self.attacking:
+            self.read_direction(keys)
+            self.turn_swing()
             self.direction.update(0, 0)
             return
 
@@ -319,13 +321,30 @@ class Player(Entity):
             self.streak = 0
         self.finisher = self.streak == FINISHER_HITS - 1 or gameclock.now() < self.riposte_end
         self.riposte_end = 0
-        self.weapon = Weapon(self, self.weapon_name, self.groups()[0])
         self.dash_strike = 0 <= gameclock.now() - self.dodge_time - DODGE_TIME < DASH_STRIKE_TIME
+        self.bring_out_weapon()
+        sound.play(self.attack_sound)
+
+    def bring_out_weapon(self):
+        """Show the weapon on the side the player faces, with what it sends out."""
+        self.weapon = Weapon(self, self.weapon_name, self.groups()[0])
         if self.finisher or self.dash_strike:
             self.weapon.glow()
         if self.finisher and self.weapon_name == 'sword' and self.health >= self.max_health:
             Wave(self, [self.groups()[0], self.spell_sprites])
-        sound.play(self.attack_sound)
+
+    def turn_swing(self):
+        """A direction pressed just after the attack button still counts, unless the swing has hit something."""
+        if gameclock.now() - self.attack_time > TURN_TIME or self.streak_time == self.attack_time:
+            return
+        before = self.facing
+        self.update_status()
+        if self.facing != before:
+            self.weapon.kill()
+            for spell in self.spell_sprites.sprites():
+                if spell.mark == self.attack_time:
+                    spell.kill() # its wave turns too
+            self.bring_out_weapon()
 
     def hits_in_a_row(self):
         """How many count towards the next finishing blow now."""
