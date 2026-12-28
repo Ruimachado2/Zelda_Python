@@ -238,7 +238,7 @@ class Points(GameTest):
                 super().__init__(amount, *rest, **more)
         self.game.level = Level(1, 0, 'Hard')
         squids = [enemy for enemy in self.level.enemy_sprites if enemy.name == 'squid'][:2]
-        with mock.patch('level.FloatingNumber', Number):
+        with mock.patch('combat.FloatingNumber', Number):
             for squid in squids:
                 squid.alert = True
                 self.level.hit_enemy(squid, 1, object(), (0, 0))
