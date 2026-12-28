@@ -172,6 +172,8 @@ class Game():
             sys.exit()
         elif event.type == pygame.KEYDOWN:
             self.handle_key(event.key)
+        elif event.type == pygame.MOUSEWHEEL and self.state == 'playing' and not self.level.finished():
+            self.level.player.next_weapon(-1 if event.y > 0 else 1)
         elif event.type == pygame.JOYBUTTONDOWN:
             self.handle_key(controls.key_for(event.button, self.state, self.level))
         elif event.type == pygame.JOYDEVICEADDED:
@@ -188,7 +190,7 @@ class Game():
         return (f"Press {controls.prompt('Enter', 'Start')} to start",)
 
     def show_cursor(self):
-        """The mouse does nothing in the game, so hide it while playing."""
+        """The mouse only has buttons to fight with, so hide the cursor while playing."""
         wanted = self.state != 'playing'
         if pygame.mouse.get_visible() != wanted:
             pygame.mouse.set_visible(wanted)

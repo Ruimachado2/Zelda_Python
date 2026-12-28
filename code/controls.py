@@ -8,6 +8,7 @@ HELD = {A: pygame.K_SPACE, B: pygame.K_LSHIFT, X: pygame.K_e, Y: pygame.K_r, RB:
 UPGRADES = {X: pygame.K_1, A: pygame.K_2, B: pygame.K_3, Y: pygame.K_4} # the last one asks for others
 OPTIONS = {**UPGRADES, LB: pygame.K_5, RB: pygame.K_6}
 OPTION_BUTTONS = ('X', 'A', 'B', 'Y', 'LB', 'RB') # their names, in the order of the options
+MOUSE = (pygame.K_SPACE, None, pygame.K_LSHIFT) # left, middle and right button
 # what the hints call each move: on the keyboard, on a controller
 NAMES = {'move': ('Arrows or WASD', 'Left stick'), 'attack': ('Space', 'A'), 'dodge': ('Shift', 'B'), 'fire': ('E', 'X'), 'thunder': ('F', 'RT'), 'frost': ('V', 'LT'), 'heal': ('R', 'Y')}
 RIGHT_TRIGGER = 5 # axis number
@@ -67,13 +68,13 @@ def _pad_keys(pad):
     return keys
 
 class Held:
-    """Which keys are down, on the keyboard or a controller."""
+    """Which keys are down, on the keyboard, the mouse or a controller."""
     def __init__(self):
         self.keyboard = pygame.key.get_pressed()
-        self.pads = set().union(*(_pad_keys(pad) for pad in _pads.values()))
+        self.others = {key for key, down in zip(MOUSE, pygame.mouse.get_pressed()) if down}.union(*(_pad_keys(pad) for pad in _pads.values()))
 
     def __getitem__(self, key):
-        return self.keyboard[key] or key in self.pads
+        return self.keyboard[key] or key in self.others
 
 def key_for(button, state, level):
     """The key a button press stands for on this screen, or None."""

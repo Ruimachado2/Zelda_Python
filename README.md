@@ -39,9 +39,9 @@ Defeat all the monsters to win the round. Each round makes them stronger, and le
 | 1, 2 or 3 | Choose an upgrade after winning a round |
 | 4 | See three other upgrades, for 1000 points |
 | Arrow keys or WASD | Move |
-| Space | Attack |
-| Shift | Dodge |
-| Q | Next weapon |
+| Space or left mouse button | Attack |
+| Shift or right mouse button | Dodge |
+| Q or mouse wheel | Next weapon |
 | X | The weapon you used before |
 | 1 to 5 | Choose a weapon |
 | E | Fireball (uses energy) |
