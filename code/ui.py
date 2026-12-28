@@ -44,7 +44,7 @@ class UI:
             self.display_surface.blit(self.small_font.render(tip, True, 'white'), (200, y + 2))
             y += 88
         for line in ('Quick kills in a row score more, and so does a fast win',
-                     'Leaves heal you, and cutting grass can give back energy',
+                     'Leaves heal you - stars and cut grass give back energy',
                      'Scenery and grass hide you from monsters',
                      'Press H to go back'):
             text = self.small_font.render(line, True, 'white')

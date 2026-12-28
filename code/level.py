@@ -8,7 +8,7 @@ from player import Player
 from enemy import Enemy
 from ui import UI
 from particles import Effect, FloatingNumber
-from pickup import HealingLeaf
+from pickup import EnergyStar, HealingLeaf
 from navigation import Navigator
 from minimap import MiniMap
 from obstacles import ObstacleGroup
@@ -176,8 +176,12 @@ class Level:
             FloatingNumber(health - enemy.health, 'white', enemy.hitbox.midtop, self.number_sprites)
         if enemy.boss and not enemy.alive():
             self.player.heal(self.player.max_health) # the reward for a boss
-        elif not enemy.alive() and random() < enemy.stats['drop'] * self.player.luck:
-            HealingLeaf(enemy.hitbox.center, [self.visible_sprites, self.pickup_sprites])
+        elif not enemy.alive():
+            groups = [self.visible_sprites, self.pickup_sprites]
+            if random() < enemy.stats['drop'] * self.player.luck:
+                HealingLeaf(enemy.hitbox.center, groups)
+            elif random() < enemy.stats.get('star_drop', 0) * self.player.luck:
+                EnergyStar(enemy.hitbox.center, groups)
 
     def current_combo(self):
         return self.combo if gameclock.now() - self.last_kill < COMBO_TIME else 0
@@ -186,11 +190,11 @@ class Level:
         return 1 + COMBO_STEP * (max(self.current_combo(), 1) - 1)
 
     def collect_pickups(self):
-        # leaves stay on the ground until they are needed
-        for leaf in self.pickup_sprites:
-            if 0 < self.player.health < self.player.max_health and leaf.hitbox.colliderect(self.player.hitbox):
-                self.player.heal(LEAF_HEALING * self.player.max_health)
-                leaf.kill()
+        # they stay on the ground until they are needed
+        for item in self.pickup_sprites:
+            if self.player.health > 0 and item.hitbox.colliderect(self.player.hitbox) and item.use(self.player):
+                Effect('sparkle', item.rect.center, self.visible_sprites)
+                item.kill()
 
     def player_attack(self):
         if self.player.weapon:
