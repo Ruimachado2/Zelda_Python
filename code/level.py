@@ -3,13 +3,14 @@ from random import choice, randint, random, sample, uniform
 
 from settings import *
 from camera import YSortCameraGroup
+from chest import Chest
 from tile import Tile
 from spring import Spring
 from player import Player
 from enemy import Enemy
 from ui import UI
 from particles import Effect, FloatingNumber
-from pickup import HealingLeaf
+from pickup import EnergyStar, HealingLeaf, PowerStar, ShieldStar
 from rounds import boss_of, golden_ones, growth, is_evening, is_foggy, is_night, is_rainy, line_up, preview, variants
 from navigation import Navigator
 from minimap import MiniMap
@@ -247,6 +248,9 @@ class Level:
         far = [pos for _, pos in spawns if home.distance_to(pos) >= SPRING_DISTANCE]
         x, y = far[self.round_number * 13 % len(far)]
         self.spring = Spring((x + TILESIZE // 2, y + TILESIZE // 2), [self.visible_sprites])
+        far.remove((x, y))
+        x, y = far[(self.round_number * 7 + 3) % len(far)]
+        self.chest = Chest((x + TILESIZE // 2, y + TILESIZE // 2), [self.visible_sprites])
 
         self.boss = None
         spawns = line_up(self.round_number, spawns, self.player.rect.topleft)
@@ -353,6 +357,15 @@ class Level:
     def visit_spring(self):
         if self.spring.helps(self.player):
             self.spring.use(self.player)
+
+    def visit_chest(self):
+        if self.chest.opened or self.lost() or not self.chest.rect.colliderect(self.player.hitbox):
+            return
+        self.chest.open()
+        points = round(CHEST_SCORE * self.reward)
+        self.score += points
+        FloatingNumber(f'+{points}', '#9dff7a', self.chest.rect.midtop, self.number_sprites, 60)
+        choice((EnergyStar, PowerStar, ShieldStar))((self.chest.rect.centerx, self.chest.rect.bottom + 24), [self.visible_sprites, self.pickup_sprites])
 
     def player_attack(self):
         if self.player.weapon:
@@ -767,3 +780,4 @@ class Level:
                 controls.rumble(0.6, 200)
         self.collect_pickups()
         self.visit_spring()
+        self.visit_chest()

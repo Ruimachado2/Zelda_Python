@@ -324,5 +324,31 @@ class SpecialOnMap(GameTest):
         self.frames()
         self.assertEqual(colour(), pygame.Color(MAP_COLOURS['special']))
 
+class Treasure(GameTest):
+    def test_it_is_somewhere_else_each_round_and_never_in_the_pool(self):
+        places = set()
+        for number in range(1, 9):
+            level = Level(number)
+            self.assertNotEqual(level.chest.rect.center, level.spring.rect.center)
+            self.assertFalse(level.obstacle_sprites.touching(level.chest.rect))
+            self.assertGreaterEqual(level.player.pos.distance_to(level.chest.rect.center), SPRING_DISTANCE - TILESIZE)
+            places.add(level.chest.rect.center)
+        self.assertGreater(len(places), 4)
+
+    def test_touching_it_gives_points_and_a_star_once(self):
+        self.game.level = Level(2, 0, 'Hard')
+        self.open_ground()
+        self.level.enemy_sprites.sprites()[0].notice = lambda *a: False
+        self.frames(2)
+        self.assertFalse(self.level.chest.opened)
+        self.put(self.player, *self.level.chest.rect.center)
+        self.level.pickup_sprites.empty()
+        self.frames(1)
+        self.assertTrue(self.level.chest.opened)
+        self.assertEqual(self.level.score, round(CHEST_SCORE * DIFFICULTIES['Hard'][1]))
+        self.assertEqual(len(self.level.pickup_sprites), 1)
+        self.frames(3)
+        self.assertEqual(self.level.score, round(CHEST_SCORE * DIFFICULTIES['Hard'][1]))
+
 if __name__ == '__main__':
     unittest.main()

@@ -179,6 +179,8 @@ Leaves and stars within 110 px drift to you when nothing of them would be wasted
 
 Each round has one spring, a light blue dot on the map. Step into it with 70% health or less to get back half of your full health and all your energy. It works once per round.
 
+Each round also hides a chest. It is not on the map, but it sparkles. Touch it for 500 points, times the difficulty factor, and a blue, orange or purple star.
+
 You start with 100 health and have 600 ms of invulnerability after each hit.
 
 ## Tuning

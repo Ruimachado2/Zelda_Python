@@ -15,6 +15,7 @@
 | `weapon.py` | The weapon sprite shown during a swing, and the area it hits. |
 | `tile.py` | Scenery and invisible walls. |
 | `spring.py` | The healing pool. |
+| `chest.py` | The hidden chest. |
 | `obstacles.py` | Fast lookup of nearby obstacle hitboxes. |
 | `navigation.py` | Path search from the player, shared by all monsters. |
 | `particles.py` | One-off effect animations and damage numbers. |
