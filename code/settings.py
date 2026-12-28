@@ -302,6 +302,7 @@ SHRINE_DAMAGE = 1.25 # times normal
 SHRINE_PEACE = 350 # px; it does nothing while a monster this near has noticed the player, so nobody uses it by accident in a fight
 SHRINE_NEAR = 140 # px at which the screen tells what it does
 SHRINE_COLOUR = '#e4dcc9' # on the map
+BARREL_COLOUR = '#d9763a' # on the large map
 
 # every few rounds it is night: you see less, and so do the monsters
 NIGHT_EVERY = 4 # rounds
@@ -425,7 +426,9 @@ OUTLINE = 3 # px around monsters, if the player wants it, with a dark edge of 1 
 # the small map in the corner
 MAP_SCALE = 3 / TILESIZE # px on the map per px in the world
 BIG_MAP = 3.4 # times as large, in the middle of the screen
+MAP_WORDS = 24 # px from one line to the next of what the marks on the large map mean
 # corners of the marks for what is not an ordinary monster, so that nobody has to tell them apart by colour alone
 MAP_SHAPES = {'boss': ((-1, -1), (1, -1), (1, 1), (-1, 1)), 'golden': ((0, -1.4), (1.4, 0), (0, 1.4), (-1.4, 0)), 'special': ((0, -1.4), (1.3, 1), (-1.3, 1)),
+              'barrel': ((-0.7, -1.2), (0.7, -1.2), (1.1, 0), (0.7, 1.2), (-0.7, 1.2), (-1.1, 0)),
               'item': ((-0.4, -1.3), (0.4, -1.3), (0.4, -0.4), (1.3, -0.4), (1.3, 0.4), (0.4, 0.4), (0.4, 1.3), (-0.4, 1.3), (-0.4, 0.4), (-1.3, 0.4), (-1.3, -0.4), (-0.4, -0.4))}
 MAP_COLOURS = {'ground': '#46572b', 'wall': '#151c0c', 'monster': '#ff5c57', 'boss': '#ffb347', 'golden': '#ffe04a', 'special': '#ff9ae1', 'leaf': '#9dff7a', 'star': '#5fb4ff', 'power': '#ff9a3d', 'shield': '#c58bff', 'spring': '#6fe3e1', 'view': '#93a670', 'player': 'white'}

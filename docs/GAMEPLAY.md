@@ -136,7 +136,12 @@ The map in the corner shows you in white. Everything on it has its own shape as 
 | Green cross | Healing leaf |
 | Blue, orange or purple cross | Star |
 | Large light blue dot | Spring that is still full |
+| Pale dot | Shrine that has not been used |
+| White ring | Around the monster with the bounty |
+| Orange-brown hexagon | Barrel, on the large map only |
 | Thin frame | What you see on the screen |
+
+Press Tab for the large map. Beside it stands what the marks on it mean; those that are not on the map now are left out.
 
 ## Sound
 Monsters that are further away sound quieter. Swings, hits and spells are never played twice in a row at the same pitch, so a long fight sounds less monotonous.

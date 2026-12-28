@@ -5,7 +5,9 @@ import tempfile
 import controls
 import options
 from level import Level
+from minimap import MARKS
 from particles import ring_frames
+from pickup import HealingLeaf
 from main import ENTER_KEYS, MUSIC_KEYS, STEPS, VOLUME_KEYS, WEAPON_KEYS
 
 class FakePad:
@@ -1537,6 +1539,46 @@ class Recharging(GameTest):
         self.assertEqual(self.player.recharged()['Heal'], 0)
         self.player.health -= 30
         self.assertEqual(self.player.recharged()['Heal'], 1)
+
+class LargeMap(GameTest):
+    def setUp(self):
+        super().setUp()
+        self.game.level = Level(2)
+        self.level.fade_frames = self.level.announce_frames = 0
+
+    def words(self):
+        """What stands beside the map."""
+        font = mock.Mock(wraps = self.level.ui.small_font)
+        self.level.map.explain(self.game.screen, font)
+        return [call.args[0] for call in font.render.call_args_list]
+
+    def test_barrels_are_on_the_large_map_only(self):
+        for large in (False, True):
+            self.frames()
+            for barrel in self.level.barrel_sprites:
+                place = [round(value) for value in self.level.map.spot(barrel.rect.center)]
+                self.assertEqual(self.game.screen.get_at(place) == pygame.Color(BARREL_COLOUR), large)
+            MiniMap.change()
+
+    def test_the_marks_are_explained_as_long_as_they_are_there(self):
+        MiniMap.change()
+        self.frames()
+        self.assertEqual(self.words(), ['You', 'Monster', 'Golden monster', 'Bounty', 'Healing pool', 'Shrine', 'Barrel'])
+        for barrel in self.level.barrel_sprites.sprites():
+            barrel.kill()
+        self.level.shrine.used = True
+        HealingLeaf((500, 500), [self.level.visible_sprites, self.level.pickup_sprites])
+        self.frames()
+        self.assertEqual(self.words(), ['You', 'Monster', 'Golden monster', 'Bounty', 'Healing leaf', 'Healing pool'])
+
+    def test_all_of_them_fit_beside_the_map(self):
+        MiniMap.change()
+        self.frames()
+        self.level.map.seen = set(MARKS)
+        area = self.level.map.explain(self.game.screen, self.level.ui.small_font)
+        self.assertEqual(len(self.words()), len(MARKS))
+        self.assertTrue(self.game.screen.get_rect().contains(area))
+        self.assertGreater(area.top, 10 + 9 * 28) # below the score and all that can stand under it
 
 if __name__ == '__main__':
     unittest.main()
