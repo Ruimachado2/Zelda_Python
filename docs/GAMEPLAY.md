@@ -130,6 +130,8 @@ From round 2 on, one monster is golden: twice the health and five times the scor
 
 Every fourth round is at night: you see clearly only around you, and monsters notice you from three quarters of the normal distance.
 
+Every fifth round it rains: fireballs and flames fly 30% less far, and thunder reaches 40% further.
+
 Every third round has a boss, which heals you fully when defeated. A giant raccoon and a giant spirit take turns; the spirit throws three flames at once.
 
 When a spirit leaves no leaf, half of the time it leaves a blue star that restores 50% of full energy. When a squid leaves no leaf, one time in four it leaves an orange star that adds 50% damage for 10 seconds. Double luck applies to stars too.
