@@ -809,5 +809,32 @@ class TappedSwitch(GameTest):
         self.frames(FPS // 2)
         self.assertEqual(self.player.weapon_name, 'axe')
 
+class WaveAlongWalls(GameTest):
+    def flown(self, facing, wall):
+        """How far a wave gets with a row of walls at this side of the player."""
+        self.open_ground()
+        self.level.grass_sprites.empty()
+        body = self.player.hitbox
+        x, y = {'above': (body.x, body.top - TILESIZE + 5), 'left': (body.left - TILESIZE, body.y), 'ahead': (body.right + 40, body.top)}[wall]
+        for i in range(-6, 7):
+            shift = (i * TILESIZE, 0) if wall == 'above' else (0, i * TILESIZE)
+            Tile((x + shift[0], y + shift[1]), [self.level.obstacle_sprites], 'invisible')
+        self.player.facing = facing
+        self.player.riposte_end = gameclock.now() + 100 # a finishing blow
+        self.player.start_attack()
+        wave = self.player.spell_sprites.sprites()[0]
+        self.frames(FPS // 2)
+        self.assertFalse(wave.alive())
+        return wave.travelled
+
+    def test_a_wall_above_the_player_does_not_stop_it(self):
+        self.assertGreaterEqual(self.flown('right', 'above'), WAVE_RANGE)
+
+    def test_a_wall_on_the_left_does_not_stop_it(self):
+        self.assertGreaterEqual(self.flown('down', 'left'), WAVE_RANGE)
+
+    def test_a_wall_ahead_does(self):
+        self.assertLess(self.flown('right', 'ahead'), 60)
+
 if __name__ == '__main__':
     unittest.main()

@@ -630,7 +630,7 @@ class Level:
             cut = [] if touched else self.cut_grass(spell)
             if spell.burns:
                 self.set_fire([grass.rect for grass in cut], GRASS_FIRE_STEPS)
-            if touched or cut or self.obstacle_sprites.touching(spell.rect.inflate(-10, -20)):
+            if touched or cut or self.obstacle_sprites.touching(spell.body()):
                 Effect('smoke_orange', spell.rect.center, self.visible_sprites)
                 spell.kill()
 

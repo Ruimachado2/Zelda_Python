@@ -36,6 +36,7 @@ FINISHER_KNOCKBACK = 1.5
 WAVE_DAMAGE = 12 # of the wave that a sword's finishing blow sends out at full health
 WAVE_RANGE = 260 # px
 WAVE_SPEED = 11 # px per frame
+WAVE_BODY = (24, 24) # px that scenery stops; less than its picture, so it flies along walls
 
 # monsters (map ids come from map/map_Entities.csv)
 PLAYER_ID = '394'
