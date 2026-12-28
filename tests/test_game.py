@@ -5,6 +5,7 @@ from helpers import *
 import controls
 from tile import Tile
 from level import Level
+from support import import_folder
 from pickup import HealingLeaf
 
 class Movement(GameTest):
@@ -876,6 +877,27 @@ class Totals(GameTest):
         for totals in (None, [], {'squid': 'many', 'bamboo': -4}):
             highscore._write(totals = totals)
             self.assertEqual(sum(highscore.load_totals().values()), 0)
+
+class Loading(GameTest):
+    def test_a_new_round_reads_no_images_again(self):
+        Level(3) # a boss round uses every monster
+        with mock.patch('pygame.image.load', side_effect = AssertionError('read again')):
+            Level(3)
+
+    def test_playing_leaves_shared_images_alone(self):
+        def pictures():
+            return [pygame.image.tobytes(image, 'RGBA') for folder in ('graphics/monsters/squid/attack', 'graphics/player/right')
+                    for image in import_folder('./' + folder)]
+        before = pictures()
+        self.open_ground()
+        squid = self.monster('squid', 55, speed = 0)
+        self.player.facing = 'right'
+        while self.player.health == PLAYER_HEALTH: # it glows, strikes and the player flickers
+            self.frames()
+        self.swing()
+        self.player.dodge()
+        self.frames(10)
+        self.assertEqual(pictures(), before)
 
 class Map(GameTest):
     def test_dots_match_the_world(self):

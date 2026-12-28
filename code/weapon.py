@@ -1,10 +1,11 @@
 import pygame
+from support import load_image
 
 class Weapon(pygame.sprite.Sprite):
     def __init__(self, player, name, groups):
         super().__init__(groups)
         direction = player.facing
-        self.image = pygame.image.load(f'./graphics/weapons/{name}/{direction}.png').convert_alpha()
+        self.image = load_image(f'./graphics/weapons/{name}/{direction}.png')
 
         body = player.rect
         if direction == 'right':

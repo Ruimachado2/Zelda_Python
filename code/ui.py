@@ -1,6 +1,7 @@
 import pygame
 import gameclock
 from settings import *
+from support import load_image
 
 class UI:
     def __init__(self):
@@ -12,7 +13,7 @@ class UI:
         self.energy_rect = pygame.Rect(10, 34, 140, 14)
         self.weapon_box = pygame.Rect(10, HEIGTH - 90, 80, 80)
         self.weapon_icons = {
-            name: pygame.image.load(f'./graphics/weapons/{name}/full.png').convert_alpha()
+            name: load_image(f'./graphics/weapons/{name}/full.png')
             for name in WEAPONS
         }
 
@@ -36,7 +37,7 @@ class UI:
         self.display_surface.blit(title, title.get_rect(center = (WIDTH // 2, 60)))
         y = 150
         for name, (label, tip) in MONSTER_TIPS.items():
-            picture = pygame.image.load(f'./graphics/monsters/{name}/idle/0.png').convert_alpha()
+            picture = load_image(f'./graphics/monsters/{name}/idle/0.png')
             picture = pygame.transform.scale_by(picture, 72 / max(picture.get_size()))
             self.display_surface.blit(picture, picture.get_rect(center = (130, y)))
             self.display_surface.blit(self.small_font.render(label, True, '#ffd75e'), (200, y - 26))
