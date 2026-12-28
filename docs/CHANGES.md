@@ -1,7 +1,7 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–329
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–330
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 293 commits in 288 pull requests. Most PRs have one commit.
+There are 294 commits in 289 pull requests. Most PRs have one commit.
 PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 137, 139, 141, 143, 145, 147, 149, 151, 153, 155 and 166 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
@@ -224,6 +224,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 1
 - [Part 218: Helpers in the last hunt (PR 327)](#part-218-helpers-in-the-last-hunt-pr-327)
 - [Part 219: After the death of a giant (PR 328)](#part-219-after-the-death-of-a-giant-pr-328)
 - [Part 220: Bosses rest after big attacks (PR 329)](#part-220-bosses-rest-after-big-attacks-pr-329)
+- [Part 221: The giant spirit's ring of flames (PR 330)](#part-221-the-giant-spirits-ring-of-flames-pr-330)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -2169,6 +2170,12 @@ Ink circles and flames of a giant that had just died still hurt the player, righ
 ### PR 329 · `7c7f3af` · Let bosses catch their breath after a big attack
 
 A boss stands still for `BOSS_REST` after a charge, a volley, ink or calling helpers, with a puff of breath above it. `Enemy.tire` starts the rest; a furious boss recovers sooner.
+
+## Part 221: The giant spirit's ring of flames (PR 330)
+
+### PR 330 · `78a164d` · Give the giant spirit a ring of flames
+
+Every third throw of a giant spirit is a ring of ten flames with a gap at the player (`Enemy.volley`, `RING_GAP`). It glows yellow instead of red before it.
 
 ## Merge commits
 
