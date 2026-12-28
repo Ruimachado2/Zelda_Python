@@ -270,7 +270,7 @@ class Game():
             sys.exit()
         elif event.type == pygame.KEYDOWN:
             self.handle_key(event.key)
-        elif event.type == pygame.MOUSEWHEEL and self.state == 'playing' and not self.level.finished():
+        elif event.type == pygame.MOUSEWHEEL and event.y and self.state == 'playing' and not self.level.finished():
             self.level.player.next_weapon(-1 if event.y > 0 else 1)
         elif event.type in (pygame.MOUSEMOTION, pygame.MOUSEBUTTONDOWN):
             self.point(event)
