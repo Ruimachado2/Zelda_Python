@@ -5,6 +5,7 @@ from helpers import *
 import controls
 import options
 import particles
+import goals
 import level as level_module
 from challenge import CHALLENGES
 from tile import Tile
@@ -2527,10 +2528,48 @@ class Grades(GameTest):
             self.frames()
         self.assertEqual(banner.call_args.args[0], 'VICTORY - GRADE S')
 
+class Goals(GameTest):
+    def end(self, number = 1, difficulty = 'Normal', won = True, **counts):
+        level = self.game.level = Level(number, 0, difficulty)
+        for name, value in counts.items():
+            setattr(level if hasattr(level, name) else level.player, name, value)
+        if won:
+            level.enemy_sprites.empty()
+        else:
+            level.player.health = 0
+        return level.finish()
+
+    def test_each_is_reached_once_by_the_right_round(self):
+        self.end(won = False)
+        self.assertEqual(goals.reached(), [])
+        for options, names in ((dict(hits_taken = 9), {'win'}), (dict(number = 3, hits_taken = 9), {'boss'}), (dict(), {'untouched'}),
+                               (dict(number = 2, hits_taken = 1), {'grade'}), (dict(won = False, best_combo = 5), {'combo'}),
+                               (dict(won = False, returned_flames = 5), {'flames'}), (dict(number = 5, hits_taken = 9), {'round5'}),
+                               (dict(number = 3, difficulty = 'Hard', hits_taken = 9), {'hard'}), (dict(number = 10, hits_taken = 9), {'round10'}),
+                               (dict(won = False, kills = {'squid': 1000}), {'total'})):
+            before = set(goals.reached())
+            lines = [line for line in self.end(**options) if line.startswith('Goal reached')]
+            self.assertEqual(set(goals.reached()) - before, names)
+            self.assertEqual(len(lines), 1)
+            self.assertFalse([line for line in self.end(**options) if line.startswith('Goal reached')]) # not again
+        self.assertEqual(goals.reached(), list(goals.GOALS))
+
+    def test_the_page_opens_from_the_title_and_ignores_broken_lists(self):
+        for saved, count in ((None, 0), ('win', 0), ([1, 'silly', 'win'], 1), (list(goals.GOALS), len(goals.GOALS))):
+            highscore._write(goals = saved)
+            self.game.state = 'title'
+            for key in (pygame.K_g, controls.key_for(controls.LB, 'goals', self.level)):
+                self.game.handle_key(key)
+                self.frames()
+                self.assertEqual(len(self.game.goals), count)
+            self.assertEqual(self.game.state, 'title')
+        for text, _ in goals.GOALS.values():
+            self.assertLess(270 + self.level.ui.small_font.size(text)[0], WIDTH)
+
 class RandomInput(GameTest):
     def test_no_sequence_of_keys_breaks_the_game(self):
         r = random.Random(1)
-        keys = [getattr(pygame, 'K_' + name) for name in 'a c d e f h m o p r s t w 1 2 3 SPACE RETURN ESCAPE TAB LSHIFT MINUS EQUALS'.split()]
+        keys = [getattr(pygame, 'K_' + name) for name in 'a c d e f g h m o p r s t w 1 2 3 SPACE RETURN ESCAPE TAB LSHIFT MINUS EQUALS'.split()]
         states = set()
         for frame in range(1500):
             if frame % 8 == 0:
@@ -2546,7 +2585,7 @@ class RandomInput(GameTest):
             states.add(self.game.state)
             self.assertTrue(0 <= self.player.health <= self.player.max_health)
             self.assertTrue(0 <= self.player.energy <= self.player.max_energy)
-        self.assertEqual(states, {'title', 'playing', 'paused', 'help', 'scores', 'options'})
+        self.assertEqual(states, {'title', 'playing', 'paused', 'help', 'scores', 'options', 'goals'})
 
 class Playtest(unittest.TestCase):
     def test_the_scripted_player_can_play(self):

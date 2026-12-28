@@ -5,6 +5,7 @@ from level import Level
 from minimap import MiniMap
 import controls
 import gameclock
+import goals
 import highscore
 import options
 import sound
@@ -68,14 +69,18 @@ class Game():
             self.before_help = self.state
             self.state = 'scores'
             self.records = highscore.load_runs(), highscore.load_totals(), highscore.load_fastest()
+        elif self.state == 'title' and key == pygame.K_g:
+            self.before_help = self.state
+            self.state = 'goals'
+            self.goals = goals.reached()
         elif self.state in ('title', 'paused') and key == pygame.K_o:
             self.before_help = self.state
             self.state = 'options'
         elif self.state == 'options' and key in OPTION_KEYS:
             options.toggle(OPTION_KEYS[key])
             sound.apply() # one of them is the music
-        elif self.state in ('help', 'scores', 'options'):
-            if key in (pygame.K_h, pygame.K_s, pygame.K_o, pygame.K_ESCAPE, pygame.K_RETURN, pygame.K_p):
+        elif self.state in ('help', 'scores', 'options', 'goals'):
+            if key in (pygame.K_h, pygame.K_s, pygame.K_o, pygame.K_g, pygame.K_ESCAPE, pygame.K_RETURN, pygame.K_p):
                 self.state = self.before_help
         elif key == pygame.K_t and (self.state == 'paused' or self.state == 'playing' and self.level.lost()):
             self.go_to_title()
@@ -154,7 +159,7 @@ class Game():
         self.screen.fill('black')
         if self.state == 'title':
             self.level.draw()
-            self.level.ui.banner('PROJETO ESPASMA', f"Best score {self.best} - press {controls.prompt('S', 'RB')} for best runs", *self.start_lines(),
+            self.level.ui.banner('PROJETO ESPASMA', f"Best score {self.best} - press {controls.prompt('S', 'RB')} for best runs, {controls.prompt('G', 'LB')} for goals", *self.start_lines(),
                 f"Difficulty: {self.difficulty} - press {controls.prompt('D', 'Y')} to change",
                 *controls.prompt((
                 'Arrows or WASD move - Space attacks - Q or 1-5 switch weapon',
@@ -169,6 +174,9 @@ class Game():
         elif self.state == 'scores':
             self.level.draw()
             self.level.ui.scores(*self.records)
+        elif self.state == 'goals':
+            self.level.draw()
+            self.level.ui.goals(self.goals)
         elif self.state == 'options':
             self.level.draw()
             self.level.ui.banner('OPTIONS', *(f"{controls.prompt(key, 'XABY'[key - 1])}: {text} {'on' if options.on(name) else 'off'}"

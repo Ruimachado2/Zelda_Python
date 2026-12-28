@@ -34,6 +34,7 @@ Defeat all the monsters to win the round. Each round makes them stronger, and le
 | C | Continue the saved round (on the title screen) |
 | D | Change the difficulty (on the title screen) |
 | S | Best runs (on the title screen) |
+| G | Goals (on the title screen) |
 | 1, 2 or 3 | Choose an upgrade after winning a round |
 | 4 | See three other upgrades, for 1000 points |
 | Arrow keys or WASD | Move |
@@ -65,7 +66,7 @@ Uses the button layout of an Xbox controller.
 | Y | Heal; change the difficulty on the title screen; title screen while paused |
 | RT | Thunder |
 | RB | Next weapon; best runs on the title screen |
-| LB | Hide or show the map |
+| LB | Hide or show the map; goals on the title screen |
 | Start | Start, pause or try again |
 | Back | Continue the saved round on the title screen; quit while paused; title screen after dying |
 | X, A or B | Upgrade 1, 2 or 3 after winning a round. Y shows others |

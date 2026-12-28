@@ -5,6 +5,7 @@ import gameclock
 import controls
 import options
 from settings import *
+from goals import GOALS
 from support import clock_time, load_image
 
 @lru_cache(maxsize = None)
@@ -103,6 +104,20 @@ class UI:
                     *(['Fastest win: ' + ' - '.join(f'{name} {clock_time(time)}' for name, time in fastest.items())] if fastest else []),
                     f'Monsters defeated: {sum(totals.values())}',
                     ' - '.join(f'{MONSTER_TIPS[name][0]} {count}' for name, count in totals.items()), f"Press {controls.prompt('S', 'RB')} to go back")
+
+    def goals(self, reached):
+        shade = pygame.Surface(self.display_surface.get_size(), pygame.SRCALPHA)
+        shade.fill((0, 0, 0, 200))
+        self.display_surface.blit(shade, (0, 0))
+        title = self.big_font.render(f'GOALS {len(reached)} OF {len(GOALS)}', True, 'white')
+        self.display_surface.blit(title, title.get_rect(center = (WIDTH // 2, 80)))
+        for i, (name, (text, _)) in enumerate(GOALS.items()):
+            done, y = name in reached, 160 + i * 46
+            box = pygame.Rect(230, y, 22, 22)
+            pygame.draw.rect(self.display_surface, '#9dff7a' if done else '#777777', box, 0 if done else 3)
+            self.display_surface.blit(self.small_font.render(text, True, 'white' if done else '#aaaaaa'), (270, y))
+        text = self.small_font.render(f"Press {controls.prompt('G', 'LB')} to go back", True, 'white')
+        self.display_surface.blit(text, text.get_rect(center = (WIDTH // 2, HEIGTH - 60)))
 
     def announce(self, title, lines, strength):
         """Words over the running game; strength goes from 1 to 0 as they fade."""

@@ -1,0 +1,28 @@
+"""Long-term goals, reached once and then kept. They are checked when a round ends."""
+import highscore
+
+# name in the save file: (text, check)
+GOALS = {
+    'win'      : ('Win a round', lambda level: level.won()),
+    'boss'     : ('Defeat a boss', lambda level: level.won() and level.boss),
+    'untouched': ('Win a round without being hit', lambda level: level.won() and level.player.hits_taken == 0),
+    'grade'    : ('Win a round from the second on with grade S', lambda level: level.won() and level.round_number > 1 and level.grade() == 'S'),
+    'combo'    : ('Defeat 5 monsters in quick succession', lambda level: level.best_combo >= 5),
+    'flames'   : ('Hit 5 flames back in one round', lambda level: level.player.returned_flames >= 5),
+    'round5'   : ('Win round 5', lambda level: level.won() and level.round_number >= 5),
+    'round10'  : ('Win round 10', lambda level: level.won() and level.round_number >= 10),
+    'hard'     : ('Win round 3 on hard', lambda level: level.won() and level.round_number >= 3 and level.difficulty == 'Hard'),
+    'total'    : ('Defeat 1000 monsters in all games', lambda level: sum(highscore.load_totals().values()) >= 1000),
+}
+
+def reached():
+    """The names of the goals reached so far."""
+    return [name for name in GOALS if name in highscore.load_goals()]
+
+def check(level):
+    """Save what this round has reached. Returns the texts of the new ones."""
+    before = reached()
+    new = [name for name, (_, met) in GOALS.items() if name not in before and met(level)]
+    if new:
+        highscore.save_goals(before + new)
+    return [GOALS[name][0] for name in new]
