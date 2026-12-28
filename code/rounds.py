@@ -6,6 +6,9 @@ from settings import *
 def is_night(round_number):
     return round_number % NIGHT_EVERY == 0
 
+def is_evening(round_number):
+    return is_night(round_number + 1)
+
 def is_rainy(round_number):
     return round_number % RAIN_EVERY == 0
 

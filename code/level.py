@@ -10,7 +10,7 @@ from enemy import Enemy
 from ui import UI
 from particles import Effect, FloatingNumber
 from pickup import HealingLeaf
-from rounds import boss_of, is_foggy, is_night, is_rainy, line_up, preview, variants
+from rounds import boss_of, is_evening, is_foggy, is_night, is_rainy, line_up, preview, variants
 from navigation import Navigator
 from minimap import MiniMap
 from obstacles import ObstacleGroup
@@ -33,6 +33,7 @@ class Level:
         self.difficulty = difficulty
         self.toughness, self.reward = DIFFICULTIES[difficulty]
         self.night = is_night(round_number)
+        self.evening = is_evening(round_number)
         self.rain = is_rainy(round_number)
         self.fog = is_foggy(round_number)
 
@@ -604,6 +605,8 @@ class Level:
         self.visible_sprites.custom_draw(self.player)
         for hazard in self.hazards:
             self.ui.danger(hazard.pos - self.visible_sprites.offset, hazard.radius, hazard.share())
+        if self.evening:
+            self.ui.evening()
         if self.night:
             self.ui.night(self.player.rect.center - self.visible_sprites.offset)
         if self.fog:
