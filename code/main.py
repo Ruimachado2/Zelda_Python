@@ -34,9 +34,9 @@ class Game():
         self.clock = pygame.time.Clock()
 
         pygame.mixer.music.load('./audio/main.ogg')
+        options.load()
         sound.apply(highscore.load_volume(), False)
         pygame.mixer.music.play(-1) # loop forever
-        options.load()
         self.difficulty = highscore.load_difficulty()
         self.level = Level(difficulty = self.difficulty)
         self.state = 'title'
@@ -68,6 +68,7 @@ class Game():
             self.state = 'options'
         elif self.state == 'options' and key in OPTION_KEYS:
             options.toggle(OPTION_KEYS[key])
+            sound.apply() # one of them is the music
         elif self.state in ('help', 'scores', 'options'):
             if key in (pygame.K_h, pygame.K_s, pygame.K_o, pygame.K_ESCAPE, pygame.K_RETURN, pygame.K_p):
                 self.state = self.before_help
@@ -163,7 +164,7 @@ class Game():
             self.level.ui.scores(*self.records)
         elif self.state == 'options':
             self.level.draw()
-            self.level.ui.banner('OPTIONS', *(f"{key}: {text} {'on' if options.on(name) else 'off'}"
+            self.level.ui.banner('OPTIONS', *(f"{controls.prompt(key, 'XABY'[key - 1])}: {text} {'on' if options.on(name) else 'off'}"
                 for key, (name, text) in enumerate(options.NAMES.items(), 1)), f"Press {controls.prompt('O', 'Start')} to go back")
         elif self.state == 'paused':
             self.level.draw()
