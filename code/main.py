@@ -79,8 +79,8 @@ class Game():
             self.before_help = self.state
             self.state = 'help'
             self.help_page = 1
-        elif self.state == 'help' and key == pygame.K_h and self.help_page == 1:
-            self.help_page = 2
+        elif self.state == 'help' and key == pygame.K_h and self.help_page < HELP_PAGES:
+            self.help_page += 1
         elif self.state == 'title' and key == pygame.K_s:
             self.before_help = self.state
             self.state = 'scores'

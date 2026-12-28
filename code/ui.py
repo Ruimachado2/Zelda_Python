@@ -6,7 +6,7 @@ import controls
 import options
 from settings import *
 from goals import GOALS
-from support import clock_time, load_image
+from support import clock_time, load_image, tinted
 
 @lru_cache(maxsize = None)
 def draw_shade(colour, strength, light):
@@ -87,10 +87,13 @@ class UI:
         shade = pygame.Surface(self.display_surface.get_size(), pygame.SRCALPHA)
         shade.fill((0, 0, 0, 200))
         self.display_surface.blit(shade, (0, 0))
-        title = self.big_font.render(f'HELP {page} OF 2', True, 'white')
+        title = self.big_font.render(f'HELP {page} OF {HELP_PAGES}', True, 'white')
         self.display_surface.blit(title, title.get_rect(center = (WIDTH // 2, 60)))
         if page == 2:
             self.help_with_moves()
+            return
+        if page == 3:
+            self.help_with_later_rounds()
             return
         y = 150
         for name, (label, tip) in MONSTER_TIPS.items():
@@ -117,10 +120,25 @@ class UI:
             self.display_surface.blit(self.small_font.render(trait, True, 'white'), (500, y - 12))
             y += 66
         y += 10
-        for line in (*MOVE_TIPS, f"Press {controls.prompt('H', 'X')} to go back"):
+        for line in (*MOVE_TIPS, f"Press {controls.prompt('H', 'X')} for the next page"):
             text = self.small_font.render(line, True, 'white')
             self.display_surface.blit(text, text.get_rect(center = (WIDTH // 2, y)))
             y += 38
+
+    def help_with_later_rounds(self):
+        y = 160
+        for name, (label, tip) in VARIANT_TIPS.items():
+            _, first, added, taken = VARIANTS[name]
+            picture = tinted(load_image(f'./graphics/monsters/{name}/idle/0.png'), added, taken)
+            self.display_surface.blit(picture, picture.get_rect(center = (130, y)))
+            self.display_surface.blit(self.small_font.render(f'{label} - from round {first}', True, '#ffd75e'), (200, y - 26))
+            self.display_surface.blit(self.small_font.render(tip, True, 'white'), (200, y + 2))
+            y += 88
+        y += 10
+        for line in (*PLACE_TIPS, f"Press {controls.prompt('H', 'X')} to go back"):
+            text = self.small_font.render(line, True, 'white')
+            self.display_surface.blit(text, text.get_rect(center = (WIDTH // 2, y)))
+            y += 42
 
     def scores(self, runs, totals, fastest, stats, deaths):
         lines = [f'{place}.  {score}  -  round {number}  -  {difficulty}' for place, (score, number, difficulty) in enumerate(runs, 1)]

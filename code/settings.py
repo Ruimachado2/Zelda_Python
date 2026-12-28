@@ -268,6 +268,20 @@ MOVE_TIPS = (
     'A purple star stops one hit',
 )
 
+# the third help page: monsters with a special power, then the places
+VARIANT_TIPS = {
+    'spirit': ('Icy spirit', 'Its flames slow you down'),
+    'bamboo': ('Healing bamboo', 'Heals the monsters around it - defeat it first'),
+    'squid' : ('Fiery squid', 'Explodes a moment after its death'),
+}
+PLACE_TIPS = (
+    'Yellow circles on the ground: step out before they fill up',
+    'They hurt monsters too, so lure them in',
+    'The blue pool heals you once per round when you are badly hurt',
+    'Fire spreads through grass, but not in the rain',
+)
+HELP_PAGES = 3
+
 RUNS_KEPT = 5 # on the list of best runs
 
 FADE_FRAMES = 24 # in which a new round comes out of the dark

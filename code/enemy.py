@@ -6,15 +6,9 @@ import options
 import sound
 from settings import *
 from entity import Entity
-from support import import_folder
+from support import import_folder, tinted
 from particles import Effect
 from magic import MonsterFlame
-
-def tinted(frame, added, taken = (0, 0, 0)):
-    frame = frame.copy() # the original is shared
-    frame.fill(taken, special_flags = pygame.BLEND_RGB_SUB)
-    frame.fill(added, special_flags = pygame.BLEND_RGB_ADD)
-    return frame
 
 class Enemy(Entity):
     def __init__(self, name, pos, groups, obstacle_sprites, flame_sprites, toughness = 1, strength = 1, boss = False, golden = False):

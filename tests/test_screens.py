@@ -269,10 +269,11 @@ class Help(GameTest):
                 self.game.handle_key(pygame.K_h)
                 self.frames()
                 self.assertEqual(self.game.state, 'help')
-                if close == pygame.K_h: # shows the second page first
-                    self.game.handle_key(close)
-                    self.frames()
-                    self.assertEqual((self.game.state, self.game.help_page), ('help', 2))
+                if close == pygame.K_h: # shows the other pages first
+                    for page in range(2, HELP_PAGES + 1):
+                        self.game.handle_key(close)
+                        self.frames()
+                        self.assertEqual((self.game.state, self.game.help_page), ('help', page))
                 self.game.handle_key(close)
                 self.assertEqual(self.game.state, state)
         self.assertEqual(controls.key_for(controls.X, 'title', self.level), pygame.K_h)
@@ -656,6 +657,13 @@ class CrowdHints(GameTest):
         self.assertEqual(self.level.hint(), 'V slows every monster around you')
         self.player.cast_frost()
         self.assertIsNone(self.level.hint())
+
+class ThirdHelpPage(GameTest):
+    def test_every_special_monster_is_explained_and_it_fits(self):
+        self.assertEqual(set(VARIANT_TIPS), set(VARIANTS))
+        width = lambda text: self.level.ui.small_font.size(text)[0]
+        self.assertLess(200 + max(width(tip) for _, tip in VARIANT_TIPS.values()), WIDTH)
+        self.assertLess(max(width(tip) for tip in PLACE_TIPS), WIDTH - 40)
 
 if __name__ == '__main__':
     unittest.main()
