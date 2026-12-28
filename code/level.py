@@ -94,7 +94,12 @@ class Level:
         self.swapped = True
         self.score -= SWAP_COST
         self.result = [f'Score {self.score}' if line.startswith('Score ') else line for line in self.result]
-        self.offers = sample([name for name in UPGRADES if name not in self.offers], UPGRADES_OFFERED)
+        self.offers = sample([name for name in self.open_upgrades() if name not in self.offers], UPGRADES_OFFERED)
+
+    def open_upgrades(self):
+        """Those that can still be chosen; all of them once too few are left."""
+        left = [name for name in UPGRADES if self.player.taken(name) < UPGRADE_LIMIT]
+        return left if len(left) >= 2 * UPGRADES_OFFERED else list(UPGRADES)
 
     def describe_offer(self, name):
         count = self.player.taken(name)
@@ -636,7 +641,7 @@ class Level:
         if self.won():
             self.won_frames += 1
             if not self.offers:
-                self.offers = sample(list(UPGRADES), UPGRADES_OFFERED)
+                self.offers = sample(self.open_upgrades(), UPGRADES_OFFERED)
             self.player.end_attack()
             self.hazards.clear()
             for spell in [*self.player.spell_sprites, *self.flame_sprites]:

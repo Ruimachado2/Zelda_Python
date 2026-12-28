@@ -760,5 +760,14 @@ class Leech(GameTest):
         highscore.save_progress({'round': 2, 'score': 0, 'difficulty': 'Normal', **gear})
         self.assertIsNone(highscore.load_progress())
 
+class UpgradeLimit(GameTest):
+    def test_an_upgrade_taken_often_enough_is_not_offered(self):
+        self.player.speed += UPGRADE_LIMIT * UPGRADES['speed'][1]
+        self.player.luck += (UPGRADE_LIMIT - 1) * UPGRADES['luck'][1]
+        self.assertEqual(set(UPGRADES) - set(self.level.open_upgrades()), {'speed'})
+        for name, (_, step, _) in UPGRADES.items():
+            setattr(self.player, name, getattr(self.player, name) + UPGRADE_LIMIT * step)
+        self.assertEqual(self.level.open_upgrades(), list(UPGRADES)) # there is always something to choose
+
 if __name__ == '__main__':
     unittest.main()
