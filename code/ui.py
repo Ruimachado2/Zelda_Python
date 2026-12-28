@@ -225,7 +225,9 @@ class UI:
             y += 40
 
     def scores(self, runs, totals, fastest, stats, deaths, bests):
-        lines = [f'{place}.  {score}  -  round {number}  -  {difficulty}' for place, (score, number, difficulty) in enumerate(runs, 1)]
+        # as every letter of the font is equally wide, spaces make columns
+        widths = [max((len(str(run[column])) for run in runs), default = 0) for column in range(3)]
+        lines = [f'{place}.  {score:>{widths[0]}}  -  round {number:>{widths[1]}}  -  {difficulty:<{widths[2]}}' for place, (score, number, difficulty) in enumerate(runs, 1)]
         self.banner('BEST RUNS', *(lines or ['No finished games yet']), '',
                     *(['Best score: ' + ' - '.join(f'{name} {score}' for name, score in bests.items())] if bests else []),
                     *(['Fastest win: ' + ' - '.join(f'{name} {clock_time(time)}' for name, time in fastest.items())] if fastest else []),
