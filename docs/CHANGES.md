@@ -1,7 +1,7 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–299
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–300
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 263 commits in 258 pull requests. Most PRs have one commit.
+There are 264 commits in 259 pull requests. Most PRs have one commit.
 PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 137, 139, 141, 143, 145, 147, 149, 151, 153, 155 and 166 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
@@ -194,6 +194,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 1
 - [Part 188: A win is saved at once (PR 297)](#part-188-a-win-is-saved-at-once-pr-297)
 - [Part 189: Goals during the round (PR 298)](#part-189-goals-during-the-round-pr-298)
 - [Part 190: A best score for each difficulty (PR 299)](#part-190-a-best-score-for-each-difficulty-pr-299)
+- [Part 191: A bounty on one monster (PR 300)](#part-191-a-bounty-on-one-monster-pr-300)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -1959,6 +1960,12 @@ A long-term goal reached in a round that was then left, such as finding a chest,
 ### PR 299 · `d749010` · Keep a best score for each difficulty
 
 All difficulties shared one best score, so a record on easy or normal could hardly be recognised after a game on expert. `highscore.submit` now keeps one for each, listed on the page with the best runs; older saves are filled in from the list of runs.
+
+## Part 191: A bounty on one monster (PR 300)
+
+### PR 300 · `bfb890f` · Offer a bounty in some rounds
+
+In every fourth round, from the second on, one monster is marked and worth 1000 points more if it dies before any other. `Level.choose_bounty` picks it and `Level.settle_bounty` pays; a target, a ring on the map and a white arrow show where it is.
 
 ## Merge commits
 
