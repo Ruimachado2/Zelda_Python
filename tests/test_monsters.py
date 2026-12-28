@@ -797,5 +797,28 @@ class ChargeAtAnAngle(GameTest):
     def test_scenery_stops_it_unless_it_only_grazes_it(self):
         self.assertEqual([self.charge_along(angle) for angle in (0, 25, 45, 75)], [True, True, True, False])
 
+class FrozenCharge(GameTest):
+    def charged(self, *chilled):
+        """How far a charge gets, and whether it ended in a stun."""
+        self.game.level = Level()
+        self.player.take_damage = lambda amount: False
+        self.open_ground()
+        raccoon = self.monster('raccoon', -300, -300)
+        if chilled:
+            raccoon.chill()
+        raccoon.charge_start = gameclock.now() - CHARGE_WINDUP
+        raccoon.charge_way = pygame.math.Vector2(0, -1)
+        before = raccoon.pos.y
+        while raccoon.charge_way:
+            self.frames()
+        return before - raccoon.pos.y, raccoon.stunned()
+
+    def test_frost_slows_it_without_stunning_it(self):
+        normal, stunned = self.charged()
+        self.assertFalse(stunned)
+        slow, stunned = self.charged('chilled')
+        self.assertFalse(stunned)
+        self.assertAlmostEqual(slow, normal * FROST_PACE, delta = 5)
+
 if __name__ == '__main__':
     unittest.main()

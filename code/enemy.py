@@ -320,9 +320,10 @@ class Enemy(Entity):
             # nothing pushes a charging monster aside; only scenery stops it
             self.knockback.update(0, 0)
             before = self.pos.copy()
-            self.move(CHARGE_SPEED)
+            speed = CHARGE_SPEED * (FROST_PACE if self.chilled() else 1)
+            self.move(speed)
             # sliding along a wall does not count as getting ahead
-            if (self.pos - before).dot(self.charge_way) < CHARGE_SPEED * CHARGE_BLOCKED:
+            if (self.pos - before).dot(self.charge_way) < speed * CHARGE_BLOCKED:
                 self.charge_way = None
                 self.stunned_until = gameclock.now() + STUN_TIME
                 Effect('smoke2', self.hitbox.center, self.groups()[0])
