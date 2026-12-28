@@ -347,5 +347,13 @@ class UI:
         pygame.draw.rect(self.display_surface, '#111111', self.weapon_box, 3)
         icon = self.weapon_icons[player.weapon_name]
         self.display_surface.blit(icon, icon.get_rect(center = self.weapon_box.center))
+        if player.last_weapon and player.last_weapon != player.weapon_name:
+            box = pygame.Rect(self.weapon_box.right + 6, self.weapon_box.bottom - 48, 48, 48)
+            pygame.draw.rect(self.display_surface, '#222222', box)
+            pygame.draw.rect(self.display_surface, '#111111', box, 3)
+            icon = pygame.transform.scale_by(self.weapon_icons[player.last_weapon], 0.55)
+            self.display_surface.blit(icon, icon.get_rect(center = box.center))
+            key = self.tiny_font.render(controls.prompt('X', 'RS'), True, 'white')
+            self.display_surface.blit(key, (box.x + 5, box.y + 3))
         number = self.small_font.render(str(list(WEAPONS).index(player.weapon_name) + 1), True, 'white')
         self.display_surface.blit(number, (self.weapon_box.x + 7, self.weapon_box.y + 4))

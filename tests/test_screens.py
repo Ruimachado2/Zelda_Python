@@ -750,5 +750,17 @@ class MoveKeys(GameTest):
         for name in self.player.ready():
             self.assertTrue(controls.name_for(name.lower()))
 
+class SecondWeapon(GameTest):
+    def test_the_weapon_used_before_is_shown_beside_the_current_one(self):
+        box = self.level.ui.weapon_box
+        place = (box.right + 6 + 24, box.bottom - 48 + 1)
+        self.frames()
+        before = self.game.screen.get_at(place)
+        self.assertNotEqual(before, pygame.Color('#111111'))
+        self.game.handle_key(pygame.K_3)
+        self.frames(2)
+        self.assertEqual((self.player.weapon_name, self.player.last_weapon), ('axe', 'sword'))
+        self.assertEqual(self.game.screen.get_at(place), pygame.Color('#111111'))
+
 if __name__ == '__main__':
     unittest.main()
