@@ -74,7 +74,7 @@ The best score is saved in `savegame.json`, and so is the start of each round af
 
 On the title and pause screens you can also move a cursor with the arrow keys or the stick, and press Enter or A. When you leave a round that you have begun, it starts at the line that goes back. Lines can be clicked too. After a round a click counts only once you have moved the mouse onto a line, so a late swing chooses nothing. With a controller connected the cursor starts at the second upgrade, and A always takes the marked one, while X takes the first and B the third.
 
-You can choose other keys for seven of the moves (press O, then K). Keys that do something else while playing are refused, and two moves swap their keys if one takes the key of the other. The texts on the screen follow, but this table lists the keys as they are at first. They are kept in `savegame.json`.
+You can choose other keys for seven of the moves (press O, then K). Keys that do something else while playing are refused, and two moves swap their keys if one takes the key of the other. The two Shift keys count as one. The texts on the screen follow, but this table lists the keys as they are at first. They are kept in `savegame.json`.
 
 A controller works too, with the button layout listed in the [README](../README.md#controller). With both connected, the texts on the screen name the keys or buttons of whichever you used last.
 
