@@ -1,6 +1,7 @@
 """Turns game controllers into the keyboard keys the game already understands."""
 import sys
 import pygame
+import highscore
 
 # button numbers of an Xbox controller; others may differ
 A, B, X, Y, LB, RB, BACK, START = range(8)
@@ -8,7 +9,15 @@ HELD = {A: pygame.K_SPACE, B: pygame.K_LSHIFT, X: pygame.K_e, Y: pygame.K_r, RB:
 UPGRADES = {X: pygame.K_1, A: pygame.K_2, B: pygame.K_3, Y: pygame.K_4} # the last one asks for others
 MOUSE = (pygame.K_SPACE, None, pygame.K_LSHIFT) # left, middle and right button
 # what the hints call each move: on the keyboard, on a controller
-NAMES = {'move': ('Arrows or WASD', 'Left stick'), 'attack': ('Space', 'A'), 'dodge': ('Shift', 'B'), 'fire': ('E', 'X'), 'thunder': ('F', 'RT'), 'frost': ('V', 'LT'), 'heal': ('R', 'Y')}
+NAMES = {'move': ('Arrows or WASD', 'Left stick'), 'attack': ('Space', 'A'), 'dodge': ('Shift', 'B'), 'fire': ('E', 'X'), 'thunder': ('F', 'RT'), 'frost': ('V', 'LT'), 'heal': ('R', 'Y'), 'weapon': ('Q', 'RB')}
+# the moves whose key the player can change: what the page calls them, and their normal key, which the game goes on asking for
+CHANGEABLE = {'attack': ('Attack', pygame.K_SPACE), 'dodge': ('Dodge', pygame.K_LSHIFT), 'fire': ('Fireball', pygame.K_e), 'thunder': ('Thunder', pygame.K_f),
+              'frost': ('Frost', pygame.K_v), 'heal': ('Heal', pygame.K_r), 'weapon': ('Next weapon', pygame.K_q)}
+# keys that already do something else while playing
+FIXED = {pygame.K_UP, pygame.K_DOWN, pygame.K_LEFT, pygame.K_RIGHT, pygame.K_w, pygame.K_a, pygame.K_s, pygame.K_d, pygame.K_x, pygame.K_p, pygame.K_m, pygame.K_t,
+         pygame.K_TAB, pygame.K_ESCAPE, pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_F11, pygame.K_F12, pygame.K_COMMA, pygame.K_PERIOD,
+         pygame.K_MINUS, pygame.K_EQUALS, pygame.K_PLUS, pygame.K_KP_MINUS, pygame.K_KP_PLUS,
+         *range(pygame.K_1, pygame.K_5 + 1), *range(pygame.K_KP1, pygame.K_KP5 + 1)}
 RIGHT_TRIGGER = 5 # axis number
 
 def layout(platform):
@@ -78,7 +87,34 @@ def prompt(keyboard, controller):
     return controller if connected() and not _typing else keyboard
 
 def name_for(move):
-    return prompt(*NAMES[move])
+    keyboard, controller = NAMES[move]
+    return prompt(pygame.key.name(_changed[move]).capitalize() if move in _changed else keyboard, controller)
+
+_changed = {} # move -> the key that the player chose for it
+
+def key_of(move):
+    return _changed.get(move, CHANGEABLE[move][1])
+
+def change_key(move, key):
+    """Give a move another key. If a move has that key already, the two swap theirs."""
+    key = pygame.K_LSHIFT if key == pygame.K_RSHIFT else key # they are one and the same for a dodge
+    keys = {other: key_of(other) for other in CHANGEABLE}
+    keys.update({other: keys[move] for other in keys if keys[other] == key})
+    keys[move] = key
+    _changed.clear()
+    _changed.update({other: chosen for other, chosen in keys.items() if chosen != CHANGEABLE[other][1]})
+    highscore.save_keys(_changed)
+
+def reset_keys():
+    _changed.clear()
+    highscore.save_keys(_changed)
+
+def load_keys():
+    _changed.clear()
+    saved = {move: key for move, key in highscore.load_keys().items() if move in CHANGEABLE and key not in FIXED and pygame.key.name(key)}
+    keys = [saved.get(move, normal) for move, (_, normal) in CHANGEABLE.items()]
+    if len(set(keys)) == len(keys): # or one key would do two things
+        _changed.update(saved)
 
 def _pad_keys(pad):
     keys = {key for button, key in HELD.items() if button < pad.get_numbuttons() and pad.get_button(button)}
@@ -103,7 +139,8 @@ class Held:
         self.others = {key for key, down in zip(MOUSE, pygame.mouse.get_pressed()) if down}.union(*(_pad_keys(pad) for pad in _pads.values()))
 
     def __getitem__(self, key):
-        return self.keyboard[key] or key in self.others
+        move = 'dodge' if key == pygame.K_RSHIFT else next((move for move, (_, normal) in CHANGEABLE.items() if key == normal), None)
+        return self.keyboard[_changed.get(move, key)] or key in self.others
 
 def key_for(button, state, level):
     """The key a button press stands for on this screen, or None."""
@@ -121,9 +158,9 @@ def key_for(button, state, level):
         return pygame.K_r
     if button == RB and state in ('title', 'scores'):
         return pygame.K_s
-    if button == B and state == 'options':
+    if button == B and state in ('options', 'keys'):
         return pygame.K_ESCAPE
-    if button == A and state in ('title', 'paused', 'options'):
+    if button == A and state in ('title', 'paused', 'options', 'keys'):
         return pygame.K_RETURN
     if button == B and state in ('title', 'paused'):
         return pygame.K_o

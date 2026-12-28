@@ -144,6 +144,14 @@ def load_options():
 def save_options(names):
     _write(off = names)
 
+def load_keys():
+    """The keys that the player chose, by move."""
+    keys = _read().get('keys')
+    return {move: key for move, key in keys.items() if type(key) is int and 0 < key < 2 ** 31} if isinstance(keys, dict) else {}
+
+def save_keys(keys):
+    _write(keys = keys)
+
 def load_difficulty():
     """The difficulty chosen last time."""
     name = _read().get('difficulty')

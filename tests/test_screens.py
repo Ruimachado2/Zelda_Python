@@ -5,6 +5,7 @@ import tempfile
 import controls
 import options
 from level import Level
+from main import ENTER_KEYS, MUSIC_KEYS, STEPS, VOLUME_KEYS, WEAPON_KEYS
 
 class FakePad:
     def __init__(self):
@@ -1015,6 +1016,11 @@ class OptionsWithACursor(GameTest):
         self.assertTrue(sound.muted())
         self.push(0, -1)
         self.press(controls.A)
+        self.assertEqual(self.game.state, 'keys')
+        self.press(controls.A, controls.B, controls.B) # wait for a key, do not, and back
+        self.assertEqual(self.game.state, 'options')
+        self.push(0, -1)
+        self.press(controls.A)
         self.assertEqual(self.game.state, 'paused')
         self.press(controls.B, controls.B)
         self.assertEqual(self.game.state, 'paused')
@@ -1181,6 +1187,61 @@ class Outlines(GameTest):
         self.assertEqual(options.on('outlines'), True)
         options.load()
         self.assertTrue(options.on('outlines')) # remembered
+
+class ChosenKeys(GameTest):
+    def setUp(self):
+        super().setUp()
+        self.addCleanup(controls._changed.clear)
+        self.open_ground()
+
+    def choose(self, *keys):
+        self.game.pause()
+        for key in (pygame.K_o, pygame.K_k, *keys, pygame.K_ESCAPE, pygame.K_o):
+            self.frames() # every page can be drawn
+            self.game.handle_key(key)
+        self.assertEqual(self.game.state, 'paused')
+        self.game.resume()
+
+    def test_a_move_gets_another_key_which_is_shown_and_remembered(self):
+        self.choose(pygame.K_e, pygame.K_j)
+        self.hold(pygame.K_e)
+        self.frames(2)
+        self.assertEqual(self.player.spells_cast, 0)
+        self.hold(pygame.K_j)
+        self.frames(2)
+        self.assertEqual((self.player.spells_cast, controls.name_for('fire')), (1, 'J'))
+        with mock.patch('controls.connected', return_value = True):
+            self.assertEqual(controls.name_for('fire'), 'X')
+        self.game = Game()
+        self.assertEqual(controls.key_of('fire'), pygame.K_j)
+        with mock.patch.object(self.level.ui, 'banner') as banner:
+            self.frames()
+        self.assertIn('Shift dodges - J fireball - F thunder - V frost - R heals', banner.call_args.args)
+
+    def test_two_moves_swap_when_one_takes_the_key_of_the_other(self):
+        self.choose(pygame.K_LSHIFT, pygame.K_SPACE)
+        self.assertEqual((controls.key_of('dodge'), controls.key_of('attack')), (pygame.K_SPACE, pygame.K_LSHIFT))
+        self.hold(pygame.K_SPACE)
+        self.frames()
+        self.assertTrue(self.player.dodging())
+        self.assertFalse(self.player.attacking)
+        self.choose(pygame.K_BACKSPACE)
+        self.assertEqual((controls.key_of('dodge'), controls.name_for('dodge')), (pygame.K_LSHIFT, 'Shift'))
+
+    def test_keys_with_another_task_are_refused(self):
+        self.choose(pygame.K_f, pygame.K_w, pygame.K_1, pygame.K_UP, None, pygame.K_ESCAPE)
+        self.assertEqual(controls._changed, {})
+        self.assertLessEqual({*WEAPON_KEYS, *VOLUME_KEYS, *MUSIC_KEYS, *STEPS, *ENTER_KEYS}, controls.FIXED)
+
+    def test_with_a_cursor_too(self):
+        self.choose(pygame.K_DOWN, pygame.K_DOWN, pygame.K_RETURN, pygame.K_RCTRL)
+        self.assertEqual(controls.key_of('fire'), pygame.K_RCTRL)
+
+    def test_broken_choices_are_ignored(self):
+        for keys in (None, [1], {'fire': 'j'}, {'fire': pygame.K_w}, {'fire': pygame.K_f}, {'fly': pygame.K_j}, {'fire': -4}, {'fire': 10 ** 12}):
+            highscore._write(keys = keys)
+            controls.load_keys()
+            self.assertEqual(controls._changed, {}, keys)
 
 if __name__ == '__main__':
     unittest.main()
