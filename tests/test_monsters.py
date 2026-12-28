@@ -408,5 +408,31 @@ class Hunters(GameTest):
             self.frames(ANNOUNCE_FRAMES)
         self.assertIn(['The last monsters are coming for you'], [call.args[1] for call in announce.call_args_list])
 
+class Wandering(GameTest):
+    def test_unaware_ones_stroll_near_their_place(self):
+        self.without_drawing()
+        self.put(self.player, 20000, 20000) # nobody can see the player
+        places = {enemy: enemy.pos.copy() for enemy in self.level.enemy_sprites}
+        moved = set()
+        for _ in range(FPS * 12):
+            self.frames()
+            for enemy, place in places.items():
+                distance = enemy.pos.distance_to(place)
+                self.assertLess(distance, WANDER_RANGE + 60) # others may push it a little
+                if distance > 15:
+                    moved.add(enemy)
+        self.assertGreater(len(moved), len(places) / 2)
+        for enemy in places:
+            self.assertEqual(self.level.obstacle_sprites.touching(enemy.hitbox), [])
+
+    def test_one_that_was_led_away_stays_there(self):
+        self.open_ground()
+        squid = self.monster('squid', 1000)
+        squid.next_stroll = 0
+        place = squid.pos.copy()
+        self.frames(FPS)
+        self.assertLess(squid.pos.distance_to(place), WANDER_RANGE + 5)
+        self.assertLess(squid.home.distance_to(place), 5)
+
 if __name__ == '__main__':
     unittest.main()

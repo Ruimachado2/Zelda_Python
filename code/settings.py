@@ -41,6 +41,10 @@ MONSTERS = {
 
 # how long a monster flashes after a hit (ms)
 HIT_TIME = 300
+WANDER_RANGE = 90 # px from where it stands; monsters that have not noticed the player stroll about
+WANDER_PACE = 0.35 # times normal speed
+WANDER_REST = (1500, 5000) # ms between strolls
+WANDER_TIME = 1500 # ms at most
 HUNTERS = 3 # when no more monsters than this are left, they come for the player, so nobody has to search for them
 LOSE_INTEREST = 1.5 # monsters give up beyond this many times their notice radius
 MONSTER_BODY = (56, 48) # movement hitbox

@@ -170,7 +170,7 @@ class Scores(GameTest):
         self.assertTrue(self.player.can_dodge())
 
         bamboo = [e for e in self.level.enemy_sprites if e.name == 'bamboo']
-        with mock.patch('level.random', return_value = MONSTERS['bamboo']['drop'] * 1.4):
+        with mock.patch('loot.random', return_value = MONSTERS['bamboo']['drop'] * 1.4):
             self.level.hit_enemy(bamboo[0], 999, object(), (0, 0))
             self.assertFalse(self.level.pickup_sprites)
             self.player.luck += UPGRADES['luck'][1]
