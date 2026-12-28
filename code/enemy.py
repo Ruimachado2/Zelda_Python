@@ -138,6 +138,13 @@ class Enemy(Entity):
         self.last_attack = gameclock.now()
         return True
 
+    def stun(self, duration):
+        """A boss is not stunned by a blow, only by running into something."""
+        if not self.boss:
+            self.interrupt()
+            self.charge_way = None
+            self.stunned_until = gameclock.now() + duration
+
     def stunned(self):
         return gameclock.now() < self.stunned_until
 

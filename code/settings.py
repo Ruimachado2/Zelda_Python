@@ -15,15 +15,15 @@ ATTACK_TIME = 300 # ms, plus the weapon's cooldown
 WEAPONS = {
     'sword'  : {'cooldown': 100, 'damage': 15, 'returns': 250},
     'lance'  : {'cooldown': 400, 'damage': 23, 'push': 1.6},
-    'axe'    : {'cooldown': 300, 'damage': 25, 'interrupts': True},
+    'axe'    : {'cooldown': 300, 'damage': 25, 'interrupts': True, 'stuns': 900},
     'rapier' : {'cooldown': 50,  'damage': 12, 'sneak': 3},
     'sai'    : {'cooldown': 80,  'damage': 16, 'energy': 2},
 }
 
 # what each is best at: 'returns' ms from the start of a swing that send flames back (others RETURN_TIME),
 # 'push' times the normal knockback, 'interrupts' attacks being prepared, 'sneak' damage on
-# monsters that have not noticed the player (others SNEAK_DAMAGE), 'energy' for each swing that hits
-WEAPON_TRAITS = {'sword': 'Easier to hit flames back', 'lance': 'Pushes further', 'axe': 'Stops attacks being prepared',
+# monsters that have not noticed the player (others SNEAK_DAMAGE), 'stuns' ms by a finishing blow, 'energy' for each swing that hits
+WEAPON_TRAITS = {'sword': 'Easier to hit flames back', 'lance': 'Pushes further', 'axe': 'Stops attacks, and third hits stun',
                  'rapier': 'Triple damage when unnoticed', 'sai': 'Hits give energy'}
 
 # every third hit in a row is a finishing blow
