@@ -1,7 +1,7 @@
 # Playing and tuning the game
 
 ## Goal
-Defeat all 35 monsters to win a round. Your score carries over, and each round adds 25% to the health of monsters and 12% to their damage. Dying starts a new game. When no monster is on screen, a red arrow points to the nearest one. The last three come for you by themselves. Winning a round quickly earns a time bonus: 3000 points, minus 5 per second. Winning without being hit once adds 2000. From round 2 on, monsters are shuffled and three per round are swapped for tougher kinds, up to round 7.
+Defeat all 35 monsters to win a round. Your score carries over, and each round adds 25% to the health of monsters and 12% to their damage. From round 8 on it is 35% and 24%. Dying starts a new game. When no monster is on screen, a red arrow points to the nearest one. The last three come for you by themselves. Winning a round quickly earns a time bonus: 3000 points, minus 5 per second. Winning without being hit once adds 2000. From round 2 on, monsters are shuffled and three per round are swapped for tougher kinds, up to round 7.
 
 Each kill within 5 seconds of the last is worth more: 1.5 times, then 2, 2.5 and at most 3 times the score. It also gives 4 energy. The line under the combo shrinks until it ends. The points for each kill float up from the monster.
 
