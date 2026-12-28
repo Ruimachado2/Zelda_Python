@@ -731,5 +731,14 @@ class HitsInARow(GameTest):
         self.player.riposte_end = gameclock.now() + 100
         self.assertEqual(self.player.hits_in_a_row(), FINISHER_HITS - 1)
 
+class ChillLeft(GameTest):
+    def test_it_counts_down(self):
+        self.assertFalse(self.player.chilled())
+        self.player.chilled_until = gameclock.now() + CHILL_TIME
+        self.assertEqual(self.player.chill_left(), CHILL_TIME)
+        self.assertTrue(self.player.chilled())
+        self.frames(FPS * CHILL_TIME // 1000 + 1)
+        self.assertEqual(self.player.chill_left(), 0)
+
 if __name__ == '__main__':
     unittest.main()

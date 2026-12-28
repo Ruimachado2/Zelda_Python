@@ -382,7 +382,11 @@ class Player(Entity):
         Effect('heal/frames', self.rect.center, self.groups()[0])
 
     def chilled(self):
-        return gameclock.now() < self.chilled_until
+        return self.chill_left() > 0
+
+    def chill_left(self):
+        """How long the player stays slow, in ms."""
+        return max(0, self.chilled_until - gameclock.now())
 
     def drain(self):
         """Health from a kill, without the show of a real healing."""

@@ -338,9 +338,13 @@ class UI:
             self.display_surface.blit(key, (x, 56 + text.get_height()))
             x += max(text.get_width(), key.get_width()) + 8
 
-        if player.power_left():
-            text = self.small_font.render(f'Power {math.ceil(player.power_left() / 1000)}', True, '#ff9a3d', '#222222')
-            self.display_surface.blit(text, (10, 98))
+        # what will soon be over
+        x = 10
+        for name, left, colour in (('Power', player.power_left(), '#ff9a3d'), ('Slowed', player.chill_left(), '#8fc4ff')):
+            if left:
+                text = self.small_font.render(f'{name} {math.ceil(left / 1000)}', True, colour, '#222222')
+                self.display_surface.blit(text, (x, 98))
+                x += text.get_width() + 8
 
         # hits in a row; when all but one are full, the next is a finishing blow
         hits = player.hits_in_a_row()
