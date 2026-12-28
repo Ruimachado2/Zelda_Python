@@ -678,7 +678,7 @@ class QuitFromTitle(GameTest):
 
 class TitleLines(GameTest):
     def test_no_line_of_the_title_screen_is_too_wide(self):
-        self.game.saved = {'round': 12}
+        self.game.saved = {'round': 12, 'difficulty': 'Expert', 'score': 1234567}
         self.game.best = 1234567
         self.game.state = 'title'
         for pad in (False, True):
@@ -802,6 +802,11 @@ class Pictures(GameTest):
             self.game.handle_key(pygame.K_F12)
             self.frames()
         self.assertEqual(self.game.notice, 'The picture could not be saved')
+
+class SavedRound(GameTest):
+    def test_the_title_screen_tells_what_would_be_continued(self):
+        self.game.saved = {'round': 5, 'difficulty': 'Hard', 'score': 8200}
+        self.assertEqual(self.game.start_lines()[0], 'Press C to continue round 5 (hard, score 8200)')
 
 if __name__ == '__main__':
     unittest.main()
