@@ -52,6 +52,7 @@ class MonsterFlame(Flame):
             direction.update(0, 1)
         super().__init__(enemy.hitbox.center, direction.normalize().rotate(turn), FLAME_SPEED, FLAME_RANGE * enemy.fire_reach, groups)
         self.damage = enemy.stats['damage']
+        self.thrower = enemy.title()
         self.effect = ATTACK_EFFECTS[enemy.name]
 
     @property
