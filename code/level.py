@@ -92,6 +92,8 @@ class Level:
         self.special_kills = set() # names of special powers
         self.best_thunder = 0 # the most monsters struck by one
         self.hazard_kills = 0 # by lightning or explosions
+        self.slams = 0 # monsters knocked into scenery
+        self.lowest_health = 1 # share of full health
         self.earned = {'monsters': 0, 'quick kills': 0, 'chest': 0, 'bounty': 0} # points in this round, before the bonuses at its end
         self.combo = 0 # kills in quick succession
         self.last_kill = 0
@@ -648,6 +650,7 @@ class Level:
         for enemy in self.enemy_sprites.sprites():
             if enemy.slammed:
                 enemy.slammed = False
+                self.slams += 1
                 Effect('smoke2', enemy.hitbox.center, self.visible_sprites)
                 self.hit_enemy(enemy, WALL_DAMAGE, object(), enemy.hitbox.center, push = 0, own = False)
 
@@ -989,6 +992,7 @@ class Level:
         self.storm()
         self.heal_monsters()
         self.hazards.update(self)
+        self.lowest_health = min(self.lowest_health, self.player.health / self.player.max_health)
         if self.player.health < health:
             if options.on('numbers'):
                 FloatingNumber(health - self.player.health, '#ff5c57', self.player.hitbox.midtop, self.number_sprites)

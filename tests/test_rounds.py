@@ -1203,5 +1203,44 @@ class WherePointsComeFrom(GameTest):
             rows = [y for y in range(HEIGTH) if any(self.game.screen.get_at((x, y))[0] > 150 for x in range(WIDTH // 2 - 30, WIDTH // 2 + 30))]
             self.assertTrue(4 <= rows[0] and rows[-1] < HEIGTH - 4, (count, rows[0], rows[-1]))
 
+class FourMoreChallenges(GameTest):
+    def challenge(self, word):
+        number = 2 + next(i for i, (text, *_) in enumerate(CHALLENGES) if word in text)
+        self.game.level = Level(number)
+        self.open_ground()
+        self.level.hazards.clear()
+        return self.level.challenge
+
+    def test_knocking_monsters_into_scenery(self):
+        challenge = self.challenge('into scenery')
+        for enemy in self.level.enemy_sprites.sprites()[:5]:
+            self.assertFalse(challenge.met())
+            enemy.slammed = True
+            self.level.slam_enemies()
+        self.assertTrue(challenge.met())
+
+    def test_keeping_health_up(self):
+        challenge = self.challenge('30%')
+        self.assertEqual(challenge.progress(), ('LOWEST HEALTH 100%', 'white'))
+        for health, met in ((30, True), (29, False), (100, False)): # healing does not help any more
+            self.player.health = health
+            self.frames()
+            self.assertEqual(challenge.met(), met, health)
+        self.assertEqual(challenge.progress()[0], 'CHALLENGE MISSED')
+
+    def test_explosions(self):
+        challenge = self.challenge('explosions')
+        self.assertTrue(self.level.barrel_sprites) # so it can be met in any round
+        for enemy in self.level.enemy_sprites.sprites()[:2]:
+            self.assertFalse(challenge.met())
+            self.level.hit_enemy(enemy, 10 ** 6, Hazard((0, 0), 1, 1, 1, 1, 'a test', 'thunder'), (0, 0), own = False)
+        self.assertTrue(challenge.met())
+
+    def test_staying_out_of_the_pool(self):
+        challenge = self.challenge('healing pool')
+        self.assertTrue(challenge.met())
+        self.level.spring.use(self.player)
+        self.assertFalse(challenge.met())
+
 if __name__ == '__main__':
     unittest.main()
