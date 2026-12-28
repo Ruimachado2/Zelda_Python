@@ -64,6 +64,7 @@ class Player(Entity):
         self.streak = 0 # swings in a row that hit something
         self.streak_time = -FINISHER_TIME # when the last of them did
         self.finisher = False # is this swing a finishing blow?
+        self.dash_strike = False # did it follow a dodge?
         self.attack_sound = sound.load('./audio/sword.wav')
         self.heal_sound = sound.load('./audio/heal.wav')
         self.fire_sound = sound.load('./audio/Fire.wav')
@@ -264,7 +265,8 @@ class Player(Entity):
             self.streak = 0
         self.finisher = self.streak == FINISHER_HITS - 1
         self.weapon = Weapon(self, self.weapon_name, self.groups()[0])
-        if self.finisher:
+        self.dash_strike = 0 <= gameclock.now() - self.dodge_time - DODGE_TIME < DASH_STRIKE_TIME
+        if self.finisher or self.dash_strike:
             self.weapon.glow()
         self.attack_sound.play()
 
