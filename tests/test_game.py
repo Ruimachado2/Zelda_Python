@@ -899,6 +899,21 @@ class Loading(GameTest):
         self.frames(10)
         self.assertEqual(pictures(), before)
 
+class Saving(GameTest):
+    def test_a_crash_while_saving_keeps_the_old_file(self):
+        highscore.submit(500)
+        with mock.patch('json.dump', side_effect = KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
+            highscore.submit(900)
+        self.assertEqual(highscore.load(), 500)
+        highscore.submit(900)
+        self.assertEqual(highscore.load(), 900)
+        self.assertEqual(os.listdir(os.path.dirname(highscore.PATH)), ['savegame.json'])
+
+    def test_a_refused_write_does_not_stop_the_game(self):
+        with mock.patch('os.replace', side_effect = PermissionError):
+            highscore.submit(500)
+        self.assertEqual(highscore.load(), 0)
+
 class Map(GameTest):
     def test_dots_match_the_world(self):
         self.open_ground()

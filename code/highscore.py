@@ -1,5 +1,6 @@
 import json
 import math
+import os
 from settings import DIFFICULTIES, MONSTERS, RUNS_KEPT, UPGRADES, WEAPONS
 
 PATH = './savegame.json'
@@ -16,8 +17,10 @@ def _write(**changes):
     data = _read()
     data.update(changes)
     try:
-        with open(PATH, 'w') as file:
+        # write a new file and swap it in, so a crash halfway cannot damage the old one
+        with open(PATH + '.new', 'w') as file:
             json.dump(data, file)
+        os.replace(PATH + '.new', PATH)
     except OSError:
         pass # a read-only folder should not stop the game
 
