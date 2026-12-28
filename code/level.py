@@ -666,6 +666,10 @@ class Level:
         me = pygame.math.Vector2(self.player.hitbox.center)
         return min(self.enemy_sprites, key = lambda enemy: me.distance_to(enemy.hitbox.center), default = None)
 
+    def points_to_spring(self):
+        view = self.display_surface.get_rect(topleft = self.visible_sprites.offset)
+        return self.spring.full and 0 < self.player.health <= self.player.max_health * LOW_HEALTH and not view.colliderect(self.spring.rect)
+
     def draw(self):
         self.visible_sprites.custom_draw(self.player)
         for hazard in self.hazards:
@@ -688,6 +692,9 @@ class Level:
             offset = self.visible_sprites.offset
             kind = 'boss' if target.boss else 'golden' if target.golden else 'special' if target.variant else 'monster'
             self.ui.arrow(self.player.rect.center - offset, target.hitbox.center - offset, MAP_COLOURS[kind])
+        if self.points_to_spring():
+            offset = self.visible_sprites.offset
+            self.ui.arrow(self.player.rect.center - offset, self.spring.rect.center - offset, MAP_COLOURS['spring'], 118)
         for enemy in self.enemy_sprites:
             if enemy.winding_up or enemy.preparing_charge:
                 self.ui.warning_mark(enemy.rect.midtop - self.visible_sprites.offset)
