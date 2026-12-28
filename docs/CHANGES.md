@@ -1,7 +1,7 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–334
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–335
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 298 commits in 293 pull requests. Most PRs have one commit.
+There are 299 commits in 294 pull requests. Most PRs have one commit.
 PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 137, 139, 141, 143, 145, 147, 149, 151, 153, 155 and 166 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
@@ -229,6 +229,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 1
 - [Part 223: Healing monsters stay behind (PR 332)](#part-223-healing-monsters-stay-behind-pr-332)
 - [Part 224: Bamboo monsters fetch help (PR 333)](#part-224-bamboo-monsters-fetch-help-pr-333)
 - [Part 225: News on a dark band (PR 334)](#part-225-news-on-a-dark-band-pr-334)
+- [Part 226: A fifth help page (PR 335)](#part-226-a-fifth-help-page-pr-335)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -2204,6 +2205,12 @@ A bamboo monster that is badly hurt and fights alone cries for help and runs to 
 ### PR 334 · `2195257` · Put the news in the middle of the screen on a dark band
 
 `UI.announce` draws a dark band behind its words, which fades with them. White letters were hard to read on flowers and snow.
+
+## Part 226: A fifth help page (PR 335)
+
+### PR 335 · `0776bff` · Explain barrels, shrines, bounties and special blows in the help
+
+The help has a fifth page with pictures of the barrel, the shrine, the hidden chest and the mark of a bounty, and four lines about fighting (`THING_TIPS` and `FIGHT_TIPS` in `settings.py`).
 
 ## Merge commits
 
