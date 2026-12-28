@@ -137,6 +137,8 @@ RUNS_KEPT = 5 # on the list of best runs
 
 ANNOUNCE_FRAMES = 2 * FPS # how long the round number shows at the start
 
+REFUSED_TIME = 300 # ms the energy bar flashes when a spell costs too much
+
 # the small map in the corner
 MAP_SCALE = 3 / TILESIZE # px on the map per px in the world
 MAP_COLOURS = {'ground': '#46572b', 'wall': '#151c0c', 'monster': '#ff5c57', 'boss': '#ffb347', 'leaf': '#9dff7a', 'player': 'white'}

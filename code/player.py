@@ -31,6 +31,7 @@ class Player(Entity):
         self.health = self.max_health
         self.hurt_time = None
         self.energy = self.max_energy
+        self.refused_time = -REFUSED_TIME # when a spell last cost too much
         self.spell_held = False
         self.thunder = False # cast this frame, and not yet handled by the level
         self.tried = set() # moves used so far, so hints for them can stop
@@ -159,9 +160,14 @@ class Player(Entity):
 
     def spend(self, energy):
         if self.energy < energy:
+            self.refused_time = gameclock.now()
             return False
         self.energy -= energy
         return True
+
+    def short_of_energy(self):
+        """Was a spell refused a moment ago?"""
+        return gameclock.now() - self.refused_time < REFUSED_TIME
 
     def gain_energy(self, amount):
         self.energy = min(self.energy + amount, self.max_energy)
