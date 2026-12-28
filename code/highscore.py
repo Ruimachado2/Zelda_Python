@@ -39,12 +39,28 @@ def load():
     except (ValueError, KeyError, TypeError, OverflowError):
         return 0
 
-def submit(score):
-    """Save the score if it is a new best. Returns True if it was."""
+def submit(score, difficulty = 'Normal'):
+    """Save the score if it is a new best of all or on its difficulty. Returns True if it was the best of all."""
+    bests = load_bests()
+    if score >= max(1, bests.get(difficulty, 0)): # also when equal: perhaps it is only known from the list of runs yet
+        _write(bests = {**bests, difficulty: score})
     if score <= load():
         return False
     _write(best_score = score)
     return True
+
+def load_bests():
+    """The best score on each difficulty; those without one are left out."""
+    bests = _read().get('bests')
+    if isinstance(bests, dict):
+        return {name: bests[name] for name in DIFFICULTIES if type(bests.get(name)) is int and bests[name] > 0}
+    # a save from before they were kept apart: the list of runs tells most of it
+    found = {}
+    for score, _, difficulty in load_runs():
+        found[difficulty] = max(score, found.get(difficulty, 0))
+    if load() > max(found.values(), default = 0):
+        found['Normal'] = load() # of a game that is not on the list, so nobody knows
+    return found
 
 def load_runs():
     """The best finished games as [score, round, difficulty], best first."""

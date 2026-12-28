@@ -63,7 +63,7 @@ class Level:
 
         self.ui = UI()
         self.score = score
-        self.best_before = highscore.load() # the best score when this round began
+        self.best_before = highscore.load_bests().get(difficulty, 0) # the best score on this difficulty when this round began
         self.play_time = 0 # seconds
         self.announce_frames = ANNOUNCE_FRAMES
         self.fade_frames = FADE_FRAMES
@@ -202,7 +202,9 @@ class Level:
             new = self.goals_reached + goals.check(self)
             if new:
                 self.result.append(f'Goal reached: {", ".join(new)}')
-            self.result.append('New best score!' if highscore.submit(self.score) else f'Best {highscore.load()}')
+            on = f'on {self.difficulty.lower()}'
+            self.result.append('New best score!' if highscore.submit(self.score, self.difficulty)
+                               else f'New best score {on}!' if self.score > self.best_before else f'Best {on} {self.best_before}')
         return self.result
 
     def grade(self):

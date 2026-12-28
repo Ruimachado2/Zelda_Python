@@ -1071,5 +1071,38 @@ class GoalsAtOnce(GameTest):
         for line in self.level.goal_lines:
             self.assertLess(self.level.ui.small_font.size(line)[0], WIDTH)
 
+class BestOnEachDifficulty(GameTest):
+    def end(self, score, difficulty):
+        self.game.level = Level(1, score, difficulty)
+        self.player.health = 0
+        return self.level.finish()[-1]
+
+    def test_each_has_its_own(self):
+        self.assertEqual(self.end(900, 'Hard'), 'New best score!')
+        self.assertEqual(self.end(500, 'Easy'), 'New best score on easy!')
+        self.assertEqual(self.end(400, 'Easy'), 'Best on easy 500')
+        self.assertEqual((highscore.load(), highscore.load_bests()), (900, {'Easy': 500, 'Hard': 900}))
+        highscore._write(runs = []) # they are remembered without the list
+        for difficulty, best in (('Easy', 500), ('Normal', 0), ('Hard', 900)):
+            self.assertEqual(Level(1, 0, difficulty).best_before, best)
+
+    def test_an_older_save_is_understood(self):
+        for runs, wanted in (([[800, 3, 'Expert'], [300, 2, 'Easy'], [200, 1, 'Easy']], {'Easy': 300, 'Expert': 800}), (None, {'Normal': 800})):
+            highscore._write(best_score = 800, runs = runs)
+            self.assertEqual(highscore.load_bests(), wanted)
+        for broken in ({'Easy': 'x', 'Silly': 4, 'Hard': -1}, {}):
+            highscore._write(bests = broken)
+            self.assertEqual(highscore.load_bests(), {})
+
+    def test_the_fullest_page_fits(self):
+        ui = self.level.ui
+        with mock.patch.object(ui, 'banner') as banner:
+            ui.scores([[999999, 20, 'Expert']] * RUNS_KEPT, {name: 9999 for name in MONSTERS}, {name: 599 for name in DIFFICULTIES},
+                      {'rounds': 999, 'seconds': 99999, 'bosses': 99, 'furthest': 99}, {'a giant raccoon': 99}, {name: 999999 for name in DIFFICULTIES})
+        lines = banner.call_args.args[1:]
+        self.assertIn('Best score: Easy 999999 - Normal 999999 - Hard 999999 - Expert 999999', lines)
+        height = ui.big_font.get_height() + 16 + sum(ui.small_font.get_height() + 16 for line in lines for part in ui.wrap(line))
+        self.assertLess(height, HEIGTH - 20)
+
 if __name__ == '__main__':
     unittest.main()

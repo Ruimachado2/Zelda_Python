@@ -26,7 +26,7 @@ A won round gets a grade: S, A, B or C. It drops one step for every 3 hits you t
 
 The end of a round shows the hits you took, the attacks you dodged and the most monsters you defeated in quick succession. After dying it also names what defeated you, with a tip against it.
 
-The five best finished games and the number of monsters you have defeated are listed under S on the title screen, with your fastest win of any round on each difficulty, the rounds you have won, the furthest round, the bosses you have defeated, the time you have played and what defeats you most often. A game counts as finished when you die, and monsters are added when a round ends or you leave it.
+The five best finished games and the number of monsters you have defeated are listed under S on the title screen, with your best score and your fastest win of any round on each difficulty, the rounds you have won, the furthest round, the bosses you have defeated, the time you have played and what defeats you most often. A game counts as finished when you die, and monsters are added when a round ends or you leave it.
 
 Twenty long-term goals are listed under G on the title screen. Each is reached once and then kept. Those that need no win are told and saved during the round, and count even if you leave it.
 
@@ -86,7 +86,7 @@ Press D on the title screen to change it. It applies to new games; a saved round
 | Hard | 130% | One and a half times |
 | Expert | 160% | Double |
 
-There is one best score for all four.
+Each has its own best score, listed under S on the title screen; the title screen itself shows the best of all four.
 
 ## Upgrades
 After each round you choose one of three, picked at random from this list. You can choose from one second after the win, with 1, 2 or 3. Each line shows the number before and after: health, energy, the wait between dodges, the cost of a fireball, or a share of what you started with. The screen tells if the next round has night, rain or a boss. Press 4 to see three others instead, once per round, for 1000 points, or for free after a boss. Upgrades add up, each up to five times, and last until you die. The pause screen lists them.
@@ -107,7 +107,7 @@ After each round you choose one of three, picked at random from this list. You c
 | Double luck | Doubles the normal chance of healing leaves and of energy in cut grass |
 
 ## On screen
-Under the health and energy bars, moves are white when they would work and grey when not, with their keys under them. The screen edge pulses red below 30% health. A red arc around you shows where a hit came from. Damage to monsters floats up too, larger and yellow for finishing blows and for hits on stunned or unaware ones. Health you gain floats up in green, health you lose in red. The score turns gold once it is higher than your best.
+Under the health and energy bars, moves are white when they would work and grey when not, with their keys under them. The screen edge pulses red below 30% health. A red arc around you shows where a hit came from. Damage to monsters floats up too, larger and yellow for finishing blows and for hits on stunned or unaware ones. Health you gain floats up in green, health you lose in red. The score turns gold once it is higher than your best on this difficulty.
 
 At the bottom left is your weapon, and beside it the one you used before.
 
