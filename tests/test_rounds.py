@@ -1276,5 +1276,31 @@ class GoalsOfTheWorld(GameTest):
             self.level.finish()
             self.assertEqual('series' in goals.reached(), reached)
 
+
+class LockedSave(GameTest):
+    """Another program, such as a virus scanner, holds the save file for a moment."""
+    def lock(self, times):
+        real, left = open, [times]
+        def locked(path, *args):
+            if path == highscore.PATH and left[0]:
+                left[0] -= 1
+                raise PermissionError
+            return real(path, *args)
+        return mock.patch('builtins.open', locked)
+
+    def test_nothing_saved_before_is_lost(self):
+        highscore.submit(900)
+        highscore.record_run(900, 4, 'Hard')
+        with self.lock(100):
+            self.assertEqual(highscore.load(), 0) # and the game goes on
+            highscore.save_volume(0.5)
+        self.assertEqual((highscore.load(), highscore.load_runs()), (900, [[900, 4, 'Hard']]))
+
+    def test_a_short_lock_is_waited_for(self):
+        highscore.record_run(900, 4, 'Hard')
+        with self.lock(1):
+            self.assertEqual(highscore.record_run(500, 2, 'Easy'), 2)
+        self.assertEqual(highscore.load_runs(), [[900, 4, 'Hard'], [500, 2, 'Easy']])
+
 if __name__ == '__main__':
     unittest.main()
