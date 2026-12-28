@@ -4,6 +4,7 @@ import unittest
 from helpers import *
 import controls
 import options
+from challenge import CHALLENGES
 from tile import Tile
 from level import Level
 from magic import MonsterFlame
@@ -442,6 +443,7 @@ class Scores(GameTest):
         first = TIME_BONUS - 100 * TIME_BONUS_LOSS
         self.assertEqual(self.win(100), first)
         self.game.handle_key(pygame.K_1)
+        self.level.challenge = None # it would add points too
         self.assertEqual(self.win(9999), first) # carried over, with no bonus for a slow round
 
     def test_rounds_get_harder_until_the_player_dies(self):
@@ -1309,6 +1311,56 @@ class Boss(GameTest):
         self.assertEqual(self.player.health, self.player.max_health)
         self.assertEqual(self.level.score, MONSTERS['raccoon']['score'] * BOSS_SCORE)
         self.frames(3)
+
+class Challenges(GameTest):
+    def start(self, number):
+        self.game.level = Level(number)
+        self.player.luck = 0
+        return self.level
+
+    def win(self):
+        for enemy in list(self.level.enemy_sprites):
+            enemy.kill()
+        self.level.finish()
+        return self.level.score - round(TIME_BONUS - int(self.level.play_time) * TIME_BONUS_LOSS)
+
+    def test_the_first_round_has_none_and_then_they_take_turns(self):
+        self.assertIsNone(self.level.challenge)
+        texts = [Level(number).challenge.text for number in range(2, 2 + len(CHALLENGES) + 1)]
+        self.assertEqual(len(set(texts)), len(CHALLENGES))
+        self.assertEqual(texts[0], texts[-1])
+
+    def test_each_can_be_met_and_missed(self):
+        def hurt():
+            for _ in range(6):
+                self.player.hurt_time = None
+                self.player.take_damage(1)
+        def dodge():
+            for _ in range(3):
+                self.player.dodge_rewarded = False
+                self.player.avoid()
+        def defeat():
+            for enemy in self.level.enemy_sprites.sprites()[:3]:
+                self.level.hit_enemy(enemy, 10 ** 6, object(), (0, 0))
+            self.level.score = 0
+        def dawdle():
+            self.level.play_time = 301
+        for number, change in enumerate((hurt, dodge, lambda: self.player.cast_fireball(), defeat, dawdle), 2):
+            self.start(number)
+            before = self.level.challenge.met()
+            self.assertEqual(self.win(), CHALLENGE_BONUS * before, number)
+            self.start(number)
+            change()
+            self.assertEqual(self.level.challenge.met(), not before, number)
+            self.assertIn('done' if not before else 'missed', self.level.challenge.describe())
+            self.assertEqual(self.win(), CHALLENGE_BONUS * (not before), number)
+
+    def test_it_is_shown_while_paused(self):
+        self.start(4)
+        self.game.handle_key(pygame.K_p)
+        with mock.patch.object(self.level.ui, 'banner') as banner:
+            self.frames()
+        self.assertIn('Challenge: Cast no spells', banner.call_args.args)
 
 class Golden(GameTest):
     def test_later_rounds_have_one_that_is_never_the_boss(self):

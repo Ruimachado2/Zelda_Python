@@ -141,6 +141,8 @@ GOLDEN_HEALTH = 2 # times normal
 GOLDEN_SCORE = 5
 GOLDEN_TINT = (90, 60, 0) # added to its colours
 
+CHALLENGE_BONUS = 1500 # points for meeting the extra goal of a round, from the second round on
+
 # feedback when the player is hurt
 SHAKE_FRAMES = 12
 LOW_HEALTH = 0.3 # the screen edge pulses red below this share of full health

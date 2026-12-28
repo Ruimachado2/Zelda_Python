@@ -171,6 +171,7 @@ class Game():
             self.level.ui.banner('PAUSED', *(f'Press {controls.prompt(key, button)} {what}' for key, button, what in (
                 ('P', 'Start', 'to continue'), ('H', 'X', 'for help'), ('O', 'A', 'for options'), ('T', 'Y', 'for the title screen'), ('Q', 'Back', 'to quit'))),
                 'Sound off - M turns it on' if sound.muted() else f'Volume {sound.level():.0%} - change with - and +',
+                *([self.level.challenge.describe()] if self.level.challenge else []),
                 *([f'Your upgrades: {upgrades}'] if upgrades else []))
         else:
             self.level.run()
