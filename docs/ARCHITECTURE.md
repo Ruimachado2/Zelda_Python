@@ -4,7 +4,7 @@
 
 | File | Responsibility |
 | --- | --- |
-| `main.py` | Window, music, game states (`title`, `playing`, `paused`, `help`, `scores`), main loop. |
+| `main.py` | Window, music, game states (`title`, `playing`, `paused`, `help`, `scores`, `options`), main loop. |
 | `level.py` | Builds the map, runs one frame of the world, combat, death and victory. `YSortCameraGroup` draws sprites around the player, sorted by height on screen. |
 | `entity.py` | Shared movement, collision, shoving and animation. |
 | `player.py` | Input, facing, attacks, dodging, weapon switching, spells, health, energy and upgrades. |
@@ -21,6 +21,7 @@
 | `gameclock.py` | Game time that stops while paused. |
 | `minimap.py` | The small map in the corner. |
 | `controls.py` | Turns controller input into keyboard keys. |
+| `options.py` | What the player has switched off. |
 | `sound.py` | Loads sounds; volume and mute. |
 | `support.py` | CSV map and image loading. Images are shared, so copy one before drawing on it. |
 | `settings.py` | Every tunable number. |
