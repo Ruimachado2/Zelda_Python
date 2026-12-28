@@ -301,5 +301,16 @@ class Shadows(GameTest):
         self.assertGreater(widths['boss'], widths['raccoon'])
         self.assertGreater(widths['raccoon'], widths['squid'])
 
+class Evening(GameTest):
+    def test_the_round_before_a_night_is_warmer(self):
+        self.assertEqual([number for number in range(1, 13) if Level(number).evening], [3, 7, 11])
+        def warmth():
+            red, _, blue = pygame.transform.average_color(self.game.screen)[:3]
+            return red - blue
+        self.level.visible_sprites.custom_draw(self.player)
+        before = warmth()
+        self.level.ui.evening()
+        self.assertGreater(warmth(), before + 10)
+
 if __name__ == '__main__':
     unittest.main()

@@ -19,6 +19,12 @@ def draw_shade(colour, strength, light):
         pygame.draw.circle(dark, (*colour, int(strength * (1 - share) ** 1.5)), (WIDTH, HEIGTH), light * (1 - share * 0.6))
     return dark
 
+@lru_cache(maxsize = None)
+def draw_light(colour):
+    light = pygame.Surface((WIDTH, HEIGTH), pygame.SRCALPHA)
+    light.fill(colour)
+    return light
+
 class UI:
     def __init__(self):
         self.display_surface = pygame.display.get_surface()
@@ -65,6 +71,9 @@ class UI:
         shade = pygame.Surface(self.display_surface.get_size())
         shade.set_alpha(round(255 * darkness))
         self.display_surface.blit(shade, (0, 0))
+
+    def evening(self):
+        self.display_surface.blit(draw_light(EVENING_LIGHT), (0, 0))
 
     def night(self, light):
         self.display_surface.blit(draw_shade((5, 8, 30), NIGHT_DARKNESS, NIGHT_LIGHT), (light[0] - WIDTH, light[1] - HEIGTH))
