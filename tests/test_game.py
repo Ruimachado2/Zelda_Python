@@ -2436,6 +2436,19 @@ class Shield(GameTest):
         stars = [item for item in level.pickup_sprites if item.kind == 'shield']
         self.assertEqual(len(stars), level.kills['bamboo'])
 
+class LeavesInGrass(GameTest):
+    def cut(self, health, chance):
+        self.player.health = health
+        grass = self.level.grass_sprites.sprites()[0]
+        with mock.patch('level.random', return_value = chance):
+            self.level.cut_grass(grass)
+        return len(self.level.pickup_sprites)
+
+    def test_they_are_found_only_when_hurt_and_lucky(self):
+        self.assertEqual(self.cut(PLAYER_HEALTH, 0), 0)
+        self.assertEqual(self.cut(50, GRASS_LEAF_CHANCE + 0.001), 0)
+        self.assertEqual(self.cut(50, GRASS_LEAF_CHANCE - 0.001), 1)
+
 class RandomInput(GameTest):
     def test_no_sequence_of_keys_breaks_the_game(self):
         r = random.Random(1)

@@ -95,6 +95,7 @@ PLAYER_ENERGY = 60
 ENERGY_PER_SECOND = 4
 GRASS_ENERGY = 5 # sometimes found in cut grass
 GRASS_ENERGY_CHANCE = 0.25
+GRASS_LEAF_CHANCE = 0.03 # of a healing leaf in cut grass, while the player is hurt
 HEAL_COST = 40
 HEAL_AMOUNT = 0.2 # of full health
 STAR_ENERGY = 0.5 # of full energy; 'star_drop' above is the chance when no leaf was left

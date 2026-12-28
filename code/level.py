@@ -332,6 +332,8 @@ class Level:
             if random() < GRASS_ENERGY_CHANCE * self.player.luck:
                 self.player.gain_energy(GRASS_ENERGY)
                 Effect('sparkle', grass.rect.center, self.visible_sprites)
+            if self.player.health < self.player.max_health and random() < GRASS_LEAF_CHANCE * self.player.luck:
+                HealingLeaf(grass.rect.center, [self.visible_sprites, self.pickup_sprites])
         return cut
 
     def spell_hits(self):
