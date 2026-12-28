@@ -1046,6 +1046,23 @@ class SpiritBoss(GameTest):
         self.frames(FPS)
         self.assertEqual(self.player.health, PLAYER_HEALTH - boss.stats['damage']) # only the middle one can hit
 
+class BossFight(GameTest):
+    def test_quick_hits_cannot_keep_a_boss_from_attacking(self):
+        for number in (3, 6):
+            self.game.level = Level(number)
+            self.open_ground()
+            boss = self.level.boss
+            boss.health = 10 ** 6
+            self.put(boss, self.player.pos.x + 120, self.player.pos.y)
+            self.player.take_damage = lambda amount: False
+            attacks = set()
+            for _ in range(FPS * 6):
+                if _ % 21 == 0: # as fast as the rapier
+                    boss.take_damage(1, object(), self.player.hitbox.center)
+                self.frames()
+                attacks.add(boss.last_attack)
+            self.assertGreater(len(attacks), 2, boss.name)
+
 class Charge(GameTest):
     def setUp(self):
         super().setUp()
