@@ -701,6 +701,10 @@ class Level:
         for enemy in self.enemy_sprites:
             if me.distance_to(enemy.hitbox.center) <= FROST_RANGE * self.player.spell_reach:
                 enemy.chill()
+        for flame in self.flame_sprites.sprites():
+            if me.distance_to(flame.pos) <= FROST_RANGE * self.player.spell_reach:
+                Effect('smoke', flame.rect.center, self.visible_sprites)
+                flame.kill()
 
     def flame_hits(self):
         for flame in self.flame_sprites:
