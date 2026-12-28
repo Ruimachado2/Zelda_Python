@@ -18,6 +18,8 @@ def draw_outline(image):
         silhouette = shape.to_surface(setcolor = colour, unsetcolor = (0, 0, 0, 0))
         for turn in range(0, 360, 45):
             outline.blit(silhouette, pygame.math.Vector2(edge, edge) + pygame.math.Vector2(reach, 0).rotate(turn))
+    # nothing behind the picture itself, which is see-through while a monster flickers after a hit
+    outline.blit(shape.to_surface(setcolor = 'white', unsetcolor = (0, 0, 0, 0)), (edge, edge), special_flags = pygame.BLEND_RGBA_SUB)
     return outline
 
 class YSortCameraGroup(pygame.sprite.Group):
@@ -62,5 +64,5 @@ class YSortCameraGroup(pygame.sprite.Group):
                 self.display_surface.blit(sprite.shadow, sprite.shadow_place().topleft - self.offset)
             offset_position = sprite.rect.topleft - self.offset
             if getattr(sprite, 'outlined', False) and options.on('outlines'):
-                self.display_surface.blit(draw_outline(sprite.image), offset_position - (OUTLINE + 1, OUTLINE + 1))
+                self.display_surface.blit(draw_outline(getattr(sprite, 'shape', sprite.image)), offset_position - (OUTLINE + 1, OUTLINE + 1))
             self.display_surface.blit(sprite.image, offset_position)

@@ -123,7 +123,7 @@ Under the health and energy bars, moves are white when they would work and grey 
 
 At the bottom left is your weapon, and beside it the one you used before. Both stay the same in the next round.
 
-The option "Outlines around monsters" draws a white line around each, for those who find them hard to see on the grass. It is off at first.
+The option "Outlines around monsters" draws a white line around each, for those who find them hard to see on the grass. A monster that was just hit still turns pale inside its line. It is off at first.
 
 So is "Large hints and news", which makes the hints at the bottom, the news in the middle and the short messages at the top larger. What does not fit on one line takes two.
 
