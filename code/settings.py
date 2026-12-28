@@ -128,6 +128,8 @@ FIREBALL_RANGE = 450 # px
 BURN_DAMAGE = 4 # each time, for a monster hit by a fireball; not in the rain
 BURN_TIMES = 3
 BURN_GAP = 700 # ms
+GRASS_FIRE_STEPS = 3 # how many pieces of grass away a fireball's fire spreads; not in the rain
+GRASS_FIRE_GAP = 350 # ms from one piece to the next
 
 # each kill soon after the last one is worth more: 1x, 1.5x, 2x ...
 COMBO_TIME = 5000 # ms
