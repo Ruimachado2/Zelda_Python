@@ -68,6 +68,7 @@ DODGE_SPEED = 13 # px per frame; walking is PLAYER_SPEED
 DODGE_COOLDOWN = 700 # ms from the start of one dodge to the next
 PERFECT_DODGE_ENERGY = 10 # for dodging through an attack as it lands
 INVULNERABLE_TIME = 600 # ms after being hit
+PRESS_MEMORY = 250 # ms that a press waits for a swing or dodge to end
 ATTACK_SOUNDS = {'squid': 'slash', 'raccoon': 'claw', 'spirit': 'fireball', 'bamboo': 'slash'}
 
 # particle folders (graphics/particles)

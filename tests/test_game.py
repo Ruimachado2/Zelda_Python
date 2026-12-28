@@ -1816,6 +1816,63 @@ class NoSpeakers(unittest.TestCase):
         result = subprocess.run([sys.executable, '-c', script], env = missing, capture_output = True, text = True)
         self.assertIn('started', result.stdout, result.stderr)
 
+class EarlyPresses(GameTest):
+    def setUp(self):
+        super().setUp()
+        self.open_ground()
+
+    def tap(self, key):
+        self.hold(key)
+        self.frames()
+        self.hold()
+
+    def test_a_tap_just_before_a_swing_ends_starts_the_next(self):
+        self.tap(pygame.K_SPACE)
+        self.frames(18)
+        first = self.player.attack_time
+        self.tap(pygame.K_SPACE)
+        self.frames(8)
+        self.assertGreater(self.player.attack_time, first)
+        second = self.player.attack_time
+        self.frames(60)
+        self.assertEqual(self.player.attack_time, second) # once only
+
+    def test_a_tap_long_before_the_end_is_forgotten(self):
+        self.tap(pygame.K_SPACE)
+        self.frames(2)
+        first = self.player.attack_time
+        self.tap(pygame.K_SPACE)
+        self.frames(60)
+        self.assertEqual(self.player.attack_time, first)
+
+    def test_a_spell_and_a_dodge_wait_too(self):
+        self.tap(pygame.K_SPACE)
+        self.frames(18)
+        self.tap(pygame.K_e)
+        self.assertEqual(self.player.spells_cast, 0)
+        self.frames(10)
+        self.assertEqual(self.player.spells_cast, 1)
+        self.tap(pygame.K_LSHIFT)
+        first = self.player.dodge_time
+        self.frames(33) # the next is allowed after 42
+        self.tap(pygame.K_LSHIFT)
+        self.assertEqual(self.player.dodge_time, first)
+        self.frames(12)
+        self.assertGreater(self.player.dodge_time, first)
+
+    def test_the_button_that_chose_an_upgrade_does_nothing_in_the_new_round(self):
+        for key in (pygame.K_e, pygame.K_LSHIFT):
+            self.hold(key)
+            self.game.level = self.level.next_round('strength')
+            self.frames(5)
+            self.assertEqual(self.player.spells_cast, 0)
+            self.assertFalse(self.player.dodging())
+        self.hold()
+        self.frames()
+        self.hold(pygame.K_e)
+        self.frames()
+        self.assertEqual(self.player.spells_cast, 1)
+
 class RandomInput(GameTest):
     def test_no_sequence_of_keys_breaks_the_game(self):
         r = random.Random(1)
