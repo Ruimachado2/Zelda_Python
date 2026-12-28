@@ -32,7 +32,9 @@ class Ending:
 
     def describe_offer(self, name):
         text, step, _ = UPGRADES[name]
-        return f'{text} ({self.player.amount(name)} to {self.player.amount(name, step)})'
+        taken = self.player.taken(name)
+        already = f' - chosen {taken} of {UPGRADE_LIMIT} times' if 0 < taken < UPGRADE_LIMIT else ''
+        return f'{text} ({self.player.amount(name)} to {self.player.amount(name, step)}){already}'
 
     def next_round(self, upgrade):
         progress = {'round': self.round_number + 1, 'score': self.score, 'difficulty': self.difficulty, 'series': self.series, **self.player.gear()}

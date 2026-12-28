@@ -746,7 +746,7 @@ class OfferTexts(GameTest):
         with mock.patch.object(self.level.ui, 'banner', wraps = self.level.ui.banner) as banner:
             self.frames(UPGRADE_DELAY + 2)
         lines = banner.call_args.args
-        for line in ('1: Health +30 (100 to 130)', '2: Damage +20% (140% to 160%)', '3: Double luck (100% to 200%)'):
+        for line in ('1: Health +30 (100 to 130)', '2: Damage +20% (140% to 160%) - chosen 2 of 5 times', '3: Double luck (100% to 200%)'):
             self.assertIn(line, lines)
 
 class Leech(GameTest):
@@ -1400,6 +1400,15 @@ class FallingStars(GameTest):
     def test_none_fall_in_other_rounds(self):
         self.start(2)
         self.assertFalse(self.level.number_sprites)
+
+class TimesChosen(GameTest):
+    def test_only_upgrades_chosen_before_tell_how_often(self):
+        for name, (_, step, start) in UPGRADES.items():
+            for taken in range(UPGRADE_LIMIT + 1):
+                setattr(self.player, name, start + taken * step)
+                line = self.level.describe_offer(name)
+                self.assertEqual(line.endswith(f' - chosen {taken} of {UPGRADE_LIMIT} times'), 0 < taken < UPGRADE_LIMIT, line)
+                self.assertEqual(len(self.level.ui.wrap('1: ' + line)), 1, line)
 
 if __name__ == '__main__':
     unittest.main()

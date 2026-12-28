@@ -95,7 +95,7 @@ Press D on the title screen to change it. It applies to new games; a saved round
 Each has its own best score, listed under S on the title screen; the title screen itself shows the best of all four.
 
 ## Upgrades
-After each round you choose one of three, picked at random from this list. You can choose from one second after the win, with 1, 2 or 3. Each line shows the number before and after: health, energy, the wait between dodges, the cost of a fireball, the monsters a fireball goes through, the damage of a dodge, or a share of what you started with. The screen tells if the next round has night, fog, rain, a boss, a bounty or falling stars, and what it brings for the first time. Press 4 to see three others instead, once per round, for 1000 points, or for free after a boss. Upgrades add up, each up to five times, and last until you die. The pause screen lists them.
+After each round you choose one of three, picked at random from this list. You can choose from one second after the win, with 1, 2 or 3. Each line shows the number before and after: health, energy, the wait between dodges, the cost of a fireball, the monsters a fireball goes through, the damage of a dodge, or a share of what you started with. For an upgrade you have chosen before, it also tells how many of its five times are used. The screen tells if the next round has night, fog, rain, a boss, a bounty or falling stars, and what it brings for the first time. Press 4 to see three others instead, once per round, for 1000 points, or for free after a boss. Upgrades add up, each up to five times, and last until you die. The pause screen lists them.
 
 | Upgrade | Effect |
 | --- | --- |
