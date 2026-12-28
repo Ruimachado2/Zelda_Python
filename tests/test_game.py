@@ -1175,6 +1175,7 @@ class Power(GameTest):
         self.frames()
         self.assertFalse(self.level.pickup_sprites)
         enemy = self.monster('squid', 300, speed = 0)
+        enemy.alert = True
         enemy.health = 1000
         def damage():
             before = enemy.health
@@ -2048,6 +2049,7 @@ class Stunned(GameTest):
     def test_hits_do_more_until_it_recovers(self):
         self.open_ground()
         raccoon = self.monster('raccoon', 300, speed = 0, attack_radius = 0, charges = False)
+        raccoon.alert = True
         def hit():
             before = raccoon.health
             self.level.hit_enemy(raccoon, 20, object(), (0, 0))
@@ -2102,6 +2104,33 @@ class Drifting(GameTest):
             leaf.drift(self.player.hitbox.center)
             self.assertEqual(leaf.rect.center, (x, y))
             self.assertEqual(leaf.hitbox.center, (x, y))
+
+class Sneaking(GameTest):
+    def setUp(self):
+        super().setUp()
+        self.open_ground()
+
+    def hit(self, enemy):
+        before = enemy.health
+        self.level.hit_enemy(enemy, 20, object(), (0, 0))
+        return before - enemy.health
+
+    def test_only_the_first_hit_on_one_that_has_not_noticed_does_more(self):
+        squid = self.monster('squid', 1000)
+        self.frames(5)
+        self.assertEqual(self.hit(squid), 20 * SNEAK_DAMAGE)
+        self.assertEqual(self.hit(squid), 20)
+
+    def test_one_that_sees_the_player_takes_normal_damage(self):
+        for name, distance in (('squid', 300), ('spirit', 200), ('squid', 50)): # the last two are already in reach
+            enemy = self.monster(name, distance)
+            self.frames(2)
+            self.assertTrue(enemy.alert)
+            self.assertEqual(self.hit(enemy), 20)
+
+    def test_a_boss_is_never_surprised(self):
+        self.game.level = Level(3)
+        self.assertEqual(self.hit(self.level.boss), 20)
 
 class RandomInput(GameTest):
     def test_no_sequence_of_keys_breaks_the_game(self):

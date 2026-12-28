@@ -48,6 +48,7 @@ CHARGE_WIDTH = 30 # px around the hitbox that hurts
 CHARGE_COOLDOWN = 5000 # ms from the start of one charge to the next
 STUN_TIME = 1200 # ms
 STUNNED_DAMAGE = 1.5 # times normal, for hits on a stunned monster
+SNEAK_DAMAGE = 2 # times normal, for the first hit on a monster that has not noticed the player; not on a boss
 # monsters that keep away back off when the player is nearer than that many px, unless ready to attack
 # monsters that call alert others of their kind within that many px when they see the player
 # monsters that anger move and attack faster when badly hurt

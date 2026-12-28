@@ -142,9 +142,14 @@ class Enemy(Entity):
             # keeps chasing round corners until the player gets well away
             self.alert = distance <= self.stats['notice_radius'] * LOSE_INTEREST
         elif distance <= self.stats['notice_radius']:
-            self.alert = navigator.clear_line(self.hitbox.center, player.hitbox.center, (2, 2))
-            self.calling = self.alert and 'calls' in self.stats
+            if navigator.clear_line(self.hitbox.center, player.hitbox.center, (2, 2)):
+                self.see()
         return self.alert
+
+    def see(self):
+        if not self.alert:
+            self.alert = True
+            self.calling = 'calls' in self.stats
 
     def can_charge(self, player, navigator, distance):
         nearest, furthest = CHARGE_DISTANCE
@@ -193,6 +198,7 @@ class Enemy(Entity):
             self.status = 'move'
             self.direction.update(-to_player)
         elif self.in_reach(player, navigator, distance):
+            self.see()
             self.attack()
         elif self.notice(player, navigator, distance):
             self.status = 'move'
