@@ -472,5 +472,20 @@ class WallSlam(GameTest):
         self.player.strength = 3
         self.assertEqual(self.knock(True)[1], 30 + WALL_DAMAGE)
 
+class Trampling(GameTest):
+    def test_a_charge_hurts_others_in_its_way_once(self):
+        self.open_ground()
+        raccoon = self.monster('raccoon', 300)
+        squid = self.monster('squid', 170, 0, speed = 0, attack_radius = 0)
+        aside = self.monster('spirit', 170, 200, speed = 0, attack_radius = 0)
+        health = squid.health
+        self.player.take_damage = lambda amount: False
+        for _ in range(FPS * 2):
+            self.frames()
+        self.assertGreater(raccoon.charge_start, 0)
+        self.assertEqual(health - squid.health, raccoon.stats['damage'])
+        self.assertEqual(aside.health, aside.stats['health'])
+        self.assertEqual(raccoon.health, raccoon.stats['health'])
+
 if __name__ == '__main__':
     unittest.main()
