@@ -23,6 +23,20 @@ python tools/playtest.py --weapons sword lance --rounds 1 3 --upgrades hd
 ```
 Run it with `--help` for the options.
 
+Results as of PR 131, with sword, lance and axe:
+
+| Round | Difficulty | Upgrades | Won |
+| --- | --- | --- | --- |
+| 1 | Hard | none | 3 of 6 |
+| 3 (raccoon boss) | Normal | `hd` | 8 of 9 |
+| 3 (raccoon boss) | Hard | `hd` | 3 of 6 |
+| 6 (spirit boss) | Normal | `hdhde` | 4 of 9 |
+| 8 (night) | Normal | `hdhdehd` | 4 of 6 |
+| 10 | Normal | `hdhdehdhd` | 0 of 6 |
+
+Just before that PR, the first round on normal was won in all 9 games, and rounds 4 and 5 in 7 of 9 each. With this few games, a difference of one or two wins means little.
+
+### Earlier results
 Rounds won out of 3 (seeds 1 to 3) with `--upgrades hd`, as of PR 70:
 
 | Weapon | Round 2 | Round 3 (boss) |
@@ -68,8 +82,7 @@ Games won out of 9 (sword, lance and axe, seeds 1 to 3) before and after PR 106.
 
 Round 6 with the giant spirit (`hdhde`, seeds 1 and 2) was won in 2 of 6 games.
 
-### Earlier results
-These come from older versions of the scripted player, which swung the axe and sai from too far away. On the first round, before PR 45:
+The rest comes from older versions of the scripted player, which swung the axe and sai from too far away. On the first round, before PR 45:
 
 | Weapon | Without dodging | With dodging |
 | --- | --- | --- |
