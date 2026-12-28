@@ -103,6 +103,7 @@ class Level(Ending, Combat):
         self.best_combo = 0
         self.challenge = Challenge(self) if round_number > 1 else None
         self.series = 0 # challenges met in a row, over the rounds
+        self.earlier = {'seconds': 0, 'kills': 0} if round_number == 1 else None # of the whole game before this round, if known
         self.announce_frames = self.news_frames()
         self.result = None
         self.offers = [] # upgrades to choose from after winning

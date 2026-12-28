@@ -214,9 +214,15 @@ def load_progress():
         return None
     if usable and not (type(progress.get('series', 0)) is int and progress.get('series', 0) >= 0):
         del progress['series']
+    if usable and 'so_far' in progress and not _whole_sum(progress['so_far']):
+        del progress['so_far']
     if usable and 'offers' in progress and not _whole_win(progress):
         del progress['offers'] # it starts without an upgrade then
     return progress if usable else None
+
+def _whole_sum(so_far):
+    """Can the time and the monsters of the rounds before be added to?"""
+    return isinstance(so_far, dict) and all(type(so_far.get(name)) is int and 0 <= so_far[name] <= MOST_SAVED for name in ('seconds', 'kills'))
 
 def _whole_win(progress):
     """Can the choice of an upgrade after a won round be shown again?"""

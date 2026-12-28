@@ -1410,5 +1410,43 @@ class TimesChosen(GameTest):
                 self.assertEqual(line.endswith(f' - chosen {taken} of {UPGRADE_LIMIT} times'), 0 < taken < UPGRADE_LIMIT, line)
                 self.assertEqual(len(self.level.ui.wrap('1: ' + line)), 1, line)
 
+class WholeGame(GameTest):
+    def win(self, seconds, kills):
+        self.level.play_time, self.level.kills = seconds, {'squid': kills}
+        self.level.enemy_sprites.empty()
+        self.level.fade_frames = 0
+        self.frames(UPGRADE_DELAY + 2)
+
+    def die(self):
+        self.player.health = 0
+        with mock.patch.object(self.level.ui, 'banner', wraps = self.level.ui.banner) as banner:
+            self.frames(2)
+        return [line for line in banner.call_args.args if line.startswith('The whole game')]
+
+    def test_the_rounds_are_added_up(self):
+        self.win(100, 35)
+        self.game.handle_key(pygame.K_1)
+        self.assertEqual(self.level.earlier, {'seconds': 100, 'kills': 35})
+        self.win(61, 30)
+        self.game.saved = highscore.load_progress()
+        self.game.level = Level.resume(self.game.saved) # the game was closed before the choice
+        self.frames(UPGRADE_DELAY + 2)
+        self.game.handle_key(pygame.K_1)
+        self.assertEqual((self.level.round_number, self.level.earlier), (3, {'seconds': 161, 'kills': 65}))
+        self.assertEqual(self.level.again().earlier, self.level.earlier)
+        self.level.play_time, self.level.kills = 20, {'raccoon': 2}
+        self.assertEqual(self.die(), ['The whole game: 2 rounds won - 67 monsters defeated - 3:01 played'])
+
+    def test_not_after_a_first_round_or_an_older_save(self):
+        self.assertEqual(self.die(), [])
+        progress = {'round': 4, 'score': 5, 'weapon': 'sword', 'upgrades': {}}
+        for so_far in (None, 3, {}, {'seconds': 5}, {'seconds': -1, 'kills': 2}, {'seconds': 1.5, 'kills': 2}, {'seconds': 1, 'kills': 10 ** 12}):
+            highscore.save_progress({**progress, 'so_far': so_far})
+            self.game.level = Level.resume(highscore.load_progress())
+            self.assertIsNone(self.level.earlier)
+            self.assertIsNone(self.level.whole_game())
+        self.level.fade_frames = 0
+        self.assertEqual(self.die(), [])
+
 if __name__ == '__main__':
     unittest.main()

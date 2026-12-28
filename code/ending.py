@@ -37,7 +37,7 @@ class Ending:
         return f'{text} ({self.player.amount(name)} to {self.player.amount(name, step)}){already}'
 
     def next_round(self, upgrade):
-        progress = {'round': self.round_number + 1, 'score': self.score, 'difficulty': self.difficulty, 'series': self.series, **self.player.gear()}
+        progress = {'round': self.round_number + 1, 'score': self.score, 'difficulty': self.difficulty, 'series': self.series, 'so_far': self.whole_game(), **self.player.gear()}
         progress['upgrades'][upgrade] += UPGRADES[upgrade][1]
         highscore.save_progress(progress)
         return type(self).resume(progress)
@@ -50,13 +50,14 @@ class Ending:
         level = cls(progress['round'], progress['score'], progress['difficulty'])
         level.player.equip(progress)
         level.series = progress.get('series', 0) # none in older saves
+        level.earlier = progress.get('so_far') # nor this
         level.announce_frames = level.news_frames() # one line more after a met challenge
         level.beginning = progress
         return level
 
     def keep_win(self):
         """Save a won round, so that closing the game before choosing an upgrade loses nothing."""
-        highscore.save_progress({'round': self.round_number + 1, 'score': self.score, 'difficulty': self.difficulty, 'series': self.series, **self.player.gear(),
+        highscore.save_progress({'round': self.round_number + 1, 'score': self.score, 'difficulty': self.difficulty, 'series': self.series, 'so_far': self.whole_game(), **self.player.gear(),
                                  'offers': self.offers, 'swapped': self.swapped, 'grade': self.grade()})
 
     @classmethod
@@ -65,6 +66,7 @@ class Ending:
         level = cls(progress['round'] - 1, progress['score'], progress['difficulty'])
         level.player.equip(progress)
         level.series = progress.get('series', 0) # with that round
+        level.earlier = progress.get('so_far') # also with it
         for enemy in level.enemy_sprites.sprites():
             enemy.kill()
         level.bounty = None # settled before
@@ -111,6 +113,8 @@ class Ending:
                 if place:
                     self.result.append(f'Number {place} of your best runs')
             self.result += self.summary()
+            if self.lost() and self.round_number > 1 and self.earlier:
+                self.result.append(self.whole_game_line())
             parts = [f'{what} {points}' for what, points in self.earned.items() if points]
             if parts:
                 self.result.append(f"Points for {' - '.join(parts)}")
@@ -122,6 +126,14 @@ class Ending:
             self.result.append('New best score!' if highscore.submit(self.score, self.difficulty)
                                else f'New best score {on}!' if self.score > self.best_before else f'Best {on} {self.best_before}')
         return self.result
+
+    def whole_game(self):
+        """Time played and monsters defeated since round 1, or None if the save did not tell."""
+        return self.earlier and {'seconds': self.earlier['seconds'] + int(self.play_time), 'kills': self.earlier['kills'] + sum(self.kills.values())}
+
+    def whole_game_line(self):
+        total, won = self.whole_game(), self.round_number - 1
+        return f"The whole game: {won} {'round' if won == 1 else 'rounds'} won - {total['kills']} monsters defeated - {clock_time(total['seconds'])} played"
 
     def challenge_bonus(self):
         """What this round's challenge is worth; more after others were met."""
