@@ -328,4 +328,5 @@ REFUSED_TIME = 300 # ms the energy bar flashes when a spell costs too much
 
 # the small map in the corner
 MAP_SCALE = 3 / TILESIZE # px on the map per px in the world
+BIG_MAP = 3.4 # times as large, in the middle of the screen
 MAP_COLOURS = {'ground': '#46572b', 'wall': '#151c0c', 'monster': '#ff5c57', 'boss': '#ffb347', 'golden': '#ffe04a', 'special': '#ff9ae1', 'leaf': '#9dff7a', 'star': '#5fb4ff', 'power': '#ff9a3d', 'shield': '#c58bff', 'spring': '#6fe3e1', 'view': '#93a670', 'player': 'white'}

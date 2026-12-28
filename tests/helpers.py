@@ -28,7 +28,7 @@ class GameTest(unittest.TestCase):
         self.addCleanup(folder.cleanup)
         highscore.PATH = os.path.join(folder.name, 'savegame.json')
         _keys.clear()
-        MiniMap.shown = True # an earlier test may have hidden it
+        MiniMap.shown, MiniMap.large = True, False # an earlier test may have hidden it
         gameclock.resume() # an earlier test may have ended while paused
         self.game = Game()
         self.game.handle_key(pygame.K_RETURN)

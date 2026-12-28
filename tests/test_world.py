@@ -155,9 +155,16 @@ class Map(GameTest):
             x, y = self.level.map.spot(corner)
             self.assertTrue(self.game.screen.get_rect().collidepoint(x, y))
 
-    def test_tab_hides_it_until_pressed_again(self):
+    def test_tab_makes_it_large_then_hides_it(self):
         from minimap import MiniMap
         self.addCleanup(setattr, MiniMap, 'shown', True)
+        self.addCleanup(setattr, MiniMap, 'large', False)
+        small = self.level.map.spot((0, 0))
+        self.game.handle_key(pygame.K_TAB)
+        self.frames()
+        self.assertEqual(self.level.map.rect.center, (WIDTH // 2, HEIGTH // 2))
+        self.assertTrue(self.game.screen.get_rect().contains(self.level.map.rect))
+        self.assertNotEqual(self.level.map.spot((0, 0)), small)
         self.game.handle_key(pygame.K_TAB)
         with mock.patch.object(MiniMap, 'draw') as draw:
             self.frames()
@@ -167,6 +174,7 @@ class Map(GameTest):
             self.game.handle_key(pygame.K_TAB)
             self.frames()
             draw.assert_called_once()
+        self.assertFalse(MiniMap.large)
 
 class Loading(GameTest):
     def test_a_new_round_reads_no_images_again(self):

@@ -70,7 +70,7 @@ class Game():
             highscore.save_volume(sound.level())
             self.tell_volume()
         elif key == pygame.K_TAB:
-            MiniMap.shown = not MiniMap.shown
+            MiniMap.change()
         elif key == pygame.K_F11:
             if self.toggle_fullscreen():
                 self.full = not self.full
