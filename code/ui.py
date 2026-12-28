@@ -183,6 +183,12 @@ class UI:
         pygame.draw.circle(self.display_surface, '#111111', middle, radius + 1, 5)
         pygame.draw.circle(self.display_surface, MAP_COLOURS['shield'], middle, radius, 3)
 
+    def danger(self, middle, radius, share):
+        """A circle on the ground that fills up until something happens there."""
+        pygame.draw.circle(self.display_surface, '#111111', middle, radius + 1, 5)
+        pygame.draw.circle(self.display_surface, '#ffd75e', middle, radius, 3)
+        pygame.draw.circle(self.display_surface, '#ffd75e', middle, max(1, round(radius * share)), 2)
+
     def warning_mark(self, head):
         """Says the same as the red glow, for those who do not see red well."""
         x, y = head

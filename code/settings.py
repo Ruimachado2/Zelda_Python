@@ -218,6 +218,12 @@ FOG_THICKNESS = 190 # 0 to 255
 RAIN_EVERY = 5 # rounds
 RAIN_FIRE = 0.7 # how far fireballs and flames fly, compared with normal
 RAIN_THUNDER = 1.4 # and how far thunder reaches
+STORM_GAP = (4000, 7000) # ms between strikes of lightning
+STORM_SPREAD = 240 # px from the player at most
+STORM_WARNING = 1100 # ms that a circle on the ground shows where
+STORM_RADIUS = 80 # px
+STORM_DAMAGE = 12 # to the player
+STORM_MONSTER_DAMAGE = 40
 RAIN_DROPS = 170 # on the screen
 RAIN_FALL = (-0.25, 0.9) # px per ms
 
