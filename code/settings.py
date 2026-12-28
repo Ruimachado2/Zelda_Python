@@ -157,6 +157,8 @@ BOSSES = {'raccoon': (3, 1.5, 1.25), 'spirit': (8, 2.5, 1.25), 'bamboo': (10, 2.
 BOSS_REACH = 1.5 # attack radius
 BOSS_KNOCKBACK = 0.25 # hard to push, or quick weapons could keep one from ever attacking
 BOSS_SCORE = 4
+FURIOUS_HEALTH = 0.4 # share of full health below which a boss is furious
+FURIOUS_PACE = 1.2 # how much faster it then moves and attacks; a spirit must stay slower than the player
 BOSS_CHARGE_COOLDOWN = 3000 # ms
 BOSS_FLAMES = (-22, 0, 22) # degrees; a throwing boss throws one each way
 HELPERS = 2 # small ones that a calling boss brings at a time; they give no points and leave nothing
@@ -211,7 +213,7 @@ MONSTER_TIPS = {
 
 # the second help page, under the weapons
 MOVE_TIPS = (
-    'Every third hit in a row does more, and so does a swing right after a dodge',
+    'Every third hit in a row does more, and so does one after a dodge',
     'Monsters that are stunned or have not noticed you take more damage',
     'Swing just as a flame arrives to hit it back',
     'Thunder stops attacks being prepared - fireballs keep burning',

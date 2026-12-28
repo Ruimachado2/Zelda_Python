@@ -114,8 +114,13 @@ class Enemy(Entity):
     def stunned(self):
         return gameclock.now() < self.stunned_until
 
+    def furious(self):
+        return self.boss and self.health <= self.stats['health'] * FURIOUS_HEALTH
+
     def pace(self):
         """How fast it moves and recovers, compared with normal."""
+        if self.furious():
+            return FURIOUS_PACE
         angry = self.stats.get('angers') and self.health <= self.stats['health'] * ANGRY_HEALTH
         return ANGRY_SPEED if angry else 1
 
@@ -178,7 +183,7 @@ class Enemy(Entity):
         nearest, furthest = CHARGE_DISTANCE
         cooldown = BOSS_CHARGE_COOLDOWN if self.boss else CHARGE_COOLDOWN
         return (self.stats.get('charges') and self.alert and not self.winding_up and nearest <= distance <= furthest
-                and gameclock.now() - self.charge_start >= cooldown
+                and (gameclock.now() - self.charge_start) * self.pace() >= cooldown
                 and self.knockback.magnitude() <= 1
                 and navigator.clear_line(self.hitbox.center, player.hitbox.center, self.hitbox.size))
 

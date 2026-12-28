@@ -971,7 +971,7 @@ class Help(GameTest):
     def test_the_second_page_fits(self):
         width = lambda text: self.level.ui.small_font.size(text)[0]
         self.assertLess(max(500 + width(trait) for trait in WEAPON_TRAITS.values()), WIDTH)
-        self.assertLess(max(width(tip) for tip in MOVE_TIPS), WIDTH)
+        self.assertLess(max(width(tip) for tip in MOVE_TIPS), WIDTH - 80)
 
 class Runs(GameTest):
     def test_only_the_best_are_kept_in_order(self):
@@ -2586,6 +2586,32 @@ class Window(GameTest):
         with mock.patch('pygame.display.set_icon') as icon:
             game = Game()
         icon.assert_called_once_with(game.level.player.image)
+
+class FuriousBoss(GameTest):
+    def test_only_a_badly_hurt_boss_is_faster_but_not_than_the_player(self):
+        for number in (3, 6, 9):
+            level = self.game.level = Level(number)
+            boss = level.boss
+            self.assertEqual((boss.furious(), boss.pace()), (False, 1))
+            boss.health = int(boss.stats['health'] * FURIOUS_HEALTH)
+            self.assertEqual((boss.furious(), boss.pace()), (True, FURIOUS_PACE))
+            self.assertLess(boss.stats['speed'] * boss.pace(), PLAYER_SPEED)
+            level.ui.boss_bar(boss)
+            other = next(enemy for enemy in level.enemy_sprites if not enemy.boss and enemy.name != 'squid')
+            other.health = 1
+            self.assertEqual((other.furious(), other.pace()), (False, 1))
+
+    def test_it_charges_sooner(self):
+        self.game.level = Level(3)
+        self.open_ground()
+        boss = self.level.boss
+        x, y = self.player.hitbox.center
+        self.put(boss, x + 300, y)
+        boss.alert = True
+        boss.charge_start = gameclock.now() - BOSS_CHARGE_COOLDOWN + 200
+        self.assertFalse(boss.can_charge(self.player, self.level.navigator, 300))
+        boss.health = 1
+        self.assertTrue(boss.can_charge(self.player, self.level.navigator, 300))
 
 class RandomInput(GameTest):
     def test_no_sequence_of_keys_breaks_the_game(self):
