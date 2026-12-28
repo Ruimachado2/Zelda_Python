@@ -30,7 +30,7 @@ The five best finished games and the number of monsters you have defeated are li
 
 Twenty long-term goals are listed under G on the title screen. Each is reached once and then kept.
 
-The best score is saved in `savegame.json`, and so is the start of each round after the first. The title screen shows its round, difficulty and score. Dying in round 2 or later clears the saved round, and reaching round 2 in a new game replaces it. A file that cannot be read is kept as `savegame.json.damaged`, and the game starts a new one.
+The best score is saved in `savegame.json`, and so is the start of each round after the first. The title screen shows its round, difficulty and score. Dying in round 2 or later clears the saved round, and winning round 1 in a new game replaces it. A won round is saved at once: if you close the game before choosing an upgrade, continuing brings you back to the same choice. A file that cannot be read is kept as `savegame.json.damaged`, and the game starts a new one.
 
 ## Controls
 | Key | Action |

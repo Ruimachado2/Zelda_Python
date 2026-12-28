@@ -988,5 +988,54 @@ class LastGoals(GameTest):
         self.assertEqual(met('expert', 5, 'Hard', win), (False, False))
         self.assertEqual(met('round20', 20, change = win), (False, True))
 
+class WonAndClosed(GameTest):
+    def win(self):
+        self.player.weapon_name = 'axe'
+        self.level.play_time, self.player.hits_taken = 300, 4 # grade B
+        self.level.enemy_sprites.empty()
+        self.frames(2)
+        return list(self.level.offers), self.level.score
+
+    def go_on(self):
+        self.game = Game()
+        self.game.handle_key(pygame.K_c)
+
+    def test_the_choice_of_an_upgrade_comes_back(self):
+        offers, score = self.win()
+        stats, totals = highscore.load_stats(), highscore.load_totals()
+        self.go_on()
+        self.assertTrue(self.level.won())
+        with mock.patch.object(self.level.ui, 'banner', wraps = self.level.ui.banner) as banner:
+            self.frames(UPGRADE_DELAY + 2)
+        self.assertEqual(banner.call_args.args[:3], ('VICTORY - GRADE B', 'You won round 1', f'Score {score}'))
+        self.assertEqual((self.level.offers, self.level.score, self.player.weapon_name), (offers, score, 'axe'))
+        self.assertEqual((highscore.load_stats(), highscore.load_totals()), (stats, totals)) # counted once
+        self.game.handle_key(pygame.K_2)
+        self.assertEqual((self.level.round_number, self.level.score), (2, score))
+        self.assertEqual(self.player.taken(offers[1]), 1)
+        self.go_on()
+        self.assertFalse(self.level.finished()) # the second round itself now
+
+    def test_others_can_be_bought_only_once(self):
+        self.level.score = 5000
+        self.win()
+        self.frames(UPGRADE_DELAY)
+        self.game.handle_key(pygame.K_4)
+        offers, score = list(self.level.offers), self.level.score
+        self.go_on()
+        self.frames(UPGRADE_DELAY + 1)
+        self.game.handle_key(pygame.K_4)
+        self.assertEqual((self.level.offers, self.level.score), (offers, score))
+
+    def test_a_damaged_choice_starts_the_round(self):
+        self.win()
+        good = highscore.load_progress()
+        for change in ({'offers': 'x'}, {'offers': [1, 2, 3]}, {'offers': []}, {'grade': 'SA'}, {'grade': None}, {'swapped': 'no'}):
+            highscore.save_progress({**good, **change})
+            self.go_on()
+            self.assertEqual((self.level.round_number, self.level.finished()), (2, False), change)
+        highscore.save_progress({**good, 'round': 10 ** 400})
+        self.assertIsNone(highscore.load_progress())
+
 if __name__ == '__main__':
     unittest.main()

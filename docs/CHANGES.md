@@ -1,7 +1,7 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–296
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–297
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 260 commits in 255 pull requests. Most PRs have one commit.
+There are 261 commits in 256 pull requests. Most PRs have one commit.
 PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 137, 139, 141, 143, 145, 147, 149, 151, 153, 155 and 166 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
@@ -191,6 +191,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 1
 - [Part 185: Keys of your choice (PR 294)](#part-185-keys-of-your-choice-pr-294)
 - [Part 186: Sounds at different pitches (PR 295)](#part-186-sounds-at-different-pitches-pr-295)
 - [Part 187: Finishing blows are felt (PR 296)](#part-187-finishing-blows-are-felt-pr-296)
+- [Part 188: A win is saved at once (PR 297)](#part-188-a-win-is-saved-at-once-pr-297)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -1938,6 +1939,12 @@ Swings, spells and the sounds of monsters have a lower and a higher copy, made w
 ### PR 296 · `809ea81` · Let finishing blows be felt
 
 When a finishing blow lands, a ring spreads from the monster and the picture shakes for five frames (`Level.show_blow`, `ring_frames`). The options for flashing and shaking switch these off.
+
+## Part 188: A win is saved at once (PR 297)
+
+### PR 297 · `da0547a` · Keep a won round when the game is closed before the upgrade
+
+Closing the game on the victory screen, before choosing an upgrade, lost the round: it had to be played again, and its kills counted twice. `Level.keep_win` saves the win with its three offers, and continuing goes back to the same choice.
 
 ## Merge commits
 

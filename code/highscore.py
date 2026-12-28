@@ -1,7 +1,7 @@
 import json
 import math
 import os
-from settings import DIFFICULTIES, MONSTERS, RUNS_KEPT, UPGRADES, WEAPONS
+from settings import DIFFICULTIES, GRADES, MONSTERS, RUNS_KEPT, UPGRADES, UPGRADES_OFFERED, WEAPONS
 
 PATH = './savegame.json'
 
@@ -178,6 +178,14 @@ def load_progress():
                   and progress['difficulty'] in DIFFICULTIES
                   and all(type(n) in (int, float) and math.isfinite(n) and n >= 0 for n in numbers)
                   and all(progress['upgrades'][name] > 0 or start == 0 for name, start in normal.items()))
-    except (KeyError, TypeError):
+    except (KeyError, TypeError, OverflowError):
         return None
+    if usable and 'offers' in progress and not _whole_win(progress):
+        del progress['offers'] # it starts without an upgrade then
     return progress if usable else None
+
+def _whole_win(progress):
+    """Can the choice of an upgrade after a won round be shown again?"""
+    offers, grade = progress['offers'], progress.get('grade')
+    return (type(offers) is list and len(offers) == UPGRADES_OFFERED and all(isinstance(name, str) and name in UPGRADES for name in offers)
+            and type(progress.get('swapped')) is bool and isinstance(grade, str) and len(grade) == 1 and grade in GRADES)
