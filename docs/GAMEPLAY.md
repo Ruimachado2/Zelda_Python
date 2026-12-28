@@ -163,7 +163,7 @@ Monsters glow red before they strike, with a white mark above them. Move out of 
 
 Spirits throw a flame from a distance at where you are standing. Step aside, dodge through it, or let scenery or grass stop it. A swing that begins within 150 ms before the flame reaches your weapon sends it back, for 25 damage. It costs no energy and does not count as a spell.
 
-Raccoons charge straight at you from a distance after glowing red for 700 ms. Step aside, or stand so that they run into scenery, also at an angle, which stuns them for 1.2 seconds. Only a wall that they barely graze does not stop them. Stars circle above a stunned monster, and hits on it do one and a half times the damage. A charge also hurts other monsters in the way, and you get the points if one dies. They rest 5 seconds between charges.
+Raccoons charge straight at you from a distance after glowing red for 700 ms. Step aside, or stand so that they run into scenery, also at an angle, which stuns them for 1.2 seconds. Only a wall that they barely graze does not stop them. Stars circle above a stunned monster, and hits on it do one and a half times the damage. A charge also hurts other monsters in the way, and you get the points if one dies. Frost slows a charge too, even one that is under way, so that it ends early. They rest 5 seconds between charges.
 
 The giant raccoon has three times the health, more damage and reach, and only 3 seconds between charges.
 
@@ -176,7 +176,7 @@ You start with 60 energy, which refills by 4 per second. One in four pieces of c
 | --- | --- | --- |
 | Fireball | 20 | 35 damage to what it hits, then 4 more three times while it burns, except in the rain; burns grass. Flies the way you walk, also diagonally |
 | Thunder | 20 | 20 damage to every monster within 170 px, pushes them away and stops the attacks they are preparing, except a boss's |
-| Frost | 20 | Monsters within 200 px walk and recover at 40% of their pace for 3 seconds, a boss for one and a half. Puts out the flames flying within that distance |
+| Frost | 20 | Monsters within 200 px walk, charge and recover at 40% of their pace for 3 seconds, a boss for one and a half. Puts out the flames flying within that distance |
 | Heal | 40 | Restores 20% of full health |
 
 A fireball does one and a half times the damage to a monster slowed by frost, which then thaws.
