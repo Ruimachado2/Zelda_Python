@@ -51,6 +51,14 @@ The scripted player walks past leaves and dodges only at the last moment, so it 
 
 All results up to here were measured before PR 83, when a game could be affected by the one before it. They are real games, but running the same command again can give slightly different numbers.
 
+As of PR 88, round 3 (the first boss) with `--upgrades hd`, sword, lance and axe, seeds 1 to 3 (9 games each):
+
+| Difficulty | Won | Average killed |
+| --- | --- | --- |
+| Easy | 9 | 35.0 |
+| Normal | 5 | 24.9 |
+| Hard | 1 | 13.1 |
+
 ### Earlier results
 These come from older versions of the scripted player, which swung the axe and sai from too far away. On the first round, before PR 45:
 
