@@ -870,5 +870,19 @@ class BossSeesYou(GameTest):
             self.frames(3)
             self.assertFalse(announce.called)
 
+class FreeSwap(GameTest):
+    def test_after_a_boss_it_costs_nothing(self):
+        self.game.level = Level(3)
+        self.level.play_time, self.player.hits_taken = 10 ** 6, 1
+        self.level.enemy_sprites.empty()
+        with mock.patch.object(self.level.ui, 'banner', wraps = self.level.ui.banner) as banner:
+            self.frames(UPGRADE_DELAY + 1)
+        self.assertIn('Press 4 to see three others for free', banner.call_args.args)
+        self.level.score = 0
+        before = list(self.level.offers)
+        self.game.handle_key(pygame.K_4)
+        self.assertEqual(self.level.score, 0)
+        self.assertFalse(set(before) & set(self.level.offers))
+
 if __name__ == '__main__':
     unittest.main()

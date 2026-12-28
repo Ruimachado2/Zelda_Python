@@ -91,13 +91,16 @@ class Level:
         # number keys also choose weapons, so ignore them for a moment after the win
         return self.won() and self.won_frames >= UPGRADE_DELAY
 
+    def swap_cost(self):
+        return 0 if self.boss else SWAP_COST # a gift after a boss
+
     def can_swap(self):
-        return self.can_upgrade() and not self.swapped and self.score >= SWAP_COST
+        return self.can_upgrade() and not self.swapped and self.score >= self.swap_cost()
 
     def swap_offers(self):
         """Three other upgrades, for points."""
         self.swapped = True
-        self.score -= SWAP_COST
+        self.score -= self.swap_cost()
         self.result = [f'Score {self.score}' if line.startswith('Score ') else line for line in self.result]
         self.offers = sample([name for name in self.open_upgrades() if name not in self.offers], UPGRADES_OFFERED)
 
@@ -696,7 +699,7 @@ class Level:
             ahead = preview(self.round_number + 1)
             choices = (f'Choose an upgrade for round {self.round_number + 1}' + (f' ({ahead})' if ahead else ''),
                 *(f'{key}: {self.describe_offer(name)}' for key, name in enumerate(self.offers, 1)),
-                *([f"Press {controls.prompt('4', 'Y')} to see three others for {SWAP_COST} points"] if self.can_swap() else []),
+                *([f"Press {controls.prompt('4', 'Y')} to see three others {f'for {self.swap_cost()} points' if self.swap_cost() else 'for free'}"] if self.can_swap() else []),
                 *(['On a controller: X, A or B'] if controls.connected() else []))
             self.ui.banner(f'VICTORY - GRADE {self.grade()}', *self.finish(), *(choices if self.can_upgrade() else ()))
             return
