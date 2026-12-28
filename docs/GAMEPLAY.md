@@ -20,6 +20,7 @@ The best score is saved in `savegame.json`, and so is the start of each round af
 | Q | Next weapon |
 | 1 to 5 | Choose a weapon |
 | E | Fireball |
+| F | Thunder |
 | R | Heal |
 | Tab | Hide or show the map |
 | M | Turn all sound off or on |
@@ -89,6 +90,7 @@ You start with 60 energy, which refills by 4 per second. One in four pieces of c
 | Spell | Energy | Effect |
 | --- | --- | --- |
 | Fireball | 20 | 35 damage to what it hits; burns grass |
+| Thunder | 20 | 20 damage to every monster within 170 px, and pushes them away |
 | Heal | 40 | Restores 20% of full health |
 
 ## Monsters
