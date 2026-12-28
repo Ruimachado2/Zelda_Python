@@ -115,6 +115,7 @@ BURN_GAP = 700 # ms
 COMBO_TIME = 5000 # ms
 COMBO_STEP = 0.5
 COMBO_LIMIT = 5 # kills in a row that count
+COMBO_ENERGY = 4 # for each kill after the first in a row
 
 # winning quickly is worth extra points
 TIME_BONUS = 3000

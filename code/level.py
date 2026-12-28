@@ -251,6 +251,8 @@ class Level:
             self.combo = self.current_combo() + 1
             self.best_combo = max(self.best_combo, self.combo)
             self.last_kill = gameclock.now()
+            if self.combo > 1:
+                self.player.gain_energy(COMBO_ENERGY)
             gained = round(points * self.combo_factor() * self.reward)
             self.score += gained
             FloatingNumber(f'+{gained}', '#9dff7a', enemy.rect.midtop, self.number_sprites, 60)
