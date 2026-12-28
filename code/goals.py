@@ -17,6 +17,11 @@ GOALS = {
     'no_spells': ('Win a round without casting a spell', lambda level: level.won() and level.player.spells_cast == 0),
     'grade5'   : ('Win round 5 or later with grade S', lambda level: level.won() and level.round_number >= 5 and level.grade() == 'S'),
     'round15'  : ('Win round 15', lambda level: level.won() and level.round_number >= 15),
+    'chest'    : ('Find a hidden chest', lambda level: level.chest.opened),
+    'thunder'  : ('Strike 5 monsters with one thunder', lambda level: level.best_thunder >= 5),
+    'squid'    : ('Defeat a giant squid', lambda level: level.boss and level.boss.name == 'squid' and not level.boss.alive()),
+    'expert'   : ('Win round 5 on expert', lambda level: level.won() and level.round_number >= 5 and level.difficulty == 'Expert'),
+    'round20'  : ('Win round 20', lambda level: level.won() and level.round_number >= 20),
     'total'    : ('Defeat 1000 monsters in all games', lambda level: sum(highscore.load_totals().values()) >= 1000),
 }
 
