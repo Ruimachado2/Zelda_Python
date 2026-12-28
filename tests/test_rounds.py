@@ -10,6 +10,7 @@ from level import Level
 
 class Scores(GameTest):
     def win(self, seconds):
+        self.player.hits_taken = 1 # or there would be a bonus
         self.game.level.play_time = seconds
         for enemy in list(self.level.enemy_sprites):
             enemy.kill()
@@ -251,7 +252,7 @@ class Challenges(GameTest):
         for enemy in list(self.level.enemy_sprites):
             enemy.kill()
         self.level.finish()
-        return self.level.score - round(TIME_BONUS - int(self.level.play_time) * TIME_BONUS_LOSS)
+        return self.level.score - round(TIME_BONUS - int(self.level.play_time) * TIME_BONUS_LOSS) - UNTOUCHED_BONUS * (self.player.hits_taken == 0)
 
     def test_the_first_round_has_none_and_then_they_take_turns(self):
         self.assertIsNone(self.level.challenge)
@@ -386,7 +387,8 @@ class Preview(GameTest):
 class Swapping(GameTest):
     def win(self, score):
         self.level.score = score
-        self.level.play_time = 10 ** 6 # no bonus
+        self.player.hits_taken = 1 # no bonus
+        self.level.play_time = 10 ** 6 # nor for time
         self.level.enemy_sprites.empty()
         self.frames(UPGRADE_DELAY + 1)
 
@@ -668,6 +670,18 @@ class NewChallenges(GameTest):
             self.player.dash_strike = True
             self.player.landed()
         self.assertTrue(challenge.met())
+
+class Untouched(GameTest):
+    def test_a_round_without_a_hit_is_worth_more(self):
+        def score(hits):
+            self.game.level = Level()
+            self.player.hits_taken = hits
+            for enemy in self.level.enemy_sprites.sprites():
+                enemy.kill()
+            lines = self.level.finish()
+            self.assertEqual(f'Not hit once - bonus {UNTOUCHED_BONUS}' in lines, hits == 0)
+            return self.level.score
+        self.assertEqual(score(0) - score(1), UNTOUCHED_BONUS)
 
 if __name__ == '__main__':
     unittest.main()
