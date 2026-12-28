@@ -24,6 +24,7 @@ class Player(Entity):
         self.luck = 1
         self.dodge_time = -DODGE_COOLDOWN # ready straight away
         self.dodge_held = False
+        self.dodge_rewarded = True # has this dodge already avoided an attack?
 
         self.max_health = PLAYER_HEALTH
         self.max_energy = PLAYER_ENERGY
@@ -97,6 +98,7 @@ class Player(Entity):
         self.end_attack() # a dodge may interrupt a swing
         self.dodge_time = gameclock.now()
         self.tried.add('dodge')
+        self.dodge_rewarded = False
         if self.direction.magnitude() == 0:
             self.direction.update(DIRECTIONS[self.facing])
         Effect('smoke', self.rect.center, self.groups()[0])
@@ -201,7 +203,16 @@ class Player(Entity):
         self.weapon = Weapon(self, self.weapon_name, self.groups()[0])
         self.attack_sound.play()
 
+    def avoid(self):
+        """An attack would have landed but for the dodge; it counts once per dodge."""
+        if not self.dodge_rewarded:
+            self.dodge_rewarded = True
+            self.gain_energy(PERFECT_DODGE_ENERGY)
+            Effect('sparkle', self.rect.center, self.groups()[0])
+
     def take_damage(self, amount):
+        if self.dodging():
+            self.avoid()
         if self.hurt_time is not None or self.dodging():
             return False
         self.hurt_time = gameclock.now()

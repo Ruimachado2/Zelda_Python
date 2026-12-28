@@ -5,6 +5,7 @@ from helpers import *
 import controls
 from tile import Tile
 from level import Level
+from magic import MonsterFlame
 from support import import_folder
 from pickup import EnergyStar, HealingLeaf
 
@@ -569,6 +570,26 @@ class Dodging(GameTest):
         self.frames()
         self.assertFalse(self.player.dodging())
         self.assertTrue(self.player.take_damage(10))
+
+    def test_dodging_an_attack_gives_energy_once(self):
+        self.player.energy = 10
+        self.assertTrue(self.player.take_damage(1))
+        self.player.dodge()
+        self.assertEqual(self.player.energy, 10) # nothing avoided yet
+        self.assertFalse(self.player.take_damage(10))
+        self.assertFalse(self.player.take_damage(10))
+        self.assertEqual(self.player.energy, 10 + PERFECT_DODGE_ENERGY)
+
+    def test_rolling_through_a_flame_counts(self):
+        spirit = self.monster('spirit', 200)
+        MonsterFlame(spirit, self.player.hitbox.center, [self.level.visible_sprites, self.level.flame_sprites]).pos.update(self.player.hitbox.center)
+        self.level.flame_sprites.sprites()[0].rect.center = self.player.hitbox.center
+        self.player.energy = 0
+        self.player.dodge()
+        self.level.flame_hits()
+        self.level.flame_hits()
+        self.assertEqual(self.player.energy, PERFECT_DODGE_ENERGY)
+        self.assertEqual(self.player.health, PLAYER_HEALTH)
 
     def test_dodge_interrupts_a_swing(self):
         self.player.facing = 'left'

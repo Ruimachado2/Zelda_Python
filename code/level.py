@@ -240,6 +240,7 @@ class Level:
         for flame in self.flame_sprites:
             if flame.hitbox.colliderect(self.player.hitbox):
                 if self.player.dodging():
+                    self.player.avoid()
                     continue # rolls right through it
                 if self.player.take_damage(flame.damage):
                     Effect(flame.effect, self.player.rect.center, self.visible_sprites)
