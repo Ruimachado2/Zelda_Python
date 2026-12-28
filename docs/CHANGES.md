@@ -1,7 +1,7 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–315
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–316
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 279 commits in 274 pull requests. Most PRs have one commit.
+There are 280 commits in 275 pull requests. Most PRs have one commit.
 PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 137, 139, 141, 143, 145, 147, 149, 151, 153, 155 and 166 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
@@ -210,6 +210,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 1
 - [Part 204: A finishing blow for each weapon (PR 313)](#part-204-a-finishing-blow-for-each-weapon-pr-313)
 - [Part 205: Frost against flames (PR 314)](#part-205-frost-against-flames-pr-314)
 - [Part 206: Thunder jumps from slowed monsters (PR 315)](#part-206-thunder-jumps-from-slowed-monsters-pr-315)
+- [Part 207: Fire that goes through, and dodges that hurt (PR 316)](#part-207-fire-that-goes-through-and-dodges-that-hurt-pr-316)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -2071,6 +2072,12 @@ Frost now also puts out the flames of monsters flying within its range, in `Leve
 ### PR 315 · `70df3b0` · Let thunder jump from slowed monsters
 
 Thunder now jumps from a monster slowed by frost to others within 160 px of it, and on from there if they are slowed too; `Level.thunder_hits` finds them and `Bolt` in `particles.py` draws the lightning.
+
+## Part 207: Fire that goes through, and dodges that hurt (PR 316)
+
+### PR 316 · `f5f9d94` · Add two upgrades that change how you play
+
+Two new upgrades: `pierce` lets fireballs go through one more monster, and `dodge_hit` makes a dodge hurt every monster it goes through (`Level.dodge_hits`). The scripted player knows them as p and a.
 
 ## Merge commits
 
