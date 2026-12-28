@@ -2,6 +2,7 @@ from helpers import *
 from tile import Tile
 from level import Level
 from magic import Fireball, MonsterFlame
+from particles import Bolt
 
 class Magic(GameTest):
     def setUp(self):
@@ -401,6 +402,41 @@ class FrostPutsOutFlames(GameTest):
         self.hold(pygame.K_v)
         self.frames()
         self.assertTrue(flame.alive())
+
+class ThunderJumps(GameTest):
+    def strike(self, *slowed):
+        """Which of three monsters in a row, each further away, thunder hits."""
+        self.open_ground()
+        row = [self.monster(name, dx, speed = 0, attack_radius = 0, notice_radius = 0, health = 500)
+               for name, dx in (('squid', 150), ('bamboo', 290), ('squid', 430))]
+        for number, enemy in enumerate(row):
+            enemy.health, enemy.alert = 500, True
+            if number in slowed:
+                enemy.chill()
+        self.player.cast_thunder()
+        self.level.thunder_hits()
+        bolts = [sprite for sprite in self.level.visible_sprites if isinstance(sprite, Bolt)]
+        self.assertEqual(len(bolts), max(0, sum(enemy.health < 500 for enemy in row) - 1))
+        return [500 - enemy.health for enemy in row]
+
+    def test_only_near_ones_are_hit_without_frost(self):
+        self.assertEqual(self.strike(), [THUNDER_DAMAGE, 0, 0])
+
+    def test_it_jumps_from_a_slowed_one(self):
+        self.assertEqual(self.strike(0), [THUNDER_DAMAGE] * 2 + [0])
+
+    def test_it_jumps_on_and_each_is_hit_once(self):
+        self.assertEqual(self.strike(0, 1, 2), [THUNDER_DAMAGE] * 3)
+        self.assertEqual(self.level.best_thunder, 3)
+
+    def test_two_on_the_same_spot(self):
+        bolt = Bolt((5, 5), (5, 5), [self.level.visible_sprites])
+        self.assertEqual(bolt.rect.center, (5, 5))
+
+    def test_the_lightning_fades_away(self):
+        self.strike(0)
+        self.frames(FPS)
+        self.assertFalse([sprite for sprite in self.level.visible_sprites if isinstance(sprite, Bolt)])
 
 if __name__ == '__main__':
     unittest.main()

@@ -54,6 +54,22 @@ class Ghost(pygame.sprite.Sprite):
         if self.strength <= 0:
             self.kill()
 
+class Bolt(Ghost):
+    """Lightning from one place to another, for a moment."""
+    def __init__(self, start, end, groups):
+        pygame.sprite.Sprite.__init__(self, groups)
+        start, end = pygame.math.Vector2(start), pygame.math.Vector2(end)
+        aside = (end - start).rotate(90)
+        if aside: # two monsters may stand on the same spot
+            aside.scale_to_length(10)
+        points = [start.lerp(end, i / 6) + aside * (0, 1, -1, 1, -1, 1, 0)[i] for i in range(7)]
+        self.rect = pygame.Rect(start, (0, 0)).union(pygame.Rect(end, (0, 0))).inflate(40, 40)
+        self.image = pygame.Surface(self.rect.size, pygame.SRCALPHA)
+        points = [point - self.rect.topleft for point in points]
+        pygame.draw.lines(self.image, '#5fb4ff', False, points, 7)
+        pygame.draw.lines(self.image, 'white', False, points, 3)
+        self.strength = 255
+
 class Effect(pygame.sprite.Sprite):
     """An animation that plays once where it is created, then removes itself."""
     def __init__(self, name, pos, groups, speed = 0.2, frames = None):

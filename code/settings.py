@@ -132,6 +132,7 @@ POWER_DAMAGE = 1.5 # times normal
 THUNDER_COST = 20
 THUNDER_DAMAGE = 20 # to every monster in range
 THUNDER_RANGE = 170 # px from the player
+THUNDER_JUMP = 160 # px that it jumps on from a monster slowed by frost
 FROST_COST = 20
 FROST_RANGE = 200 # px from the player; flames of monsters this near go out too
 FROST_TIME = 3000 # ms that monsters near the player are slow; half as long for a boss

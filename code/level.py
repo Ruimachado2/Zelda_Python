@@ -11,7 +11,7 @@ from spring import Spring
 from player import Player
 from enemy import Enemy
 from ui import UI
-from particles import Effect, FloatingNumber, Ghost, ring_frames
+from particles import Bolt, Effect, FloatingNumber, Ghost, ring_frames
 from pickup import EnergyStar, HealingLeaf, PowerStar, ShieldStar
 from rounds import has_bounty
 from rounds import boss_of, golden_ones, growth, is_evening, is_foggy, is_night, is_rainy, line_up, preview, variants
@@ -687,6 +687,12 @@ class Level:
         reach = THUNDER_RANGE * (RAIN_THUNDER if self.rain else 1) * self.player.spell_reach
         me = pygame.math.Vector2(self.player.hitbox.center)
         struck = [enemy for enemy in self.enemy_sprites if me.distance_to(enemy.hitbox.center) <= reach]
+        for enemy in struck: # those it jumps to are added at the end, and may pass it on in turn
+            if enemy.chilled():
+                for other in self.enemy_sprites:
+                    if other not in struck and enemy.pos.distance_to(other.pos) <= THUNDER_JUMP:
+                        struck.append(other)
+                        Bolt(enemy.rect.center, other.rect.center, [self.visible_sprites])
         self.best_thunder = max(self.best_thunder, len(struck))
         for enemy in struck:
             Effect('thunder', enemy.rect.center, self.visible_sprites, 0.3)

@@ -179,6 +179,8 @@ You start with 60 energy, which refills by 4 per second. One in four pieces of c
 
 A fireball does one and a half times the damage to a monster slowed by frost, which then thaws.
 
+Thunder jumps from a monster slowed by frost to any others within 160 px of it, however far they are from you. If those are slowed too, it jumps on. A line of lightning shows it.
+
 A fireball that burns grass sets fire to the grass next to it, up to three pieces away. Monsters touching burning grass catch fire. Burned grass gives nothing, and it does not burn in the rain.
 
 ## Monsters
