@@ -578,7 +578,7 @@ class Stars(GameTest):
     def test_only_spirits_leave_them_and_never_with_a_leaf(self):
         for name, roll, kinds in (('spirit', 0.4, ['star']), ('spirit', 0.1, ['leaf']), ('spirit', 0.9, []), ('squid', 0.4, [])):
             enemy = next(e for e in self.level.enemy_sprites if e.name == name)
-            with mock.patch('level.random', return_value = roll):
+            with mock.patch('loot.random', return_value = roll):
                 self.level.hit_enemy(enemy, 999, object(), (0, 0))
             self.assertEqual([item.kind for item in self.level.pickup_sprites], kinds, (name, roll))
             self.level.draw() # on the map too

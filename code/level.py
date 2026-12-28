@@ -1,6 +1,6 @@
 import pygame
 from functools import lru_cache
-from random import choice, randint, random, sample, shuffle
+from random import choice, randint, random, sample
 
 from settings import *
 from tile import Tile
@@ -8,7 +8,8 @@ from player import Player
 from enemy import Enemy
 from ui import UI
 from particles import Effect, FloatingNumber
-from pickup import EnergyStar, HealingLeaf, PowerStar, ShieldStar
+from pickup import HealingLeaf
+from rounds import boss_of, is_foggy, is_night, is_rainy, line_up, preview
 from navigation import Navigator
 from minimap import MiniMap
 from obstacles import ObstacleGroup
@@ -18,28 +19,10 @@ import controls
 import gameclock
 import goals
 import highscore
+import loot
 import options
 import sound
 from support import *
-
-def is_night(round_number):
-    return round_number % NIGHT_EVERY == 0
-
-def is_rainy(round_number):
-    return round_number % RAIN_EVERY == 0
-
-def is_foggy(round_number):
-    return round_number % FOG_EVERY == 0
-
-def boss_of(round_number):
-    """The kind of monster that is the boss of this round, or None."""
-    return list(BOSSES)[(round_number // BOSS_EVERY - 1) % len(BOSSES)] if round_number % BOSS_EVERY == 0 else None
-
-def preview(round_number):
-    """What will be special about a round, as a few words, or nothing."""
-    boss = boss_of(round_number)
-    return ', '.join([word for word, true in (('night', is_night(round_number)), ('fog', is_foggy(round_number)), ('rain', is_rainy(round_number))) if true]
-                     + ([f'giant {boss}'] if boss else []))
 
 class Level:
     def __init__(self, round_number = 1, score = 0, difficulty = 'Normal'):
@@ -214,17 +197,9 @@ class Level:
             self.player.fire_reach = RAIN_FIRE
 
         self.boss = None
-        boss_name = boss_of(self.round_number)
-        spawns = list(self.line_up(spawns))
-        names = [name for name, pos in spawns]
-        boss_place = None
-        if boss_name:
-            # the first places are far from the player; all of its kind may have been replaced by tougher ones
-            names.remove(boss_name) if boss_name in names else names.pop()
-            names.insert(0, boss_name)
-            boss_place = 0
-            spawns = list(zip(names, [pos for name, pos in spawns]))
-        golden = choice([i for i in range(len(names)) if i != boss_place]) if self.round_number > 1 else None
+        spawns = line_up(self.round_number, spawns, self.player.rect.topleft)
+        boss_place = 0 if boss_of(self.round_number) else None
+        golden = choice([i for i in range(len(spawns)) if i != boss_place]) if self.round_number > 1 else None
         for number, (name, pos) in enumerate(spawns):
             is_boss = number == boss_place
             enemy = self.add_enemy(name, pos, is_boss, number == golden)
@@ -246,25 +221,6 @@ class Level:
             enemy.stats['attack_radius'] *= RAIN_FIRE # it comes closer before throwing
         return enemy
 
-    def line_up(self, spawns):
-        """The first round is as drawn on the map; later ones are tougher and shuffled."""
-        if self.round_number == 1:
-            return spawns
-        names = [name for name, pos in spawns]
-        for _ in range(min(self.round_number - 1, PROMOTED_ROUNDS)):
-            for weaker, tougher in PROMOTIONS:
-                if weaker in names:
-                    names[names.index(weaker)] = tougher
-        places = [pos for name, pos in spawns]
-        shuffle(places)
-        # far places first, and hand them to the raccoons and then the spirits, which attack from a distance
-        home = pygame.math.Vector2(self.player.rect.topleft)
-        places.sort(key = lambda pos: home.distance_to(pos) < RACCOON_DISTANCE)
-        order = {'raccoon': 0, 'spirit': 1}
-        names.sort(key = lambda name: order.get(name, 2))
-        return zip(names, places)
-
-                
     def hit_enemy(self, enemy, damage, swing, source, finisher = False, push = 1, sneak = SNEAK_DAMAGE):
         health = enemy.health
         if finisher:
@@ -291,19 +247,7 @@ class Level:
         if enemy.boss and not enemy.alive():
             self.player.heal(self.player.max_health) # the reward for a boss
         elif not enemy.alive():
-            groups = [self.visible_sprites, self.pickup_sprites]
-            if enemy.golden:
-                x, y = enemy.hitbox.center
-                HealingLeaf((x - 24, y), groups)
-                EnergyStar((x + 24, y), groups)
-            elif random() < enemy.stats['drop'] * self.player.luck:
-                HealingLeaf(enemy.hitbox.center, groups)
-            elif random() < enemy.stats.get('star_drop', 0) * self.player.luck:
-                EnergyStar(enemy.hitbox.center, groups)
-            elif random() < enemy.stats.get('power_drop', 0) * self.player.luck:
-                PowerStar(enemy.hitbox.center, groups)
-            elif random() < enemy.stats.get('shield_drop', 0) * self.player.luck:
-                ShieldStar(enemy.hitbox.center, groups)
+            loot.leave(enemy, self.player.luck, [self.visible_sprites, self.pickup_sprites])
 
     def current_combo(self):
         return self.combo if gameclock.now() - self.last_kill < COMBO_TIME else 0
