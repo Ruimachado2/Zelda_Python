@@ -1425,5 +1425,20 @@ class ButtonsFromMenus(GameTest):
             self.frames(5)
             self.assertFalse(self.player.attacking)
 
+class RunColumns(GameTest):
+    def test_the_rows_of_the_best_runs_line_up(self):
+        runs = [[1234567, 12, 'Hard'], [9800, 3, 'Normal'], [70, 1, 'Easy']]
+        with mock.patch.object(self.level.ui, 'banner', wraps = self.level.ui.banner) as banner:
+            self.level.ui.scores(runs, {}, {}, highscore.load_stats(), {}, {})
+        rows = banner.call_args.args[1:4]
+        for row, (score, number, difficulty) in zip(rows, runs):
+            self.assertEqual(row.split(), [row[:2], str(score), '-', 'round', str(number), '-', difficulty])
+        for column in ('-', 'round'):
+            self.assertEqual(len({row.index(column) for row in rows}), 1, column)
+        # and the same letters stand at the same places on the screen, whatever the letters are
+        places = [area for line, area in self.level.ui.places if line in rows]
+        self.assertEqual(len(places), 3)
+        self.assertLessEqual(max(area.left for area in places) - min(area.left for area in places), 2)
+
 if __name__ == '__main__':
     unittest.main()
