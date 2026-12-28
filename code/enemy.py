@@ -31,6 +31,7 @@ class Enemy(Entity):
         self.hit_time = None
         self.last_swing = None
         self.alert = False # has it noticed the player?
+        self.calling = False # has it just seen the player, and not yet called others?
         self.last_attack = -self.stats['cooldown'] # ready straight away
         self.winding_up = False
         self.charge_start = -CHARGE_COOLDOWN # when the last charge began its warning
@@ -105,6 +106,7 @@ class Enemy(Entity):
             self.alert = distance <= self.stats['notice_radius'] * LOSE_INTEREST
         elif distance <= self.stats['notice_radius']:
             self.alert = navigator.clear_line(self.hitbox.center, player.hitbox.center, (2, 2))
+            self.calling = self.alert and 'calls' in self.stats
         return self.alert
 
     def can_charge(self, player, navigator, distance):
