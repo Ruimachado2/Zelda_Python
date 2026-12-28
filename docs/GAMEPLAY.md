@@ -65,7 +65,7 @@ After each round you choose one of three, picked at random from this list. You c
 ## On screen
 Under the health and energy bars, moves are white when they would work and grey when not. The screen edge pulses red below 30% health.
 
-The map in the corner shows you in white, monsters in red, a boss in orange and healing leaves in green.
+The map in the corner shows you in white, monsters in red, a boss in orange and healing leaves in green. Stars have their own colour.
 
 ## Weapons
 A swing lasts 300 ms plus the cooldown, and you cannot move during it. The shorter the reach, the more damage per second.
@@ -120,7 +120,7 @@ Every fourth round is at night: you see clearly only around you, and monsters no
 
 Every third round has a boss, which heals you fully when defeated. A giant raccoon and a giant spirit take turns; the spirit throws three flames at once.
 
-When a spirit leaves no leaf, half of the time it leaves a blue star that restores 50% of full energy. Double luck applies to stars too.
+When a spirit leaves no leaf, half of the time it leaves a blue star that restores 50% of full energy. When a squid leaves no leaf, one time in four it leaves an orange star that adds 50% damage for 10 seconds. Double luck applies to stars too.
 
 You start with 100 health and have 600 ms of invulnerability after each hit.
 
