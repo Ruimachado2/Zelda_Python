@@ -111,6 +111,8 @@ Squids below 40% health move and recover one and a half times as fast. Bamboo mo
 
 Every third round has a boss, which heals you fully when defeated. A giant raccoon and a giant spirit take turns; the spirit throws three flames at once.
 
+When a spirit leaves no leaf, half of the time it leaves a blue star that restores 50% of full energy. Double luck applies to stars too.
+
 You start with 100 health and have 600 ms of invulnerability after each hit.
 
 ## Tuning
