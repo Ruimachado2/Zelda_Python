@@ -1,8 +1,8 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80 and 82–83
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83 and 85–88
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 77 commits in 73 pull requests. Most PRs have one commit.
-PRs 27, 39, 46, 51, 57, 62, 68, 73, 77 and 81 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
+There are 81 commits in 77 pull requests. Most PRs have one commit.
+PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81 and 84 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
 - [Part 2: Animation and attacks (PRs 8–10)](#part-2-animation-and-attacks-prs-810)
@@ -22,6 +22,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77 and 81 only changed this documentation. T
 - [Part 16: More upgrades and a map (PRs 74–76)](#part-16-more-upgrades-and-a-map-prs-7476)
 - [Part 17: Bug hunt (PRs 78–80)](#part-17-bug-hunt-prs-7880)
 - [Part 18: Difficulty (PRs 82–83)](#part-18-difficulty-prs-8283)
+- [Part 19: Monster behaviour (PRs 85–88)](#part-19-monster-behaviour-prs-8588)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -600,6 +601,28 @@ The second commit raised the health upgrade from 20 to 30 and made energy upgrad
 ### PR 83 · `a33be2a` · Make playtest results repeatable
 
 `tools/playtest.py`: one process per game. The clock used to carry over from one game to the next, which could change the result.
+
+## Part 19: Monster behaviour (PRs 85–88)
+
+### PR 85 · `1c37b6c` · Start every scripted game at the same time
+
+`tools/playtest.py`: sets the clock to zero, so games also repeat exactly when several run in one process.
+
+### PR 86 · `4299b4b` · Spirits back away between throws
+
+`code/enemy.py`: `backing_off` moves a spirit away while it waits for its next throw and you are within 140 px (`keeps_away` in `code/settings.py`).
+
+### PR 87 · `6158376` · Bamboo monsters call each other
+
+| File | Change |
+| --- | --- |
+| `code/enemy.py` | `calling` is set when a bamboo monster sees the player by itself. |
+| `code/level.py` | `answer_calls` alerts others of its kind nearby, with an exclamation mark over each. Calls are not passed on. |
+| `code/settings.py` | `calls`: how far a call reaches. |
+
+### PR 88 · `654f1a8` · Keep the scripted player from getting stuck
+
+`tools/playtest.py`: after five seconds of walking without getting anywhere, it walks one way for a moment.
 
 ## Merge commits
 
