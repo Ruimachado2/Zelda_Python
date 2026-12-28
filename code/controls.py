@@ -25,6 +25,14 @@ def disconnect(instance_id):
     """Returns True if a controller in use was removed."""
     return _pads.pop(instance_id, None) is not None
 
+def rumble(strength, duration):
+    """Shake every controller that can; strength from 0 to 1, duration in ms."""
+    for pad in _pads.values():
+        try:
+            pad.rumble(strength, strength, duration)
+        except (AttributeError, pygame.error):
+            pass # not every one has a motor
+
 def connected():
     return bool(_pads)
 

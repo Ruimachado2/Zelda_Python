@@ -625,5 +625,24 @@ class VolumeNotice(GameTest):
             self.frames()
             self.assertFalse(notice.called)
 
+class Rumble(GameTest):
+    def test_a_hit_shakes_the_controller_unless_switched_off(self):
+        self.addCleanup(controls._pads.clear)
+        for wanted in (True, False):
+            pad = FakePad()
+            pad.rumble = mock.Mock()
+            controls._pads[7] = pad
+            self.player.hurt_time = None
+            hurt = lambda *args: setattr(self.player, 'health', self.player.health - 5)
+            with mock.patch.object(self.level, 'storm', hurt):
+                self.frames()
+            self.assertEqual(pad.rumble.called, wanted)
+            options.toggle('shake')
+
+    def test_a_controller_without_motors_is_fine(self):
+        self.addCleanup(controls._pads.clear)
+        controls._pads[7] = FakePad()
+        controls.rumble(1, 100)
+
 if __name__ == '__main__':
     unittest.main()

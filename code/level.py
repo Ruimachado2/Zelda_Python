@@ -698,7 +698,9 @@ class Level:
         if self.player.health < health:
             if options.on('numbers'):
                 FloatingNumber(health - self.player.health, '#ff5c57', self.player.hitbox.midtop, self.number_sprites)
-            self.visible_sprites.shake = SHAKE_FRAMES if options.on('shake') else 0
+            if options.on('shake'):
+                self.visible_sprites.shake = SHAKE_FRAMES
+                controls.rumble(0.6, 200)
         self.collect_pickups()
         self.visit_spring()
 
