@@ -33,3 +33,10 @@ def import_folder(path):
             surface_list.append(load_image(full_path))
 
     return tuple(surface_list)
+
+def tinted(picture, added, taken = (0, 0, 0)):
+    """A copy in other colours."""
+    picture = picture.copy() # the original is shared
+    picture.fill(taken, special_flags = pygame.BLEND_RGB_SUB)
+    picture.fill(added, special_flags = pygame.BLEND_RGB_ADD)
+    return picture
