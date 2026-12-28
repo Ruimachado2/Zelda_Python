@@ -111,8 +111,8 @@ class Level:
         return left if len(left) >= 2 * UPGRADES_OFFERED else list(UPGRADES)
 
     def describe_offer(self, name):
-        count = self.player.taken(name)
-        return UPGRADES[name][0] + (f' (you have {count})' if count else '')
+        text, step, _ = UPGRADES[name]
+        return f'{text} ({self.player.amount(name)} to {self.player.amount(name, step)})'
 
     def lost(self):
         return self.player.health <= 0
