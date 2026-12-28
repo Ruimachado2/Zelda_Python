@@ -3,7 +3,7 @@ Zelda-style game made in Python with pygame.
 
 ![The player fighting a raccoon and monsters with special powers, next to a healing pool](docs/screenshot.png)
 
-- Four kinds of monsters with their own behaviour, three bosses, and icy, healing and fiery ones in later rounds
+- Four kinds of monsters with their own behaviour, four bosses, and icy, healing and fiery ones in later rounds
 - Five weapons, four spells and a dodge
 - Endless rounds with challenges, night, fog and thunderstorms, and a choice of upgrades after each one
 - Long-term goals, grades and statistics
