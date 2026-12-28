@@ -8,7 +8,7 @@ UPGRADES = {X: pygame.K_1, A: pygame.K_2, B: pygame.K_3, Y: pygame.K_4} # the la
 OPTIONS = {**UPGRADES, LB: pygame.K_5}
 OPTION_BUTTONS = ('X', 'A', 'B', 'Y', 'LB') # their names, in the order of the options
 # what the hints call each move: on the keyboard, on a controller
-NAMES = {'move': ('Arrows or WASD', 'Left stick'), 'attack': ('Space', 'A'), 'dodge': ('Shift', 'B'), 'fire': ('E', 'X'), 'heal': ('R', 'Y')}
+NAMES = {'move': ('Arrows or WASD', 'Left stick'), 'attack': ('Space', 'A'), 'dodge': ('Shift', 'B'), 'fire': ('E', 'X'), 'thunder': ('F', 'RT'), 'frost': ('V', 'LT'), 'heal': ('R', 'Y')}
 LEFT_TRIGGER, RIGHT_TRIGGER = 4, 5 # axis numbers
 DEAD_ZONE = 0.4 # how far the stick must be pushed
 

@@ -644,5 +644,18 @@ class Rumble(GameTest):
         controls._pads[7] = FakePad()
         controls.rumble(1, 100)
 
+class CrowdHints(GameTest):
+    def test_spells_for_groups_are_suggested_for_groups(self):
+        self.open_ground()
+        self.player.tried.update(('move', 'attack', 'dodge', 'fire', 'heal'))
+        self.monster('squid', 150, speed = 0, attack_radius = 0).alert = True
+        self.assertIsNone(self.level.hint())
+        self.monster('bamboo', -150, speed = 0, attack_radius = 0).alert = True
+        self.assertEqual(self.level.hint(), 'F strikes every monster around you')
+        self.player.cast_thunder()
+        self.assertEqual(self.level.hint(), 'V slows every monster around you')
+        self.player.cast_frost()
+        self.assertIsNone(self.level.hint())
+
 if __name__ == '__main__':
     unittest.main()

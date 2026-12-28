@@ -573,6 +573,8 @@ class Level:
                 ('dodge', any(enemy.winding_up or enemy.preparing_charge for enemy in near), 'dodges - monsters glow red before they strike'),
                 ('attack', near, 'attacks'),
                 ('fire', near and player.ready()['Fire'], 'throws a fireball'),
+                ('thunder', len(near) > 1 and player.ready()['Thunder'], 'strikes every monster around you'),
+                ('frost', len(near) > 1 and player.ready()['Frost'], 'slows every monster around you'),
                 ('move', True, 'to move')):
             if useful and move not in player.tried:
                 return f'{controls.name_for(move)} {text}'
