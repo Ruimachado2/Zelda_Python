@@ -92,6 +92,7 @@ class Level:
         self.special_kills = set() # names of special powers
         self.best_thunder = 0 # the most monsters struck by one
         self.hazard_kills = 0 # by lightning or explosions
+        self.best_blast = 0 # the most monsters defeated by one of those
         self.slams = 0 # monsters knocked into scenery
         self.lowest_health = 1 # share of full health
         self.earned = {'monsters': 0, 'quick kills': 0, 'chest': 0, 'bounty': 0} # points in this round, before the bonuses at its end
@@ -470,6 +471,8 @@ class Level:
             self.special_kills.add(enemy.variant)
         if points and isinstance(swing, Hazard):
             self.hazard_kills += 1
+            swing.kills += 1
+            self.best_blast = max(self.best_blast, swing.kills)
         if points and own:
             self.weapons_used.add(self.player.weapon_name)
         if points:

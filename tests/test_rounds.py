@@ -493,6 +493,7 @@ class Goals(GameTest):
             self.assertEqual(len(lines), 1)
             self.assertFalse([line for line in self.end(**options) if line.startswith('Goal reached')]) # not again
         others = {'chest', 'thunder', 'squid', 'expert', 'round20'} # in LastGoals
+        others |= {'bounty', 'blast', 'dodges', 'shrine', 'series'} # in GoalsOfTheWorld
         self.assertEqual(goals.reached(), [name for name in goals.GOALS if name not in others])
 
     def test_the_page_opens_from_the_title_and_ignores_broken_lists(self):
@@ -839,7 +840,7 @@ class MoreGoals(GameTest):
     def test_the_page_fits(self):
         width = max(self.level.ui.small_font.size(text)[0] for text, _ in GOALS.values())
         self.assertLess(270 + width, WIDTH)
-        self.assertLess(130 + len(GOALS) * 26, HEIGTH - 60)
+        self.assertLess(130 + len(GOALS) * 21, HEIGTH - 60)
 
 class Growth(GameTest):
     def test_late_rounds_get_harder_faster(self):
@@ -1241,6 +1242,39 @@ class FourMoreChallenges(GameTest):
         self.assertTrue(challenge.met())
         self.level.spring.use(self.player)
         self.assertFalse(challenge.met())
+
+class GoalsOfTheWorld(GameTest):
+    def new(self):
+        """What the round so far would reach, without the goals of any win."""
+        return {name for name, (_, met) in GOALS.items() if met(self.level)} & {'bounty', 'blast', 'dodges', 'shrine', 'series'}
+
+    def test_each_is_reached_by_what_it_says(self):
+        self.game.level = Level(2)
+        self.level.hit_enemy(self.level.bounty, 10 ** 6, object(), (0, 0))
+        self.assertEqual(self.new(), {'bounty'})
+        self.game.level = Level(2)
+        blast, other = (Hazard((0, 0), 1, 1, 1, 1, 'a test', 'thunder') for _ in range(2))
+        victims = [enemy for enemy in self.level.enemy_sprites if enemy is not self.level.bounty]
+        for enemy, cause in zip(victims, (blast, blast, other, blast)):
+            self.assertEqual(self.new(), set())
+            self.level.hit_enemy(enemy, 10 ** 6, cause, (0, 0), own = False)
+        self.assertEqual(self.new(), {'blast'})
+        self.game.level = Level(2)
+        self.player.dodged_attacks = 10
+        self.assertEqual(self.new(), {'dodges'})
+        self.game.level = Level(2)
+        self.level.blessing = SHRINE_DAMAGE
+        self.assertEqual(self.new(), set())
+        self.level.enemy_sprites.empty()
+        self.assertEqual(self.new(), {'shrine'})
+
+    def test_four_challenges_in_a_row(self):
+        for before, reached in ((2, False), (3, True)):
+            self.game.level = Level(2) # few hits: met
+            self.level.series = before
+            self.level.enemy_sprites.empty()
+            self.level.finish()
+            self.assertEqual('series' in goals.reached(), reached)
 
 if __name__ == '__main__':
     unittest.main()

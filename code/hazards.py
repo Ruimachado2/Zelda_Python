@@ -14,6 +14,7 @@ class Hazard:
         self.monster_damage = monster_damage
         self.cause = cause # what the end screen calls it
         self.effect = effect
+        self.kills = 0
 
     def share(self):
         """How much of the warning is over, from 0 to 1."""
