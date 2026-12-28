@@ -93,6 +93,17 @@ class Player(Entity):
         _, step, start = UPGRADES[upgrade]
         return round((getattr(self, upgrade) - start) / step)
 
+    def amount(self, name, extra = 0):
+        """What one of the upgraded numbers means in play, as text."""
+        value = getattr(self, name) + extra
+        if name == 'dodge_rate':
+            return f'{DODGE_COOLDOWN / value / 1000:.2f} s'
+        if name == 'thrift':
+            return f'{round(FIREBALL_COST / value)}' # for a fireball
+        if name in ('max_health', 'max_energy', 'leech'):
+            return f'{round(value)}'
+        return f'{value / UPGRADES[name][2]:.0%}'
+
     def upgrades(self):
         """The upgrades taken so far, as text."""
         taken = []

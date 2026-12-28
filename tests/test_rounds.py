@@ -736,14 +736,14 @@ class Nemesis(GameTest):
             self.assertEqual(highscore.load_deaths(), {})
 
 class OfferTexts(GameTest):
-    def test_each_offer_has_a_line_that_says_how_many_you_have(self):
+    def test_each_offer_has_a_line_that_says_what_changes(self):
         self.player.strength += 2 * UPGRADES['strength'][1]
         self.level.enemy_sprites.empty()
         self.level.offers = ['max_health', 'strength', 'luck']
         with mock.patch.object(self.level.ui, 'banner', wraps = self.level.ui.banner) as banner:
             self.frames(UPGRADE_DELAY + 2)
         lines = banner.call_args.args
-        for line in ('1: Health +30', '2: Damage +20% (you have 2)', '3: Double luck'):
+        for line in ('1: Health +30 (100 to 130)', '2: Damage +20% (140% to 160%)', '3: Double luck (100% to 200%)'):
             self.assertIn(line, lines)
 
 class Leech(GameTest):
@@ -904,6 +904,12 @@ class Expert(GameTest):
             level = Level(3, 0, name)
             level.enemy_sprites.empty()
             self.assertEqual(bool(GOALS['hard'][1](level)), counts)
+
+class Amounts(GameTest):
+    def test_every_upgrade_changes_what_is_shown(self):
+        for name, (_, step, _) in UPGRADES.items():
+            self.assertNotEqual(self.player.amount(name), self.player.amount(name, step), name)
+        self.assertEqual((self.player.amount('dodge_rate'), self.player.amount('thrift', 0.25), self.player.amount('leech', 2)), ('0.70 s', '16', '2'))
 
 if __name__ == '__main__':
     unittest.main()
