@@ -223,6 +223,9 @@ class Level:
         health = enemy.health
         if finisher:
             damage *= FINISHER_DAMAGE
+        stunned = enemy.stunned()
+        if stunned:
+            damage *= STUNNED_DAMAGE
         points = enemy.take_damage(round(damage * self.player.damage_factor()), swing, source, FINISHER_KNOCKBACK if finisher else 1)
         if points:
             self.kills[enemy.name] = self.kills.get(enemy.name, 0) + 1
@@ -231,7 +234,7 @@ class Level:
             self.last_kill = gameclock.now()
             self.score += round(points * self.combo_factor() * self.reward)
         if enemy.health < health:
-            FloatingNumber(health - enemy.health, '#ffd75e' if finisher else 'white', enemy.hitbox.midtop, self.number_sprites)
+            FloatingNumber(health - enemy.health, '#ffd75e' if finisher or stunned else 'white', enemy.hitbox.midtop, self.number_sprites)
         if enemy.boss and not enemy.alive():
             self.player.heal(self.player.max_health) # the reward for a boss
         elif not enemy.alive():
@@ -430,6 +433,8 @@ class Level:
             offset = self.visible_sprites.offset
             self.ui.arrow(self.player.rect.center - offset, target.hitbox.center - offset)
         for enemy in self.enemy_sprites:
+            if enemy.stunned():
+                self.ui.stun_stars(enemy.rect.midtop - self.visible_sprites.offset)
             if enemy.health < enemy.stats['health'] and not enemy.boss:
                 self.ui.monster_bar(enemy, self.visible_sprites.offset)
         for number in self.number_sprites:
