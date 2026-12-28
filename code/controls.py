@@ -97,7 +97,7 @@ def key_of(move):
 
 def change_key(move, key):
     """Give a move another key. If a move has that key already, the two swap theirs."""
-    key = pygame.K_LSHIFT if key == pygame.K_RSHIFT else key # they are one and the same for a dodge
+    key = pygame.K_LSHIFT if key == pygame.K_RSHIFT else key # they are one and the same
     keys = {other: key_of(other) for other in CHANGEABLE}
     keys.update({other: keys[move] for other in keys if keys[other] == key})
     keys[move] = key
@@ -140,7 +140,9 @@ class Held:
 
     def __getitem__(self, key):
         move = 'dodge' if key == pygame.K_RSHIFT else next((move for move, (_, normal) in CHANGEABLE.items() if key == normal), None)
-        return self.keyboard[_changed.get(move, key)] or key in self.others
+        chosen = _changed.get(move, key)
+        # both shift keys are one, whichever move they belong to
+        return self.keyboard[chosen] or chosen == pygame.K_LSHIFT and self.keyboard[pygame.K_RSHIFT] or key in self.others
 
 def key_for(button, state, level):
     """The key a button press stands for on this screen, or None."""

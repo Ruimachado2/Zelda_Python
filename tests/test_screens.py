@@ -1669,5 +1669,29 @@ class SeeThroughOutlines(GameTest):
         self.frames(FPS * HIT_TIME // 1000)
         self.assertEqual(draw_outline.cache_info().misses, before)
 
+class EitherShift(GameTest):
+    def test_a_move_put_on_shift_works_with_both_keys(self):
+        self.addCleanup(controls._changed.clear)
+        self.open_ground()
+        for chosen in (pygame.K_LSHIFT, pygame.K_RSHIFT):
+            controls.reset_keys()
+            controls.change_key('attack', chosen) # a dodge is on the space bar now
+            for held in (pygame.K_LSHIFT, pygame.K_RSHIFT):
+                self.hold(held)
+                self.frames()
+                self.assertTrue(self.player.attacking, (chosen, held))
+                self.assertFalse(self.player.dodging())
+                self.hold()
+                self.frames(FPS)
+
+    def test_a_dodge_taken_off_shift_leaves_both_keys(self):
+        self.addCleanup(controls._changed.clear)
+        self.open_ground()
+        controls.change_key('dodge', pygame.K_j)
+        for held, dodges in ((pygame.K_LSHIFT, False), (pygame.K_RSHIFT, False), (pygame.K_j, True)):
+            self.hold(held)
+            self.frames()
+            self.assertEqual(self.player.dodging(), dodges, held)
+
 if __name__ == '__main__':
     unittest.main()
