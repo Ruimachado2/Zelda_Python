@@ -6,7 +6,7 @@ import highscore
 # button numbers of an Xbox controller; others may differ
 A, B, X, Y, LB, RB, BACK, START = range(8)
 HELD = {A: pygame.K_SPACE, B: pygame.K_LSHIFT, X: pygame.K_e, Y: pygame.K_r, RB: pygame.K_q}
-UPGRADES = {X: pygame.K_1, A: pygame.K_2, B: pygame.K_3, Y: pygame.K_4} # the last one asks for others
+UPGRADES = {X: pygame.K_1, B: pygame.K_3, Y: pygame.K_4} # A takes the marked one; the last one asks for others
 MOUSE = (pygame.K_SPACE, None, pygame.K_LSHIFT) # left, middle and right button
 # what the hints call each move: on the keyboard, on a controller
 NAMES = {'move': ('Arrows or WASD', 'Left stick'), 'attack': ('Space', 'A'), 'dodge': ('Shift', 'B'), 'fire': ('E', 'X'), 'thunder': ('F', 'RT'), 'frost': ('V', 'LT'), 'heal': ('R', 'Y'), 'weapon': ('Q', 'RB')}
@@ -170,6 +170,8 @@ def key_for(button, state, level):
         return pygame.K_g
     if button == LB:
         return pygame.K_TAB
+    if button == A and state == 'playing' and level.won():
+        return pygame.K_RETURN
     if button == RIGHT_STICK and state == 'playing':
         return pygame.K_x
     if state == 'playing' and level.won():

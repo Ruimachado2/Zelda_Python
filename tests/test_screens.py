@@ -1087,15 +1087,17 @@ class UpgradesWithACursor(GameTest):
         self.game.handle_key(pygame.K_RETURN)
         self.assertEqual(self.level.round_number, 1)
 
-    def test_a_takes_the_marked_one_once_the_stick_was_used(self):
+    def test_a_takes_the_marked_one(self):
         self.addCleanup(controls._pads.clear)
         controls._pads[7] = FakePad()
-        for pushes, place in ((0, 1), (1, 1), (2, 2)): # A alone stays the second
+        for pushes, place in ((0, 1), (1, 2), (3, 0)): # it starts at the second, and there is a fourth line
             self.game.level = Level()
             self.win()
             wanted = self.level.offers[place]
             for _ in range(pushes):
                 self.game.handle_event(pygame.event.Event(pygame.JOYHATMOTION, value = (0, -1)))
+            self.frames()
+            self.assertEqual(self.level.ui.chosen, f'{place + 1}: ')
             self.game.handle_event(pygame.event.Event(pygame.JOYBUTTONDOWN, button = controls.A))
             self.assertEqual((self.level.round_number, self.player.taken(wanted)), (2, 1), pushes)
 

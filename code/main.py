@@ -89,7 +89,8 @@ class Game():
     def chosen(self):
         """The line that the cursor is on, with its key; None twice on a screen without a choice."""
         choices = self.choices()
-        wanted = self.cursors.get(self.screen_name(), FIRST_CHOICE.get(self.screen_name()))
+        first = pygame.K_2 if self.screen_name() == 'over' and controls.connected() else FIRST_CHOICE.get(self.screen_name()) # X, A and B are the three upgrades
+        wanted = self.cursors.get(self.screen_name(), first)
         return next((choice for choice in choices if choice[1] == wanted), choices[0] if choices else (None, None))
 
     def move_cursor(self, step):
@@ -281,8 +282,6 @@ class Game():
                 self.handle_key(key)
         elif event.type == pygame.JOYBUTTONDOWN and self.leaving and event.button == controls.B:
             self.leaving = None # back to the pause screen
-        elif event.type == pygame.JOYBUTTONDOWN and event.button == controls.A and self.level.won() and 'over' in self.cursors:
-            self.handle_key(pygame.K_RETURN) # the marked upgrade, once the stick was used
         elif event.type == pygame.JOYBUTTONDOWN:
             self.handle_key(controls.key_for(event.button, self.state, self.level))
         elif event.type == pygame.JOYDEVICEADDED:
