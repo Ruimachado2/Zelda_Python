@@ -195,7 +195,7 @@ Until they notice you, monsters stroll around their place. They need a clear vie
 | Spirit | 100 | 10 | 4 | 2400 | 150 | 35% | 500 |
 | Bamboo | 70 | 6 | 3 | 900 | 80 | 25% | 300 |
 
-Squids below 40% health move and recover one and a half times as fast. Bamboo monsters that see you call any others within 250 px, marked with an exclamation mark. While waiting to throw again, spirits back away when you are near and otherwise walk slowly around you, so aim a fireball where they are going. They get out of corners by themselves, but you are faster. They always stand still before throwing.
+Squids below 40% health move and recover one and a half times as fast. Bamboo monsters that see you call any others within 250 px, marked with an exclamation mark. One that is below 40% health with no other monster fighting beside it cries "Help!" and runs to another bamboo monster in sight to fetch it, up to 600 px away and only once. You are faster, so finish it before it gets there. While waiting to throw again, spirits back away when you are near and otherwise walk slowly around you, so aim a fireball where they are going. They get out of corners by themselves, but you are faster. They always stand still before throwing.
 
 Spirits near each other take turns throwing.
 
