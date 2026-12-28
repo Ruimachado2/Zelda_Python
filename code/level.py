@@ -92,6 +92,7 @@ class Level:
         self.special_kills = set() # names of special powers
         self.best_thunder = 0 # the most monsters struck by one
         self.hazard_kills = 0 # by lightning or explosions
+        self.earned = {'monsters': 0, 'quick kills': 0, 'chest': 0, 'bounty': 0} # points in this round, before the bonuses at its end
         self.combo = 0 # kills in quick succession
         self.last_kill = 0
         self.best_combo = 0
@@ -216,6 +217,9 @@ class Level:
                 if place:
                     self.result.append(f'Number {place} of your best runs')
             self.result += self.summary()
+            parts = [f'{what} {points}' for what, points in self.earned.items() if points]
+            if parts:
+                self.result.append(f"Points for {' - '.join(parts)}")
             self.result.append(f'Score {self.score}')
             new = self.goals_reached + goals.check(self)
             if new:
@@ -422,6 +426,7 @@ class Level:
         self.bounty = None
         points = round(BOUNTY_SCORE * self.reward) if self.bounty_won else 0
         self.score += points
+        self.earned['bounty'] += points
         FloatingNumber(f'Bounty +{points}' if points else 'The bounty is gone', '#ffd75e' if points else '#a9b4bd', enemy.rect.move(0, -24).midtop, self.number_sprites, 90)
 
     def put_to_sleep(self):
@@ -476,6 +481,9 @@ class Level:
                 self.player.gain_energy(COMBO_ENERGY)
             gained = round(points * self.combo_factor() * self.reward)
             self.score += gained
+            plain = round(points * self.reward)
+            self.earned['monsters'] += plain
+            self.earned['quick kills'] += gained - plain
             FloatingNumber(f'+{gained}', '#9dff7a', enemy.rect.midtop, self.number_sprites, 60)
         if enemy.health < health:
             self.player.sneak_attacks += unnoticed and own
@@ -522,6 +530,7 @@ class Level:
         self.chest.open()
         points = round(CHEST_SCORE * self.reward)
         self.score += points
+        self.earned['chest'] += points
         FloatingNumber(f'+{points}', '#9dff7a', self.chest.rect.midtop, self.number_sprites, 60)
         choice((EnergyStar, PowerStar, ShieldStar))((self.chest.rect.centerx, self.chest.rect.bottom + 24), [self.visible_sprites, self.pickup_sprites])
 

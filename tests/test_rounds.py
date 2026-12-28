@@ -1178,5 +1178,30 @@ class ChallengeSeries(GameTest):
             highscore.save_progress({**highscore.load_progress(), 'series': broken})
             self.assertEqual(Level.resume(highscore.load_progress()).series, 0)
 
+class WherePointsComeFrom(GameTest):
+    def test_the_end_screen_tells_it_and_it_adds_up(self):
+        level = self.game.level = Level(2, 0, 'Hard')
+        self.open_ground()
+        self.level.hit_enemy(level.bounty, 10 ** 6, object(), (0, 0))
+        self.level.hit_enemy(level.enemy_sprites.sprites()[0], 10 ** 6, object(), (0, 0))
+        self.put(self.player, *level.chest.rect.center)
+        level.visit_chest()
+        self.assertTrue(all(level.earned.values()), level.earned)
+        self.assertEqual(sum(level.earned.values()), level.score)
+        self.player.health = 0
+        parts = ' - '.join(f'{what} {points}' for what, points in level.earned.items())
+        self.assertIn(f'Points for {parts}', level.finish())
+
+    def test_nothing_is_said_about_nothing(self):
+        self.player.health = 0
+        self.assertFalse([line for line in self.level.finish() if line.startswith('Points')])
+
+    def test_even_the_longest_list_stays_on_the_screen(self):
+        for count in (3, 13, 15, 16, 20):
+            self.game.screen.fill('white')
+            self.level.ui.banner('VICTORY', *['XXXX'] * count)
+            rows = [y for y in range(HEIGTH) if any(self.game.screen.get_at((x, y))[0] > 150 for x in range(WIDTH // 2 - 30, WIDTH // 2 + 30))]
+            self.assertTrue(4 <= rows[0] and rows[-1] < HEIGTH - 4, (count, rows[0], rows[-1]))
+
 if __name__ == '__main__':
     unittest.main()
