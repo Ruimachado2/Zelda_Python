@@ -1,7 +1,7 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–355
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–356
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 319 commits in 314 pull requests. Most PRs have one commit.
+There are 320 commits in 315 pull requests. Most PRs have one commit.
 PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 137, 139, 141, 143, 145, 147, 149, 151, 153, 155 and 166 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
@@ -250,6 +250,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 1
 - [Part 244: Both Shift keys (PR 353)](#part-244-both-shift-keys-pr-353)
 - [Part 245: Barrels that do not blink (PR 354)](#part-245-barrels-that-do-not-blink-pr-354)
 - [Part 246: Quicker nights with fires (PR 355)](#part-246-quicker-nights-with-fires-pr-355)
+- [Part 247: Quicker tests and menus (PR 356)](#part-247-quicker-tests-and-menus-pr-356)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -2351,6 +2352,12 @@ A lit barrel blinked four times a second even with the option "Flashing" off. `B
 ### PR 355 · `c4a5e64` · Draw nights with fires on one sheet that is kept
 
 `UI.night` copied 3.7 MB of darkness into a new picture in every frame in which something burns; it now uses the same one again (`night_sheet`), which takes 0.9 ms instead of 1.5. The picture is the same to the pixel.
+
+## Part 247: Quicker tests and menus (PR 356)
+
+### PR 356 · `32fc101` · Paint only what is looked at in tests, and dim menus with one sheet
+
+`GameTest.frames` runs all the drawing code but paints only the last picture, so the tests take less time. The pause screen, help and goals dim the picture with a sheet that is kept (`draw_light`) instead of a new one in each frame.
 
 ## Merge commits
 

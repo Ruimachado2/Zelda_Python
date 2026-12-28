@@ -64,9 +64,7 @@ class UI:
 
     def banner(self, title, *lines):
         """Dim the screen and show a heading with smaller lines under it."""
-        shade = pygame.Surface(self.display_surface.get_size(), pygame.SRCALPHA)
-        shade.fill((0, 0, 0, 180))
-        self.display_surface.blit(shade, (0, 0))
+        self.display_surface.blit(draw_light((0, 0, 0, 180)), (0, 0))
 
         y = HEIGTH // 2 - 60
         parts = [(part, line, bool(self.chosen) and line.startswith(self.chosen)) for line in lines for part in self.wrap(line)]
@@ -144,9 +142,7 @@ class UI:
         return f"Press {controls.prompt('H', 'X')} {end} - {controls.prompt('Left and Right turn', 'the stick turns')} pages"
 
     def help(self, page = 1):
-        shade = pygame.Surface(self.display_surface.get_size(), pygame.SRCALPHA)
-        shade.fill((0, 0, 0, 200))
-        self.display_surface.blit(shade, (0, 0))
+        self.display_surface.blit(draw_light((0, 0, 0, 200)), (0, 0))
         title = self.big_font.render(f'HELP {page} OF {HELP_PAGES}', True, 'white')
         self.display_surface.blit(title, title.get_rect(center = (WIDTH // 2, 60)))
         if page == 2:
@@ -252,9 +248,7 @@ class UI:
                     ' - '.join(f'{MONSTER_TIPS[name][0]} {count}' for name, count in totals.items()), f"Press {controls.prompt('S', 'RB')} to go back")
 
     def goals(self, reached):
-        shade = pygame.Surface(self.display_surface.get_size(), pygame.SRCALPHA)
-        shade.fill((0, 0, 0, 200))
-        self.display_surface.blit(shade, (0, 0))
+        self.display_surface.blit(draw_light((0, 0, 0, 200)), (0, 0))
         title = self.big_font.render(f'GOALS {len(reached)} OF {len(GOALS)}', True, 'white')
         self.display_surface.blit(title, title.get_rect(center = (WIDTH // 2, 80)))
         for i, (name, (text, _)) in enumerate(GOALS.items()):

@@ -42,11 +42,17 @@ class GameTest(unittest.TestCase):
     def player(self):
         return self.game.level.player
 
-    def frames(self, count = 1):
+    def frames(self, count = 1, seen = True):
+        """Only the last picture is painted, since nothing can look at the others. The code that draws them runs all the same."""
         global _ticks
-        for _ in range(count):
-            _ticks += 1000 / FPS
-            self.game.frame()
+        screen = self.game.screen
+        try:
+            for left in range(count - 1, -1, -1):
+                screen.set_clip(None if seen and left == 0 else (0, 0, 1, 1))
+                _ticks += 1000 / FPS
+                self.game.frame()
+        finally:
+            screen.set_clip(None)
 
     def without_drawing(self):
         """For long tests that check nothing on the screen; it lasts for this round."""
