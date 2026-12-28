@@ -32,6 +32,10 @@ class Flame(pygame.sprite.Sprite):
         self.pos = pygame.math.Vector2(start)
         self.rect = self.image.get_rect(center = self.pos)
 
+    def body(self):
+        """The part that scenery stops."""
+        return self.rect.inflate(-10, -20)
+
     def update(self):
         self.pos += self.direction * self.speed
         self.travelled += self.speed
@@ -70,6 +74,11 @@ class Wave(Flame):
         self.mark = player.attack_time
         self.frames = [draw_wave(player.facing)]
         self.image = self.frames[0]
+
+    def body(self):
+        body = pygame.Rect((0, 0), WAVE_BODY)
+        body.center = self.rect.center
+        return body
 
 class ReturnedFlame(Flame):
     """A monster's flame that the player hit back the way it came."""
