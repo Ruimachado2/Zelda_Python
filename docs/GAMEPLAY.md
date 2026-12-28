@@ -14,6 +14,9 @@ From round 2 on, each round has a challenge worth 1500 points, times the difficu
 - Win within 5 minutes
 - Land 10 finishing blows
 - Hit 3 flames back
+- Surprise 4 monsters that have not noticed you
+- Defeat monsters with 3 different weapons in hand
+- Land 5 swings right after a dodge
 
 Its progress is on the right of the screen, green once reached and grey when missed.
 
