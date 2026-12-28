@@ -1136,5 +1136,29 @@ class MouseInMenus(GameTest):
         self.point('Press T')
         self.assertEqual(self.game.state, 'title')
 
+class MapShapes(GameTest):
+    def test_each_kind_can_be_told_apart_without_its_colour(self):
+        self.open_ground()
+        MiniMap.change() # the large one
+        enemy = self.monster('squid', 0, speed = 0)
+        self.put(enemy, self.player.pos.x + 500, self.player.pos.y)
+        def shape():
+            self.game.screen.fill('black')
+            self.level.map.draw(self.game.screen, self.level)
+            x, y = self.level.map.spot(enemy.hitbox.center)
+            around = self.game.screen.subsurface((x - 10, y - 10, 20, 20))
+            kind = 'boss' if enemy.boss else 'golden' if enemy.golden else 'special' if enemy.variant else 'monster'
+            mask = pygame.mask.from_threshold(around, MAP_COLOURS[kind], (2, 2, 2))
+            return tuple(mask.get_at((i, j)) for i in range(20) for j in range(20))
+        seen = {shape()}
+        enemy.variant = 'fiery'
+        seen.add(shape())
+        enemy.golden = True
+        seen.add(shape())
+        enemy.boss = True
+        seen.add(shape())
+        self.assertEqual(len(seen), 4)
+        self.assertNotIn(tuple([0] * 400), seen)
+
 if __name__ == '__main__':
     unittest.main()

@@ -37,6 +37,13 @@ class MiniMap:
         self.use_size()
         return pygame.math.Vector2(place) * self.scale + self.rect.topleft
 
+    @staticmethod
+    def mark(surface, shape, colour, place, size):
+        points = [place + pygame.math.Vector2(corner) * size for corner in MAP_SHAPES[shape]]
+        pygame.draw.polygon(surface, colour, points)
+        if size > 5: # large enough for an edge
+            pygame.draw.polygon(surface, '#111111', points, 1)
+
     def draw(self, surface, level):
         self.use_size()
         more = 2 if self.large else 1 # larger dots
@@ -46,9 +53,12 @@ class MiniMap:
         if level.spring.full:
             pygame.draw.circle(surface, MAP_COLOURS['spring'], self.spot(level.spring.rect.center), 4 * more)
         for item in level.pickup_sprites:
-            pygame.draw.circle(surface, MAP_COLOURS[item.kind], self.spot(item.rect.center), 2 * more)
+            self.mark(surface, 'item', MAP_COLOURS[item.kind], self.spot(item.rect.center), 3 * more)
         for enemy in level.enemy_sprites:
-            colour, size = (MAP_COLOURS['boss'], 4) if enemy.boss else (MAP_COLOURS['golden'], 3) if enemy.golden else (MAP_COLOURS['special'], 3) if enemy.variant else (MAP_COLOURS['monster'], 2)
-            pygame.draw.circle(surface, colour, self.spot(enemy.hitbox.center), size * more)
+            kind = 'boss' if enemy.boss else 'golden' if enemy.golden else 'special' if enemy.variant else None
+            if kind:
+                self.mark(surface, kind, MAP_COLOURS[kind], self.spot(enemy.hitbox.center), (4 if enemy.boss else 3) * more)
+            else:
+                pygame.draw.circle(surface, MAP_COLOURS['monster'], self.spot(enemy.hitbox.center), 2 * more)
         pygame.draw.circle(surface, MAP_COLOURS['player'], self.spot(level.player.hitbox.center), 3 * more)
         pygame.draw.rect(surface, '#111111', self.rect, 2)

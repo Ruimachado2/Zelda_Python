@@ -108,7 +108,18 @@ Under the health and energy bars, moves are white when they would work and grey 
 
 At the bottom left is your weapon, and beside it the one you used before.
 
-The map in the corner shows you in white, monsters in red, those with a special power in pink, a boss in orange and healing leaves in green. Stars have their own colour. The thin frame is what you see on screen.
+The map in the corner shows you in white. Everything on it has its own shape as well as its own colour:
+
+| Mark on the map | Meaning |
+| --- | --- |
+| Red dot | Ordinary monster |
+| Pink triangle | Monster with a special power |
+| Yellow diamond | Golden monster |
+| Orange square | Boss |
+| Green cross | Healing leaf |
+| Blue, orange or purple cross | Star |
+| Large light blue dot | Spring that is still full |
+| Thin frame | What you see on the screen |
 
 ## Weapons
 A swing lasts 300 ms plus the cooldown, and you cannot move during it. The shorter the reach, the more damage per second.
@@ -168,7 +179,7 @@ Squids below 40% health move and recover one and a half times as fast. Bamboo mo
 
 Spirits near each other take turns throwing.
 
-From round 2 on, one monster is golden, two from round 7 and three from round 13: twice the health and five times the score. It sparkles, always leaves a healing leaf and a blue star, and is a yellow dot on the map.
+From round 2 on, one monster is golden, two from round 7 and three from round 13: twice the health and five times the score. It sparkles, always leaves a healing leaf and a blue star, and is a yellow diamond on the map.
 
 In later rounds some monsters have their own colour and a special power. There is one of each at first, one more every three rounds, and at most four:
 
