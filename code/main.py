@@ -33,6 +33,7 @@ class Game():
             pygame.mixer.init()
         self.screen = pygame.display.set_mode((WIDTH,HEIGTH), pygame.SCALED | pygame.RESIZABLE) # the picture scales with the window
         pygame.display.set_caption("PROJETO ESPASMA")
+        self.full = highscore.load_fullscreen() and self.toggle_fullscreen() # as it was last time
         self.clock = pygame.time.Clock()
 
         pygame.mixer.music.load('./audio/main.ogg')
@@ -47,6 +48,14 @@ class Game():
         self.best = highscore.load()
         self.saved = highscore.load_progress()
 
+    @staticmethod
+    def toggle_fullscreen():
+        try:
+            pygame.display.toggle_fullscreen()
+        except pygame.error:
+            return False # not every display can do it; stay in the window
+        return True
+
     def handle_key(self, key):
         asked, self.leaving = self.leaving, None
         if self.state == 'paused' and key in (pygame.K_t, pygame.K_q) and self.level.kills and key != asked:
@@ -59,10 +68,9 @@ class Game():
         elif key == pygame.K_TAB:
             MiniMap.shown = not MiniMap.shown
         elif key == pygame.K_F11:
-            try:
-                pygame.display.toggle_fullscreen()
-            except pygame.error:
-                pass # not every display can do it; stay in the window
+            if self.toggle_fullscreen():
+                self.full = not self.full
+                highscore.save_fullscreen(self.full)
         elif self.state in ('title', 'paused') and key == pygame.K_h:
             self.before_help = self.state
             self.state = 'help'

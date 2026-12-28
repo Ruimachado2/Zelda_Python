@@ -575,5 +575,23 @@ class DamageNumbers(GameTest):
             key = controls.key_for(getattr(controls, name), 'options', self.level)
             self.assertEqual(key, pygame.K_1 + place)
 
+class Fullscreen(GameTest):
+    def test_it_is_remembered(self):
+        with mock.patch('pygame.display.toggle_fullscreen') as toggle:
+            self.assertFalse(Game().full)
+            self.assertFalse(toggle.called)
+            self.game.handle_key(pygame.K_F11)
+            self.assertTrue(Game().full)
+            self.assertEqual(toggle.call_count, 2)
+            self.game.handle_key(pygame.K_F11)
+            self.assertFalse(Game().full)
+
+    def test_a_display_that_cannot_do_it_stays_in_the_window(self):
+        with mock.patch('pygame.display.toggle_fullscreen', side_effect = pygame.error):
+            self.game.handle_key(pygame.K_F11)
+            self.assertFalse(self.game.full)
+            highscore.save_fullscreen(True)
+            self.assertFalse(Game().full)
+
 if __name__ == '__main__':
     unittest.main()

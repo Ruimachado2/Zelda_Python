@@ -95,6 +95,12 @@ def load_volume():
 def save_volume(volume):
     _write(volume = volume)
 
+def load_fullscreen():
+    return _read().get('fullscreen') is True
+
+def save_fullscreen(full):
+    _write(fullscreen = full)
+
 def load_options():
     """Names of the options that are switched off."""
     names = _read().get('off')
