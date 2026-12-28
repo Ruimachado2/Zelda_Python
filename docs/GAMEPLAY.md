@@ -106,6 +106,8 @@ Every third swing in a row that hits is a finishing blow: the weapon glows, and 
 
 A swing that begins within a quarter of a second after a dodge is a dash strike: it glows too, and does one and a half times the damage.
 
+A monster knocked hard into scenery takes 6 more damage, at most once per second. The lance is good at this.
+
 ## Dodging
 A dodge lasts 200 ms. You cannot be hurt during it, it interrupts your own swing, and you can dodge again after 700 ms.
 
