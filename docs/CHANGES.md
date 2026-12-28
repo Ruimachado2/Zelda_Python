@@ -1,7 +1,7 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–347
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–348
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 311 commits in 306 pull requests. Most PRs have one commit.
+There are 312 commits in 307 pull requests. Most PRs have one commit.
 PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 137, 139, 141, 143, 145, 147, 149, 151, 153, 155 and 166 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
@@ -242,6 +242,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 1
 - [Part 236: Rustling grass (PR 345)](#part-236-rustling-grass-pr-345)
 - [Part 237: What is new in a round (PR 346)](#part-237-what-is-new-in-a-round-pr-346)
 - [Part 238: Monsters lose heart (PR 347)](#part-238-monsters-lose-heart-pr-347)
+- [Part 239: Falling stars (PR 348)](#part-239-falling-stars-pr-348)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -2295,6 +2296,12 @@ The news at the start of a round explain barrels, the shrine, golden monsters an
 ### PR 347 · `af5368b` · Let small monsters run when a raccoon or boss falls
 
 When a raccoon or a boss falls, the smaller monsters fighting within 280 px of it break off their attacks and run for two seconds (`Level.scare_others`).
+
+## Part 239: Falling stars (PR 348)
+
+### PR 348 · `fc6d5dc` · Let stars fall in rounds that have nothing of their own
+
+Rounds with no weather, boss or bounty, such as 11, 13 and 17, now have falling stars (`has_falling_stars`). A blue, orange or purple star comes down near the player every 7 to 11 seconds and fades after 12.
 
 ## Merge commits
 
