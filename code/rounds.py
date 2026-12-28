@@ -16,6 +16,12 @@ def boss_of(round_number):
     """The kind of monster that is the boss of this round, or None."""
     return list(BOSSES)[(round_number // BOSS_EVERY - 1) % len(BOSSES)] if round_number % BOSS_EVERY == 0 else None
 
+def variants(round_number, kind):
+    """How many monsters of this kind have a special power."""
+    if kind not in VARIANTS or round_number < VARIANTS[kind][1]:
+        return 0
+    return min(VARIANTS_LIMIT, 1 + (round_number - VARIANTS[kind][1]) // 3)
+
 def preview(round_number):
     """What will be special about a round, as a few words, or nothing."""
     boss = boss_of(round_number)

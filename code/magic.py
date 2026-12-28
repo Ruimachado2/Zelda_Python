@@ -1,8 +1,19 @@
 import pygame
+from functools import lru_cache
 from settings import *
 from particles import frames_for
 
 DIRECTIONS = {'up': (0, -1), 'down': (0, 1), 'left': (-1, 0), 'right': (1, 0)}
+
+@lru_cache(maxsize = None)
+def icy_frames():
+    frames = []
+    for frame in frames_for('flame/frames'):
+        frame = frame.copy() # the original is shared
+        frame.fill((150, 60, 0), special_flags = pygame.BLEND_RGB_SUB)
+        frame.fill((0, 60, 190), special_flags = pygame.BLEND_RGB_ADD)
+        frames.append(frame)
+    return frames
 
 class Flame(pygame.sprite.Sprite):
     """Flies straight ahead until it hits something or burns out."""
@@ -53,6 +64,9 @@ class MonsterFlame(Flame):
         super().__init__(enemy.hitbox.center, direction.normalize().rotate(turn), FLAME_SPEED, FLAME_RANGE * enemy.fire_reach, groups)
         self.damage = enemy.stats['damage']
         self.thrower = enemy.title()
+        self.chills = enemy.variant == 'icy'
+        if self.chills:
+            self.frames = icy_frames()
         self.effect = ATTACK_EFFECTS[enemy.name]
 
     @property
