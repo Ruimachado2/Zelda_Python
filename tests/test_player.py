@@ -1,5 +1,6 @@
 from unittest import mock
 from helpers import *
+import controls
 from tile import Tile
 from level import Level
 from magic import MonsterFlame
@@ -623,6 +624,18 @@ class Drifting(GameTest):
             leaf.drift(self.player.hitbox.center)
             self.assertEqual(leaf.rect.center, (x, y))
             self.assertEqual(leaf.hitbox.center, (x, y))
+
+class LastWeapon(GameTest):
+    def test_one_key_goes_back_and_forth(self):
+        def press(key):
+            self.game.handle_key(key)
+            self.frames(2)
+            return self.player.weapon_name
+        self.assertEqual(press(pygame.K_x), 'sword') # there is no other yet
+        self.assertEqual(press(pygame.K_3), 'axe')
+        self.assertEqual(press(pygame.K_3), 'axe')
+        self.assertEqual(press(pygame.K_x), 'sword')
+        self.assertEqual(press(controls.key_for(controls.RIGHT_STICK, 'playing', self.level)), 'axe')
 
 if __name__ == '__main__':
     unittest.main()

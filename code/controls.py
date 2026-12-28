@@ -2,7 +2,7 @@
 import pygame
 
 # button numbers of an Xbox controller; others may differ
-A, B, X, Y, LB, RB, BACK, START = range(8)
+A, B, X, Y, LB, RB, BACK, START, LEFT_STICK, RIGHT_STICK = range(10) # the last two are pressed down
 HELD = {A: pygame.K_SPACE, B: pygame.K_LSHIFT, X: pygame.K_e, Y: pygame.K_r, RB: pygame.K_q}
 UPGRADES = {X: pygame.K_1, A: pygame.K_2, B: pygame.K_3, Y: pygame.K_4} # the last one asks for others
 OPTIONS = {**UPGRADES, LB: pygame.K_5}
@@ -82,6 +82,8 @@ def key_for(button, state, level):
         return pygame.K_g
     if button == LB:
         return pygame.K_TAB
+    if button == RIGHT_STICK and state == 'playing':
+        return pygame.K_x
     if state == 'playing' and level.won():
         return UPGRADES.get(button)
     return None

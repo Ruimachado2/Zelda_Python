@@ -67,6 +67,7 @@ class Player(Entity):
 
         self.weapon_name = 'sword'
         self.wanted_weapon = None # chosen during a swing, taken up after it
+        self.last_weapon = None # the one before this
         self.weapon = None
         self.attacking = False
         self.switch_held = False
@@ -201,6 +202,8 @@ class Player(Entity):
             self.wanted_weapon = names[(names.index(self.weapon_name) + 1) % len(names)]
         self.switch_held = keys[pygame.K_q]
         if self.wanted_weapon:
+            if self.wanted_weapon != self.weapon_name:
+                self.last_weapon = self.weapon_name
             self.weapon_name = self.wanted_weapon
             self.wanted_weapon = None
 

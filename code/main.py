@@ -117,6 +117,8 @@ class Game():
             self.level.swap_offers()
         elif self.state == 'playing' and key in WEAPON_KEYS and not self.level.finished():
             self.level.player.wanted_weapon = WEAPON_KEYS[key]
+        elif self.state == 'playing' and key == pygame.K_x and not self.level.finished():
+            self.level.player.wanted_weapon = self.level.player.last_weapon
         elif self.state == 'playing' and key in (pygame.K_p, pygame.K_ESCAPE) and not self.level.finished():
             self.pause()
         elif self.state == 'paused' and key in (pygame.K_p, pygame.K_ESCAPE):
