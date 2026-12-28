@@ -488,6 +488,17 @@ class Scores(GameTest):
         self.assertIsNone(self.game.saved)
         self.assertEqual(highscore.load(), score)
 
+    def test_a_short_new_game_keeps_an_older_saved_round(self):
+        self.win(100)
+        self.game.handle_key(pygame.K_1)
+        self.restart()
+        self.game.handle_key(pygame.K_RETURN) # a new game, not the saved one
+        self.assertEqual(self.level.round_number, 1)
+        self.player.health = 0
+        self.frames()
+        self.game.handle_key(pygame.K_t)
+        self.assertEqual(self.game.saved['round'], 2)
+
     def test_broken_progress_is_ignored(self):
         good = {'round': 2, 'score': 5, 'weapon': 'axe', 'difficulty': 'Normal', 'upgrades': {'max_health': 100, 'max_energy': 60, 'strength': 1.2}}
         highscore.save_progress(good)
