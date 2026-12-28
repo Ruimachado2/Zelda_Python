@@ -39,6 +39,7 @@ class Bot(GameTest):
         self.frame = 0
         self.stuck = 0
         self.last_place = None
+        self.camp = None # while walking: the last place it got away from, and when
         self.target = None
 
         # grass can be cut, so plan through it
@@ -83,6 +84,11 @@ class Bot(GameTest):
         self.navigator.update(self.target.hitbox.center)
         way = pygame.math.Vector2(self.navigator.next_point(self.player.hitbox, self.target.hitbox.center)) - me
         self.stuck = self.stuck + 1 if self.last_place == me and not self.player.attacking else 0
+        if self.camp is None or me.distance_to(self.camp[0]) > 60:
+            self.camp = me, self.frame
+        if self.frame - self.camp[1] > FPS * 5 and self.frame % 60 < 30:
+            # stepping back and forth on one spot: walk one way for a moment
+            return [(pygame.K_UP, pygame.K_LEFT, pygame.K_DOWN, pygame.K_RIGHT)[self.frame // 60 % 4]]
         if self.stuck > 40:
             return [random.choice([pygame.K_UP, pygame.K_DOWN, pygame.K_LEFT, pygame.K_RIGHT]), pygame.K_SPACE]
         if self.stuck > 1:
@@ -104,6 +110,8 @@ class Bot(GameTest):
             keys = self.fight_keys(me, gap)
         if keys is None:
             keys = self.walk_keys(me)
+        else:
+            self.camp = None
         self.last_place = me
         self.hold(*keys)
         self.frames()
