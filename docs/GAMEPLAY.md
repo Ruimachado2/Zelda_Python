@@ -143,6 +143,8 @@ Every third round has a boss, which heals you fully when defeated. A giant racco
 
 When a spirit leaves no leaf, half of the time it leaves a blue star that restores 50% of full energy. When a squid leaves no leaf, one time in four it leaves an orange star that adds 50% damage for 10 seconds. Double luck applies to stars too.
 
+Leaves and stars within 110 px drift to you when nothing of them would be wasted. Otherwise they wait until you walk over them.
+
 You start with 100 health and have 600 ms of invulnerability after each hit.
 
 ## Tuning
