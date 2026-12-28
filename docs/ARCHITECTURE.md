@@ -14,7 +14,7 @@
 | `obstacles.py` | Fast lookup of nearby obstacle hitboxes. |
 | `navigation.py` | Path search from the player, shared by all monsters. |
 | `particles.py` | One-off effect animations and damage numbers. |
-| `magic.py` | The fireball and the flames spirits throw. |
+| `magic.py` | The fireball, the flames spirits throw and those hit back. |
 | `pickup.py` | Healing leaves, energy stars and power stars. |
 | `highscore.py` | Loads and saves the best score and runs, totals, the current round, difficulty and volume. |
 | `ui.py` | Health and energy bars, monster bars, weapon icon, score, banners, arrow to hidden monsters. |
@@ -50,7 +50,7 @@
 | `enemy_sprites` | Living monsters. |
 | `grass_sprites` | Grass that can still be cut. |
 | `pickup_sprites` | Healing leaves on the ground. |
-| `player.spell_sprites` | Fireballs in flight. |
+| `player.spell_sprites` | Fireballs and returned flames in flight. |
 | `flame_sprites` | Flames thrown by monsters. |
 | `number_sprites` | Damage numbers, drawn on top. |
 
