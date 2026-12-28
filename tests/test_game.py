@@ -62,6 +62,7 @@ class Combat(GameTest):
             enemy = self.monster('squid', 60, 16, speed = 0, knockback = 0, attack_radius = 0)
             enemy.health = 1000
             self.player.weapon_name = name
+            self.player.streak = 0 # no finishing blow
             self.swing()
             self.assertEqual(1000 - enemy.health, weapon['damage'], name)
             self.put(enemy, 30000, 30000)
@@ -255,6 +256,38 @@ class WeaponChoice(GameTest):
         self.hold(pygame.K_q)
         self.frames(5)
         self.assertEqual(self.player.weapon_name, 'axe') # once per press
+
+class Finisher(GameTest):
+    def setUp(self):
+        super().setUp()
+        self.open_ground()
+        self.enemy = self.monster('squid', 60, 16, speed = 0, knockback = 0, attack_radius = 0)
+        self.enemy.health = 10000
+
+    def damage(self):
+        before = self.enemy.health
+        self.swing()
+        return before - self.enemy.health
+
+    def test_every_third_hit_in_a_row_does_more(self):
+        self.player.weapon_name = 'lance'
+        normal, more = WEAPONS['lance']['damage'], round(WEAPONS['lance']['damage'] * FINISHER_DAMAGE)
+        self.assertEqual([self.damage() for _ in range(7)], [normal, normal, more, normal, normal, more, normal])
+
+    def test_a_miss_or_a_pause_matters_only_when_long(self):
+        normal = WEAPONS['sword']['damage']
+        self.damage(), self.damage()
+        self.swing('left') # misses, but quickly
+        self.assertGreater(self.damage(), normal)
+        self.damage(), self.damage()
+        self.frames(FPS * FINISHER_TIME // 1000)
+        self.assertEqual(self.damage(), normal)
+
+    def test_hitting_two_at_once_counts_as_one_hit(self):
+        other = self.monster('bamboo', 60, 20, speed = 0, knockback = 0, attack_radius = 0)
+        other.health = 10000
+        self.damage()
+        self.assertEqual(self.player.streak, 1)
 
 class Balance(GameTest):
     def test_shorter_weapons_deal_more_damage_per_second(self):

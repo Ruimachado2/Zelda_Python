@@ -31,3 +31,7 @@ class Weapon(pygame.sprite.Sprite):
         self.swing = pygame.sprite.Sprite()
         self.swing.rect = front.union(self.rect)
         self.swing.mask = pygame.mask.Mask(self.swing.rect.size, fill = True)
+
+    def glow(self):
+        self.image = self.image.copy() # the original is shared
+        self.image.fill((120, 90, 0), special_flags = pygame.BLEND_RGB_ADD)

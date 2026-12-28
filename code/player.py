@@ -45,6 +45,9 @@ class Player(Entity):
         self.attacking = False
         self.switch_held = False
         self.attack_time = 0
+        self.streak = 0 # swings in a row that hit something
+        self.streak_time = -FINISHER_TIME # when the last of them did
+        self.finisher = False # is this swing a finishing blow?
         self.attack_sound = sound.load('./audio/sword.wav')
         self.heal_sound = sound.load('./audio/heal.wav')
         self.fire_sound = sound.load('./audio/Fire.wav')
@@ -210,8 +213,19 @@ class Player(Entity):
         self.tried.add('attack')
         self.attack_time = gameclock.now()
         self.direction.update(0, 0)
+        if gameclock.now() - self.streak_time >= FINISHER_TIME:
+            self.streak = 0
+        self.finisher = self.streak == FINISHER_HITS - 1
         self.weapon = Weapon(self, self.weapon_name, self.groups()[0])
+        if self.finisher:
+            self.weapon.glow()
         self.attack_sound.play()
+
+    def landed(self):
+        """This swing hit something; it counts once, however many monsters it touches."""
+        if self.streak_time != self.attack_time:
+            self.streak_time = self.attack_time
+            self.streak = 0 if self.finisher else self.streak + 1
 
     def avoid(self):
         """An attack would have landed but for the dodge; it counts once per dodge."""

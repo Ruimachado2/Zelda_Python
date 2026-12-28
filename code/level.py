@@ -176,16 +176,18 @@ class Level:
         return zip(names, places)
 
                 
-    def hit_enemy(self, enemy, damage, swing, source):
+    def hit_enemy(self, enemy, damage, swing, source, finisher = False):
         health = enemy.health
-        points = enemy.take_damage(round(damage * self.player.strength), swing, source)
+        if finisher:
+            damage *= FINISHER_DAMAGE
+        points = enemy.take_damage(round(damage * self.player.strength), swing, source, FINISHER_KNOCKBACK if finisher else 1)
         if points:
             self.kills[enemy.name] = self.kills.get(enemy.name, 0) + 1
             self.combo = min(self.current_combo() + 1, COMBO_LIMIT)
             self.last_kill = gameclock.now()
             self.score += round(points * self.combo_factor() * self.reward)
         if enemy.health < health:
-            FloatingNumber(health - enemy.health, 'white', enemy.hitbox.midtop, self.number_sprites)
+            FloatingNumber(health - enemy.health, '#ffd75e' if finisher else 'white', enemy.hitbox.midtop, self.number_sprites)
         if enemy.boss and not enemy.alive():
             self.player.heal(self.player.max_health) # the reward for a boss
         elif not enemy.alive():
@@ -215,7 +217,8 @@ class Level:
                 # images have empty corners, so check that the drawn pixels really touch
                 if not pygame.sprite.collide_mask(self.player.weapon.swing, enemy):
                     continue
-                self.hit_enemy(enemy, damage, self.player.attack_time, self.player.hitbox.center)
+                self.player.landed()
+                self.hit_enemy(enemy, damage, self.player.attack_time, self.player.hitbox.center, self.player.finisher)
 
     def cut_grass(self, blade):
         cut = pygame.sprite.spritecollide(blade, self.grass_sprites, True)
