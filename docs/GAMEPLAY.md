@@ -118,7 +118,7 @@ You start with 60 energy, which refills by 4 per second. One in four pieces of c
 | Spell | Energy | Effect |
 | --- | --- | --- |
 | Fireball | 20 | 35 damage to what it hits, then 4 more three times while it burns, except in the rain; burns grass. Flies the way you walk, also diagonally |
-| Thunder | 20 | 20 damage to every monster within 170 px, and pushes them away |
+| Thunder | 20 | 20 damage to every monster within 170 px, pushes them away and stops the attacks they are preparing, except a boss's |
 | Heal | 40 | Restores 20% of full health |
 
 ## Monsters
