@@ -113,7 +113,7 @@ The giant raccoon has three times the health, more damage and reach, and only 3 
 Dodging through a strike, charge or flame as it lands gives 10 energy, once per dodge.
 
 ## Magic
-You start with 60 energy, which refills by 4 per second. One in four pieces of cut grass gives back 5. The energy bar flashes if a spell costs more than you have.
+You start with 60 energy, which refills by 4 per second. One in four pieces of cut grass gives back 5, and while you are hurt three in a hundred hide a healing leaf. The energy bar flashes if a spell costs more than you have.
 
 | Spell | Energy | Effect |
 | --- | --- | --- |
