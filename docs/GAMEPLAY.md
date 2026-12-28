@@ -61,6 +61,7 @@ The best score is saved in `savegame.json`, and so is the start of each round af
 | P or Esc | Pause (also happens when you switch to another window) |
 | Q while paused or on the title screen | Quit. While paused, like T, it asks first if you have defeated a monster in this round |
 | F11 | Fullscreen, remembered for the next time |
+| F12 | Save a picture of the screen in the folder `screenshots` |
 
 A controller works too, with the button layout listed in the [README](../README.md#controller).
 

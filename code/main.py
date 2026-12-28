@@ -1,4 +1,4 @@
-import os, sys
+import os, sys, time
 import pygame
 from settings import *
 from level import Level
@@ -19,6 +19,8 @@ WEAPON_KEYS = {key: name for row in NUMBER_ROWS for key, name in zip(row, WEAPON
 
 OPTION_KEYS = {key: name for row in NUMBER_ROWS for key, name in zip(row, options.NAMES)}
 VOLUME_KEYS = {pygame.K_MINUS: -0.1, pygame.K_KP_MINUS: -0.1, pygame.K_EQUALS: 0.1, pygame.K_PLUS: 0.1, pygame.K_KP_PLUS: 0.1}
+
+PICTURES = './screenshots'
 
 class Game():
     def __init__(self):
@@ -46,6 +48,7 @@ class Game():
         self.state = 'title'
         self.notice = '' # a few words at the top for a moment
         self.notice_end = 0
+        self.wants_picture = False
         self.leaving = None # the key that would leave this round if it is pressed again
         self.best = highscore.load()
         self.saved = highscore.load_progress()
@@ -75,6 +78,8 @@ class Game():
             if self.toggle_fullscreen():
                 self.full = not self.full
                 highscore.save_fullscreen(self.full)
+        elif key == pygame.K_F12:
+            self.wants_picture = True # taken once this frame is drawn
         elif self.state in ('title', 'paused') and key == pygame.K_h:
             self.before_help = self.state
             self.state = 'help'
@@ -136,6 +141,15 @@ class Game():
 
     def tell_volume(self):
         self.tell('Sound off' if sound.muted() else f'Volume {sound.level():.0%}')
+
+    def take_picture(self):
+        name = time.strftime('%Y-%m-%d %H-%M-%S')
+        try:
+            os.makedirs(PICTURES, exist_ok = True)
+            pygame.image.save(self.screen, os.path.join(PICTURES, f'{name}.png'))
+            self.tell('Picture saved in screenshots')
+        except (OSError, pygame.error):
+            self.tell('The picture could not be saved')
 
     def go_to_title(self):
         gameclock.resume()
@@ -239,6 +253,9 @@ class Game():
                 *([f'Your upgrades: {upgrades}'] if upgrades else []))
         else:
             self.level.run()
+        if self.wants_picture:
+            self.wants_picture = False
+            self.take_picture()
         if pygame.time.get_ticks() < self.notice_end:
             self.level.ui.notice(self.notice)
 

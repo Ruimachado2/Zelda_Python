@@ -1,5 +1,6 @@
 from unittest import mock
 from helpers import *
+import tempfile
 import controls
 import options
 from level import Level
@@ -783,6 +784,24 @@ class StrongHits(GameTest):
             self.level.hit_enemy(enemy, 10, object(), (0, 0), **kind)
             return self.level.number_sprites.sprites()[0].image.get_height()
         self.assertGreater(height(finisher = True), height())
+
+class Pictures(GameTest):
+    def test_f12_saves_what_is_on_the_screen(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch('main.PICTURES', os.path.join(folder, 'new')):
+            self.game.handle_key(pygame.K_F12)
+            self.frames()
+            self.assertEqual(self.game.notice, 'Picture saved in screenshots')
+            files = os.listdir(os.path.join(folder, 'new'))
+            self.assertEqual(len(files), 1)
+            self.assertEqual(pygame.image.load(os.path.join(folder, 'new', files[0])).get_size(), (WIDTH, HEIGTH))
+            self.frames()
+            self.assertEqual(len(os.listdir(os.path.join(folder, 'new'))), 1)
+
+    def test_a_folder_that_cannot_be_made_does_not_stop_the_game(self):
+        with mock.patch('main.os.makedirs', side_effect = OSError):
+            self.game.handle_key(pygame.K_F12)
+            self.frames()
+        self.assertEqual(self.game.notice, 'The picture could not be saved')
 
 if __name__ == '__main__':
     unittest.main()
