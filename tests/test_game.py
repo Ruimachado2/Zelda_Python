@@ -1436,6 +1436,15 @@ class Summary(GameTest):
         height = ui.big_font.get_height() + 16 + sum(ui.small_font.get_height() + 16 for line in lines for part in ui.wrap(line))
         self.assertLess(height, HEIGTH - 40)
 
+class Mix(GameTest):
+    def test_late_rounds_keep_every_kind(self):
+        def mix(number):
+            return sorted(e.name for e in Level(number).enemy_sprites)
+        self.assertNotEqual(mix(PROMOTED_ROUNDS), mix(PROMOTED_ROUNDS + 1))
+        for number in (PROMOTED_ROUNDS + 1, PROMOTED_ROUNDS + 2, 30):
+            self.assertEqual(set(mix(number)), set(MONSTERS))
+            self.assertEqual(mix(number), mix(PROMOTED_ROUNDS + 1))
+
 class Golden(GameTest):
     def test_later_rounds_have_one_that_is_never_the_boss(self):
         self.assertFalse([e for e in self.level.enemy_sprites if e.golden])

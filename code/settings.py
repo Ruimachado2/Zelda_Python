@@ -123,6 +123,7 @@ UPGRADES_OFFERED = 3
 UPGRADE_DELAY = FPS # frames after a win before an upgrade can be chosen
 
 # every round after the first replaces one monster per line with a tougher one
+PROMOTED_ROUNDS = 6 # after this many the mix stays the same, so no kind disappears and raccoons do not take over
 PROMOTIONS = (('bamboo', 'spirit'), ('bamboo', 'squid'), ('squid', 'raccoon'))
 RACCOON_DISTANCE = 600 # px; shuffled raccoons and spirits start at least this far from the player
 
