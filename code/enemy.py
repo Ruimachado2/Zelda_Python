@@ -70,6 +70,7 @@ class Enemy(Entity):
         self.stunned_until = 0
         self.chilled_until = 0
         self.last_healing = -HEALING_GAP # when it last healed others
+        self.guarded = False # does another monster fight nearby, so that a healing one can stay behind?
         self.knockback = pygame.math.Vector2()
         self.slammed = False # has it just been knocked into something?
         self.last_slam = -WALL_GAP
@@ -349,6 +350,10 @@ class Enemy(Entity):
                 self.strike(player, navigator, distance)
         elif self.backing_off(distance):
             self.back_away(to_player, navigator)
+        elif self.guarded and self.alert and distance < HEALER_DISTANCE:
+            self.back_away(to_player, navigator)
+        elif self.guarded and self.alert and distance < HEALER_DISTANCE + SIDESTEP_ROOM:
+            self.status = 'idle' # near enough to help
         elif self.in_reach(player, navigator, distance):
             self.see()
             self.attack()
