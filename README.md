@@ -53,7 +53,7 @@ Defeat all the monsters to win the round. Each round makes them stronger, and le
 | T | Title screen (while paused or after dying) |
 | O | Options: screen shake, flashing, hints, music and damage numbers (on the title and pause screens) |
 | P or Esc | Pause (also happens when you switch to another window). Q quits while paused |
-| F11 | Fullscreen |
+| F11 | Fullscreen, remembered for the next time |
 
 ### Controller
 Uses the button layout of an Xbox controller.
