@@ -1,7 +1,7 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–213
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–214
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 176 commits in 172 pull requests. Most PRs have one commit.
+There are 177 commits in 173 pull requests. Most PRs have one commit.
 PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 137, 139, 141, 143, 145, 147, 149, 151, 153, 155 and 166 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
@@ -108,6 +108,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 1
 - [Part 102: Back to the last weapon (PR 211)](#part-102-back-to-the-last-weapon-pr-211)
 - [Part 103: The view on the map (PR 212)](#part-103-the-view-on-the-map-pr-212)
 - [Part 104: Shadows (PR 213)](#part-104-shadows-pr-213)
+- [Part 105: Fading in (PR 214)](#part-105-fading-in-pr-214)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -1357,6 +1358,12 @@ A new round now takes about 13 ms to start instead of 370 (one computer, no wind
 ### PR 213 · `f646a72` · Give the player and monsters shadows
 
 `code/entity.py`: the player and monsters cast a small shadow, sized by their picture.
+
+## Part 105: Fading in (PR 214)
+
+### PR 214 · `457dbdc` · Fade in at the start of a round
+
+`code/level.py`, `code/ui.py`: a round starts dark and gets bright within `FADE_FRAMES`.
 
 ## Merge commits
 

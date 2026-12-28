@@ -61,6 +61,11 @@ class UI:
                 parts[-1] = longer
         return parts
 
+    def fade(self, darkness):
+        shade = pygame.Surface(self.display_surface.get_size())
+        shade.set_alpha(round(255 * darkness))
+        self.display_surface.blit(shade, (0, 0))
+
     def night(self, light):
         self.display_surface.blit(draw_shade((5, 8, 30), NIGHT_DARKNESS, NIGHT_LIGHT), (light[0] - WIDTH, light[1] - HEIGTH))
 

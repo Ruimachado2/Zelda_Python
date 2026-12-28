@@ -30,6 +30,7 @@ class GameTest(unittest.TestCase):
         gameclock.resume() # an earlier test may have ended while paused
         self.game = Game()
         self.game.handle_key(pygame.K_RETURN)
+        self.level.fade_frames = 0 # or the first pictures would be dark
 
     @property
     def level(self):

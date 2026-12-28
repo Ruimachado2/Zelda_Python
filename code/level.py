@@ -62,6 +62,7 @@ class Level:
         self.score = score
         self.play_time = 0 # seconds
         self.announce_frames = ANNOUNCE_FRAMES
+        self.fade_frames = FADE_FRAMES
         self.hunt = False # are the last monsters coming for the player?
         self.hunt_frames = 0 # of telling so
         self.kills = {} # by kind of monster
@@ -613,6 +614,9 @@ class Level:
     def run(self):
         #update and draw game
         self.draw()
+        if self.fade_frames:
+            self.ui.fade(self.fade_frames / FADE_FRAMES)
+            self.fade_frames -= 1
 
         if self.lost():
             # freeze the world and show the message

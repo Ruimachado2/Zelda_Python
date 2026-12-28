@@ -266,6 +266,7 @@ MOVE_TIPS = (
 
 RUNS_KEPT = 5 # on the list of best runs
 
+FADE_FRAMES = 24 # in which a new round comes out of the dark
 ANNOUNCE_FRAMES = 2 * FPS # how long the round number shows at the start
 
 REFUSED_TIME = 300 # ms the energy bar flashes when a spell costs too much
