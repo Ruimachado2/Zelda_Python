@@ -103,7 +103,7 @@ A swing lasts 300 ms plus the cooldown, and you cannot move during it. The short
 
 | Weapon | Damage | Cooldown (ms) | Best at |
 | --- | --- | --- | --- |
-| Sword | 15 | 100 | Hitting flames back: 250 ms instead of 150 |
+| Sword | 15 | 100 | Hitting flames back: 250 ms instead of 150. At full health its finishing blow sends out a wave that does 12 damage up to 260 px away |
 | Lance | 23 | 400 | Pushing monsters 1.6 times as far |
 | Axe | 25 | 300 | Stopping attacks that are being prepared, except a boss's; its finishing blow stuns others for 0.9 seconds |
 | Rapier | 12 | 50 | Triple damage instead of double on monsters that have not noticed you |
