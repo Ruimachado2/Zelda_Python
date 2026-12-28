@@ -1938,6 +1938,29 @@ class DiagonalFire(GameTest):
         self.frames(20)
         self.assertEqual(squid.health, health - FIREBALL_DAMAGE)
 
+class ComboTimer(GameTest):
+    def test_the_bar_shrinks_until_the_combo_ends(self):
+        self.open_ground()
+        self.assertEqual(self.level.combo_left(), 0)
+        for enemy in self.level.enemy_sprites.sprites()[:2]:
+            self.level.hit_enemy(enemy, 10 ** 6, object(), (0, 0))
+        self.assertEqual(self.level.combo_left(), 1)
+        with mock.patch.object(self.level.ui, 'combo_bar', wraps = self.level.ui.combo_bar) as bar:
+            self.frames(FPS)
+            shares = [call.args[1] for call in bar.call_args_list]
+            self.assertEqual(shares, sorted(shares, reverse = True))
+            self.assertAlmostEqual(shares[-1], 1 - 1000 / COMBO_TIME, 1)
+            self.game.handle_key(pygame.K_p)
+            left = self.level.combo_left()
+            self.frames(FPS)
+            self.assertEqual(self.level.combo_left(), left) # stands still while paused
+            self.game.handle_key(pygame.K_p)
+            self.frames(FPS * 5)
+            bar.reset_mock()
+            self.frames()
+            bar.assert_not_called()
+        self.assertEqual(self.level.combo_left(), 0)
+
 class RandomInput(GameTest):
     def test_no_sequence_of_keys_breaks_the_game(self):
         r = random.Random(1)
