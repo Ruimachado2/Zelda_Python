@@ -267,6 +267,7 @@ class Player(Entity):
     def cast_thunder(self):
         if self.spend(THUNDER_COST):
             self.thunder = True
+            self.tried.add('thunder')
             Effect('nova', self.rect.center, self.groups()[0])
             self.fire_sound.play()
 
