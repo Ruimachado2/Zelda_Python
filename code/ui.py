@@ -275,16 +275,16 @@ class UI:
         surface = self.small_font.render(f' {text} ', True, '#ffd75e', '#222222')
         self.display_surface.blit(surface, surface.get_rect(midbottom = (WIDTH // 2, HEIGTH - 60)))
 
-    def arrow(self, start, target):
+    def arrow(self, start, target, colour = '#e8433f', away = 90):
         """A small arrow beside the player that points towards something off screen."""
         way = pygame.math.Vector2(target) - start
         if way.magnitude() == 0:
             return
         way.scale_to_length(1)
         side = way.rotate(90)
-        tip = start + way * 90
+        tip = start + way * away
         points = [tip, tip - way * 22 + side * 12, tip - way * 22 - side * 12]
-        pygame.draw.polygon(self.display_surface, '#e8433f', points)
+        pygame.draw.polygon(self.display_surface, colour, points)
         pygame.draw.polygon(self.display_surface, '#111111', points, 3)
 
     def low_health_warning(self):
