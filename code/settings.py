@@ -131,6 +131,12 @@ BOSS_FLAMES = (-22, 0, 22) # degrees; a throwing boss throws one each way
 SHAKE_FRAMES = 12
 LOW_HEALTH = 0.3 # the screen edge pulses red below this share of full health
 
+# every few rounds it is night: you see less, and so do the monsters
+NIGHT_EVERY = 4 # rounds
+NIGHT_SIGHT = 0.75 # of a monster's normal notice radius
+NIGHT_LIGHT = 330 # px of light around the player
+NIGHT_DARKNESS = 215 # 0 to 255
+
 HINT_DISTANCE = 260 # px; a monster this near brings up hints about fighting
 
 # the help page: one line about each monster

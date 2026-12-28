@@ -24,6 +24,7 @@ class Level:
         self.round_number = round_number
         self.difficulty = difficulty
         self.toughness, self.reward = DIFFICULTIES[difficulty]
+        self.night = round_number % NIGHT_EVERY == 0
 
         # get display surface
         self.display_surface = pygame.display.get_surface()
@@ -145,6 +146,8 @@ class Level:
                           self.toughness * (1 + ROUND_DAMAGE_GROWTH * (self.round_number - 1)), is_boss)
             if is_boss:
                 self.boss = enemy
+            if self.night:
+                enemy.stats['notice_radius'] *= NIGHT_SIGHT
 
     def line_up(self, spawns):
         """The first round is as drawn on the map; later ones are tougher and shuffled."""
@@ -306,6 +309,8 @@ class Level:
 
     def draw(self):
         self.visible_sprites.custom_draw(self.player)
+        if self.night:
+            self.ui.night(self.player.rect.center - self.visible_sprites.offset)
         target = self.hidden_target()
         if target:
             offset = self.visible_sprites.offset
@@ -354,8 +359,12 @@ class Level:
             return
 
         if self.announce_frames:
-            self.ui.announce(f'ROUND {self.round_number}',
-                             f'A giant {self.boss.name} is waiting' if self.boss else f'Defeat all {len(self.enemy_sprites)} monsters',
+            news = [f'Defeat all {len(self.enemy_sprites)} monsters']
+            if self.night:
+                news = ['It is night - monsters see less too']
+            if self.boss:
+                news.append(f'A giant {self.boss.name} is waiting')
+            self.ui.announce(f'ROUND {self.round_number}', news[-1] if not self.night else ' - '.join(news),
                              min(1, self.announce_frames * 2 / ANNOUNCE_FRAMES))
             self.announce_frames -= 1
         hint = self.hint()
