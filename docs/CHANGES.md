@@ -1,8 +1,8 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97 and 99–100
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100 and 102–103
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 89 commits in 85 pull requests. Most PRs have one commit.
-PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95 and 98 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
+There are 91 commits in 87 pull requests. Most PRs have one commit.
+PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98 and 101 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
 - [Part 2: Animation and attacks (PRs 8–10)](#part-2-animation-and-attacks-prs-810)
@@ -27,6 +27,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95 and 98 only changed t
 - [Part 21: Thunder (PRs 93–94)](#part-21-thunder-prs-9394)
 - [Part 22: Best runs and totals (PRs 96–97)](#part-22-best-runs-and-totals-prs-9697)
 - [Part 23: Loading and saving (PRs 99–100)](#part-23-loading-and-saving-prs-99100)
+- [Part 24: Feedback (PRs 102–103)](#part-24-feedback-prs-102103)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -695,6 +696,16 @@ A new round now takes about 13 ms to start instead of 370 (one computer, no wind
 ### PR 100 · `b857ffd` · Save without risking the old file
 
 `code/highscore.py`: writes a new file and then swaps it in, so a crash while saving no longer loses the scores.
+
+## Part 24: Feedback (PRs 102–103)
+
+### PR 102 · `b39dc03` · Announce each round
+
+`code/level.py`, `code/ui.py`: the round number and what to expect, fading out over two seconds (`ANNOUNCE_FRAMES`). The game keeps running underneath.
+
+### PR 103 · `f89a6fd` · Flash the energy bar when a spell costs too much
+
+`code/player.py`: `short_of_energy` is true for a moment after a refused spell. `code/ui.py` draws a yellow frame around the bar.
 
 ## Merge commits
 
