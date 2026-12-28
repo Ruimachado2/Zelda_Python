@@ -982,6 +982,24 @@ class BackToTitle(GameTest):
         self.assertEqual((self.game.state, self.game.best, self.game.saved), ('title', 700, None))
         self.assertFalse(self.level.lost())
 
+class AngrySquid(GameTest):
+    def walked(self, name, share):
+        monster = self.monster(name, 300, attack_radius = 0)
+        monster.health = monster.stats['health'] * share
+        monster.alert = True
+        before = monster.pos.x
+        self.frames(20)
+        monster.kill()
+        return before - monster.pos.x
+
+    def test_only_a_badly_hurt_squid_is_faster_but_not_than_the_player(self):
+        self.open_ground()
+        calm = self.walked('squid', 0.5)
+        angry = self.walked('squid', 0.3)
+        self.assertAlmostEqual(angry, calm * ANGRY_SPEED, delta = 3)
+        self.assertLess(MONSTERS['squid']['speed'] * ANGRY_SPEED, PLAYER_SPEED)
+        self.assertAlmostEqual(self.walked('bamboo', 0.3), self.walked('bamboo', 1), delta = 1)
+
 class Map(GameTest):
     def test_dots_match_the_world(self):
         self.open_ground()
