@@ -250,6 +250,10 @@ class Level:
     def current_combo(self):
         return self.combo if gameclock.now() - self.last_kill < COMBO_TIME else 0
 
+    def combo_left(self):
+        """How much of the time for the next quick kill is left, from 1 to 0."""
+        return max(0, 1 - (gameclock.now() - self.last_kill) / COMBO_TIME) if self.combo else 0
+
     def combo_factor(self):
         return 1 + COMBO_STEP * (max(1, min(self.current_combo(), COMBO_LIMIT)) - 1)
 
@@ -434,7 +438,7 @@ class Level:
             self.map.draw(self.display_surface, self)
         if self.boss and self.boss.alive() and self.boss.alert:
             self.ui.boss_bar(self.boss)
-        self.ui.draw(self.player, self.score, len(self.enemy_sprites), self.round_number, self.combo_factor(), self.difficulty)
+        self.ui.draw(self.player, self.score, len(self.enemy_sprites), self.round_number, self.combo_factor(), self.difficulty, self.combo_left())
 
     def run(self):
         #update and draw game

@@ -122,6 +122,14 @@ class UI:
         area.width = int(area.width * max(enemy.health, 0) / enemy.stats['health'])
         pygame.draw.rect(self.display_surface, 'red', area)
 
+    def combo_bar(self, text, left):
+        """A line under the combo that shrinks until it ends."""
+        area = pygame.Rect(text.left, text.bottom, text.width, 5)
+        pygame.draw.rect(self.display_surface, '#222222', area)
+        area.width = round(area.width * left)
+        area.right = text.right
+        pygame.draw.rect(self.display_surface, '#ffd75e', area)
+
     def boss_bar(self, boss):
         area = pygame.Rect(0, 0, 500, 20)
         area.midbottom = (WIDTH // 2, HEIGTH - 20)
@@ -153,7 +161,7 @@ class UI:
             pygame.draw.rect(self.edge, colour, self.edge.get_rect().inflate(-12 * i, -12 * i), 6)
         self.display_surface.blit(self.edge, (0, 0))
 
-    def draw(self, player, score, monsters_left, round_number, combo_factor, difficulty = 'Normal'):
+    def draw(self, player, score, monsters_left, round_number, combo_factor, difficulty = 'Normal', combo_left = 0):
         lines = [f'SCORE {score}', f'MONSTERS LEFT {monsters_left}', f'ROUND {round_number}']
         if difficulty != 'Normal':
             lines.append(difficulty.upper())
@@ -161,7 +169,10 @@ class UI:
             lines.append(f'COMBO x{combo_factor:g}')
         for i, line in enumerate(lines):
             text = self.small_font.render(line, True, '#ffd75e' if line.startswith('COMBO') else 'white', '#222222')
-            self.display_surface.blit(text, text.get_rect(topright = (WIDTH - 10, 10 + i * 28)))
+            place = text.get_rect(topright = (WIDTH - 10, 10 + i * 28))
+            self.display_surface.blit(text, place)
+            if line.startswith('COMBO'):
+                self.combo_bar(place, combo_left)
 
         if 0 < player.health <= player.max_health * LOW_HEALTH:
             self.low_health_warning()
