@@ -47,6 +47,7 @@ STUN_TIME = 1200 # ms
 ANGRY_HEALTH = 0.4 # of full health
 ANGRY_SPEED = 1.5 # times normal
 # monsters that throw send a flame from their attack radius instead of striking
+THROW_GAP = 1000 # ms between throws by different monsters, so a group takes turns; a boss does not wait
 FLAME_SPEED = 6 # px per frame; the player walks at 5
 FLAME_RANGE = 400 # px
 FLAME_BODY = (18, 18) # hitbox

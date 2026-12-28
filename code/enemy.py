@@ -88,11 +88,16 @@ class Enemy(Entity):
         waiting = gameclock.now() - self.last_attack < self.stats['cooldown']
         return waiting and distance < self.stats.get('keeps_away', 0)
 
+    def my_turn(self):
+        return not self.stats.get('throws') or self.boss or gameclock.now() - self.flame_sprites.last_throw >= THROW_GAP
+
     def attack(self):
         now = gameclock.now()
         # a monster being knocked back cannot start an attack
-        if (now - self.last_attack) * self.pace() >= self.stats['cooldown'] and self.knockback.magnitude() <= 1:
+        if (now - self.last_attack) * self.pace() >= self.stats['cooldown'] and self.knockback.magnitude() <= 1 and self.my_turn():
             self.last_attack = now
+            if self.stats.get('throws'):
+                self.flame_sprites.last_throw = now
             self.winding_up = True
         posing = now - self.last_attack < self.stats['windup'] + ATTACK_POSE_TIME
         self.status = 'attack' if posing else 'idle'
