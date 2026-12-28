@@ -51,7 +51,7 @@ Press D on the title screen to change it. It applies to new games; a saved round
 There is one best score for all three.
 
 ## Upgrades
-After each round you choose one of three, picked at random from this list. You can choose from one second after the win, with 1, 2 or 3. Upgrades add up, and last until you die.
+After each round you choose one of three, picked at random from this list. You can choose from one second after the win, with 1, 2 or 3. Upgrades add up, and last until you die. The pause screen lists them.
 
 | Upgrade | Effect |
 | --- | --- |
