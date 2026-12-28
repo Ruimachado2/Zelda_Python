@@ -698,5 +698,17 @@ class SoFar(GameTest):
             self.frames()
             self.assertIn('Time 4:10 - 7 hits taken - grade C so far', banner.call_args.args)
 
+class ControllerLayout(GameTest):
+    def test_only_the_left_trigger_casts_frost(self):
+        self.assertEqual((controls.layout('win32'), controls.layout('linux')), ((4, 9), (2, 10)))
+        self.addCleanup(controls._pads.clear)
+        pad = controls._pads[7] = FakePad()
+        for trigger, other in ((4, 2), (2, 4)): # as on Windows, and as on Linux
+            with mock.patch('controls.LEFT_TRIGGER', trigger):
+                for axis, wanted in ((trigger, True), (other, False)):
+                    pad.axes = [0] * 6
+                    pad.axes[axis] = 1
+                    self.assertEqual(bool(controls.Held()[pygame.K_v]), wanted)
+
 if __name__ == '__main__':
     unittest.main()
