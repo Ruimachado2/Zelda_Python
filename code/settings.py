@@ -229,11 +229,13 @@ CHALLENGE_BONUS = 1500 # points for meeting the extra goal of a round, from the 
 # one from that round on, and one more every three rounds, up to the limit
 VARIANTS = {'spirit': ('icy', 4, (0, 30, 90), (70, 20, 0)),
             'bamboo': ('healing', 5, (70, 40, 70), (0, 0, 0)),
-            'squid': ('fiery', 6, (40, 0, 0), (60, 70, 40))}
+            'squid': ('fiery', 6, (40, 0, 0), (60, 70, 40)),
+            'raccoon': ('stony', 7, (0, 20, 50), (90, 50, 0))}
 VARIANTS_LIMIT = 4
 HEALING_GAP = 3000 # ms between the times that a healing bamboo monster helps the others
 HEALING_RANGE = 220 # px
 HEALING_SHARE = 0.12 # of a monster's full health; a boss gets a quarter of that
+STONY_SHARE = 0.5 # of the damage that a stony raccoon takes while it is not stunned
 BLAST_DELAY = 800 # ms from the death of a fiery squid to its explosion
 BLAST_RADIUS = 95 # px
 BLAST_DAMAGE = 15 # to the player
@@ -297,6 +299,7 @@ VARIANT_TIPS = {
     'spirit': ('Icy spirit', 'Its flames slow you down'),
     'bamboo': ('Healing bamboo', 'Heals the monsters around it - defeat it first'),
     'squid' : ('Fiery squid', 'Explodes a moment after its death'),
+    'raccoon': ('Stony raccoon', 'Takes half damage - stun it first'),
 }
 PLACE_TIPS = (
     'Yellow circles on the ground: step out before they fill up',

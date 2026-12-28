@@ -285,6 +285,9 @@ class Level:
         stunned = enemy.stunned()
         if stunned:
             damage *= STUNNED_DAMAGE
+        blocked = enemy.variant == 'stony' and not stunned
+        if blocked:
+            damage *= STONY_SHARE
         unnoticed = not enemy.alert and not enemy.boss
         if unnoticed:
             damage *= sneak
@@ -309,7 +312,7 @@ class Level:
         if enemy.health < health:
             self.player.sneak_attacks += unnoticed and own
         if enemy.health < health and options.on('numbers'):
-            FloatingNumber(health - enemy.health, '#ffd75e' if finisher or stunned or unnoticed else 'white', enemy.hitbox.midtop, self.number_sprites)
+            FloatingNumber(health - enemy.health, '#a9b4bd' if blocked else '#ffd75e' if finisher or stunned or unnoticed else 'white', enemy.hitbox.midtop, self.number_sprites)
         if enemy.variant == 'fiery' and not enemy.alive():
             self.hazards.append(Hazard(enemy.hitbox.center, BLAST_RADIUS, BLAST_DELAY, BLAST_DAMAGE, BLAST_MONSTER_DAMAGE, enemy.title(), 'smoke_orange'))
         if enemy.boss and not enemy.alive():
