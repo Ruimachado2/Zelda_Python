@@ -2566,6 +2566,18 @@ class Goals(GameTest):
         for text, _ in goals.GOALS.values():
             self.assertLess(270 + self.level.ui.small_font.size(text)[0], WIDTH)
 
+class Window(GameTest):
+    def test_the_mouse_pointer_is_hidden_only_while_playing(self):
+        for state, visible in (('playing', False), ('paused', True), ('playing', False), ('title', True)):
+            self.game.state = state
+            self.frames(2)
+            self.assertEqual(bool(pygame.mouse.get_visible()), visible, state)
+
+    def test_the_window_has_the_player_as_its_icon(self):
+        with mock.patch('pygame.display.set_icon') as icon:
+            game = Game()
+        icon.assert_called_once_with(game.level.player.image)
+
 class RandomInput(GameTest):
     def test_no_sequence_of_keys_breaks_the_game(self):
         r = random.Random(1)

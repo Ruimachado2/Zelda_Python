@@ -41,6 +41,7 @@ class Game():
         pygame.mixer.music.play(-1) # loop forever
         self.difficulty = highscore.load_difficulty()
         self.level = Level(difficulty = self.difficulty)
+        pygame.display.set_icon(self.level.player.image)
         self.state = 'title'
         self.leaving = None # the key that would leave this round if it is pressed again
         self.best = highscore.load()
@@ -155,7 +156,14 @@ class Game():
             return f"Press {controls.prompt('C', 'Back')} to continue round {self.saved['round']}", f"Press {controls.prompt('Enter', 'Start')} for a new game"
         return (f"Press {controls.prompt('Enter', 'Start')} to start",)
 
+    def show_cursor(self):
+        """The mouse does nothing in the game, so hide it while playing."""
+        wanted = self.state != 'playing'
+        if pygame.mouse.get_visible() != wanted:
+            pygame.mouse.set_visible(wanted)
+
     def frame(self):
+        self.show_cursor()
         self.screen.fill('black')
         if self.state == 'title':
             self.level.draw()
