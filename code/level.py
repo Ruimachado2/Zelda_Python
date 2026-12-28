@@ -372,6 +372,12 @@ class Level:
                 for enemy in (caller, *heard):
                     FloatingNumber('!', '#ffd75e', enemy.rect.midtop, self.number_sprites)
 
+    def show_who_gave_up(self):
+        for enemy in self.enemy_sprites:
+            if enemy.lost_track:
+                enemy.lost_track = False
+                FloatingNumber('?', '#dcebff', enemy.rect.midtop, self.number_sprites)
+
     def send_the_last(self):
         if self.hunt or len(self.enemy_sprites) > HUNTERS:
             return
@@ -538,6 +544,7 @@ class Level:
         for enemy in self.enemy_sprites:
             enemy.think(self.player, self.navigator)
         self.answer_calls()
+        self.show_who_gave_up()
         self.bring_helpers()
         self.visible_sprites.update()
         self.number_sprites.update()
