@@ -1362,6 +1362,31 @@ class Challenges(GameTest):
             self.frames()
         self.assertIn('Challenge: Cast no spells', banner.call_args.args)
 
+class Summary(GameTest):
+    def test_it_tells_how_the_round_went_and_fits(self):
+        self.player.take_damage(1)
+        self.assertEqual(self.level.summary(), ['1 hit taken - 0 attacks dodged - 0 monsters in a row'])
+        enemies = self.level.enemy_sprites.sprites()
+        for enemy in enemies[:2]:
+            self.level.hit_enemy(enemy, 10 ** 6, object(), (0, 0))
+        self.player.health = 0
+        self.assertEqual(self.level.summary(), [f'{len(enemies) - 2} monsters left in round 1', '1 hit taken - 0 attacks dodged - 2 monsters in a row'])
+        self.assertTrue(set(self.level.summary()) <= set(self.level.finish()))
+
+    def test_the_longest_end_screen_fits(self):
+        self.game.level = Level(3)
+        for enemy in list(self.level.enemy_sprites):
+            enemy.kill()
+        self.frames(UPGRADE_DELAY + 1)
+        self.level.offers = ['max_health', 'dodge_rate', 'luck']
+        with mock.patch.object(controls, 'connected', lambda: True), mock.patch.object(self.level.ui, 'banner', wraps = self.level.ui.banner) as banner:
+            self.frames()
+        heading, *lines = banner.call_args.args
+        self.assertIn('On a controller: X, A or B', lines)
+        ui = self.level.ui
+        height = ui.big_font.get_height() + 16 + sum(ui.small_font.get_height() + 16 for line in lines for part in ui.wrap(line))
+        self.assertLess(height, HEIGTH - 40)
+
 class Golden(GameTest):
     def test_later_rounds_have_one_that_is_never_the_boss(self):
         self.assertFalse([e for e in self.level.enemy_sprites if e.golden])
