@@ -55,6 +55,7 @@ The best score is saved in `savegame.json`, and so is the start of each round af
 | Tab | Map: large, hidden, small |
 | M | Turn all sound off or on |
 | - and + | Volume |
+| , and . | Volume of the music alone |
 | H | Help, three pages (on the title and pause screens) |
 | T | Title screen (while paused or after dying); a round in progress is lost, the saved start of it is kept |
 | O | Options: shake and rumble, flashing, hints, music, damage numbers and the round clock (on the title and pause screens) |

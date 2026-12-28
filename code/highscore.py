@@ -123,6 +123,13 @@ def load_volume():
 def save_volume(volume):
     _write(volume = volume)
 
+def load_music_volume():
+    volume = _read().get('music_volume')
+    return volume if type(volume) in (int, float) and 0 <= volume <= 1 else 1
+
+def save_music_volume(volume):
+    _write(music_volume = volume)
+
 def load_fullscreen():
     return _read().get('fullscreen') is True
 

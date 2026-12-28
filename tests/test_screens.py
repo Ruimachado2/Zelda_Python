@@ -1,5 +1,6 @@
 from unittest import mock
 from helpers import *
+import sound
 import tempfile
 import controls
 import options
@@ -807,6 +808,25 @@ class SavedRound(GameTest):
     def test_the_title_screen_tells_what_would_be_continued(self):
         self.game.saved = {'round': 5, 'difficulty': 'Hard', 'score': 8200}
         self.assertEqual(self.game.start_lines()[0], 'Press C to continue round 5 (hard, score 8200)')
+
+class MusicVolume(GameTest):
+    def test_it_changes_the_music_alone_and_is_remembered(self):
+        self.addCleanup(sound.apply, 1, False, 1)
+        music, other = pygame.mixer.music.get_volume, self.player.attack_sound.get_volume
+        full, before = music(), other()
+        for _ in range(5):
+            self.game.handle_key(pygame.K_COMMA)
+        self.assertEqual(self.game.notice, 'Music 50%')
+        self.assertAlmostEqual(music(), full / 2, delta = 0.02)
+        self.assertEqual(other(), before)
+        self.game = Game()
+        self.assertAlmostEqual(music(), full / 2, delta = 0.02)
+        for _ in range(9):
+            self.game.handle_key(pygame.K_PERIOD)
+        self.assertAlmostEqual(music(), full, delta = 0.01)
+        for bad in ('loud', -1, 7, None, True):
+            highscore._write(music_volume = bad)
+            self.assertEqual(highscore.load_music_volume(), 1)
 
 if __name__ == '__main__':
     unittest.main()

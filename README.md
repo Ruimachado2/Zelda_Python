@@ -51,6 +51,7 @@ Defeat all the monsters to win the round. Each round makes them stronger, and le
 | Tab | Map: large, hidden, small |
 | M | Turn all sound off or on |
 | - and + | Volume |
+| , and . | Volume of the music alone |
 | H | Help, three pages (on the title and pause screens) |
 | T | Title screen (while paused or after dying) |
 | O | Options: shake and rumble, flashing, hints, music, damage numbers and the round clock (on the title and pause screens) |

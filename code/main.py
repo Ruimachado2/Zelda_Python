@@ -19,6 +19,7 @@ WEAPON_KEYS = {key: name for row in NUMBER_ROWS for key, name in zip(row, WEAPON
 
 OPTION_KEYS = {key: name for row in NUMBER_ROWS for key, name in zip(row, options.NAMES)}
 VOLUME_KEYS = {pygame.K_MINUS: -0.1, pygame.K_KP_MINUS: -0.1, pygame.K_EQUALS: 0.1, pygame.K_PLUS: 0.1, pygame.K_KP_PLUS: 0.1}
+MUSIC_KEYS = {pygame.K_COMMA: -0.1, pygame.K_PERIOD: 0.1}
 
 PICTURES = './screenshots'
 
@@ -40,7 +41,7 @@ class Game():
 
         pygame.mixer.music.load('./audio/main.ogg')
         options.load()
-        sound.apply(highscore.load_volume(), False)
+        sound.apply(highscore.load_volume(), False, highscore.load_music_volume())
         pygame.mixer.music.play(-1) # loop forever
         self.difficulty = highscore.load_difficulty()
         self.level = Level(difficulty = self.difficulty)
@@ -72,6 +73,10 @@ class Game():
             sound.apply(sound.level() + VOLUME_KEYS[key], False)
             highscore.save_volume(sound.level())
             self.tell_volume()
+        elif key in MUSIC_KEYS:
+            sound.apply(music = sound.music_level() + MUSIC_KEYS[key])
+            highscore.save_music_volume(sound.music_level())
+            self.tell(f'Music {sound.music_level():.0%}' if options.on('music') else 'The music is switched off')
         elif key == pygame.K_TAB:
             MiniMap.change()
         elif key == pygame.K_F11:
@@ -248,7 +253,7 @@ class Game():
             upgrades = self.level.player.upgrades()
             self.level.ui.banner('PAUSED', *(f'Press {controls.prompt(key, button)} {what}' for key, button, what in (
                 ('P', 'Start', 'to continue'), ('H', 'X', 'for help'), ('O', 'A', 'for options'), ('R', 'RB', 'to start this round again'), ('T', 'Y', 'for the title screen'), ('Q', 'Back', 'to quit'))),
-                'Sound off - M turns it on' if sound.muted() else f'Volume {sound.level():.0%} - change with - and +',
+                'Sound off - M turns it on' if sound.muted() else f'Volume {sound.level():.0%} - change with - and + (music with , and .)',
                 self.level.so_far(),
                 *([self.level.challenge.describe()] if self.level.challenge else []),
                 *([f'Your upgrades: {upgrades}'] if upgrades else []))

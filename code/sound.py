@@ -5,6 +5,7 @@ from settings import *
 # every sound is loaded once and shares one master volume
 _sounds = {} # (path, volume) -> Sound
 _level = 1 # 0 to 1
+_music = 1 # the same, for the music alone, on top of that
 _muted = False
 
 def load(path, volume = SOUND_VOLUME):
@@ -29,6 +30,9 @@ def master():
 def level():
     return _level
 
+def music_level():
+    return _music
+
 def muted():
     return _muted
 
@@ -42,13 +46,15 @@ def resume():
     pygame.mixer.stop()
     pygame.mixer.music.unpause()
 
-def apply(level = None, muted = None):
-    """Change the volume, mute, or both, for the music and every sound."""
-    global _level, _muted
+def apply(level = None, muted = None, music = None):
+    """Change the volume, mute, or both, for the music and every sound; or the volume of the music alone."""
+    global _level, _muted, _music
     if level is not None:
         _level = max(0, min(1, round(level, 1)))
     if muted is not None:
         _muted = muted
-    pygame.mixer.music.set_volume(MUSIC_VOLUME * master() if options.on('music') else 0)
+    if music is not None:
+        _music = max(0, min(1, round(music, 1)))
+    pygame.mixer.music.set_volume(MUSIC_VOLUME * _music * master() if options.on('music') else 0)
     for (path, volume), sound in _sounds.items():
         sound.set_volume(volume * master())
