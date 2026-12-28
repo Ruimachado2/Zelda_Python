@@ -1,7 +1,7 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–199
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–200
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 162 commits in 158 pull requests. Most PRs have one commit.
+There are 163 commits in 159 pull requests. Most PRs have one commit.
 PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 137, 139, 141, 143, 145, 147, 149, 151, 153, 155 and 166 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
@@ -94,6 +94,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 1
 - [Part 88: Frost (PR 197)](#part-88-frost-pr-197)
 - [Part 89: A spring (PR 198)](#part-89-a-spring-pr-198)
 - [Part 90: Grass fires (PR 199)](#part-90-grass-fires-pr-199)
+- [Part 91: Lightning (PR 200)](#part-91-lightning-pr-200)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -1258,6 +1259,12 @@ A new round now takes about 13 ms to start instead of 370 (one computer, no wind
 ### PR 199 · `b9bfdb0` · Let fireballs set neighbouring grass on fire
 
 `code/level.py`: `set_fire` and `burn_grass` let the fire of a fireball jump up to `GRASS_FIRE_STEPS` pieces of grass further.
+
+## Part 91: Lightning (PR 200)
+
+### PR 200 · `9926a3b` · Add lightning to rainy rounds
+
+`code/hazards.py`: a marked place that hurts everyone in it after a moment. In the rain, `Level.storm` adds one near the player every few seconds.
 
 ## Merge commits
 
