@@ -136,6 +136,11 @@ BOSS_SCORE = 4
 BOSS_CHARGE_COOLDOWN = 3000 # ms
 BOSS_FLAMES = (-22, 0, 22) # degrees; a throwing boss throws one each way
 
+# from the second round on, one ordinary monster is golden: tougher, worth more, and it always leaves healing and energy
+GOLDEN_HEALTH = 2 # times normal
+GOLDEN_SCORE = 5
+GOLDEN_TINT = (90, 60, 0) # added to its colours
+
 # feedback when the player is hurt
 SHAKE_FRAMES = 12
 LOW_HEALTH = 0.3 # the screen edge pulses red below this share of full health
@@ -164,4 +169,4 @@ REFUSED_TIME = 300 # ms the energy bar flashes when a spell costs too much
 
 # the small map in the corner
 MAP_SCALE = 3 / TILESIZE # px on the map per px in the world
-MAP_COLOURS = {'ground': '#46572b', 'wall': '#151c0c', 'monster': '#ff5c57', 'boss': '#ffb347', 'leaf': '#9dff7a', 'star': '#5fb4ff', 'power': '#ff9a3d', 'player': 'white'}
+MAP_COLOURS = {'ground': '#46572b', 'wall': '#151c0c', 'monster': '#ff5c57', 'boss': '#ffb347', 'golden': '#ffe04a', 'leaf': '#9dff7a', 'star': '#5fb4ff', 'power': '#ff9a3d', 'player': 'white'}

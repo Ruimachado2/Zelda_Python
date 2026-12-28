@@ -147,11 +147,17 @@ class Level:
 
         self.boss = None
         boss_name = list(BOSSES)[(self.round_number // BOSS_EVERY - 1) % len(BOSSES)] if self.round_number % BOSS_EVERY == 0 else None
-        for name, pos in self.line_up(spawns):
-            is_boss = name == boss_name and self.boss is None
+        spawns = list(self.line_up(spawns))
+        # the first of the boss's kind becomes the boss, so it cannot be the golden one
+        names = [name for name, pos in spawns]
+        boss_place = names.index(boss_name) if boss_name in names else None
+        golden = choice([i for i in range(len(names)) if i != boss_place]) if self.round_number > 1 else None
+        for number, (name, pos) in enumerate(spawns):
+            is_boss = number == boss_place
             enemy = Enemy(name, pos, [self.visible_sprites, self.enemy_sprites], self.obstacle_sprites, self.flame_sprites,
                           self.toughness * (1 + ROUND_GROWTH * (self.round_number - 1)),
-                          self.toughness * (1 + ROUND_DAMAGE_GROWTH * (self.round_number - 1)), is_boss)
+                          self.toughness * (1 + ROUND_DAMAGE_GROWTH * (self.round_number - 1)), is_boss,
+                          number == golden)
             if is_boss:
                 self.boss = enemy
             if self.night:
@@ -192,7 +198,11 @@ class Level:
             self.player.heal(self.player.max_health) # the reward for a boss
         elif not enemy.alive():
             groups = [self.visible_sprites, self.pickup_sprites]
-            if random() < enemy.stats['drop'] * self.player.luck:
+            if enemy.golden:
+                x, y = enemy.hitbox.center
+                HealingLeaf((x - 24, y), groups)
+                EnergyStar((x + 24, y), groups)
+            elif random() < enemy.stats['drop'] * self.player.luck:
                 HealingLeaf(enemy.hitbox.center, groups)
             elif random() < enemy.stats.get('star_drop', 0) * self.player.luck:
                 EnergyStar(enemy.hitbox.center, groups)
@@ -295,6 +305,15 @@ class Level:
                 a.shove(-gap)
                 b.shove(gap)
 
+    def news(self):
+        """What is special about this round, as lines of text."""
+        news = []
+        if self.night:
+            news.append('It is night - monsters see less too')
+        if self.boss:
+            news.append(f'A giant {self.boss.name} is waiting')
+        return news or [f'Defeat all {len(self.enemy_sprites)} monsters']
+
     def hint(self):
         """The most useful move the player has not tried yet, as text, or None. Only in the first round."""
         if self.round_number > 1 or not options.on('hints'):
@@ -372,12 +391,7 @@ class Level:
             return
 
         if self.announce_frames:
-            news = [f'Defeat all {len(self.enemy_sprites)} monsters']
-            if self.night:
-                news = ['It is night - monsters see less too']
-            if self.boss:
-                news.append(f'A giant {self.boss.name} is waiting')
-            self.ui.announce(f'ROUND {self.round_number}', news[-1] if not self.night else ' - '.join(news),
+            self.ui.announce(f'ROUND {self.round_number}', self.news(),
                              min(1, self.announce_frames * 2 / ANNOUNCE_FRAMES))
             self.announce_frames -= 1
         hint = self.hint()

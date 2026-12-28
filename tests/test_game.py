@@ -448,7 +448,7 @@ class Scores(GameTest):
         score = self.win(100)
         self.game.handle_key(pygame.K_1)
         self.assertEqual((self.level.round_number, self.level.score), (2, score))
-        enemy = next(e for e in self.level.enemy_sprites if e.name == 'squid')
+        enemy = next(e for e in self.level.enemy_sprites if e.name == 'squid' and not e.golden)
         self.assertEqual(enemy.health, round(MONSTERS['squid']['health'] * (1 + ROUND_GROWTH)))
         self.assertEqual(enemy.stats['damage'], round(MONSTERS['squid']['damage'] * (1 + ROUND_DAMAGE_GROWTH)))
         self.assertEqual(MONSTERS['squid']['health'], 100)
@@ -1070,7 +1070,7 @@ class Announcement(GameTest):
         for number, words in ((1, 'Defeat all 35'), (3, 'giant raccoon')):
             level = self.game.level = Level(number)
             shown = []
-            level.ui.announce = lambda title, line, strength: shown.append((title, line, strength))
+            level.ui.announce = lambda title, lines, strength: shown.append((title, ' '.join(lines), strength))
             self.frames(ANNOUNCE_FRAMES + 30)
             self.assertEqual(len(shown), ANNOUNCE_FRAMES)
             self.assertEqual(shown[0][0], f'ROUND {number}')
@@ -1309,6 +1309,24 @@ class Boss(GameTest):
         self.assertEqual(self.player.health, self.player.max_health)
         self.assertEqual(self.level.score, MONSTERS['raccoon']['score'] * BOSS_SCORE)
         self.frames(3)
+
+class Golden(GameTest):
+    def test_later_rounds_have_one_that_is_never_the_boss(self):
+        self.assertFalse([e for e in self.level.enemy_sprites if e.golden])
+        for number in (2, 3, 3, 3, 4, 6):
+            golden = [e for e in Level(number).enemy_sprites if e.golden]
+            self.assertEqual(len(golden), 1)
+            self.assertFalse([e for e in golden if e.boss])
+
+    def test_it_is_tougher_and_leaves_both_kinds_of_help(self):
+        level = self.game.level = Level(2)
+        golden = next(e for e in level.enemy_sprites if e.golden)
+        twin = next((e for e in level.enemy_sprites if e.name == golden.name and e is not golden))
+        self.assertEqual(golden.stats['health'], twin.stats['health'] * GOLDEN_HEALTH)
+        self.assertNotEqual(pygame.image.tobytes(golden.image, 'RGBA'), pygame.image.tobytes(twin.image, 'RGBA'))
+        level.hit_enemy(golden, 10 ** 6, object(), (0, 0))
+        self.assertEqual(level.score, MONSTERS[golden.name]['score'] * GOLDEN_SCORE)
+        self.assertEqual(sorted(item.kind for item in level.pickup_sprites), ['leaf', 'star'])
 
 class SpiritBoss(GameTest):
     def test_bosses_take_turns(self):

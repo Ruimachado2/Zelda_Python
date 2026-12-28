@@ -89,9 +89,9 @@ class UI:
                     f'Monsters defeated: {sum(totals.values())}',
                     ' - '.join(f'{MONSTER_TIPS[name][0]} {count}' for name, count in totals.items()), f"Press {controls.prompt('S', 'RB')} to go back")
 
-    def announce(self, title, line, strength):
+    def announce(self, title, lines, strength):
         """Words over the running game; strength goes from 1 to 0 as they fade."""
-        for font, text, y in ((self.big_font, title, 150), (self.small_font, line, 200)):
+        for font, text, y in ((self.big_font, title, 150), *((self.small_font, line, 200 + 30 * i) for i, line in enumerate(lines))):
             for colour, shift in (('#111111', 3), ('white', 0)):
                 surface = font.render(text, True, colour)
                 surface.set_alpha(int(255 * strength))
