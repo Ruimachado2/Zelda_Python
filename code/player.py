@@ -320,6 +320,12 @@ class Player(Entity):
             Wave(self, [self.groups()[0], self.spell_sprites])
         self.attack_sound.play()
 
+    def hits_in_a_row(self):
+        """How many count towards the next finishing blow now."""
+        if gameclock.now() < self.riposte_end:
+            return FINISHER_HITS - 1
+        return self.streak if gameclock.now() - self.streak_time < FINISHER_TIME else 0
+
     def landed(self):
         """This swing hit something; it counts once, however many monsters it touches. Returns True that once."""
         first = self.streak_time != self.attack_time

@@ -342,6 +342,14 @@ class UI:
             text = self.small_font.render(f'Power {math.ceil(player.power_left() / 1000)}', True, '#ff9a3d', '#222222')
             self.display_surface.blit(text, (10, 98))
 
+        # hits in a row; when all but one are full, the next is a finishing blow
+        hits = player.hits_in_a_row()
+        for i in range(FINISHER_HITS):
+            middle = (self.weapon_box.left + 14 + i * 26, self.weapon_box.top - 16)
+            colour = '#ffd75e' if hits == FINISHER_HITS - 1 else 'white'
+            pygame.draw.circle(self.display_surface, colour if i < hits else '#444444', middle, 8)
+            pygame.draw.circle(self.display_surface, '#111111', middle, 9, 3)
+
         # current weapon
         pygame.draw.rect(self.display_surface, '#222222', self.weapon_box)
         pygame.draw.rect(self.display_surface, '#111111', self.weapon_box, 3)

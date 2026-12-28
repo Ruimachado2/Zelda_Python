@@ -715,5 +715,21 @@ class SwordWave(GameTest):
         self.assertEqual(500 - near.health, round(WEAPONS['sword']['damage'] * FINISHER_DAMAGE))
         self.assertEqual(500 - far.health, WAVE_DAMAGE)
 
+class HitsInARow(GameTest):
+    def test_it_counts_up_to_the_finishing_blow_and_starts_again(self):
+        self.open_ground()
+        self.assertEqual(self.player.hits_in_a_row(), 0)
+        for hits in (1, 2, 0):
+            self.player.end_attack()
+            self.frames(5)
+            self.player.start_attack()
+            self.player.landed()
+            self.assertEqual(self.player.hits_in_a_row(), hits)
+        self.player.streak = 1
+        self.frames(FPS * FINISHER_TIME // 1000 + 2)
+        self.assertEqual(self.player.hits_in_a_row(), 0)
+        self.player.riposte_end = gameclock.now() + 100
+        self.assertEqual(self.player.hits_in_a_row(), FINISHER_HITS - 1)
+
 if __name__ == '__main__':
     unittest.main()
