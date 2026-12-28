@@ -100,6 +100,7 @@ class Game():
     def go_to_title(self):
         gameclock.resume()
         sound.resume()
+        self.level.leave()
         self.level = Level(difficulty = self.difficulty)
         self.best = highscore.load()
         self.saved = highscore.load_progress()
@@ -121,6 +122,7 @@ class Game():
 
     def handle_event(self, event):
         if event.type == pygame.QUIT:
+            self.level.leave()
             pygame.quit()
             sys.exit()
         elif event.type == pygame.KEYDOWN:

@@ -975,6 +975,22 @@ class Totals(GameTest):
             self.assertEqual((totals['squid'], sum(totals.values())), (expected // 2, expected))
             self.game.handle_key(pygame.K_RETURN)
 
+    def test_leaving_a_round_early_counts_its_kills_once(self):
+        def defeat():
+            self.level.hit_enemy(next(iter(self.level.enemy_sprites)), 999, object(), (0, 0))
+        defeat()
+        self.game.handle_key(pygame.K_p)
+        self.game.handle_key(pygame.K_t)
+        self.assertEqual(sum(highscore.load_totals().values()), 1)
+        self.game.handle_key(pygame.K_RETURN)
+        defeat()
+        with mock.patch('pygame.quit'), self.assertRaises(SystemExit):
+            self.game.handle_event(pygame.event.Event(pygame.QUIT))
+        self.assertEqual(sum(highscore.load_totals().values()), 2)
+        self.player.health = 0
+        self.frames(3)
+        self.assertEqual(sum(highscore.load_totals().values()), 2)
+
     def test_broken_totals_are_ignored(self):
         for totals in (None, [], {'squid': 'many', 'bamboo': -4}):
             highscore._write(totals = totals)
