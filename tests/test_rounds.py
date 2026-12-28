@@ -1,5 +1,6 @@
 from unittest import mock
 from helpers import *
+import gameclock
 import controls
 import options
 import particles
@@ -768,6 +769,35 @@ class UpgradeLimit(GameTest):
         for name, (_, step, _) in UPGRADES.items():
             setattr(self.player, name, getattr(self.player, name) + UPGRADE_LIMIT * step)
         self.assertEqual(self.level.open_upgrades(), list(UPGRADES)) # there is always something to choose
+
+class Restart(GameTest):
+    def test_a_later_round_starts_again_as_it_began(self):
+        self.player.strength = 1.4
+        self.level.score = 700
+        self.level.enemy_sprites.empty()
+        self.level.finish()
+        self.game.level = self.level.next_round('max_health')
+        score, strength = self.level.score, self.player.strength
+        self.level.hit_enemy(self.level.enemy_sprites.sprites()[0], 10 ** 6, object(), (0, 0))
+        self.player.health = 5
+        old = self.level
+        self.game.handle_key(pygame.K_p)
+        self.game.handle_key(pygame.K_r)
+        self.assertIs(self.level, old) # asks first
+        self.game.handle_key(pygame.K_r)
+        self.assertIsNot(self.level, old)
+        self.assertEqual((self.level.round_number, self.level.score, self.player.strength, self.player.health, self.game.state),
+                         (2, score, strength, self.player.max_health, 'playing'))
+        self.assertEqual(len(self.level.enemy_sprites), len(old.enemy_sprites) + 1)
+        before = gameclock.now()
+        self.frames(3)
+        self.assertGreater(gameclock.now(), before) # time runs again
+
+    def test_the_first_round_keeps_its_difficulty(self):
+        self.game.level = Level(difficulty = 'Hard')
+        self.game.handle_key(pygame.K_p)
+        self.game.handle_key(pygame.K_r) # nothing to lose yet, so no question
+        self.assertEqual((self.level.round_number, self.level.difficulty, self.game.state), (1, 'Hard', 'playing'))
 
 if __name__ == '__main__':
     unittest.main()

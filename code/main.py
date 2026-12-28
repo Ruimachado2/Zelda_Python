@@ -60,7 +60,7 @@ class Game():
 
     def handle_key(self, key):
         asked, self.leaving = self.leaving, None
-        if self.state == 'paused' and key in (pygame.K_t, pygame.K_q) and self.level.kills and key != asked:
+        if self.state == 'paused' and key in (pygame.K_t, pygame.K_q, pygame.K_r) and self.level.kills and key != asked:
             self.leaving = key # the monsters defeated so far would be back, so ask first
         elif key == pygame.K_m:
             sound.apply(muted = not sound.muted())
@@ -100,6 +100,8 @@ class Game():
                 self.state = self.before_help
         elif key == pygame.K_t and (self.state == 'paused' or self.state == 'playing' and self.level.lost()):
             self.go_to_title()
+        elif self.state == 'paused' and key == pygame.K_r:
+            self.restart()
         elif self.state in ('paused', 'title') and key == pygame.K_q:
             pygame.event.post(pygame.event.Event(pygame.QUIT)) # fullscreen has no close button
         elif self.state == 'title' and key == pygame.K_RETURN:
@@ -143,6 +145,11 @@ class Game():
         self.best = highscore.load()
         self.saved = highscore.load_progress()
         self.state = 'title'
+
+    def restart(self):
+        self.level.leave()
+        self.resume()
+        self.level = self.level.again()
 
     def pause(self):
         self.state = 'paused'
@@ -215,14 +222,14 @@ class Game():
                 for key, (name, text) in enumerate(options.NAMES.items(), 1)), f"Press {controls.prompt('O', 'Start')} to go back")
         elif self.state == 'paused' and self.leaving:
             self.level.draw()
-            key, button, what = ('T', 'Y', 'go to the title screen') if self.leaving == pygame.K_t else ('Q', 'Back', 'quit')
+            key, button, what = {pygame.K_t: ('T', 'Y', 'go to the title screen'), pygame.K_q: ('Q', 'Back', 'quit'), pygame.K_r: ('R', 'RB', 'start it again')}[self.leaving]
             self.level.ui.banner('LEAVE THIS ROUND?', 'You would have to start it again' if self.level.round_number > 1 else 'This game would be over',
                 f"Press {controls.prompt(key, button)} again to {what}", f"Press {controls.prompt('P', 'Start')} to continue playing")
         elif self.state == 'paused':
             self.level.draw()
             upgrades = self.level.player.upgrades()
             self.level.ui.banner('PAUSED', *(f'Press {controls.prompt(key, button)} {what}' for key, button, what in (
-                ('P', 'Start', 'to continue'), ('H', 'X', 'for help'), ('O', 'A', 'for options'), ('T', 'Y', 'for the title screen'), ('Q', 'Back', 'to quit'))),
+                ('P', 'Start', 'to continue'), ('H', 'X', 'for help'), ('O', 'A', 'for options'), ('R', 'RB', 'to start this round again'), ('T', 'Y', 'for the title screen'), ('Q', 'Back', 'to quit'))),
                 'Sound off - M turns it on' if sound.muted() else f'Volume {sound.level():.0%} - change with - and +',
                 *([self.level.challenge.describe()] if self.level.challenge else []),
                 *([f'Your upgrades: {upgrades}'] if upgrades else []))

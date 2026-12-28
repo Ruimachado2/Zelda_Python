@@ -29,6 +29,7 @@ from support import *
 class Level:
     def __init__(self, round_number = 1, score = 0, difficulty = 'Normal'):
         self.round_number = round_number
+        self.beginning = None # what a round after the first was started with
         self.difficulty = difficulty
         self.toughness, self.reward = DIFFICULTIES[difficulty]
         self.night = is_night(round_number)
@@ -122,7 +123,12 @@ class Level:
         """Start the round described by the save file."""
         level = cls(progress['round'], progress['score'], progress['difficulty'])
         level.player.equip(progress)
+        level.beginning = progress
         return level
+
+    def again(self):
+        """The same round from its start."""
+        return Level.resume(self.beginning) if self.beginning else Level(difficulty = self.difficulty)
 
     def finish(self):
         """Settle the score once, and return the lines for the end screen."""
