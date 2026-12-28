@@ -182,7 +182,7 @@ When a spirit leaves no leaf, half of the time it leaves a blue star that restor
 
 Leaves and stars within 110 px drift to you when nothing of them would be wasted. Otherwise they wait until you walk over them.
 
-Each round has one spring, a light blue dot on the map. Step into it with 70% health or less to get back half of your full health and all your energy. It works once per round.
+Each round has one spring, a light blue dot on the map. Step into it with 70% health or less to get back half of your full health and all your energy. It works once per round. Below 30% health a light blue arrow points to it.
 
 Each round also hides a chest. It is not on the map, but it sparkles. Touch it for 500 points, times the difficulty factor, and a blue, orange or purple star.
 
