@@ -303,6 +303,21 @@ MOVE_TIPS = (
     'A purple star stops one hit',
 )
 
+# shown after dying, by what did it: the first whose words are in its name
+DEATH_TIPS = {
+    'lightning'    : 'Leave the yellow circles before they fill up',
+    'giant raccoon': 'Stand near a tree, so that it runs into it and is stunned',
+    'giant spirit' : 'Step between its flames, or swing to hit them back',
+    'giant bamboo' : 'Defeat its helpers first, or they surround you',
+    'giant squid'  : 'Keep moving when circles appear at your feet',
+    'fiery squid'  : 'Step back from a fiery squid when it dies',
+    'icy spirit'   : 'Dodge while you are slowed - that is as fast as ever',
+    'squid'        : 'Dodge when it glows red, then strike back',
+    'raccoon'      : 'Step aside when it glows red far away - it is about to charge',
+    'spirit'       : 'Swing just as its flame arrives, or hide behind a tree',
+    'bamboo'       : 'Surprise them one by one, before they call each other',
+}
+
 # the third help page: monsters with a special power, then the places
 VARIANT_TIPS = {
     'spirit': ('Icy spirit', 'Its flames slow you down'),

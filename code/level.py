@@ -204,6 +204,8 @@ class Level:
         if self.lost():
             by = f'Defeated by {player.hurt_by} - ' if player.hurt_by else ''
             lines.insert(0, f'{by}{count(len(self.enemy_sprites), "monster", "monsters")} left in round {self.round_number}')
+            if player.hurt_by:
+                lines.insert(1, 'Tip: ' + next(tip for words, tip in DEATH_TIPS.items() if words in player.hurt_by))
         return lines
 
     def leave(self):
