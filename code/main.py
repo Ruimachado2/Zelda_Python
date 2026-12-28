@@ -62,6 +62,8 @@ class Game():
         elif self.state in ('help', 'scores'):
             if key in (pygame.K_h, pygame.K_s, pygame.K_ESCAPE, pygame.K_RETURN, pygame.K_p):
                 self.state = self.before_help
+        elif key == pygame.K_t and (self.state == 'paused' or self.state == 'playing' and self.level.lost()):
+            self.go_to_title()
         elif self.state == 'paused' and key == pygame.K_q:
             pygame.event.post(pygame.event.Event(pygame.QUIT)) # fullscreen has no close button
         elif self.state == 'title' and key == pygame.K_RETURN:
@@ -85,6 +87,15 @@ class Game():
             self.pause()
         elif self.state == 'paused' and key in (pygame.K_p, pygame.K_ESCAPE):
             self.resume()
+
+    def go_to_title(self):
+        gameclock.resume()
+        pygame.mixer.stop()
+        pygame.mixer.music.unpause()
+        self.level = Level(difficulty = self.difficulty)
+        self.best = highscore.load()
+        self.saved = highscore.load_progress()
+        self.state = 'title'
 
     def pause(self):
         self.state = 'paused'
@@ -140,7 +151,7 @@ class Game():
             self.level.ui.scores(highscore.load_runs(), highscore.load_totals())
         elif self.state == 'paused':
             self.level.draw()
-            self.level.ui.banner('PAUSED', 'Press P to continue', 'Press H for help', 'Press Q to quit',
+            self.level.ui.banner('PAUSED', 'Press P to continue', 'Press H for help', 'Press T for the title screen', 'Press Q to quit',
                 'Sound off - M turns it on' if sound.muted() else f'Volume {sound.level():.0%} - change with - and +')
         else:
             self.level.run()

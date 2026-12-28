@@ -56,6 +56,8 @@ def key_for(button, state, level):
     """The key a button press stands for on this screen, or None."""
     if button == START:
         return pygame.K_RETURN if state == 'title' or level.finished() else pygame.K_p
+    if button == Y and state == 'paused' or button == BACK and state == 'playing' and level.lost():
+        return pygame.K_t
     if button == BACK:
         return {'title': pygame.K_c, 'paused': pygame.K_q}.get(state)
     if button == Y and state == 'title':
