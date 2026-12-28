@@ -328,6 +328,8 @@ class Player(Entity):
     def bring_out_weapon(self):
         """Show the weapon on the side the player faces, with what it sends out."""
         self.weapon = Weapon(self, self.weapon_name, self.groups()[0])
+        if self.finisher and 'pierces' in WEAPONS[self.weapon_name]:
+            self.weapon.lengthen(WEAPONS[self.weapon_name]['pierces'])
         if self.finisher or self.dash_strike:
             self.weapon.glow()
         if self.finisher and self.weapon_name == 'sword' and self.health >= self.max_health:

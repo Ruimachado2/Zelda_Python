@@ -929,5 +929,76 @@ class TurnedSwing(GameTest):
         waves = self.player.spell_sprites.sprites()
         self.assertEqual([tuple(wave.direction) for wave in waves], [(0, -1)])
 
+class FinishingBlows(GameTest):
+    def setUp(self):
+        super().setUp()
+        self.open_ground()
+
+    def target(self, dx = 80, name = 'raccoon'):
+        raccoon = self.monster(name, dx, speed = 0, attack_radius = 0, charges = False, knockback = 0)
+        raccoon.health, raccoon.alert = 1000, True
+        return raccoon
+
+    def strike(self, weapon, finisher):
+        """One swing, and a moment for what follows."""
+        self.player.end_attack()
+        self.player.weapon_name = weapon
+        self.player.streak = 0
+        self.player.riposte_end = gameclock.now() + 100 if finisher else 0
+        self.swing()
+        self.frames(FPS // 4)
+
+    def test_the_lance_reaches_further_ahead_only(self):
+        self.level.draw = lambda: None
+        near, far, behind = self.target(), self.target(230), self.target(-150, 'squid')
+        damage = WEAPONS['lance']['damage']
+        self.strike('lance', False)
+        self.assertEqual([1000 - one.health for one in (near, far, behind)], [damage, 0, 0])
+        self.strike('lance', True)
+        more = round(damage * FINISHER_DAMAGE)
+        self.assertEqual([1000 - one.health for one in (near, far, behind)], [damage + more, more, 0])
+
+    def test_the_longer_lance_fits_every_direction(self):
+        for facing, side in (('right', 'right'), ('left', 'left'), ('up', 'top'), ('down', 'bottom')):
+            self.player.facing = facing
+            edges = []
+            for finisher in (False, True):
+                self.player.weapon_name = 'lance'
+                self.player.streak = 0
+                self.player.riposte_end = gameclock.now() + 100 if finisher else 0
+                self.player.start_attack()
+                self.assertEqual(self.player.weapon.image.get_size(), self.player.weapon.rect.size)
+                edges.append(getattr(self.player.weapon.swing.rect, side))
+                self.player.end_attack()
+            self.assertEqual(abs(edges[1] - edges[0]), WEAPONS['lance']['pierces'], facing)
+
+    def test_the_rapier_hits_a_second_time(self):
+        raccoon = self.target()
+        damage = WEAPONS['rapier']['damage']
+        self.strike('rapier', False)
+        self.assertEqual(1000 - raccoon.health, damage)
+        self.strike('rapier', True)
+        self.assertEqual(1000 - raccoon.health, damage + round(damage * FINISHER_DAMAGE) + round(damage * FINISHER_DAMAGE / 2))
+        self.assertEqual(self.level.second_hits, [])
+
+    def test_the_sai_gives_more_energy(self):
+        self.target()
+        gains = []
+        for finisher in (False, True):
+            self.player.energy = 10
+            self.strike('sai', finisher)
+            gains.append(self.player.energy)
+        self.assertAlmostEqual(gains[1] - gains[0], WEAPONS['sai']['more_energy'], delta = 0.2)
+
+    def test_the_axe_never_makes_a_longer_stun_shorter(self):
+        raccoon = self.target()
+        raccoon.stunned_until = end = gameclock.now() + 5000
+        self.strike('axe', True)
+        self.assertEqual(raccoon.stunned_until, end)
+
+    def test_the_words_about_weapons_fit_the_help_page(self):
+        for trait in WEAPON_TRAITS.values():
+            self.assertLess(500 + self.level.ui.small_font.size(trait)[0], WIDTH - 10, trait)
+
 if __name__ == '__main__':
     unittest.main()
