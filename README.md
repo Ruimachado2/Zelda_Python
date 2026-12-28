@@ -9,6 +9,14 @@ Zelda-style game made in Python with pygame.
 - Easy, normal and hard
 - Keyboard or controller
 
+## About this project
+This project started from a guide by Clear Code, to develop with and learn the pygame library:
+
+- Code: https://github.com/clear-code-projects/Zelda
+- Video: https://www.youtube.com/watch?v=QU1pPzEGrqw&t=12920s
+
+It was then left alone for a while. I came back to it to test how an AI agent would improve the game with little direction.
+
 ## Run
 ```
 python -m venv .venv
