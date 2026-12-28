@@ -18,6 +18,7 @@ def icy_frames():
 class Flame(pygame.sprite.Sprite):
     """Flies straight ahead until it hits something or burns out."""
     burns = False # does it set monsters on fire?
+    pierces = 0 # how many monsters it still goes through
 
     def __init__(self, start, direction, speed, reach, groups):
         super().__init__(groups)
@@ -53,6 +54,7 @@ class Fireball(Flame):
         direction = pygame.math.Vector2(player.direction if player.direction.magnitude() else DIRECTIONS[player.facing]).normalize()
         super().__init__(player.rect.center + direction * 40, direction, FIREBALL_SPEED, FIREBALL_RANGE * player.fire_reach * player.spell_reach, groups)
         self.damage = FIREBALL_DAMAGE
+        self.pierces = player.pierce
 
 @lru_cache(maxsize = None)
 def draw_wave(facing):

@@ -95,7 +95,7 @@ Press D on the title screen to change it. It applies to new games; a saved round
 Each has its own best score, listed under S on the title screen; the title screen itself shows the best of all four.
 
 ## Upgrades
-After each round you choose one of three, picked at random from this list. You can choose from one second after the win, with 1, 2 or 3. Each line shows the number before and after: health, energy, the wait between dodges, the cost of a fireball, or a share of what you started with. The screen tells if the next round has night, rain or a boss. Press 4 to see three others instead, once per round, for 1000 points, or for free after a boss. Upgrades add up, each up to five times, and last until you die. The pause screen lists them.
+After each round you choose one of three, picked at random from this list. You can choose from one second after the win, with 1, 2 or 3. Each line shows the number before and after: health, energy, the wait between dodges, the cost of a fireball, the monsters a fireball goes through, the damage of a dodge, or a share of what you started with. The screen tells if the next round has night, rain or a boss. Press 4 to see three others instead, once per round, for 1000 points, or for free after a boss. Upgrades add up, each up to five times, and last until you die. The pause screen lists them.
 
 | Upgrade | Effect |
 | --- | --- |
@@ -110,6 +110,8 @@ After each round you choose one of three, picked at random from this list. You c
 | Spells reach +20% | Fireball, thunder and frost |
 | Combos last 1.5 s longer | More time for the next quick kill |
 | Attackers take 15 damage | When a strike or charge hurts you, not a flame |
+| Fireballs go through one more | A fireball hits one more monster behind the first before it stops, then two, and so on. Scenery and grass still stop it |
+| Dodging hits for 10 | Each monster you dodge through takes 10 damage, once per dodge |
 | Double luck | Doubles the normal chance of healing leaves and of energy in cut grass |
 
 ## On screen

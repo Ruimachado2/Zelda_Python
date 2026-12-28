@@ -185,6 +185,8 @@ UPGRADES = {
     'spell_reach': ('Spells reach +20%', 0.2, 1),
     'combo_time': ('Combos last 1.5 s longer', 1500, 0),
     'thorns'    : ('Attackers take 15 damage', 15, 0),
+    'pierce'    : ('Fireballs go through one more', 1, 0), # monster, before they stop at the next
+    'dodge_hit' : ('Dodging hits for 10', 10, 0), # each monster on the way, once per dodge
 }
 UPGRADES_OFFERED = 3
 UPGRADE_LIMIT = 5 # how often the same one can be chosen
