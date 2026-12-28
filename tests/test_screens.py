@@ -1,0 +1,519 @@
+from unittest import mock
+from helpers import *
+import controls
+import options
+from level import Level
+
+class FakePad:
+    def __init__(self):
+        self.buttons, self.axes, self.hat = set(), [0, 0], (0, 0)
+    def get_instance_id(self): return 7
+    def get_numbuttons(self): return 10
+    def get_button(self, button): return button in self.buttons
+    def get_numaxes(self): return len(self.axes)
+    def get_axis(self, axis): return self.axes[axis]
+    def get_numhats(self): return 1
+    def get_hat(self, index): return self.hat
+
+class Controller(GameTest):
+    def setUp(self):
+        super().setUp()
+        self.open_ground()
+        self.pad = FakePad()
+        self.addCleanup(controls.disconnect, 7)
+        with mock.patch('pygame.joystick.Joystick', return_value = self.pad):
+            self.send(pygame.JOYDEVICEADDED, device_index = 0)
+
+    def send(self, kind, **details):
+        self.game.handle_event(pygame.event.Event(kind, **details))
+
+    def press(self, button):
+        self.send(pygame.JOYBUTTONDOWN, button = button)
+
+    def test_stick_and_dpad_move_in_the_right_direction(self):
+        for axes, hat, sign in (([0, -1], (0, 0), -1), ([0, 1], (0, 0), 1), ([0, 0], (0, 1), -1), ([0.2, 0.2], (0, 0), 0)):
+            before = self.player.pos.copy()
+            self.pad.axes, self.pad.hat = axes, hat
+            self.frames(10)
+            moved = self.player.pos - before
+            self.assertEqual((moved.x, (moved.y > 0) - (moved.y < 0)), (0, sign))
+
+    def test_buttons_fight(self):
+        self.pad.buttons = {controls.A}
+        self.frames()
+        self.assertTrue(self.player.attacking)
+        self.pad.buttons = {controls.B}
+        self.frames()
+        self.assertTrue(self.player.dodging())
+
+    def test_right_trigger_casts_thunder(self):
+        self.pad.axes = [0, 0, 0, 0, -1, 1]
+        self.frames()
+        self.assertLess(self.player.energy, PLAYER_ENERGY)
+
+    def test_start_pauses_and_unplugging_pauses(self):
+        self.press(controls.START)
+        self.assertEqual(self.game.state, 'paused')
+        self.press(controls.START)
+        self.assertEqual(self.game.state, 'playing')
+        self.send(pygame.JOYDEVICEREMOVED, instance_id = 7)
+        self.assertEqual(self.game.state, 'paused')
+        self.assertFalse(controls.connected())
+
+    def test_whole_game_flow(self):
+        self.game.state = 'title'
+        self.press(controls.B)
+        self.press(controls.BACK) # nothing saved
+        self.assertEqual(self.game.state, 'title')
+        self.press(controls.START)
+        self.assertEqual(self.game.state, 'playing')
+        for enemy in list(self.level.enemy_sprites):
+            enemy.kill()
+        self.frames()
+        self.press(controls.X)
+        self.assertEqual(self.level.round_number, 1) # too soon
+        self.frames(UPGRADE_DELAY)
+        self.level.offers[0] = 'max_health'
+        self.press(controls.X)
+        self.assertEqual((self.level.round_number, self.player.max_health), (2, PLAYER_HEALTH + 30))
+        self.player.health = 0
+        self.frames()
+        self.press(controls.START)
+        self.assertEqual(self.level.round_number, 1)
+
+class Volume(GameTest):
+    def heard(self):
+        return round(pygame.mixer.music.get_volume(), 2), round(self.player.attack_sound.get_volume(), 2)
+
+    def test_mute_and_volume_cover_music_and_sounds_and_are_remembered(self):
+        full = self.heard()
+        self.assertTrue(all(full))
+        self.game.handle_key(pygame.K_m)
+        self.assertEqual(self.heard(), (0, 0))
+        self.game.handle_key(pygame.K_m)
+        self.assertEqual(self.heard(), full)
+        for _ in range(5):
+            self.game.handle_key(pygame.K_MINUS)
+        for now, before in zip(self.heard(), full):
+            self.assertAlmostEqual(now, before / 2, delta = 0.02)
+        self.game = Game()
+        for now, before in zip(self.heard(), full):
+            self.assertAlmostEqual(now, before / 2, delta = 0.02)
+        for _ in range(20):
+            self.game.handle_key(pygame.K_EQUALS)
+        self.assertEqual(self.heard(), full)
+        for bad in ('loud', -1, 7, None, True):
+            highscore.save_volume(bad)
+            self.assertEqual(highscore.load_volume(), 1)
+
+class Prompts(GameTest):
+    def lines(self):
+        shown = []
+        with mock.patch('ui.UI.banner', lambda ui, title, *lines: shown.extend(lines)):
+            self.frames()
+        return shown
+
+    def test_every_button_that_is_named_does_what_it_says(self):
+        with mock.patch('controls.connected', return_value = True):
+            for state, wanted in (('title', {'Start': pygame.K_RETURN, 'RB': pygame.K_s, 'Y': pygame.K_d}),
+                                  ('paused', {'Start': pygame.K_p, 'X': pygame.K_h, 'A': pygame.K_o, 'Y': pygame.K_t, 'Back': pygame.K_q})):
+                self.game.state = state
+                text = '\n'.join(self.lines())
+                for name, key in wanted.items():
+                    self.assertRegex(text, f'(?i)press {name} ')
+                    self.assertEqual(controls.key_for(getattr(controls, name.upper()), state, self.level), key, (state, name))
+                self.assertNotIn('Enter', text)
+        self.game.state = 'title'
+        self.assertIn('Press Enter to start', self.lines())
+
+class PauseScreen(GameTest):
+    def test_it_lists_the_upgrades_taken(self):
+        self.assertEqual(self.player.upgrades(), '')
+        for name in ('strength', 'speed', 'strength'):
+            setattr(self.player, name, getattr(self.player, name) + UPGRADES[name][1])
+        self.assertEqual(self.player.upgrades(), 'Damage +20% (x2), Speed +12%')
+
+    def test_a_long_list_stays_on_the_screen(self):
+        self.game.screen.fill('black')
+        self.level.ui.banner('PAUSED', *['upgrade'] * 14)
+        bottom = self.game.screen.subsurface((0, HEIGTH - 8, WIDTH, 8))
+        self.assertEqual(pygame.mask.from_threshold(bottom, 'white', (60, 60, 60)).count(), 0)
+        self.assertGreater(pygame.mask.from_threshold(self.game.screen, 'white', (60, 60, 60)).count(), 1000)
+
+    def test_long_lines_are_split_to_fit(self):
+        ui = self.level.ui
+        self.assertEqual(ui.wrap('Press P  now'), ['Press P  now'])
+        self.assertEqual(ui.wrap(''), [''])
+        line = ', '.join(text + ' (x10)' for text, _, _ in UPGRADES.values())
+        parts = ui.wrap(line)
+        self.assertEqual(' '.join(parts), line)
+        self.assertGreater(len(parts), 1)
+        self.assertTrue(all(ui.small_font.size(part)[0] < WIDTH for part in parts))
+
+class Interface(GameTest):
+    def test_only_hurt_monsters_show_a_bar(self):
+        self.open_ground()
+        enemy = self.monster('squid', 200, speed = 0)
+        shown = []
+        self.level.ui.monster_bar = lambda enemy, offset: shown.append(enemy)
+        self.level.draw()
+        self.assertEqual(shown, [])
+        enemy.health -= 1
+        self.level.draw()
+        self.assertEqual(shown, [enemy])
+
+    def test_arrow_points_to_the_nearest_monster_only_when_none_is_visible(self):
+        self.open_ground()
+        far = self.monster('squid', 3000, attack_radius = 0)
+        self.monster('bamboo', -4000)
+        self.frames()
+        self.assertIs(self.level.hidden_target(), far)
+        # drawn to the right of the player, where the monster is
+        x, y = self.player.rect.center - self.level.visible_sprites.offset
+        self.game.screen.fill('black')
+        self.level.ui.arrow(pygame.math.Vector2(x, y), pygame.math.Vector2(x + 3000, y))
+        self.assertEqual(self.game.screen.get_at((int(x) + 76, int(y)))[:3], (232, 67, 63))
+        self.monster('spirit', 200)
+        self.assertIsNone(self.level.hidden_target())
+        for enemy in list(self.level.enemy_sprites):
+            enemy.kill()
+        self.assertIsNone(self.level.hidden_target())
+
+    def test_being_hurt_shakes_the_camera_briefly(self):
+        self.open_ground()
+        self.frames()
+        camera = self.level.visible_sprites
+        still = camera.offset.copy()
+        self.monster('squid', 50, speed = 0)
+        while self.player.health == PLAYER_HEALTH:
+            self.frames()
+        self.frames()
+        self.assertNotEqual(camera.offset, still)
+        self.frames(SHAKE_FRAMES)
+        self.assertEqual(camera.offset, still)
+
+    def test_screen_edge_pulses_only_at_low_health(self):
+        self.open_ground()
+        def edge_colours():
+            seen = set()
+            for _ in range(FPS):
+                self.frames()
+                seen.add(tuple(self.game.screen.get_at((640, 717))))
+            return len(seen)
+        self.assertEqual(edge_colours(), 1)
+        self.player.health = PLAYER_HEALTH * LOW_HEALTH
+        self.assertGreater(edge_colours(), 5)
+
+    def test_moves_are_listed_as_ready_only_when_they_work(self):
+        self.open_ground()
+        self.assertEqual(self.player.ready(), {'Dodge': True, 'Fire': True, 'Thunder': True, 'Heal': False}) # nothing to heal
+        self.player.health = 50
+        self.player.dodge()
+        self.assertEqual(self.player.ready(), {'Dodge': False, 'Fire': True, 'Thunder': True, 'Heal': True})
+        self.player.energy = FIREBALL_COST
+        self.frames(FPS)
+        self.assertEqual(self.player.ready(), {'Dodge': True, 'Fire': True, 'Thunder': True, 'Heal': False})
+        self.player.energy = 0
+        self.assertFalse(self.player.ready()['Fire'])
+
+    def test_hits_show_one_number_each_that_fades(self):
+        self.open_ground()
+        squid = self.monster('squid', 60, speed = 0, attack_radius = 0)
+        self.swing()
+        self.assertEqual(len(self.level.number_sprites), 1)
+        self.frames(60)
+        self.assertFalse(self.level.number_sprites)
+        squid.stats['attack_radius'] = 200
+        for _ in range(FPS * 2):
+            self.frames()
+            if self.level.number_sprites:
+                break
+        self.assertEqual(len(self.level.number_sprites), 1) # the player's own damage
+
+class Hints(GameTest):
+    def test_each_shows_when_useful_until_tried(self):
+        self.open_ground()
+        self.assertEqual(self.level.hint(), 'Arrows or WASD to move')
+        self.hold(pygame.K_LEFT)
+        self.frames(2)
+        self.hold()
+        self.assertIsNone(self.level.hint())
+        squid = self.monster('squid', 200, speed = 0, attack_radius = 0)
+        self.frames(2)
+        self.assertEqual(self.level.hint(), 'Space attacks')
+        squid.winding_up = True
+        self.assertIn('Shift dodges', self.level.hint())
+        self.player.health = 40
+        self.assertEqual(self.level.hint(), 'R heals')
+        self.player.cast_heal()
+        self.player.dodge()
+        self.player.start_attack()
+        self.player.energy = FIREBALL_COST
+        self.assertEqual(self.level.hint(), 'E throws a fireball')
+        self.player.cast_fireball()
+        self.assertIsNone(self.level.hint())
+
+    def test_controller_names_and_later_rounds(self):
+        with mock.patch('controls.connected', return_value = True):
+            self.assertEqual(self.level.hint(), 'Left stick to move')
+        self.level.round_number = 2
+        self.assertIsNone(self.level.hint())
+
+class Help(GameTest):
+    def test_it_opens_from_title_and_pause_and_returns(self):
+        self.game.handle_key(pygame.K_h)
+        self.assertEqual(self.game.state, 'playing') # not in a fight
+        for state in ('title', 'paused'):
+            self.game.state = state
+            for close in (pygame.K_h, pygame.K_ESCAPE, pygame.K_RETURN):
+                self.game.handle_key(pygame.K_h)
+                self.frames()
+                self.assertEqual(self.game.state, 'help')
+                if close == pygame.K_h: # shows the second page first
+                    self.game.handle_key(close)
+                    self.frames()
+                    self.assertEqual((self.game.state, self.game.help_page), ('help', 2))
+                self.game.handle_key(close)
+                self.assertEqual(self.game.state, state)
+        self.assertEqual(controls.key_for(controls.X, 'title', self.level), pygame.K_h)
+
+    def test_every_monster_has_a_tip_that_fits(self):
+        self.assertEqual(set(MONSTER_TIPS), set(MONSTERS))
+        for _, tip in MONSTER_TIPS.values():
+            self.assertLess(200 + self.level.ui.small_font.size(tip)[0], WIDTH)
+
+    def test_the_second_page_fits(self):
+        width = lambda text: self.level.ui.small_font.size(text)[0]
+        self.assertLess(max(500 + width(trait) for trait in WEAPON_TRAITS.values()), WIDTH)
+        self.assertLess(max(width(tip) for tip in MOVE_TIPS), WIDTH - 80)
+
+class Announcement(GameTest):
+    def test_each_round_is_announced_briefly(self):
+        for number, words in ((1, 'Defeat all 35'), (3, 'giant raccoon')):
+            level = self.game.level = Level(number)
+            shown = []
+            level.ui.announce = lambda title, lines, strength: shown.append((title, ' '.join(lines), strength))
+            self.frames(ANNOUNCE_FRAMES + 30)
+            self.assertEqual(len(shown), ANNOUNCE_FRAMES)
+            self.assertEqual(shown[0][0], f'ROUND {number}')
+            self.assertIn(words, shown[0][1])
+            self.assertEqual(shown[0][2], 1)
+            self.assertLess(shown[-1][2], 0.05)
+
+class BackToTitle(GameTest):
+    def test_from_pause_the_saved_round_can_be_continued(self):
+        for enemy in list(self.level.enemy_sprites):
+            enemy.kill()
+        self.frames(UPGRADE_DELAY + 1)
+        self.game.handle_key(pygame.K_1)
+        self.game.handle_key(pygame.K_t)
+        self.assertEqual(self.game.state, 'playing') # not in the middle of a round
+        self.game.handle_key(pygame.K_p)
+        self.game.handle_key(pygame.K_t)
+        self.frames()
+        self.assertEqual((self.game.state, self.level.round_number), ('title', 1))
+        before = gameclock.now()
+        self.frames(10)
+        self.assertGreater(gameclock.now(), before) # the clock runs again
+        self.game.handle_key(pygame.K_c)
+        self.assertEqual((self.game.state, self.level.round_number), ('playing', 2))
+
+    def test_after_dying_it_shows_the_new_best_score(self):
+        self.level.score = 700
+        self.player.health = 0
+        self.frames()
+        self.assertEqual(controls.key_for(controls.BACK, self.game.state, self.level), pygame.K_t)
+        self.game.handle_key(pygame.K_t)
+        self.assertEqual((self.game.state, self.game.best, self.game.saved), ('title', 700, None))
+        self.assertFalse(self.level.lost())
+
+class Leaving(GameTest):
+    def setUp(self):
+        super().setUp()
+        self.level.hit_enemy(self.level.enemy_sprites.sprites()[0], 10 ** 6, object(), (0, 0))
+        self.game.handle_key(pygame.K_p)
+
+    def title(self):
+        with mock.patch.object(self.level.ui, 'banner', wraps = self.level.ui.banner) as banner:
+            self.frames()
+        return banner.call_args.args[0]
+
+    def test_a_round_with_progress_is_left_only_after_a_second_press(self):
+        level = self.level
+        self.game.handle_key(pygame.K_t)
+        self.assertEqual(self.title(), 'LEAVE THIS ROUND?')
+        self.assertIs(self.level, level)
+        self.game.handle_key(pygame.K_t)
+        self.assertEqual(self.game.state, 'title')
+
+    def test_quitting_asks_too_and_another_key_takes_it_back(self):
+        pygame.event.clear()
+        for key in (pygame.K_q, pygame.K_t, pygame.K_q): # each asks anew
+            self.game.handle_key(key)
+            self.assertFalse(pygame.event.peek(pygame.QUIT))
+        self.game.handle_key(pygame.K_m)
+        self.assertEqual(self.title(), 'PAUSED')
+        self.game.handle_key(pygame.K_q)
+        self.game.handle_key(pygame.K_q)
+        self.assertTrue(pygame.event.peek(pygame.QUIT))
+        pygame.event.clear()
+
+    def test_continuing_goes_straight_back_to_the_game(self):
+        self.game.handle_key(pygame.K_q)
+        self.game.handle_key(pygame.K_p)
+        self.assertEqual(self.game.state, 'playing')
+
+class Options(GameTest):
+    def test_each_can_be_switched_off_and_is_remembered(self):
+        self.game.handle_key(pygame.K_p)
+        self.game.handle_key(pygame.K_o)
+        for button in (controls.X, controls.A, controls.B, controls.Y):
+            self.game.handle_key(controls.key_for(button, 'options', self.level))
+        self.frames()
+        gameclock.resume()
+        self.game = Game()
+        self.assertEqual([options.on(name) for name in options.NAMES], [False] * 4)
+        self.game.handle_key(pygame.K_RETURN)
+        self.assertIsNone(self.level.hint())
+        self.open_ground()
+        self.monster('squid', 50, speed = 0)
+        while self.player.health == PLAYER_HEALTH:
+            self.frames()
+        looks = set()
+        for _ in range(20):
+            looks.add(self.player.image.get_alpha())
+            self.assertEqual(self.level.visible_sprites.shake, 0)
+            self.frames()
+        self.assertEqual(looks, {150}) # see-through, but steady
+
+    def test_music_goes_off_without_the_other_sounds(self):
+        music = pygame.mixer.music
+        self.assertAlmostEqual(music.get_volume(), MUSIC_VOLUME, 1)
+        self.game.state = 'title'
+        for key in (pygame.K_o, pygame.K_4):
+            self.game.handle_key(key)
+        self.assertEqual(music.get_volume(), 0)
+        self.assertGreater(self.player.attack_sound.get_volume(), 0)
+        self.game.handle_key(pygame.K_MINUS)
+        self.assertEqual(music.get_volume(), 0) # changing the volume does not bring it back
+        self.game.handle_key(pygame.K_4)
+        self.assertGreater(music.get_volume(), 0)
+
+    def test_page_closes_and_broken_choices_are_ignored(self):
+        self.game.state = 'title'
+        self.game.handle_key(pygame.K_o)
+        self.frames()
+        self.game.handle_key(pygame.K_1)
+        self.assertFalse(options.on('shake'))
+        self.game.handle_key(pygame.K_1)
+        self.assertTrue(options.on('shake'))
+        self.game.handle_key(pygame.K_o)
+        self.assertEqual(self.game.state, 'title')
+        for off in (None, 'shake', [1, []], ['nonsense'], {}):
+            highscore._write(off = off)
+            options.load()
+            self.assertTrue(all(options.on(name) for name in options.NAMES), off)
+
+class Window(GameTest):
+    def test_the_mouse_pointer_is_hidden_only_while_playing(self):
+        for state, visible in (('playing', False), ('paused', True), ('playing', False), ('title', True)):
+            self.game.state = state
+            self.frames(2)
+            self.assertEqual(bool(pygame.mouse.get_visible()), visible, state)
+
+    def test_the_window_has_the_player_as_its_icon(self):
+        with mock.patch('pygame.display.set_icon') as icon:
+            game = Game()
+        icon.assert_called_once_with(game.level.player.image)
+
+class GameLoop(GameTest):
+    def test_title_waits_for_enter(self):
+        self.game.state = 'title'
+        start = self.player.rect.center
+        self.hold(pygame.K_LEFT)
+        self.frames(20)
+        self.assertEqual(self.player.rect.center, start)
+        self.game.handle_key(pygame.K_RETURN)
+        self.frames(20)
+        self.assertNotEqual(self.player.rect.center, start)
+
+    def test_pause_stops_timers(self):
+        self.player.start_attack()
+        self.game.handle_key(pygame.K_p)
+        self.frames(120)
+        self.assertTrue(self.player.attacking)
+        self.game.handle_key(pygame.K_p)
+        self.frames(60)
+        self.assertFalse(self.player.attacking)
+
+    def test_losing_focus_pauses_only_a_running_game(self):
+        lost = pygame.event.Event(pygame.WINDOWFOCUSLOST)
+        self.game.handle_event(lost)
+        self.assertEqual(self.game.state, 'paused')
+        self.game.handle_event(lost)
+        self.game.handle_event(pygame.event.Event(pygame.KEYDOWN, key = pygame.K_p))
+        self.assertEqual(self.game.state, 'playing')
+        self.player.health = 0
+        self.game.handle_event(lost)
+        self.assertEqual(self.game.state, 'playing')
+        self.game.state = 'title'
+        self.game.handle_event(lost)
+        self.assertEqual(self.game.state, 'title')
+
+    def test_music_stops_while_paused(self):
+        def moved():
+            before = pygame.mixer.music.get_pos()
+            pygame.time.wait(120)
+            return pygame.mixer.music.get_pos() != before
+        self.assertTrue(moved())
+        self.game.handle_key(pygame.K_p)
+        self.assertFalse(moved())
+        self.game.handle_key(pygame.K_p)
+        self.assertTrue(moved())
+
+    def test_q_quits_only_while_paused(self):
+        pygame.event.clear()
+        self.game.handle_key(pygame.K_q)
+        self.assertFalse(pygame.event.peek(pygame.QUIT))
+        self.game.handle_key(pygame.K_p)
+        self.game.handle_key(pygame.K_q)
+        self.assertTrue(pygame.event.peek(pygame.QUIT))
+        pygame.event.clear()
+
+    def test_f11_asks_for_fullscreen_and_survives_a_refusal(self):
+        with mock.patch('pygame.display.toggle_fullscreen', side_effect = pygame.error) as toggle:
+            self.game.handle_key(pygame.K_F11)
+        toggle.assert_called_once()
+        self.frames()
+
+    def test_winning_and_playing_again(self):
+        total = len(self.level.enemy_sprites)
+        for enemy in list(self.level.enemy_sprites):
+            enemy.kill()
+        self.frames(5)
+        self.assertTrue(self.level.won())
+        self.game.handle_key(pygame.K_1)
+        self.assertTrue(self.level.won()) # too soon: it could be meant as a weapon choice
+        self.frames(UPGRADE_DELAY)
+        self.game.handle_key(pygame.K_1)
+        self.assertEqual(len(self.level.enemy_sprites), total)
+
+    def test_dying_waits_for_enter(self):
+        self.player.health = 0
+        level = self.level
+        self.frames(FPS * 5)
+        self.assertIs(self.level, level)
+        self.game.handle_key(pygame.K_p)
+        self.assertEqual(self.game.state, 'playing')
+        self.game.handle_key(pygame.K_RETURN)
+        self.assertEqual(self.player.health, PLAYER_HEALTH)
+
+    def test_weapon_is_put_away_on_victory(self):
+        self.player.start_attack()
+        for enemy in list(self.level.enemy_sprites):
+            enemy.kill()
+        self.frames()
+        self.assertIsNone(self.player.weapon)
+
+if __name__ == '__main__':
+    unittest.main()

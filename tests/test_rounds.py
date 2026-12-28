@@ -1,0 +1,616 @@
+from unittest import mock
+from helpers import *
+import controls
+import options
+import particles
+import goals
+import level as level_module
+from challenge import CHALLENGES
+from level import Level
+
+class Scores(GameTest):
+    def win(self, seconds):
+        self.game.level.play_time = seconds
+        for enemy in list(self.level.enemy_sprites):
+            enemy.kill()
+        self.frames(UPGRADE_DELAY + 1)
+        self.level.offers = ['max_health', 'max_energy', 'strength'] # normally random
+        return self.level.score
+
+    def test_faster_wins_score_more_and_bonus_counts_once(self):
+        first = TIME_BONUS - 100 * TIME_BONUS_LOSS
+        self.assertEqual(self.win(100), first)
+        self.game.handle_key(pygame.K_1)
+        self.level.challenge = None # it would add points too
+        self.assertEqual(self.win(9999), first) # carried over, with no bonus for a slow round
+
+    def test_rounds_get_harder_until_the_player_dies(self):
+        score = self.win(100)
+        self.game.handle_key(pygame.K_1)
+        self.assertEqual((self.level.round_number, self.level.score), (2, score))
+        enemy = next(e for e in self.level.enemy_sprites if e.name == 'squid' and not e.golden)
+        self.assertEqual(enemy.health, round(MONSTERS['squid']['health'] * (1 + ROUND_GROWTH)))
+        self.assertEqual(enemy.stats['damage'], round(MONSTERS['squid']['damage'] * (1 + ROUND_DAMAGE_GROWTH)))
+        self.assertEqual(MONSTERS['squid']['health'], 100)
+        self.player.health = 0
+        self.frames()
+        self.game.handle_key(pygame.K_RETURN)
+        self.assertEqual((self.level.round_number, self.level.score), (1, 0))
+
+    def test_later_rounds_are_tougher_and_shuffled(self):
+        def monsters(level):
+            return sorted((e.name, e.rect.center) for e in level.enemy_sprites)
+        first = monsters(self.level)
+        self.assertEqual(first, monsters(Level())) # the first round never changes
+        home = pygame.math.Vector2(self.player.rect.center)
+        for number in (2, 4, 30):
+            later = Level(number)
+            names = [e.name for e in later.enemy_sprites]
+            self.assertEqual(len(names), len(first))
+            self.assertGreater(names.count('raccoon'), 2)
+            self.assertCountEqual([pos for _, pos in monsters(later)], [pos for _, pos in first])
+            if number < 30:
+                self.assertTrue(all(home.distance_to(e.rect.center) > RACCOON_DISTANCE - TILESIZE
+                                    for e in later.enemy_sprites if e.name in ('raccoon', 'spirit')))
+
+    def test_upgrades_add_up_and_are_lost_on_death(self):
+        self.game.handle_key(pygame.K_1)
+        self.assertEqual(self.level.round_number, 1) # only after winning
+        self.player.weapon_name = 'axe'
+        for key in (pygame.K_1, pygame.K_2, pygame.K_3, pygame.K_KP3):
+            self.win(100)
+            self.game.handle_key(key)
+        self.assertEqual((self.level.round_number, self.player.weapon_name), (5, 'axe'))
+        self.assertEqual((self.player.health, self.player.max_health), (PLAYER_HEALTH + 30,) * 2)
+        self.assertEqual((self.player.energy, self.player.max_energy), (PLAYER_ENERGY + 20,) * 2)
+        self.open_ground()
+        enemy = self.monster('squid', 60, speed = 0, attack_radius = 0)
+        before = enemy.health
+        self.swing()
+        self.assertEqual(before - enemy.health, round(WEAPONS['axe']['damage'] * 1.4))
+        self.player.health = 1
+        self.player.heal(999)
+        self.assertEqual(self.player.health, PLAYER_HEALTH + 30)
+        self.player.energy = 0
+        self.frames(FPS)
+        self.assertAlmostEqual(self.player.energy, ENERGY_PER_SECOND * (PLAYER_ENERGY + 20) / PLAYER_ENERGY)
+        self.player.health = 0
+        self.game.handle_key(pygame.K_RETURN)
+        self.assertEqual((self.player.max_health, self.player.max_energy, self.player.strength), (PLAYER_HEALTH, PLAYER_ENERGY, 1))
+
+    def restart(self):
+        self.game = Game()
+
+    def test_progress_survives_closing_the_game_until_death(self):
+        self.restart()
+        self.assertIsNone(self.game.saved)
+        self.game.handle_key(pygame.K_c)
+        self.assertEqual(self.game.state, 'title') # nothing to continue
+        self.game.handle_key(pygame.K_RETURN)
+        self.player.weapon_name = 'lance'
+        score = self.win(100)
+        self.game.handle_key(pygame.K_3)
+        self.restart()
+        self.frames()
+        self.game.handle_key(pygame.K_c)
+        self.assertEqual((self.level.round_number, self.level.score, self.player.weapon_name), (2, score, 'lance'))
+        self.assertAlmostEqual(self.player.strength, 1.2)
+        self.player.health = 0
+        self.frames()
+        self.restart()
+        self.assertIsNone(self.game.saved)
+        self.assertEqual(highscore.load(), score)
+
+    def test_a_short_new_game_keeps_an_older_saved_round(self):
+        self.win(100)
+        self.game.handle_key(pygame.K_1)
+        self.restart()
+        self.game.handle_key(pygame.K_RETURN) # a new game, not the saved one
+        self.assertEqual(self.level.round_number, 1)
+        self.player.health = 0
+        self.frames()
+        self.game.handle_key(pygame.K_t)
+        self.assertEqual(self.game.saved['round'], 2)
+
+    def test_broken_progress_is_ignored(self):
+        good = {'round': 2, 'score': 5, 'weapon': 'axe', 'difficulty': 'Normal', 'upgrades': {'max_health': 100, 'max_energy': 60, 'strength': 1.2}}
+        highscore.save_progress(good)
+        self.assertEqual({**highscore.load_progress()['upgrades'], **good['upgrades']}, highscore.load_progress()['upgrades'])
+        self.assertEqual(highscore.load_progress()['upgrades']['luck'], 1) # an older save without luck
+        self.assertEqual({**highscore.load_progress(), 'upgrades': good['upgrades']}, good)
+        for change in ({'round': 'two'}, {'round': 1}, {'score': None}, {'weapon': 'spoon'}, {'weapon': []}, {'upgrades': None}, {'upgrades': {'luck': 0}},
+                       {'upgrades': {'max_health': float('nan'), 'max_energy': 60, 'strength': 1}}):
+            highscore.save_progress({**good, **change})
+            self.assertIsNone(highscore.load_progress(), change)
+        highscore.save_progress([1])
+        self.assertIsNone(highscore.load_progress())
+
+    def test_quick_kills_are_worth_more(self):
+        def kill():
+            enemy = next(e for e in self.level.enemy_sprites if e.name == 'bamboo')
+            before = self.level.score
+            self.level.hit_enemy(enemy, 999, object(), (0, 0))
+            return (self.level.score - before) / MONSTERS['bamboo']['score']
+        self.assertEqual([kill() for _ in range(6)], [1, 1.5, 2, 2.5, 3, 3])
+        self.player.take_damage = lambda amount: False
+        self.frames(FPS * COMBO_TIME // 1000 + 1)
+        self.assertEqual([kill(), kill()], [1, 1.5])
+
+    def test_three_different_upgrades_are_offered_and_do_not_change(self):
+        for enemy in list(self.level.enemy_sprites):
+            enemy.kill()
+        self.frames()
+        offers = list(self.level.offers)
+        self.assertEqual(len(set(offers)), UPGRADES_OFFERED)
+        self.frames(UPGRADE_DELAY)
+        self.assertEqual(self.level.offers, offers)
+        self.game.handle_key(pygame.K_2)
+        self.assertAlmostEqual(getattr(self.player, offers[1]), UPGRADES[offers[1]][1] + UPGRADES[offers[1]][2])
+
+    def test_a_new_player_has_the_starting_values(self):
+        for name, (_, _, start) in UPGRADES.items():
+            self.assertEqual(getattr(self.player, name), start, name)
+
+    def test_speed_dodge_and_luck_upgrades_work(self):
+        self.open_ground()
+        def walked():
+            before = self.player.pos.x
+            self.hold(pygame.K_LEFT)
+            self.frames(20)
+            self.hold()
+            self.frames()
+            return before - self.player.pos.x
+        slow = walked()
+        self.player.speed += UPGRADES['speed'][1]
+        self.assertGreater(walked(), slow)
+
+        self.player.dodge_rate = 2
+        self.player.dodge()
+        self.frames(int(FPS * DODGE_COOLDOWN / 2000) + 2)
+        self.assertTrue(self.player.can_dodge())
+
+        bamboo = [e for e in self.level.enemy_sprites if e.name == 'bamboo']
+        with mock.patch('level.random', return_value = MONSTERS['bamboo']['drop'] * 1.4):
+            self.level.hit_enemy(bamboo[0], 999, object(), (0, 0))
+            self.assertFalse(self.level.pickup_sprites)
+            self.player.luck += UPGRADES['luck'][1]
+            self.level.hit_enemy(bamboo[1], 999, object(), (0, 0))
+            self.assertTrue(self.level.pickup_sprites)
+
+    def test_best_score_is_kept(self):
+        best = self.win(10)
+        self.assertEqual(highscore.load(), best)
+        self.assertFalse(highscore.submit(best - 1))
+        self.assertEqual(highscore.load(), best)
+
+    def test_broken_save_file_is_ignored(self):
+        for text in ('not json', '[]', '{"best_score": null}'):
+            with open(highscore.PATH, 'w') as file:
+                file.write(text)
+            self.assertEqual(highscore.load(), 0)
+
+class ComboTimer(GameTest):
+    def test_the_bar_shrinks_until_the_combo_ends(self):
+        self.open_ground()
+        self.assertEqual(self.level.combo_left(), 0)
+        for enemy in self.level.enemy_sprites.sprites()[:2]:
+            self.level.hit_enemy(enemy, 10 ** 6, object(), (0, 0))
+        self.assertEqual(self.level.combo_left(), 1)
+        with mock.patch.object(self.level.ui, 'combo_bar', wraps = self.level.ui.combo_bar) as bar:
+            self.frames(FPS)
+            shares = [call.args[1] for call in bar.call_args_list]
+            self.assertEqual(shares, sorted(shares, reverse = True))
+            self.assertAlmostEqual(shares[-1], 1 - 1000 / COMBO_TIME, 1)
+            self.game.handle_key(pygame.K_p)
+            left = self.level.combo_left()
+            self.frames(FPS)
+            self.assertEqual(self.level.combo_left(), left) # stands still while paused
+            self.game.handle_key(pygame.K_p)
+            self.frames(FPS * 5)
+            bar.reset_mock()
+            self.frames()
+            bar.assert_not_called()
+        self.assertEqual(self.level.combo_left(), 0)
+
+class ComboEnergy(GameTest):
+    def test_only_kills_soon_after_another_give_energy(self):
+        self.player.energy = 0
+        def kill():
+            before = self.player.energy
+            self.level.hit_enemy(self.level.enemy_sprites.sprites()[-1], 10 ** 6, object(), (0, 0))
+            return self.player.energy - before
+        self.assertEqual([kill(), kill(), kill()], [0, COMBO_ENERGY, COMBO_ENERGY])
+        self.level.last_kill -= COMBO_TIME
+        self.assertEqual(kill(), 0)
+
+class Points(GameTest):
+    def test_a_kill_shows_the_points_it_gave(self):
+        shown = []
+        class Number(particles.FloatingNumber):
+            def __init__(number, amount, *rest):
+                shown.append(amount)
+                super().__init__(amount, *rest)
+        self.game.level = Level(1, 0, 'Hard')
+        squids = [enemy for enemy in self.level.enemy_sprites if enemy.name == 'squid'][:2]
+        with mock.patch('level.FloatingNumber', Number):
+            for squid in squids:
+                squid.alert = True
+                self.level.hit_enemy(squid, 1, object(), (0, 0))
+                before = self.level.score
+                self.level.hit_enemy(squid, 10 ** 6, object(), (0, 0))
+                self.assertIn(f'+{self.level.score - before}', shown)
+        self.assertEqual([text for text in shown if type(text) is str], ['+150', '+225'])
+
+class Challenges(GameTest):
+    def start(self, number):
+        self.game.level = Level(number)
+        self.player.luck = 0
+        return self.level
+
+    def win(self):
+        for enemy in list(self.level.enemy_sprites):
+            enemy.kill()
+        self.level.finish()
+        return self.level.score - round(TIME_BONUS - int(self.level.play_time) * TIME_BONUS_LOSS)
+
+    def test_the_first_round_has_none_and_then_they_take_turns(self):
+        self.assertIsNone(self.level.challenge)
+        texts = [Level(number).challenge.text for number in range(2, 2 + len(CHALLENGES) + 1)]
+        self.assertEqual(len(set(texts)), len(CHALLENGES))
+        self.assertEqual(texts[0], texts[-1])
+
+    def test_each_can_be_met_and_missed(self):
+        def hurt():
+            for _ in range(6):
+                self.player.hurt_time = None
+                self.player.take_damage(1)
+        def dodge():
+            for _ in range(3):
+                self.player.dodge_rewarded = False
+                self.player.avoid()
+        def defeat():
+            for enemy in self.level.enemy_sprites.sprites()[:3]:
+                self.level.hit_enemy(enemy, 10 ** 6, object(), (0, 0))
+            self.level.score = 0
+        def dawdle():
+            self.level.play_time = 301
+        def finish():
+            for swing in range(30): # every third is one
+                self.player.start_attack()
+                self.player.attack_time += swing # no two at the same moment
+                self.player.landed()
+                self.player.landed() # a second monster in one swing does not count
+                self.assertEqual(self.player.finishers, (swing + 1) // 3)
+        def give_back():
+            self.player.returned_flames = 3
+        for number, change in enumerate((hurt, dodge, lambda: self.player.cast_fireball(), defeat, dawdle, finish, give_back), 2):
+            self.start(number)
+            before = self.level.challenge.met()
+            self.assertEqual(self.win(), CHALLENGE_BONUS * before, number)
+            self.start(number)
+            change()
+            self.assertEqual(self.level.challenge.met(), not before, number)
+            self.assertIn('done' if not before else 'missed', self.level.challenge.describe())
+            self.assertEqual(self.win(), CHALLENGE_BONUS * (not before), number)
+
+    def test_the_screen_shows_how_it_is_going(self):
+        def progress(number, **counts):
+            level = self.start(number)
+            for name, value in counts.items():
+                setattr(level if hasattr(level, name) else self.player, name, value)
+            with mock.patch.object(level.ui, 'draw', wraps = level.ui.draw) as draw:
+                self.frames()
+            return draw.call_args.args[-1]
+        self.assertIsNone(progress(1))
+        self.assertEqual(progress(2, hits_taken = 5), ('HITS 5 OF 5', 'white'))
+        self.assertEqual(progress(2, hits_taken = 6), ('CHALLENGE MISSED', '#777777'))
+        self.assertEqual(progress(3, dodged_attacks = 2), ('DODGED 2 OF 3', 'white'))
+        self.assertEqual(progress(3, dodged_attacks = 4), ('DODGED 3 OF 3', '#9dff7a'))
+        self.assertEqual(progress(4), ('NO SPELLS', 'white'))
+        self.assertEqual(progress(5, best_combo = 2), ('QUICK KILLS 0 OF 3', 'white')) # those are over
+        self.assertEqual(progress(5, best_combo = 3), ('QUICK KILLS 3 OF 3', '#9dff7a'))
+        self.assertEqual(progress(6, play_time = 61.5), ('TIME 3:59', 'white'))
+        self.assertEqual(progress(7, finishers = 4), ('FINISHERS 4 OF 10', 'white'))
+        self.assertEqual(progress(8, returned_flames = 5), ('RETURNED 3 OF 3', '#9dff7a'))
+        self.assertEqual(progress(6, play_time = 300.5), ('CHALLENGE MISSED', '#777777'))
+
+    def test_it_is_shown_while_paused(self):
+        self.start(4)
+        self.game.handle_key(pygame.K_p)
+        with mock.patch.object(self.level.ui, 'banner') as banner:
+            self.frames()
+        self.assertIn('Challenge: Cast no spells', banner.call_args.args)
+
+class Summary(GameTest):
+    def test_it_tells_how_the_round_went_and_fits(self):
+        self.player.take_damage(1)
+        self.assertEqual(self.level.summary(), ['1 hit taken - 0 attacks dodged - 0 monsters in a row'])
+        enemies = self.level.enemy_sprites.sprites()
+        for enemy in enemies[:2]:
+            self.level.hit_enemy(enemy, 10 ** 6, object(), (0, 0))
+        self.player.health = 0
+        self.assertEqual(self.level.summary(), [f'{len(enemies) - 2} monsters left in round 1', '1 hit taken - 0 attacks dodged - 2 monsters in a row'])
+        self.assertTrue(set(self.level.summary()) <= set(self.level.finish()))
+
+    def test_the_longest_end_screen_fits(self):
+        self.game.level = Level(3)
+        for enemy in list(self.level.enemy_sprites):
+            enemy.kill()
+        self.frames(UPGRADE_DELAY + 1)
+        self.level.offers = ['max_health', 'dodge_rate', 'luck']
+        with mock.patch.object(controls, 'connected', lambda: True), mock.patch.object(self.level.ui, 'banner', wraps = self.level.ui.banner) as banner:
+            self.frames()
+        heading, *lines = banner.call_args.args
+        self.assertIn('On a controller: X, A or B', lines)
+        ui = self.level.ui
+        height = ui.big_font.get_height() + 16 + sum(ui.small_font.get_height() + 16 for line in lines for part in ui.wrap(line))
+        self.assertLess(height, HEIGTH - 40)
+
+class Grades(GameTest):
+    def test_hits_time_and_the_challenge_count(self):
+        self.game.level = Level(2) # its challenge: at most 5 hits
+        for hits, seconds, grade in ((0, 0, 'S'), (2, 240, 'S'), (3, 0, 'A'), (0, 241, 'A'), (3, 241, 'B'), (0, 361, 'B'), (6, 0, 'C'), (50, 900, 'C')):
+            self.player.hits_taken, self.level.play_time = hits, seconds
+            self.assertEqual(self.level.grade(), grade, (hits, seconds))
+        self.game.level = Level(3) # dodge three attacks
+        self.assertEqual(self.level.grade(), 'A')
+        self.player.dodged_attacks = 3
+        self.assertEqual(self.level.grade(), 'S')
+
+    def test_the_first_round_has_no_challenge_to_miss(self):
+        self.level.enemy_sprites.empty()
+        with mock.patch.object(self.level.ui, 'banner', wraps = self.level.ui.banner) as banner:
+            self.frames()
+        self.assertEqual(banner.call_args.args[0], 'VICTORY - GRADE S')
+
+class Preview(GameTest):
+    def test_it_matches_the_round_that_follows(self):
+        for number in range(1, 13):
+            level, text = Level(number), level_module.preview(number)
+            self.assertEqual('night' in text, level.night)
+            self.assertEqual('rain' in text, level.rain)
+            self.assertEqual('fog' in text, level.fog)
+            self.assertEqual('giant' in text, bool(level.boss))
+            if level.boss:
+                self.assertIn(level.boss.name, text)
+        self.assertEqual(level_module.preview(2), '')
+        self.assertEqual(level_module.preview(12), 'night, giant raccoon')
+
+    def test_it_is_shown_with_the_upgrades(self):
+        self.game.level = Level(2)
+        self.level.enemy_sprites.empty()
+        with mock.patch.object(self.level.ui, 'banner', wraps = self.level.ui.banner) as banner:
+            self.frames(UPGRADE_DELAY + 1)
+        self.assertIn('Choose an upgrade for round 3 (giant raccoon)', banner.call_args.args)
+
+class Swapping(GameTest):
+    def win(self, score):
+        self.level.score = score
+        self.level.play_time = 10 ** 6 # no bonus
+        self.level.enemy_sprites.empty()
+        self.frames(UPGRADE_DELAY + 1)
+
+    def test_it_costs_points_and_works_once(self):
+        self.win(SWAP_COST + 5)
+        before = list(self.level.offers)
+        self.game.handle_key(pygame.K_4)
+        self.assertFalse(set(before) & set(self.level.offers))
+        self.assertEqual((len(self.level.offers), self.level.score), (UPGRADES_OFFERED, 5))
+        self.assertIn('Score 5', self.level.finish())
+        self.level.score = 5000
+        after = list(self.level.offers)
+        self.game.handle_key(pygame.K_4)
+        self.assertEqual((self.level.offers, self.level.score), (after, 5000))
+        self.game.handle_key(pygame.K_1)
+        self.assertEqual((self.level.round_number, self.level.score), (2, 5000))
+
+    def test_it_needs_enough_points(self):
+        self.win(SWAP_COST - 1)
+        before = list(self.level.offers)
+        with mock.patch.object(self.level.ui, 'banner', wraps = self.level.ui.banner) as banner:
+            self.frames()
+        self.assertFalse([line for line in banner.call_args.args if 'three others' in line])
+        self.game.handle_key(controls.key_for(controls.Y, 'playing', self.level))
+        self.assertEqual((self.level.offers, self.level.score), (before, SWAP_COST - 1))
+
+class Difficulty(GameTest):
+    def choose(self, name):
+        self.game.state = 'title'
+        while self.game.difficulty != name:
+            self.game.handle_key(pygame.K_d)
+        self.game.handle_key(pygame.K_RETURN)
+
+    def test_it_changes_monsters_and_points(self):
+        for name, (toughness, reward) in DIFFICULTIES.items():
+            self.choose(name)
+            squid = next(e for e in self.level.enemy_sprites if e.name == 'squid')
+            self.assertEqual(squid.stats['health'], round(100 * toughness), name)
+            self.assertEqual(squid.stats['damage'], round(20 * toughness), name)
+            self.level.hit_enemy(squid, 999, object(), (0, 0))
+            self.assertEqual(self.level.score, round(100 * reward), name)
+
+    def test_it_lasts_through_rounds_restarts_and_deaths(self):
+        self.choose('Hard')
+        for enemy in list(self.level.enemy_sprites):
+            enemy.kill()
+        self.frames(UPGRADE_DELAY + 1)
+        self.game.handle_key(pygame.K_1)
+        self.assertEqual(self.level.difficulty, 'Hard')
+        self.game = Game()
+        self.assertEqual(self.game.difficulty, 'Hard')
+        self.game.handle_key(pygame.K_d) # choosing for a new game leaves the saved one alone
+        self.assertEqual(self.game.difficulty, 'Easy')
+        self.game.handle_key(pygame.K_c)
+        self.assertEqual((self.level.round_number, self.level.difficulty), (2, 'Hard'))
+        self.player.health = 0
+        self.frames()
+        self.game.handle_key(pygame.K_RETURN)
+        self.assertEqual((self.level.round_number, self.level.difficulty), (1, 'Hard'))
+
+    def test_unknown_values_are_ignored(self):
+        good = {'round': 2, 'score': 5, 'weapon': 'axe', 'upgrades': {}}
+        highscore.save_progress(good)
+        self.assertEqual(highscore.load_progress()['difficulty'], 'Normal') # an older save
+        for value in ('Silly', None, []):
+            highscore.save_difficulty(value)
+            self.assertEqual(highscore.load_difficulty(), 'Normal')
+            highscore.save_progress({**good, 'difficulty': value})
+            self.assertIsNone(highscore.load_progress())
+
+class Goals(GameTest):
+    def end(self, number = 1, difficulty = 'Normal', won = True, **counts):
+        level = self.game.level = Level(number, 0, difficulty)
+        for name, value in counts.items():
+            setattr(level if hasattr(level, name) else level.player, name, value)
+        if won:
+            level.enemy_sprites.empty()
+        else:
+            level.player.health = 0
+        return level.finish()
+
+    def test_each_is_reached_once_by_the_right_round(self):
+        self.end(won = False)
+        self.assertEqual(goals.reached(), [])
+        for options, names in ((dict(hits_taken = 9), {'win'}), (dict(number = 3, hits_taken = 9), {'boss'}), (dict(), {'untouched'}),
+                               (dict(number = 2, hits_taken = 1), {'grade'}), (dict(won = False, best_combo = 5), {'combo'}),
+                               (dict(won = False, returned_flames = 5), {'flames'}), (dict(number = 5, hits_taken = 9), {'round5'}),
+                               (dict(number = 3, difficulty = 'Hard', hits_taken = 9), {'hard'}), (dict(number = 10, hits_taken = 9), {'round10'}),
+                               (dict(won = False, kills = {'squid': 1000}), {'total'})):
+            before = set(goals.reached())
+            lines = [line for line in self.end(**options) if line.startswith('Goal reached')]
+            self.assertEqual(set(goals.reached()) - before, names)
+            self.assertEqual(len(lines), 1)
+            self.assertFalse([line for line in self.end(**options) if line.startswith('Goal reached')]) # not again
+        self.assertEqual(goals.reached(), list(goals.GOALS))
+
+    def test_the_page_opens_from_the_title_and_ignores_broken_lists(self):
+        for saved, count in ((None, 0), ('win', 0), ([1, 'silly', 'win'], 1), (list(goals.GOALS), len(goals.GOALS))):
+            highscore._write(goals = saved)
+            self.game.state = 'title'
+            for key in (pygame.K_g, controls.key_for(controls.LB, 'goals', self.level)):
+                self.game.handle_key(key)
+                self.frames()
+                self.assertEqual(len(self.game.goals), count)
+            self.assertEqual(self.game.state, 'title')
+        for text, _ in goals.GOALS.values():
+            self.assertLess(270 + self.level.ui.small_font.size(text)[0], WIDTH)
+
+class FastestWin(GameTest):
+    def win(self, seconds, difficulty = 'Normal'):
+        self.game.level = Level(1, 0, difficulty)
+        self.level.play_time = seconds
+        self.level.enemy_sprites.empty()
+        return self.level.finish()[0]
+
+    def test_only_a_quicker_win_on_the_same_difficulty_counts(self):
+        self.assertEqual(self.win(200.9), 'Time 3:20 - your fastest - bonus 2000')
+        self.assertEqual(self.win(200), 'Time 3:20 - bonus 2000')
+        self.assertIn('your fastest', self.win(300, 'Hard'))
+        self.assertIn('your fastest', self.win(65))
+        self.assertEqual(highscore.load_fastest(), {'Normal': 65, 'Hard': 300})
+        self.game.state = 'title'
+        self.game.handle_key(pygame.K_s)
+        with mock.patch.object(self.level.ui, 'banner', wraps = self.level.ui.banner) as banner:
+            self.frames()
+        self.assertIn('Fastest win: Normal 1:05 - Hard 5:00', banner.call_args.args)
+
+    def test_dying_sets_no_time(self):
+        self.level.play_time = 10
+        self.player.health = 0
+        self.level.finish()
+        self.assertEqual(highscore.load_fastest(), {})
+
+    def test_broken_times_are_ignored(self):
+        for times in (None, 'x', [1], {'Normal': 'x'}, {'Normal': -1}, {'Normal': None}, {'Silly': 5}):
+            highscore._write(fastest = times)
+            self.assertEqual(highscore.load_fastest(), {}, times)
+
+class Runs(GameTest):
+    def test_only_the_best_are_kept_in_order(self):
+        self.assertEqual(highscore.load_runs(), [])
+        self.assertIsNone(highscore.record_run(0, 1, 'Normal'))
+        places = [highscore.record_run(score, 1, 'Hard') for score in (300, 500, 100, 500, 200, 50, 400)]
+        self.assertEqual(places, [1, 1, 3, 2, 4, None, 3])
+        self.assertEqual([run[0] for run in highscore.load_runs()], [500, 500, 400, 300, 200])
+
+    def test_dying_records_a_run_once(self):
+        self.level.score = 700
+        self.player.health = 0
+        self.frames(5)
+        self.assertEqual(highscore.load_runs(), [[700, 1, 'Normal']])
+        self.assertIn('Number 1 of your best runs', self.level.result)
+
+    def test_page_opens_and_broken_lists_are_ignored(self):
+        for runs in (None, 'x', [1], [[1, 2]], [['a', 1, 'Easy']], [[5, 1, 'Silly']], [[5, 1, []]], {'a': 1}):
+            highscore._write(runs = runs)
+            self.assertEqual(highscore.load_runs(), [], runs)
+        self.game.state = 'title'
+        for runs in ([], [[5, 1, 'Easy']] * 5):
+            highscore._write(runs = runs)
+            self.game.handle_key(pygame.K_s)
+            self.frames()
+            self.assertEqual(self.game.state, 'scores')
+            self.game.handle_key(pygame.K_s)
+            self.assertEqual(self.game.state, 'title')
+
+class Totals(GameTest):
+    def test_kills_add_up_over_games_and_count_once(self):
+        for expected in (2, 4):
+            for name in ('squid', 'bamboo'):
+                enemy = next(e for e in self.level.enemy_sprites if e.name == name)
+                self.level.hit_enemy(enemy, 999, object(), (0, 0))
+            self.player.health = 0
+            self.frames(5)
+            totals = highscore.load_totals()
+            self.assertEqual((totals['squid'], sum(totals.values())), (expected // 2, expected))
+            self.game.handle_key(pygame.K_RETURN)
+
+    def test_leaving_a_round_early_counts_its_kills_once(self):
+        def defeat():
+            self.level.hit_enemy(next(iter(self.level.enemy_sprites)), 999, object(), (0, 0))
+        defeat()
+        self.game.handle_key(pygame.K_p)
+        self.game.handle_key(pygame.K_t) # asks first
+        self.game.handle_key(pygame.K_t)
+        self.assertEqual(sum(highscore.load_totals().values()), 1)
+        self.game.handle_key(pygame.K_RETURN)
+        defeat()
+        with mock.patch('pygame.quit'), self.assertRaises(SystemExit):
+            self.game.handle_event(pygame.event.Event(pygame.QUIT))
+        self.assertEqual(sum(highscore.load_totals().values()), 2)
+        self.player.health = 0
+        self.frames(3)
+        self.assertEqual(sum(highscore.load_totals().values()), 2)
+
+    def test_broken_totals_are_ignored(self):
+        for totals in (None, [], {'squid': 'many', 'bamboo': -4}):
+            highscore._write(totals = totals)
+            self.assertEqual(sum(highscore.load_totals().values()), 0)
+
+class Saving(GameTest):
+    def test_a_crash_while_saving_keeps_the_old_file(self):
+        highscore.submit(500)
+        with mock.patch('json.dump', side_effect = KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
+            highscore.submit(900)
+        self.assertEqual(highscore.load(), 500)
+        highscore.submit(900)
+        self.assertEqual(highscore.load(), 900)
+        self.assertEqual(os.listdir(os.path.dirname(highscore.PATH)), ['savegame.json'])
+
+    def test_a_refused_write_does_not_stop_the_game(self):
+        with mock.patch('os.replace', side_effect = PermissionError):
+            highscore.submit(500)
+        self.assertEqual(highscore.load(), 0)
+
+class SaveFileUse(GameTest):
+    def test_no_screen_reads_the_file_every_frame(self):
+        self.game.state = 'title'
+        for keys in ((), (pygame.K_s,), (pygame.K_s, pygame.K_h), (pygame.K_h, pygame.K_RETURN), (pygame.K_p,)):
+            for key in keys:
+                self.game.handle_key(key)
+            self.frames()
+            with mock.patch('highscore._read', side_effect = AssertionError(self.game.state)):
+                self.frames(3)
+
+if __name__ == '__main__':
+    unittest.main()

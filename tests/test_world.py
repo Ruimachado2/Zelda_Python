@@ -1,0 +1,191 @@
+from unittest import mock
+from helpers import *
+from level import Level
+from magic import MonsterFlame
+from support import import_folder
+
+class Grass(GameTest):
+    def test_swings_cut_any_grass_in_the_way(self):
+        self.open_ground()
+        grass = next(iter(self.level.grass_sprites))
+        body = self.player.hitbox.copy()
+        for name in WEAPONS:
+            self.player.weapon_name = name
+            for off in range(-48, 49, 8):
+                body.midtop = (grass.hitbox.centerx + off, grass.hitbox.bottom)
+                self.put(self.player, *body.center)
+                self.player.facing = 'up'
+                self.player.start_attack()
+                self.assertTrue(self.player.weapon.swing.rect.colliderect(grass.rect), (name, off))
+                self.player.end_attack()
+
+    def test_cut_grass_sometimes_restores_energy(self):
+        self.open_ground()
+        grass = self.level.grass_sprites.sprites()
+        for piece, luck, gained in ((grass[0], 0, GRASS_ENERGY), (grass[1], 0.99, 0)):
+            self.player.energy = 10
+            with mock.patch('level.random', return_value = luck):
+                self.level.cut_grass(piece)
+            self.assertFalse(piece.alive())
+            self.assertEqual(self.player.energy, 10 + gained)
+        self.player.energy = self.player.max_energy - 1
+        with mock.patch('level.random', return_value = 0):
+            self.level.cut_grass(grass[2])
+        self.assertEqual(self.player.energy, self.player.max_energy)
+
+class LeavesInGrass(GameTest):
+    def cut(self, health, chance):
+        self.player.health = health
+        grass = self.level.grass_sprites.sprites()[0]
+        with mock.patch('level.random', return_value = chance):
+            self.level.cut_grass(grass)
+        return len(self.level.pickup_sprites)
+
+    def test_they_are_found_only_when_hurt_and_lucky(self):
+        self.assertEqual(self.cut(PLAYER_HEALTH, 0), 0)
+        self.assertEqual(self.cut(50, GRASS_LEAF_CHANCE + 0.001), 0)
+        self.assertEqual(self.cut(50, GRASS_LEAF_CHANCE - 0.001), 1)
+
+class Night(GameTest):
+    def brightness(self, dx):
+        x, y = self.player.rect.center - self.level.visible_sprites.offset
+        area = self.game.screen.subsurface((int(x) + dx - 30, int(y) - 30, 60, 60))
+        return sum(pygame.transform.average_color(area)[:3])
+
+    def test_only_some_rounds_are_dark_away_from_the_player(self):
+        self.assertEqual([n for n in range(1, 13) if Level(n).night], [4, 8, 12])
+        seen = {}
+        for number in (3, 4):
+            random.seed(2)
+            self.game.level = Level(number)
+            self.level.announce_frames = 0
+            self.frames(2)
+            seen[number] = self.brightness(0), self.brightness(-450)
+        self.assertGreater(seen[4][0], seen[3][0] * 0.6)
+        self.assertLess(seen[4][1], seen[3][1] * 0.4)
+
+    def test_monsters_see_less_at_night(self):
+        sight = {n: next(e for e in Level(n).enemy_sprites if e.name == 'squid').stats['notice_radius'] for n in (4, 5)}
+        self.assertEqual(sight[4], sight[5] * NIGHT_SIGHT)
+
+class Rain(GameTest):
+    def test_fire_is_weaker_and_thunder_stronger(self):
+        self.assertFalse(self.level.rain)
+        thrown = {}
+        for number in (4, 5):
+            level = self.game.level = Level(number)
+            self.open_ground()
+            spirit = self.monster('spirit', 5000, speed = 0)
+            self.player.cast_fireball()
+            flame = MonsterFlame(spirit, (0, 0), [level.flame_sprites])
+            self.assertLessEqual(spirit.stats['attack_radius'], flame.reach) # what it throws can arrive
+            thrown[number] = next(iter(self.player.spell_sprites)).reach, flame.reach
+            squid = self.monster('squid', THUNDER_RANGE * RAIN_THUNDER - 5, speed = 0)
+            self.player.energy = PLAYER_ENERGY
+            self.player.cast_thunder()
+            level.thunder_hits()
+            self.assertEqual(squid.health < squid.stats['health'], number == 5)
+        self.assertEqual(thrown[5], tuple(reach * RAIN_FIRE for reach in thrown[4]))
+
+    def test_it_falls_and_stands_still_while_paused(self):
+        self.game.level = Level(5)
+        self.frames(ANNOUNCE_FRAMES + 1)
+        self.game.handle_key(pygame.K_p)
+        looks = []
+        for _ in range(2):
+            self.frames(5)
+            looks.append(pygame.image.tobytes(self.game.screen, 'RGB'))
+        self.assertEqual(*looks)
+        with mock.patch.object(self.level.ui, 'rain') as rain:
+            self.frames()
+            self.assertTrue(rain.called)
+            self.game.level = Level(4)
+            rain.reset_mock()
+            self.frames()
+            self.assertFalse(rain.called)
+
+class Fog(GameTest):
+    def test_monsters_notice_less_and_the_edges_fade(self):
+        self.assertFalse(self.level.fog)
+        level = self.game.level = Level(7)
+        self.assertIn('There is fog - monsters only notice you from nearby', level.news())
+        for enemy in level.enemy_sprites:
+            self.assertEqual(enemy.stats['notice_radius'], MONSTERS[enemy.name]['notice_radius'] * FOG_SIGHT)
+            if enemy.stats.get('throws'):
+                self.assertLessEqual(enemy.stats['attack_radius'], enemy.stats['notice_radius'])
+        middle = level.player.rect.center - level.visible_sprites.offset
+        with mock.patch.object(level.ui, 'fog') as fog:
+            level.draw()
+            fog.assert_called_once()
+            plain = self.game.screen.copy()
+        level.draw()
+        middle = [int(n) for n in level.player.rect.center - level.visible_sprites.offset]
+        for new, old in zip(self.game.screen.get_at(middle), plain.get_at(middle)):
+            self.assertAlmostEqual(new, old, delta = 3) # clear around the player
+        edge = 5, HEIGTH // 2
+        self.assertGreater(sum(self.game.screen.get_at(edge)[:3]), sum(plain.get_at(edge)[:3]))
+
+class Camera(GameTest):
+    def test_camera_stays_on_the_map(self):
+        camera = self.level.visible_sprites
+        width, height = camera.floor_rect.size
+        self.level.obstacle_sprites.empty()
+        for x, y in ((50, 50), (width - 50, height - 50), (width // 2, height // 2)):
+            self.put(self.player, x, y)
+            camera.custom_draw(self.player)
+            view = pygame.Rect(camera.offset, (WIDTH, HEIGTH))
+            self.assertTrue(camera.floor_rect.contains(view))
+        self.assertEqual(view.center, (width // 2, height // 2))
+
+class Map(GameTest):
+    def test_dots_match_the_world(self):
+        self.open_ground()
+        self.player.rect.center = self.player.hitbox.center
+        self.monster('squid', -600, speed = 0)
+        self.frames()
+        def colour(place):
+            x, y = self.level.map.spot(place)
+            return self.game.screen.get_at((round(x), round(y)))
+        self.assertEqual(colour(self.player.hitbox.center), pygame.Color(MAP_COLOURS['player']))
+        squid = next(e for e in self.level.enemy_sprites if e.pos.x < 20000)
+        self.assertEqual(colour(squid.hitbox.center), pygame.Color(MAP_COLOURS['monster']))
+        for corner in ((0, 0), self.level.visible_sprites.floor_rect.bottomright):
+            x, y = self.level.map.spot(corner)
+            self.assertTrue(self.game.screen.get_rect().collidepoint(x, y))
+
+    def test_tab_hides_it_until_pressed_again(self):
+        from minimap import MiniMap
+        self.addCleanup(setattr, MiniMap, 'shown', True)
+        self.game.handle_key(pygame.K_TAB)
+        with mock.patch.object(MiniMap, 'draw') as draw:
+            self.frames()
+            self.game.level = Level(2)
+            self.frames()
+            draw.assert_not_called()
+            self.game.handle_key(pygame.K_TAB)
+            self.frames()
+            draw.assert_called_once()
+
+class Loading(GameTest):
+    def test_a_new_round_reads_no_images_again(self):
+        Level(3) # a boss round uses every monster
+        with mock.patch('pygame.image.load', side_effect = AssertionError('read again')):
+            Level(3)
+
+    def test_playing_leaves_shared_images_alone(self):
+        def pictures():
+            return [pygame.image.tobytes(image, 'RGBA') for folder in ('graphics/monsters/squid/attack', 'graphics/player/right')
+                    for image in import_folder('./' + folder)]
+        before = pictures()
+        self.open_ground()
+        squid = self.monster('squid', 55, speed = 0)
+        self.player.facing = 'right'
+        while self.player.health == PLAYER_HEALTH: # it glows, strikes and the player flickers
+            self.frames()
+        self.swing()
+        self.player.dodge()
+        self.frames(10)
+        self.assertEqual(pictures(), before)
+
+if __name__ == '__main__':
+    unittest.main()
