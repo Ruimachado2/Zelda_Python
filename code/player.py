@@ -223,8 +223,7 @@ class Player(Entity):
 
         # switch once per key press, not every frame the key is down
         if keys[pygame.K_q] and not self.switch_held:
-            names = list(WEAPONS)
-            self.wanted_weapon = names[(names.index(self.weapon_name) + 1) % len(names)]
+            self.next_weapon()
         self.switch_held = keys[pygame.K_q]
         if self.wanted_weapon:
             if self.wanted_weapon != self.weapon_name:
@@ -243,6 +242,10 @@ class Player(Entity):
         if 'attack' in self.moves_held or self.wants('attack'):
             self.pressed = None
             self.start_attack()
+
+    def next_weapon(self, step = 1):
+        names = list(WEAPONS)
+        self.wanted_weapon = names[(names.index(self.wanted_weapon or self.weapon_name) + step) % len(names)]
 
     def cost(self, energy):
         """What a spell that normally costs this much costs now."""

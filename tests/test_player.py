@@ -740,5 +740,26 @@ class ChillLeft(GameTest):
         self.frames(FPS * CHILL_TIME // 1000 + 1)
         self.assertEqual(self.player.chill_left(), 0)
 
+class Mouse(GameTest):
+    def test_the_buttons_attack_and_dodge(self):
+        self.open_ground()
+        with mock.patch('pygame.mouse.get_pressed', return_value = (True, False, False)):
+            self.frames()
+            self.assertTrue(self.player.attacking)
+        with mock.patch('pygame.mouse.get_pressed', return_value = (False, False, True)):
+            self.frames()
+            self.assertTrue(self.player.dodging())
+
+    def test_the_wheel_changes_the_weapon(self):
+        wheel = lambda y: self.game.handle_event(pygame.event.Event(pygame.MOUSEWHEEL, y = y))
+        names = list(WEAPONS)
+        for turn, name in ((-1, names[1]), (1, names[0]), (1, names[-1])):
+            wheel(turn)
+            self.frames(2)
+            self.assertEqual(self.player.weapon_name, name)
+        self.game.handle_key(pygame.K_p)
+        wheel(1)
+        self.assertIsNone(self.player.wanted_weapon)
+
 if __name__ == '__main__':
     unittest.main()
