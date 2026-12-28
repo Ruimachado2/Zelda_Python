@@ -699,12 +699,12 @@ class Stats(GameTest):
             enemy.kill()
         self.level.finish()
         self.level.finish()
-        self.assertEqual(highscore.load_stats(), {'rounds': 1, 'seconds': 100})
+        self.assertEqual(highscore.load_stats(), {'rounds': 1, 'seconds': 100, 'bosses': 0, 'furthest': 1})
         self.game.level = Level()
         self.level.play_time = 50
         self.player.health = 0
         self.level.finish()
-        self.assertEqual(highscore.load_stats(), {'rounds': 1, 'seconds': 150})
+        self.assertEqual(highscore.load_stats(), {'rounds': 1, 'seconds': 150, 'bosses': 0, 'furthest': 1})
         self.game.state = 'title'
         self.game.handle_key(pygame.K_s)
         with mock.patch.object(self.level.ui, 'banner') as banner:
@@ -714,7 +714,7 @@ class Stats(GameTest):
     def test_a_damaged_file_counts_from_zero(self):
         for stats in (None, [], {'rounds': 'x', 'seconds': -1}):
             highscore._write(stats = stats)
-            self.assertEqual(highscore.load_stats(), {'rounds': 0, 'seconds': 0})
+            self.assertEqual(highscore.load_stats(), {'rounds': 0, 'seconds': 0, 'bosses': 0, 'furthest': 0})
 
 class Nemesis(GameTest):
     def test_the_records_name_the_most_dangerous_monster(self):
@@ -919,6 +919,22 @@ class LongerCombos(GameTest):
         self.assertEqual(self.level.current_combo(), 2)
         self.assertAlmostEqual(self.level.combo_left(), 1 - (COMBO_TIME + 100) / (COMBO_TIME + 1500))
         self.assertEqual((self.player.amount('combo_time'), self.player.amount('combo_time', 1500)), ('6.5 s', '8 s'))
+
+class FurthestRound(GameTest):
+    def test_bosses_and_the_furthest_round_are_counted(self):
+        for number, kill in ((3, True), (6, False), (2, False)):
+            self.game.level = Level(number)
+            if kill:
+                self.level.hit_enemy(self.level.boss, 10 ** 6, object(), (0, 0))
+            self.player.health = 0
+            self.level.finish()
+        stats = highscore.load_stats()
+        self.assertEqual((stats['bosses'], stats['furthest']), (1, 6))
+        self.game.state = 'title'
+        self.game.handle_key(pygame.K_s)
+        with mock.patch.object(self.level.ui, 'banner') as banner:
+            self.frames()
+        self.assertIn('Furthest round: 6 - bosses defeated: 1', banner.call_args.args)
 
 if __name__ == '__main__':
     unittest.main()

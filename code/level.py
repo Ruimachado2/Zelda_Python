@@ -143,7 +143,7 @@ class Level:
         if self.result is None:
             self.result = []
             highscore.add_totals(self.kills)
-            highscore.add_stats(self.won(), self.play_time)
+            highscore.add_stats(self.won(), self.play_time, self.round_number, self.boss and not self.boss.alive())
             if self.won():
                 bonus = round(max(0, TIME_BONUS - int(self.play_time) * TIME_BONUS_LOSS) * self.reward)
                 self.score += bonus
@@ -208,7 +208,7 @@ class Level:
         """Count the monsters defeated in a round that is left before its end."""
         if self.result is None and self.kills:
             highscore.add_totals(self.kills)
-            highscore.add_stats(False, self.play_time)
+            highscore.add_stats(False, self.play_time, self.round_number, self.boss and not self.boss.alive())
             self.kills = {}
 
     def create_map(self):
