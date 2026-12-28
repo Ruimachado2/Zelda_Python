@@ -30,7 +30,7 @@
 | `ui.py` | Health and energy bars, monster bars, weapon icon, score, banners, arrow to hidden monsters. |
 | `challenge.py` | The extra goal of each round. |
 | `goals.py` | Long-term goals. |
-| `gameclock.py` | Game time that stops while paused. |
+| `gameclock.py` | Game time that stops while paused and runs slower in a slower game. |
 | `minimap.py` | The small map in the corner. |
 | `controls.py` | Turns controller input into keyboard keys, and knows the keys that the player chose. The rest of the game asks for the normal key of a move. |
 | `options.py` | What the player has switched off. |

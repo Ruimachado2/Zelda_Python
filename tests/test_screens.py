@@ -1,5 +1,6 @@
 from unittest import mock
 from helpers import *
+import gameclock
 import sound
 import tempfile
 import controls
@@ -1579,6 +1580,57 @@ class LargeMap(GameTest):
         self.assertEqual(len(self.words()), len(MARKS))
         self.assertTrue(self.game.screen.get_rect().contains(area))
         self.assertGreater(area.top, 10 + 9 * 28) # below the score and all that can stand under it
+
+class SlowerGame(GameTest):
+    def setUp(self):
+        super().setUp()
+        self.addCleanup(gameclock.reset)
+        self.addCleanup(options.load)
+        self.addCleanup(highscore.save_options, [])
+
+    def at(self, ticks):
+        return mock.patch('gameclock.pygame.time.get_ticks', return_value = ticks)
+
+    def test_game_time_runs_slower_without_a_jump(self):
+        gameclock.reset()
+        with self.at(1000):
+            self.assertEqual(gameclock.now(), 1000)
+            gameclock.set_speed(0.75)
+            self.assertEqual(gameclock.now(), 1000)
+        with self.at(1400):
+            self.assertEqual(gameclock.now(), 1300)
+            gameclock.pause()
+        with self.at(9000):
+            gameclock.set_speed(1) # changed on the pause screen
+            self.assertEqual(gameclock.now(), 1300)
+            gameclock.resume()
+        with self.at(9100):
+            self.assertEqual(gameclock.now(), 1400)
+
+    def test_the_option_slows_frames_and_time_alike(self):
+        self.assertEqual(self.game.speed(), 1)
+        self.game.state = 'options'
+        self.game.handle_key(pygame.K_9)
+        self.assertEqual(self.game.speed(), SLOWER)
+        options.load()
+        self.assertEqual(self.game.speed(), SLOWER) # remembered
+        self.game.state = 'playing'
+        self.frames()
+        before = gameclock.now()
+        self.frames(60)
+        self.assertAlmostEqual(gameclock.now() - before, 60 * 1000 / FPS * SLOWER, delta = 2)
+        self.game.clock = mock.Mock()
+        self.game.clock.tick.side_effect = KeyboardInterrupt # to leave the endless loop
+        with self.assertRaises(KeyboardInterrupt):
+            self.game.run()
+        self.assertEqual(self.game.clock.tick.call_args.args, (FPS * SLOWER,))
+
+    def test_all_options_fit_on_the_screen(self):
+        self.game.state = 'options'
+        self.frames()
+        places = [place for line, place in self.level.ui.places]
+        self.assertTrue(any(line.startswith('9: Slower game off') for line, _ in self.level.ui.places))
+        self.assertLessEqual(places[-1].bottom, HEIGTH)
 
 if __name__ == '__main__':
     unittest.main()

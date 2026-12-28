@@ -433,6 +433,7 @@ HELP_PAGES = 5
 RUNS_KEPT = 5 # on the list of best runs
 
 FADE_FRAMES = 24 # in which a new round comes out of the dark
+SLOWER = 0.75 # speed of the whole game if the player wants it slower
 LARGE_TEXT = 28 # px of hints and news if the player wants them larger; otherwise 20
 HINT_WIDTH = 918 # px, between the weapon and the map; a longer hint takes two lines
 NOTICE_TIME = 1200 # ms that a few words, such as a new volume, stay at the top

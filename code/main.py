@@ -12,8 +12,8 @@ import options
 import sound
 
 # number row and number pad
-NUMBER_ROWS = ((pygame.K_1, pygame.K_2, pygame.K_3, pygame.K_4, pygame.K_5, pygame.K_6, pygame.K_7, pygame.K_8),
-               (pygame.K_KP1, pygame.K_KP2, pygame.K_KP3, pygame.K_KP4, pygame.K_KP5, pygame.K_KP6, pygame.K_KP7, pygame.K_KP8))
+NUMBER_ROWS = ((pygame.K_1, pygame.K_2, pygame.K_3, pygame.K_4, pygame.K_5, pygame.K_6, pygame.K_7, pygame.K_8, pygame.K_9),
+               (pygame.K_KP1, pygame.K_KP2, pygame.K_KP3, pygame.K_KP4, pygame.K_KP5, pygame.K_KP6, pygame.K_KP7, pygame.K_KP8, pygame.K_KP9))
 UPGRADE_KEYS = {key: place for row in NUMBER_ROWS for place, key in enumerate(row[:UPGRADES_OFFERED])}
 SWAP_KEYS = [row[UPGRADES_OFFERED] for row in NUMBER_ROWS]
 WEAPON_KEYS = {key: name for row in NUMBER_ROWS for key, name in zip(row, WEAPONS)}
@@ -369,6 +369,7 @@ class Game():
             pygame.mouse.set_visible(wanted)
 
     def frame(self):
+        gameclock.set_speed(self.speed())
         self.show_cursor()
         self.screen.fill('black')
         self.level.ui.chosen = self.chosen()[0]
@@ -421,6 +422,10 @@ class Game():
         if pygame.time.get_ticks() < self.notice_end:
             self.level.ui.notice(self.notice)
 
+    @staticmethod
+    def speed():
+        return SLOWER if options.on('slow') else 1
+
     def run(self):
         while True:
             for event in pygame.event.get():
@@ -428,7 +433,7 @@ class Game():
 
             self.frame()
             pygame.display.update()
-            self.clock.tick(FPS)
+            self.clock.tick(FPS * self.speed()) # everything moves a little each frame, so fewer frames make it slower
 
 def try_round(number, difficulty):
     """A game that begins in this round with random upgrades, and leaves the real save file alone."""
