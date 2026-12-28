@@ -62,6 +62,7 @@ class Player(Entity):
         self.hurt_from = None # where that came from
         self.last_hurt = -HURT_SIDE_TIME
         self.dodged_attacks = 0
+        self.riposte_end = 0 # until when the next swing is a finishing blow
         self.spells_cast = 0
         self.returned_flames = 0
         self.finishers = 0
@@ -293,7 +294,8 @@ class Player(Entity):
         self.direction.update(0, 0)
         if gameclock.now() - self.streak_time >= FINISHER_TIME:
             self.streak = 0
-        self.finisher = self.streak == FINISHER_HITS - 1
+        self.finisher = self.streak == FINISHER_HITS - 1 or gameclock.now() < self.riposte_end
+        self.riposte_end = 0
         self.weapon = Weapon(self, self.weapon_name, self.groups()[0])
         self.dash_strike = 0 <= gameclock.now() - self.dodge_time - DODGE_TIME < DASH_STRIKE_TIME
         if self.finisher or self.dash_strike:
@@ -315,6 +317,7 @@ class Player(Entity):
         if not self.dodge_rewarded:
             self.dodge_rewarded = True
             self.dodged_attacks += 1
+            self.riposte_end = gameclock.now() + RIPOSTE_TIME
             self.gain_energy(PERFECT_DODGE_ENERGY)
             Effect('sparkle', self.rect.center, self.groups()[0])
 
