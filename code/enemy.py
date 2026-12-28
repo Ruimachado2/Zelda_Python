@@ -62,6 +62,7 @@ class Enemy(Entity):
         self.winding_up = False
         self.charge_start = -CHARGE_COOLDOWN # when the last charge began its warning
         self.charge_way = None # direction of the charge, once running
+        self.last_run = -CHARGE_COOLDOWN # when it last began to run
         self.preparing_charge = False
         self.gait = 1 # how fast it walks at the moment, times its normal speed
         self.side = 1 if pos[0] // TILESIZE % 2 else -1 # which way round the player it steps
@@ -319,6 +320,7 @@ class Enemy(Entity):
         self.status = 'attack'
         if gameclock.now() - self.charge_start >= CHARGE_WINDUP:
             self.preparing_charge = False
+            self.last_run = gameclock.now()
             self.charge_way = to_player.normalize() if to_player.magnitude() else pygame.math.Vector2(0, 1)
             self.direction.update(self.charge_way)
             self.attack_sound.play()

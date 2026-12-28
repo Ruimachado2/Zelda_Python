@@ -253,7 +253,7 @@ class Level(Ending, Combat):
         now = gameclock.now()
         strikes = [spell.rect.inflate(-10, -20) for spell in self.player.spell_sprites] + [flame.hitbox for flame in self.flame_sprites]
         strikes += [enemy.hitbox.inflate(CHARGE_WIDTH, CHARGE_WIDTH) for enemy in self.enemy_sprites
-                    if CHARGE_WINDUP <= now - enemy.charge_start <= CHARGE_WINDUP + CHARGE_TIME] # also when it stopped here
+                    if now - enemy.last_run <= CHARGE_TIME] # also when it stopped here
         if self.player.weapon:
             strikes.append(self.player.weapon.swing.rect)
         for barrel in self.barrel_sprites:

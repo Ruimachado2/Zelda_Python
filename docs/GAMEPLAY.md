@@ -235,7 +235,7 @@ Each round has one spring, a light blue dot on the map. Step into it with 70% he
 
 Each round also hides a chest. It is not on the map, but it sparkles. Touch it for 500 points, times the difficulty factor, and a blue, orange or purple star.
 
-From round 2 on, five barrels with a yellow sign stand in the open, in other places each round. A swing, spell, flame, charging monster or another explosion lights one, and 1.2 seconds later it explodes within 120 px: 20 damage to you and 60 to monsters, which grows from round to round as fast as their health. A yellow circle shows how far it reaches.
+From round 2 on, five barrels with a yellow sign stand in the open, in other places each round. A swing, spell, flame, charging monster or another explosion lights one, and 1.2 seconds later it explodes within 120 px: 20 damage to you and 60 to monsters, which grows from round to round as fast as their health. A yellow circle shows how far it reaches. A raccoon whose charge you stop before it runs lights nothing.
 
 From round 2 on there is a shrine too, a stone with a red gem and a pale dot on the map. Strike it to give up a quarter of your full health and do 25% more damage, with weapons and spells, until the end of the round. A red gem above you shows that it works. It does so once per round, not while a monster within 350 px is after you, and never when it would kill you.
 
