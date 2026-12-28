@@ -627,6 +627,8 @@ class Level:
                 self.hit_enemy(enemy, damage, spell.mark, enemy.hitbox.center - spell.direction)
                 if spell.burns and not self.rain:
                     enemy.ignite()
+            if touched and spell.mark == self.player.attack_time:
+                self.player.landed() # a wave is part of its swing, also when the blade itself hits nothing
             cut = [] if touched else self.cut_grass(spell)
             if spell.burns:
                 self.set_fire([grass.rect for grass in cut], GRASS_FIRE_STEPS)
