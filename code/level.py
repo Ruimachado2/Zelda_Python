@@ -680,7 +680,8 @@ class Level:
         if self.evening:
             self.ui.evening()
         if self.night:
-            self.ui.night(self.player.rect.center - self.visible_sprites.offset)
+            burning = [*self.player.spell_sprites, *self.flame_sprites, *self.grass_fires, *(enemy for enemy in self.enemy_sprites if enemy.burns_left)]
+            self.ui.night(self.player.rect.center - self.visible_sprites.offset, [one.rect.center - self.visible_sprites.offset for one in burning])
         if self.fog:
             self.ui.fog(self.player.rect.center - self.visible_sprites.offset)
         if self.rain:

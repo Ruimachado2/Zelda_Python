@@ -372,5 +372,23 @@ class WayToSpring(GameTest):
         self.put(self.player, self.level.spring.rect.centerx + 150, self.level.spring.rect.centery)
         self.assertFalse(shown()) # it can be seen
 
+class FireLight(GameTest):
+    def test_a_burning_monster_can_be_seen_at_night(self):
+        self.game.level = Level(4)
+        self.level.announce_frames = self.level.fade_frames = 0
+        self.open_ground()
+        enemy = self.monster('squid', -480, speed = 0)
+        def brightness():
+            self.frames()
+            x, y = enemy.rect.center - self.level.visible_sprites.offset
+            return sum(pygame.transform.average_color(self.game.screen.subsurface((int(x) - 40, int(y) - 40, 80, 80)))[:3])
+        dark = brightness()
+        enemy.ignite()
+        self.assertGreater(brightness(), dark * 2)
+
+    def test_it_works_at_every_edge_of_the_screen(self):
+        for light in ((0, 0), (WIDTH, HEIGTH), (WIDTH // 2, HEIGTH // 2)):
+            self.level.ui.night(light, [(0, 0), (WIDTH, 0), (-FIRE_LIGHT, 5), (99999, 5)] * 5)
+
 if __name__ == '__main__':
     unittest.main()

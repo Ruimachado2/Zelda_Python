@@ -263,6 +263,8 @@ NIGHT_SIGHT = 0.75 # of a monster's normal notice radius
 NIGHT_SLEEPERS = 3 # one in so many ordinary monsters is asleep at night
 SLEEP_HEARING = 110 # px at which it wakes up
 NIGHT_LIGHT = 330 # px of light around the player
+FIRE_LIGHT = 150 # px of light around anything that burns
+FIRE_LIGHTS = 12 # at most at once
 NIGHT_DARKNESS = 215 # 0 to 255
 
 # every few rounds there is fog: monsters notice you only from nearby, and you see less too
