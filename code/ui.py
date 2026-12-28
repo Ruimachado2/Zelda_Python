@@ -49,6 +49,10 @@ class UI:
         name = self.small_font.render('GIANT RACCOON', True, 'white', '#222222')
         self.display_surface.blit(name, name.get_rect(midbottom = (WIDTH // 2, area.top - 4)))
 
+    def hint(self, text):
+        surface = self.small_font.render(f' {text} ', True, '#ffd75e', '#222222')
+        self.display_surface.blit(surface, surface.get_rect(midbottom = (WIDTH // 2, HEIGTH - 60)))
+
     def arrow(self, start, target):
         """A small arrow beside the player that points towards something off screen."""
         way = pygame.math.Vector2(target) - start

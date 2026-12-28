@@ -120,6 +120,8 @@ BOSS_CHARGE_COOLDOWN = 3000 # ms
 SHAKE_FRAMES = 12
 LOW_HEALTH = 0.3 # the screen edge pulses red below this share of full health
 
+HINT_DISTANCE = 260 # px; a monster this near brings up hints about fighting
+
 # the small map in the corner
 MAP_SCALE = 3 / TILESIZE # px on the map per px in the world
 MAP_COLOURS = {'ground': '#46572b', 'wall': '#151c0c', 'monster': '#ff5c57', 'boss': '#ffb347', 'leaf': '#9dff7a', 'player': 'white'}
