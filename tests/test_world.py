@@ -6,6 +6,7 @@ from tile import Tile
 from level import Level
 from magic import MonsterFlame
 from support import import_folder
+from ui import draw_glow, draw_shade, night_sheet
 
 class Grass(GameTest):
     def test_swings_cut_any_grass_in_the_way(self):
@@ -618,6 +619,27 @@ class CalmBarrels(GameTest):
                 seen.add(barrel.pictures.index(barrel.image))
             self.assertEqual(seen, {0, 1} if flashing else {1})
             options.toggle('flashing')
+
+class QuickNights(GameTest):
+    def test_fires_light_the_night_as_before_without_a_new_picture_each_time(self):
+        screen, ground = self.game.screen, self.level.visible_sprites.floor_surface
+        shade = draw_shade((5, 8, 30), NIGHT_DARKNESS, NIGHT_LIGHT)
+        sheet = night_sheet()
+        for light in ((640, 360), (0, 0), (1280, 720), (333.5, 71)):
+            light = pygame.math.Vector2(light)
+            for fires in ([(300, 200)], [(640, 400), (700, 420), (-100, 700)], []):
+                screen.blit(ground, (0, 0))
+                dark = shade.subsurface((WIDTH - light.x, HEIGTH - light.y, WIDTH, HEIGTH)).copy()
+                for x, y in fires:
+                    dark.blit(draw_glow(NIGHT_DARKNESS, FIRE_LIGHT), (x - FIRE_LIGHT, y - FIRE_LIGHT), special_flags = pygame.BLEND_RGBA_SUB)
+                screen.blit(dark, (0, 0))
+                wanted = pygame.image.tobytes(screen, 'RGB')
+                screen.blit(ground, (0, 0))
+                self.level.ui.night(light, [pygame.math.Vector2(fire) for fire in fires])
+                self.assertTrue(pygame.image.tobytes(screen, 'RGB') == wanted, (light, fires))
+                if fires:
+                    self.assertTrue(sheet.get_buffer().raw == dark.get_buffer().raw)
+        self.assertIs(night_sheet(), sheet)
 
 if __name__ == '__main__':
     unittest.main()

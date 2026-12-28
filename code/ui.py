@@ -32,6 +32,11 @@ def draw_glow(strength, reach):
     return glow
 
 @lru_cache(maxsize = None)
+def night_sheet():
+    """Where the darkness is put together when something burns. There is only one, as a new one for each frame takes long."""
+    return pygame.Surface((WIDTH, HEIGTH), pygame.SRCALPHA)
+
+@lru_cache(maxsize = None)
 def draw_light(colour):
     light = pygame.Surface((WIDTH, HEIGTH), pygame.SRCALPHA)
     light.fill(colour)
@@ -112,7 +117,10 @@ class UI:
         if not near:
             self.display_surface.blit(shade, -corner)
             return
-        dark = shade.subsurface((corner, screen.size)).copy() # the original is shared
+        part = shade.subsurface((corner, screen.size))
+        part.set_alpha(None) # copy it as it is, instead of blending it with what was there
+        dark = night_sheet()
+        dark.blit(part, (0, 0))
         for place in near:
             dark.blit(draw_glow(NIGHT_DARKNESS, FIRE_LIGHT), (place[0] - FIRE_LIGHT, place[1] - FIRE_LIGHT), special_flags = pygame.BLEND_RGBA_SUB)
         self.display_surface.blit(dark, (0, 0))
