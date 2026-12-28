@@ -264,6 +264,8 @@ class Level:
             FloatingNumber(f'+{gained}', '#9dff7a', enemy.rect.midtop, self.number_sprites, 60)
         if enemy.health < health:
             FloatingNumber(health - enemy.health, '#ffd75e' if finisher or stunned or unnoticed else 'white', enemy.hitbox.midtop, self.number_sprites)
+        if enemy.variant == 'fiery' and not enemy.alive():
+            self.hazards.append(Hazard(enemy.hitbox.center, BLAST_RADIUS, BLAST_DELAY, BLAST_DAMAGE, BLAST_MONSTER_DAMAGE, enemy.title(), 'smoke_orange'))
         if enemy.boss and not enemy.alive():
             self.player.heal(self.player.max_health) # the reward for a boss
         elif not enemy.alive():

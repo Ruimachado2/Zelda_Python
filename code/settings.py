@@ -200,11 +200,16 @@ CHALLENGE_BONUS = 1500 # points for meeting the extra goal of a round, from the 
 # in later rounds some monsters have a special power: kind -> (name, first round, colours added, colours taken)
 # one from that round on, and one more every three rounds, up to the limit
 VARIANTS = {'spirit': ('icy', 4, (0, 30, 90), (70, 20, 0)),
-            'bamboo': ('healing', 5, (70, 40, 70), (0, 0, 0))}
+            'bamboo': ('healing', 5, (70, 40, 70), (0, 0, 0)),
+            'squid': ('fiery', 6, (40, 0, 0), (60, 70, 40))}
 VARIANTS_LIMIT = 4
 HEALING_GAP = 3000 # ms between the times that a healing bamboo monster helps the others
 HEALING_RANGE = 220 # px
 HEALING_SHARE = 0.12 # of a monster's full health; a boss gets a quarter of that
+BLAST_DELAY = 800 # ms from the death of a fiery squid to its explosion
+BLAST_RADIUS = 95 # px
+BLAST_DAMAGE = 15 # to the player
+BLAST_MONSTER_DAMAGE = 45
 CHILL_TIME = 2000 # ms that the flame of an icy spirit slows the player
 CHILL_PACE = 0.55 # of their normal speed; a dodge is as fast as ever
 

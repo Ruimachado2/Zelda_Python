@@ -536,5 +536,27 @@ class HealingBamboo(GameTest):
         self.frames(FPS * HEALING_GAP // 1000 - 5)
         self.assertEqual(near.health, 10 + round(near.stats['health'] * HEALING_SHARE)) # not more often
 
+class FierySquid(GameTest):
+    def test_it_explodes_a_moment_after_its_death(self):
+        self.game.level = Level(6)
+        self.open_ground()
+        fiery = next(enemy for enemy in self.level.enemy_sprites if enemy.variant == 'fiery')
+        x, y = self.player.hitbox.center
+        self.put(fiery, x + 60, y)
+        other = self.monster('raccoon', 60, 60, speed = 0, attack_radius = 0, charges = False)
+        self.level.hit_enemy(fiery, 10 ** 6, object(), (x, y))
+        self.assertFalse(fiery.alive())
+        self.frames(FPS * BLAST_DELAY // 1000 - 5)
+        self.assertEqual((self.player.health, other.health), (PLAYER_HEALTH, other.stats['health']))
+        self.frames(10)
+        self.assertEqual(PLAYER_HEALTH - self.player.health, BLAST_DAMAGE)
+        self.assertEqual(self.player.hurt_by, 'a fiery squid')
+        self.assertEqual(other.stats['health'] - other.health, BLAST_MONSTER_DAMAGE)
+
+    def test_an_ordinary_one_does_not(self):
+        squid = next(enemy for enemy in self.level.enemy_sprites if enemy.name == 'squid')
+        self.level.hit_enemy(squid, 10 ** 6, object(), (0, 0))
+        self.assertFalse(self.level.hazards)
+
 if __name__ == '__main__':
     unittest.main()
