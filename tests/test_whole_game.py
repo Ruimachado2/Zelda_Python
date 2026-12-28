@@ -1,8 +1,10 @@
 import subprocess
 import unittest
 from helpers import *
+import gameclock
 from unittest import mock
 import main
+from hazards import Hazard
 from level import Level
 
 class PauseFreeze(unittest.TestCase):
@@ -59,10 +61,10 @@ class Playtest(unittest.TestCase):
     def test_the_scripted_player_can_play(self):
         sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tools'))
         import playtest
-        line = playtest.play(('sword', 2, 'hd', 1, True, 15, 'Normal'))
+        line = playtest.play(('sword', 2, 'hd', 1, True, 15, 'Normal', False))
         self.assertIn('health', line)
         self.assertNotIn(' 0 of 35 killed', line)
-        self.assertEqual(line, playtest.play(('sword', 2, 'hd', 1, True, 15, 'Normal'))) # repeatable
+        self.assertEqual(line, playtest.play(('sword', 2, 'hd', 1, True, 15, 'Normal', False))) # repeatable
         dead = line.replace('ran out of time', 'died')
         won = line.replace('ran out of time', 'won')
         self.assertEqual(playtest.summary([won, dead, won, won.replace('round 2', 'round 12')]), ['round 2: 2 of 3 won', 'round 12: 1 of 1 won'])
@@ -112,6 +114,60 @@ class TryRound(GameTest):
         self.assertEqual(main.main([]).state, 'title')
         with mock.patch('sys.stderr'), self.assertRaises(SystemExit):
             main.main(['--round', '0'])
+
+class CleverPlaytest(unittest.TestCase):
+    """The scripted player knows circles, frost and the healing pool."""
+    def start(self, simple = False):
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tools'))
+        import playtest
+        bot = playtest.Bot()
+        self.addCleanup(bot.doCleanups)
+        bot.start('sword', 1, '', 1, True, simple = simple)
+        for i, enemy in enumerate(bot.level.enemy_sprites):
+            bot.put(enemy, 20000 + i * 500, 20000)
+        return bot
+
+    def test_it_leaves_a_circle_before_it_hurts(self):
+        for simple in (False, True):
+            bot = self.start(simple)
+            health = bot.player.health
+            bot.level.storm = lambda: None
+            bot.walk_keys = lambda me, place: [] # nowhere else to go
+            bot.level.hazards.append(Hazard(bot.player.pos, STORM_RADIUS, STORM_WARNING, STORM_DAMAGE, 0, 'lightning', 'thunder'))
+            for _ in range(FPS * 2):
+                bot.step()
+            self.assertEqual(bot.player.health, health - STORM_DAMAGE if simple else health)
+
+    def test_it_slows_a_group_when_badly_hurt(self):
+        for simple in (False, True):
+            bot = self.start(simple)
+            bot.player.health = 50
+            bot.player.energy = FROST_COST
+            for dx in (90, 120, 150):
+                bot.monster('squid', dx, speed = 0, attack_radius = 0)
+            for _ in range(3):
+                bot.step()
+            self.assertEqual(any(enemy.chilled() for enemy in bot.level.enemy_sprites), not simple)
+
+    def test_it_walks_to_the_pool_when_badly_hurt(self):
+        bot = self.start()
+        bot.player.health, bot.player.energy = 50, 0
+        bot.player.max_energy = PLAYER_ENERGY / 1000 # never enough to heal
+        bot.player.heal = lambda amount: None # nor may a leaf on the way end its trouble
+        for _ in range(FPS * 60):
+            bot.step()
+            if not bot.level.spring.full:
+                return
+        self.fail('it never got there')
+
+class FreshClock(GameTest):
+    def test_a_test_never_starts_before_time_zero(self):
+        gameclock.pause()
+        with mock.patch('gameclock.pygame.time.get_ticks', return_value = pygame.time.get_ticks() + 10 ** 6):
+            gameclock.resume() # as after a long pause, with a clock that then starts again
+        self.assertLess(gameclock.now(), 0)
+        self.setUp()
+        self.assertGreaterEqual(gameclock.now(), 0)
 
 if __name__ == '__main__':
     unittest.main()

@@ -34,6 +34,8 @@ python tools/playtest.py --weapons sword lance --rounds 1 3 --upgrades hd
 ```
 It ends with the number of games won in each round. Run it with `--help` for the options.
 
+The scripted player walks out of yellow circles, and when it is badly hurt and cannot heal, it slows groups with frost and goes to the healing pool. The results below are from before it could; `--simple` switches these moves off, to compare with them. With sword and lance, seeds 1 to 3 and `--upgrades hdhdehdhdhd`, it won 6 of 6 games of round 12 and 1 of 6 of round 15 both with and without them.
+
 Results as of PR 154, with sword, lance and axe:
 
 | Round | Difficulty | Upgrades | Won |
@@ -89,7 +91,7 @@ Steeper growth (15% health and 20% damage more per round instead of 10% and 12%)
 
 The bosses of rounds 12 and later are not those of the tables above, since the giant squid joined them.
 
-The scripted player does not use thunder on fewer than three monsters, nor frost, the spring or lightning on purpose.
+The scripted player does not use thunder or frost on fewer than three monsters, nor lure monsters into lightning.
 
 Late rounds got easier. Furious bosses (PR 186) made no clear difference by themselves. The scripted player uses the new moves only by accident, so people may find it easier still.
 
