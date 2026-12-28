@@ -1,5 +1,6 @@
 from unittest import mock
 from helpers import *
+from hazards import Hazard
 from tile import Tile
 from level import Level
 from magic import MonsterFlame
@@ -247,6 +248,36 @@ class GrassFire(GameTest):
         self.player.cast_fireball()
         self.frames(FPS)
         self.assertEqual(sum(piece.alive() for piece in grass), 5)
+
+class Storm(GameTest):
+    def test_lightning_warns_and_then_hurts_everyone_in_the_circle(self):
+        self.game.level = Level(5)
+        self.open_ground()
+        self.frames(FPS * STORM_GAP[1] // 1000)
+        self.assertEqual(len(self.level.hazards), 1)
+        strike = self.level.hazards[0]
+        self.assertLessEqual(strike.pos.distance_to(self.player.pos), STORM_SPREAD)
+        squid = self.monster('squid', 0, speed = 0, attack_radius = 0)
+        self.put(squid, strike.pos.x + 40, strike.pos.y)
+        self.put(self.player, *strike.pos)
+        self.frames(FPS * STORM_WARNING // 1000 - 5)
+        self.assertEqual(self.player.health, PLAYER_HEALTH)
+        self.frames(10)
+        self.assertEqual(self.player.health, PLAYER_HEALTH - STORM_DAMAGE)
+        self.assertEqual(squid.stats['health'] - squid.health, STORM_MONSTER_DAMAGE)
+        self.assertEqual(self.player.hurt_by, 'lightning')
+        self.assertFalse(self.level.hazards)
+
+    def test_outside_the_circle_or_without_rain_nothing_happens(self):
+        self.game.level = Level(4)
+        self.open_ground()
+        self.without_drawing()
+        self.frames(FPS * 9)
+        self.assertFalse(self.level.hazards)
+        x, y = self.player.hitbox.center
+        self.level.hazards.append(Hazard((x + STORM_RADIUS + 20, y), STORM_RADIUS, 100, 50, 50, 'a test', 'thunder'))
+        self.frames(10)
+        self.assertEqual(self.player.health, PLAYER_HEALTH)
 
 if __name__ == '__main__':
     unittest.main()

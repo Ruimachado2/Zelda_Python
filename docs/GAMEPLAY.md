@@ -154,7 +154,7 @@ Every fourth round is at night: you see clearly only around you, and monsters no
 
 Every seventh round there is fog: monsters notice you only from half the normal distance, which is good for sneaking up on them.
 
-Every fifth round it rains: fireballs and flames fly 30% less far, and thunder reaches 40% further.
+Every fifth round it rains: fireballs and flames fly 30% less far, and thunder reaches 40% further. Every 4 to 7 seconds lightning strikes near you. A yellow circle shows where 1.1 seconds before. It does 12 damage to you and 40 to monsters, so it pays to lure them in.
 
 Every third round has a boss, which heals you fully when defeated. A giant raccoon, a giant spirit and a giant bamboo monster take turns. Below 40% health a boss is furious: it moves and attacks 1.2 times as fast, and its bar turns red. The spirit throws three flames at once. The bamboo monster brings two small ones every 8 seconds, up to four at once, which give no points and leave nothing.
 

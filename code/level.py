@@ -1,6 +1,6 @@
 import pygame
 from functools import lru_cache
-from random import choice, randint, random, sample
+from random import choice, randint, random, sample, uniform
 
 from settings import *
 from tile import Tile
@@ -15,6 +15,7 @@ from navigation import Navigator
 from minimap import MiniMap
 from obstacles import ObstacleGroup
 from challenge import Challenge
+from hazards import Hazard, Hazards
 from magic import ReturnedFlame
 import controls
 import gameclock
@@ -47,6 +48,9 @@ class Level:
         self.flame_sprites = pygame.sprite.Group() # thrown by monsters
         self.grass_fires = {} # burning grass -> (when it is gone, how many steps it still spreads)
         self.flame_sprites.last_throw = -THROW_GAP # when a monster last began to throw
+
+        self.hazards = Hazards()
+        self.next_strike = gameclock.now() + STORM_GAP[1]
 
         # sprite setup
         self.create_map()
@@ -423,6 +427,13 @@ class Level:
                 Effect('smoke_orange', flame.rect.center, self.visible_sprites)
                 flame.kill()
 
+    def storm(self):
+        now = gameclock.now()
+        if self.rain and now >= self.next_strike:
+            self.next_strike = now + randint(*STORM_GAP)
+            place = self.player.pos + pygame.math.Vector2(uniform(0, STORM_SPREAD), 0).rotate(uniform(0, 360))
+            self.hazards.append(Hazard(place, STORM_RADIUS, STORM_WARNING, STORM_DAMAGE, STORM_MONSTER_DAMAGE, 'lightning', 'thunder'))
+
     def answer_calls(self):
         for caller in [enemy for enemy in self.enemy_sprites if enemy.calling]:
             caller.calling = False
@@ -530,6 +541,8 @@ class Level:
 
     def draw(self):
         self.visible_sprites.custom_draw(self.player)
+        for hazard in self.hazards:
+            self.ui.danger(hazard.pos - self.visible_sprites.offset, hazard.radius, hazard.share())
         if self.night:
             self.ui.night(self.player.rect.center - self.visible_sprites.offset)
         if self.fog:
@@ -577,6 +590,7 @@ class Level:
             if not self.offers:
                 self.offers = sample(list(UPGRADES), UPGRADES_OFFERED)
             self.player.end_attack()
+            self.hazards.clear()
             for spell in [*self.player.spell_sprites, *self.flame_sprites]:
                 spell.kill()
             # let the last death effect finish behind the message
@@ -625,6 +639,8 @@ class Level:
         self.thunder_hits()
         self.frost_hits()
         self.flame_hits()
+        self.storm()
+        self.hazards.update(self)
         if self.player.health < health:
             FloatingNumber(health - self.player.health, '#ff5c57', self.player.hitbox.midtop, self.number_sprites)
             self.visible_sprites.shake = SHAKE_FRAMES if options.on('shake') else 0

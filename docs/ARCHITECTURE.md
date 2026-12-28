@@ -17,6 +17,7 @@
 | `obstacles.py` | Fast lookup of nearby obstacle hitboxes. |
 | `navigation.py` | Path search from the player, shared by all monsters. |
 | `particles.py` | One-off effect animations and damage numbers. |
+| `hazards.py` | Marked places on the ground that are about to hurt everyone in them. |
 | `magic.py` | The fireball, the flames spirits throw and those hit back. |
 | `pickup.py` | Healing leaves, energy, power and shield stars. |
 | `highscore.py` | Loads and saves the best score and runs, fastest wins, totals, the current round, difficulty and volume. |
