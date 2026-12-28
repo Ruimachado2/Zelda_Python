@@ -273,6 +273,7 @@ class Level:
             self.combo = self.current_combo() + 1
             self.best_combo = max(self.best_combo, self.combo)
             self.last_kill = gameclock.now()
+            self.player.drain()
             if self.combo > 1:
                 self.player.gain_energy(COMBO_ENERGY)
             gained = round(points * self.combo_factor() * self.reward)

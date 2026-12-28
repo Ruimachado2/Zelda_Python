@@ -737,5 +737,28 @@ class OfferTexts(GameTest):
         for line in ('1: Health +30', '2: Damage +20% (you have 2)', '3: Double luck'):
             self.assertIn(line, lines)
 
+class Leech(GameTest):
+    def test_kills_give_health_once_it_was_chosen(self):
+        def health_after_a_kill():
+            self.player.health = 50
+            self.level.hit_enemy(self.level.enemy_sprites.sprites()[0], 10 ** 6, object(), (0, 0))
+            return self.player.health
+        self.assertEqual(health_after_a_kill(), 50)
+        self.player.leech += UPGRADES['leech'][1]
+        self.assertEqual(health_after_a_kill(), 52)
+        self.player.health = 0
+        self.player.drain()
+        self.assertEqual(self.player.health, 0) # too late
+
+    def test_a_save_without_it_and_one_with_it_can_be_used(self):
+        gear = self.player.gear()
+        for leech in (0, 4):
+            gear['upgrades']['leech'] = leech
+            highscore.save_progress({'round': 2, 'score': 0, 'difficulty': 'Normal', **gear})
+            self.assertEqual(highscore.load_progress()['upgrades']['leech'], leech)
+        gear['upgrades']['strength'] = 0
+        highscore.save_progress({'round': 2, 'score': 0, 'difficulty': 'Normal', **gear})
+        self.assertIsNone(highscore.load_progress())
+
 if __name__ == '__main__':
     unittest.main()

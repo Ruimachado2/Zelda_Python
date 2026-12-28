@@ -31,6 +31,7 @@ class Player(Entity):
         self.luck = 1
         self.thrift = 1
         self.mending = 1
+        self.leech = 0
         self.dodge_time = -DODGE_COOLDOWN # ready straight away
         self.dodge_rewarded = True # has this dodge already avoided an attack?
 
@@ -353,6 +354,11 @@ class Player(Entity):
 
     def chilled(self):
         return gameclock.now() < self.chilled_until
+
+    def drain(self):
+        """Health from a kill, without the show of a real healing."""
+        if self.health > 0:
+            self.health = min(self.health + self.leech, self.max_health)
 
     def flicker(self):
         if self.hurt_time is None:
