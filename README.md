@@ -53,7 +53,7 @@ Defeat all the monsters to win the round. Each round makes them stronger, and le
 | M | Turn all sound off or on |
 | - and + | Volume |
 | , and . | Volume of the music alone |
-| H | Help, four pages (on the title and pause screens) |
+| H | Help, five pages (on the title and pause screens) |
 | T | Title screen (while paused or after dying) |
 | O | Options: shake and rumble, flashing, hints, music, damage numbers, the round clock, outlines around monsters and the volume (on the title and pause screens). Press the number of one, or mark it and use Enter, Left or Right |
 | K on the options page | Choose other keys for attacking, dodging, the spells and the next weapon |

@@ -394,7 +394,20 @@ LATER_TIPS = (
     'Each round hides a chest that sparkles',
     'Golden monsters are tough but leave healing and energy',
 )
-HELP_PAGES = 4
+# the fifth help page
+THING_TIPS = {
+    'barrel': ('Barrel', 'Explodes soon after a strike - lure monsters to it'),
+    'shrine': ('Shrine', 'Takes a quarter of your health for more damage this round'),
+    'chest' : ('Hidden chest', 'Sparkles when you are near - walk up to open it'),
+    'bounty': ('Bounty', 'The marked monster is worth more if you defeat it first'),
+}
+FIGHT_TIPS = (
+    'A third hit in a row does something special with each weapon',
+    'Frost puts out flames, and thunder jumps on from slowed monsters',
+    'Each challenge met in a row is worth more than the last',
+    'Bosses stand still for a moment after a big attack - strike then',
+)
+HELP_PAGES = 5
 
 RUNS_KEPT = 5 # on the list of best runs
 

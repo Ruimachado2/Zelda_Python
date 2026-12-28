@@ -5,7 +5,10 @@ import gameclock
 import controls
 import options
 from settings import *
+from barrel import Barrel
+from chest import Chest
 from goals import GOALS
+from shrine import Shrine
 from support import clock_time, load_image, tinted
 
 @lru_cache(maxsize = None)
@@ -141,6 +144,9 @@ class UI:
         if page == 4:
             self.help_with_bosses()
             return
+        if page == 5:
+            self.help_with_things()
+            return
         y = 150
         for name, (label, tip) in MONSTER_TIPS.items():
             picture = load_image(f'./graphics/monsters/{name}/idle/0.png')
@@ -197,7 +203,23 @@ class UI:
             self.display_surface.blit(self.small_font.render(tip, True, 'white'), (200, y + 2))
             y += 84
         y += 10
-        for line in (*LATER_TIPS, self.page_line('to go back')):
+        for line in (*LATER_TIPS, self.page_line()):
+            text = self.small_font.render(line, True, 'white')
+            self.display_surface.blit(text, text.get_rect(center = (WIDTH // 2, y)))
+            y += 40
+
+    def help_with_things(self):
+        pictures = {'barrel': Barrel((0, 0), []).image, 'shrine': Shrine((0, 0), []).image, 'chest': Chest((0, 0), []).image}
+        y = 150
+        for name, (label, tip) in THING_TIPS.items():
+            if name == 'bounty':
+                self.bounty_mark((130, y + 58))
+            else:
+                self.display_surface.blit(pictures[name], pictures[name].get_rect(center = (130, y)))
+            self.display_surface.blit(self.small_font.render(label, True, '#ffd75e'), (200, y - 26))
+            self.display_surface.blit(self.small_font.render(tip, True, 'white'), (200, y + 2))
+            y += 92
+        for line in (*FIGHT_TIPS, self.page_line('to go back')):
             text = self.small_font.render(line, True, 'white')
             self.display_surface.blit(text, text.get_rect(center = (WIDTH // 2, y)))
             y += 40
