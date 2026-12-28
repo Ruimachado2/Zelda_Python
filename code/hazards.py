@@ -26,6 +26,8 @@ class Hazard:
 class Hazards(list):
     def update(self, level):
         for hazard in [hazard for hazard in self if hazard.share() >= 1]:
+            if hazard not in self:
+                continue # it was ink, and one before it just killed the squid
             self.remove(hazard)
             Effect(hazard.effect, hazard.pos, level.visible_sprites, 0.3)
             for enemy in level.enemy_sprites.sprites():

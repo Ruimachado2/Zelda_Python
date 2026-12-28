@@ -500,8 +500,19 @@ class Level:
             self.hazards.append(Hazard(enemy.hitbox.center, BLAST_RADIUS, BLAST_DELAY, BLAST_DAMAGE, BLAST_MONSTER_DAMAGE, enemy.title(), 'smoke_orange'))
         if enemy.boss and not enemy.alive():
             self.player.heal(self.player.max_health) # the reward for a boss
+            self.end_attacks_of(enemy)
         elif not enemy.alive():
             loot.leave(enemy, self.player.luck, [self.visible_sprites, self.pickup_sprites])
+
+    def end_attacks_of(self, boss):
+        """Ink and flames that a giant has sent out vanish with it."""
+        title = boss.title()
+        for hazard in [hazard for hazard in self.hazards if hazard.cause == title]:
+            self.hazards.remove(hazard)
+            Effect('smoke', hazard.pos, self.visible_sprites)
+        for flame in [flame for flame in self.flame_sprites if flame.thrower == title]:
+            flame.kill()
+            Effect('smoke_orange', flame.rect.center, self.visible_sprites)
 
     def current_combo(self):
         return self.combo if gameclock.now() - self.last_kill < COMBO_TIME + self.player.combo_time else 0
