@@ -1185,6 +1185,7 @@ A new round now takes about 13 ms to start instead of 370 (one computer, no wind
 | `tests/` | `test_game.py` is split into seven files by subject, with the same tests. |
 | `tools/run_tests.py` | Runs them in several processes. |
 | `tests/helpers.py` | `without_drawing`, for long tests that check nothing on the screen. |
+| `code/gameclock.py`, `tools/playtest.py` | `reset`: the scripted player failed when tests before it had paused the game. |
 
 ## Part 79: Rounds and loot apart (PR 188)
 
