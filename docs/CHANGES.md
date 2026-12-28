@@ -1,7 +1,7 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–210
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–211
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 173 commits in 169 pull requests. Most PRs have one commit.
+There are 174 commits in 170 pull requests. Most PRs have one commit.
 PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 137, 139, 141, 143, 145, 147, 149, 151, 153, 155 and 166 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
@@ -105,6 +105,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 1
 - [Part 99: Fullscreen is remembered (PR 208)](#part-99-fullscreen-is-remembered-pr-208)
 - [Part 100: Rounds and time (PR 209)](#part-100-rounds-and-time-pr-209)
 - [Part 101: The most dangerous monster (PR 210)](#part-101-the-most-dangerous-monster-pr-210)
+- [Part 102: Back to the last weapon (PR 211)](#part-102-back-to-the-last-weapon-pr-211)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -1336,6 +1337,12 @@ A new round now takes about 13 ms to start instead of 370 (one computer, no wind
 ### PR 210 · `f7d7028` · Show what defeats the player most often
 
 `code/highscore.py` counts what defeated the player, and the page of best runs names the most frequent one.
+
+## Part 102: Back to the last weapon (PR 211)
+
+### PR 211 · `d286225` · Add a key for the last weapon
+
+`code/player.py`, `code/main.py`: X, or pressing the right stick, takes the weapon used before.
 
 ## Merge commits
 

@@ -41,6 +41,7 @@ Defeat all the monsters to win the round. Each round makes them stronger, and le
 | Space | Attack |
 | Shift | Dodge |
 | Q | Next weapon |
+| X | The weapon you used before |
 | 1 to 5 | Choose a weapon |
 | E | Fireball (uses energy) |
 | F | Thunder: hits all monsters near you (uses energy) |
@@ -69,6 +70,7 @@ Uses the button layout of an Xbox controller.
 | LT | Frost |
 | RB | Next weapon; best runs on the title screen |
 | LB | Hide or show the map; goals on the title screen |
+| Right stick, pressed | The weapon you used before |
 | Start | Start, pause or try again |
 | Back | Continue the saved round on the title screen; quit while paused; title screen after dying |
 | X, A or B | Upgrade 1, 2 or 3 after winning a round. Y shows others |

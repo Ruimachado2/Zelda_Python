@@ -44,6 +44,7 @@ The best score is saved in `savegame.json`, and so is the start of each round af
 | Space | Attack |
 | Shift | Dodge |
 | Q | Next weapon |
+| X | The weapon you used before |
 | 1 to 5 | Choose a weapon |
 | E | Fireball |
 | F | Thunder |
