@@ -782,7 +782,8 @@ class Level:
                 FloatingNumber('?', '#dcebff', enemy.rect.midtop, self.number_sprites)
 
     def send_the_last(self):
-        if self.hunt or len(self.enemy_sprites) > HUNTERS:
+        helpers = self.boss.helpers if self.boss else () # there are always more of those
+        if self.hunt or sum(enemy not in helpers for enemy in self.enemy_sprites) > HUNTERS:
             return
         self.hunt = True
         self.hunt_frames = ANNOUNCE_FRAMES
@@ -808,6 +809,7 @@ class Level:
             helper = self.add_enemy(boss.name, place - (TILESIZE // 2, TILESIZE // 2))
             helper.stats.update(score = 0, drop = 0, shield_drop = 0)
             helper.alert = True
+            helper.hunting = self.hunt
             boss.helpers.append(helper)
             Effect('smoke', helper.rect.center, self.visible_sprites)
             wanted -= 1

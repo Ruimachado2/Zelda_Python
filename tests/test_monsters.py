@@ -820,5 +820,43 @@ class FrozenCharge(GameTest):
         self.assertFalse(stunned)
         self.assertAlmostEqual(slow, normal * FROST_PACE, delta = 5)
 
+class HuntingHelpers(GameTest):
+    def setUp(self):
+        super().setUp()
+        self.game.level = Level(9)
+        self.without_drawing()
+        self.open_ground()
+        self.player.take_damage = lambda amount: False
+        self.boss = self.level.boss
+        self.put(self.boss, self.player.pos.x + 400, self.player.pos.y)
+        self.boss.alert = True
+        self.boss.stats['speed'] = 0
+
+    def test_they_do_not_keep_the_last_ones_from_coming(self):
+        self.boss.last_call = gameclock.now() - HELPERS_COOLDOWN
+        self.frames(2)
+        self.assertEqual(len(self.boss.helpers), HELPERS)
+        others = [enemy for enemy in self.level.enemy_sprites if enemy is not self.boss and enemy not in self.boss.helpers]
+        for enemy in others[HUNTERS - 1:]:
+            enemy.kill()
+        self.frames(2)
+        self.assertTrue(self.level.hunt)
+        self.assertTrue(all(enemy.hunting for enemy in self.level.enemy_sprites))
+
+    def test_those_brought_later_do_not_lose_the_player(self):
+        for enemy in self.level.enemy_sprites:
+            if enemy is not self.boss:
+                enemy.kill()
+        self.boss.last_call = gameclock.now()
+        self.frames(2)
+        self.assertTrue(self.level.hunt)
+        self.boss.last_call = gameclock.now() - HELPERS_COOLDOWN
+        self.frames(2)
+        helper = self.boss.helpers[0]
+        self.put(helper, self.player.pos.x + 900, self.player.pos.y)
+        self.frames(FPS)
+        self.assertTrue(helper.alert)
+        self.assertLess(helper.pos.x - self.player.pos.x, 800)
+
 if __name__ == '__main__':
     unittest.main()
