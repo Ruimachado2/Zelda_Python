@@ -2449,6 +2449,15 @@ class LeavesInGrass(GameTest):
         self.assertEqual(self.cut(50, GRASS_LEAF_CHANCE + 0.001), 0)
         self.assertEqual(self.cut(50, GRASS_LEAF_CHANCE - 0.001), 1)
 
+class BetterHealing(GameTest):
+    def test_leaves_and_the_spell_give_more(self):
+        self.game.level = self.level.next_round('mending')
+        for heal, share in ((lambda: HealingLeaf((0, 0), []).give(self.player), LEAF_HEALING), (self.player.cast_heal, HEAL_AMOUNT)):
+            self.player.health = 1
+            heal()
+            self.assertEqual(self.player.health, 1 + round(PLAYER_HEALTH * share * 1.4))
+        self.assertIn('Healing +40%', self.player.upgrades())
+
 class RandomInput(GameTest):
     def test_no_sequence_of_keys_breaks_the_game(self):
         r = random.Random(1)
