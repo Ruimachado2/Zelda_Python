@@ -1,7 +1,7 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–236
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–237
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 200 commits in 195 pull requests. Most PRs have one commit.
+There are 201 commits in 196 pull requests. Most PRs have one commit.
 PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 137, 139, 141, 143, 145, 147, 149, 151, 153, 155 and 166 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
@@ -131,6 +131,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 1
 - [Part 125: Controllers on Linux (PR 234)](#part-125-controllers-on-linux-pr-234)
 - [Part 126: Harder late rounds (PR 235)](#part-126-harder-late-rounds-pr-235)
 - [Part 127: README (PR 236)](#part-127-readme-pr-236)
+- [Part 128: Nothing left over (PR 237)](#part-128-nothing-left-over-pr-237)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -1518,6 +1519,12 @@ A new round now takes about 13 ms to start instead of 370 (one computer, no wind
 ### PR 236 · `55c76ca` · Show the game as it is now in the README
 
 `README.md` and `docs/screenshot.png` show the game as it is now.
+
+## Part 128: Nothing left over (PR 237)
+
+### PR 237 · `e314c09` · Check that nothing unused is left over
+
+`tests/test_tidy.py` fails when an import, a setting or a function is no longer used. Two unused imports are gone.
 
 ## Merge commits
 

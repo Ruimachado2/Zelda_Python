@@ -19,7 +19,7 @@ python -m unittest discover -s tests
 
 The numbers of controller buttons on Linux follow its driver for Xbox controllers and have not been tried with a real one.
 
-`tests/test_docs.py` fails when a number in the tables of GAMEPLAY.md is not that of the game.
+`tests/test_docs.py` fails when a number in the tables of GAMEPLAY.md is not that of the game. `tests/test_tidy.py` fails when an import, setting or function is not used.
 
 It runs on a fake clock, so timing is the same on every machine. GitHub runs it on Windows and Linux for every pull request and every change to `main`.
 
