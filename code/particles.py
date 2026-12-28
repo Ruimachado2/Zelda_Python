@@ -26,6 +26,20 @@ class FloatingNumber(pygame.sprite.Sprite):
         if self.frames_left <= 0:
             self.kill()
 
+class Ghost(pygame.sprite.Sprite):
+    """What a dodging player leaves behind for a moment: a fading copy."""
+    def __init__(self, sprite, groups):
+        super().__init__(groups)
+        self.image = sprite.image.copy()
+        self.rect = sprite.rect.copy()
+        self.strength = 110
+
+    def update(self):
+        self.strength -= 9
+        self.image.set_alpha(self.strength)
+        if self.strength <= 0:
+            self.kill()
+
 class Effect(pygame.sprite.Sprite):
     """An animation that plays once where it is created, then removes itself."""
     def __init__(self, name, pos, groups, speed = 0.2):

@@ -9,7 +9,7 @@ from spring import Spring
 from player import Player
 from enemy import Enemy
 from ui import UI
-from particles import Effect, FloatingNumber
+from particles import Effect, FloatingNumber, Ghost
 from pickup import EnergyStar, HealingLeaf, PowerStar, ShieldStar
 from rounds import boss_of, golden_ones, growth, is_evening, is_foggy, is_night, is_rainy, line_up, preview, variants
 from navigation import Navigator
@@ -745,7 +745,7 @@ class Level:
                 spell.kill()
             # let the last death effect finish behind the message
             for sprite in self.visible_sprites:
-                if isinstance(sprite, Effect):
+                if isinstance(sprite, (Effect, Ghost)):
                     sprite.update()
             self.number_sprites.update()
             ahead = preview(self.round_number + 1)
