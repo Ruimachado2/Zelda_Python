@@ -10,6 +10,10 @@ from weapon import Weapon
 from particles import Effect
 from magic import Fireball, DIRECTIONS
 
+# keys of the moves that are remembered when pressed a moment too early
+MOVE_KEYS = {'attack': (pygame.K_SPACE,), 'dodge': (pygame.K_LSHIFT, pygame.K_RSHIFT),
+             'fire': (pygame.K_e,), 'thunder': (pygame.K_f,), 'heal': (pygame.K_r,)}
+
 class Player(Entity):
     def __init__(self, pos, groups, obstacle_sprites):
         super().__init__(groups, obstacle_sprites)
@@ -24,7 +28,6 @@ class Player(Entity):
         self.dodge_rate = 1
         self.luck = 1
         self.dodge_time = -DODGE_COOLDOWN # ready straight away
-        self.dodge_held = False
         self.dodge_rewarded = True # has this dodge already avoided an attack?
 
         self.max_health = PLAYER_HEALTH
@@ -35,7 +38,11 @@ class Player(Entity):
         self.hurt_time = None
         self.energy = self.max_energy
         self.refused_time = -REFUSED_TIME # when a spell last cost too much
-        self.spell_held = False
+        # a button still down from choosing an upgrade is not a new press
+        self.moves_held = self.held_moves(controls.Held())
+        self.spell_held = bool(self.moves_held & {'fire', 'thunder', 'heal'})
+        self.pressed = None # the last move asked for and not yet made
+        self.pressed_time = 0
         self.fire_reach = 1 # less in the rain
         self.thunder = False # cast this frame, and not yet handled by the level
         self.tried = set() # moves used so far, so hints for them can stop
@@ -137,16 +144,32 @@ class Player(Entity):
         else:
             self.direction.x = 0
 
+    @staticmethod
+    def held_moves(keys):
+        return {move for move, names in MOVE_KEYS.items() if any(keys[key] for key in names)}
+
+    def remember_presses(self, keys):
+        held = self.held_moves(keys)
+        for move in MOVE_KEYS:
+            if move in held and move not in self.moves_held:
+                self.pressed = move
+                self.pressed_time = gameclock.now()
+        self.moves_held = held
+
+    def wants(self, move):
+        """Was this move asked for a moment ago, and not made since?"""
+        return self.pressed == move and gameclock.now() - self.pressed_time < PRESS_MEMORY
+
     def input(self):
+        keys = controls.Held()
+        self.remember_presses(keys)
         if self.dodging():
             return # carry on in the same direction
 
-        keys = controls.Held()
-        shift = keys[pygame.K_LSHIFT] or keys[pygame.K_RSHIFT]
-        if shift and not self.dodge_held:
+        if self.wants('dodge') and self.can_dodge():
+            self.pressed = None
             self.read_direction(keys)
             self.dodge()
-        self.dodge_held = shift
         if self.dodging():
             return
         if self.attacking:
@@ -167,16 +190,15 @@ class Player(Entity):
             self.wanted_weapon = None
 
         # one spell per key press
-        if not self.spell_held:
-            if keys[pygame.K_e]:
-                self.cast_fireball()
-            elif keys[pygame.K_f]:
-                self.cast_thunder()
-            elif keys[pygame.K_r]:
-                self.cast_heal()
-        self.spell_held = keys[pygame.K_e] or keys[pygame.K_f] or keys[pygame.K_r]
+        for move, cast in (('fire', self.cast_fireball), ('thunder', self.cast_thunder), ('heal', self.cast_heal)):
+            if self.wants(move) or move in self.moves_held and not self.spell_held:
+                self.pressed = None
+                cast()
+                break
+        self.spell_held = bool(self.moves_held & {'fire', 'thunder', 'heal'})
 
-        if keys[pygame.K_SPACE]:
+        if 'attack' in self.moves_held or self.wants('attack'):
+            self.pressed = None
             self.start_attack()
 
     def spend(self, energy):
