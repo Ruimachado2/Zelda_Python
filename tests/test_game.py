@@ -2210,6 +2210,7 @@ class Preview(GameTest):
             level, text = Level(number), level_module.preview(number)
             self.assertEqual('night' in text, level.night)
             self.assertEqual('rain' in text, level.rain)
+            self.assertEqual('fog' in text, level.fog)
             self.assertEqual('giant' in text, bool(level.boss))
             if level.boss:
                 self.assertIn(level.boss.name, text)
@@ -2487,6 +2488,27 @@ class Swapping(GameTest):
         self.assertFalse([line for line in banner.call_args.args if 'three others' in line])
         self.game.handle_key(controls.key_for(controls.Y, 'playing', self.level))
         self.assertEqual((self.level.offers, self.level.score), (before, SWAP_COST - 1))
+
+class Fog(GameTest):
+    def test_monsters_notice_less_and_the_edges_fade(self):
+        self.assertFalse(self.level.fog)
+        level = self.game.level = Level(7)
+        self.assertIn('There is fog - monsters only notice you from nearby', level.news())
+        for enemy in level.enemy_sprites:
+            self.assertEqual(enemy.stats['notice_radius'], MONSTERS[enemy.name]['notice_radius'] * FOG_SIGHT)
+            if enemy.stats.get('throws'):
+                self.assertLessEqual(enemy.stats['attack_radius'], enemy.stats['notice_radius'])
+        middle = level.player.rect.center - level.visible_sprites.offset
+        with mock.patch.object(level.ui, 'fog') as fog:
+            level.draw()
+            fog.assert_called_once()
+            plain = self.game.screen.copy()
+        level.draw()
+        middle = [int(n) for n in level.player.rect.center - level.visible_sprites.offset]
+        for new, old in zip(self.game.screen.get_at(middle), plain.get_at(middle)):
+            self.assertAlmostEqual(new, old, delta = 3) # clear around the player
+        edge = 5, HEIGTH // 2
+        self.assertGreater(sum(self.game.screen.get_at(edge)[:3]), sum(plain.get_at(edge)[:3]))
 
 class RandomInput(GameTest):
     def test_no_sequence_of_keys_breaks_the_game(self):

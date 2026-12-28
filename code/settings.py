@@ -180,6 +180,12 @@ NIGHT_SIGHT = 0.75 # of a monster's normal notice radius
 NIGHT_LIGHT = 330 # px of light around the player
 NIGHT_DARKNESS = 215 # 0 to 255
 
+# every few rounds there is fog: monsters notice you only from nearby, and you see less too
+FOG_EVERY = 7 # rounds
+FOG_SIGHT = 0.5 # of a monster's normal notice radius
+FOG_LIGHT = 420 # px around the player that stay clear
+FOG_THICKNESS = 190 # 0 to 255
+
 # every few rounds it rains
 RAIN_EVERY = 5 # rounds
 RAIN_FIRE = 0.7 # how far fireballs and flames fly, compared with normal
