@@ -89,6 +89,7 @@ After each round you choose one of three, picked at random from this list. You c
 | Dodge more often | Shorter wait between dodges: 500 ms with one, 389 ms with two |
 | Healing +40% | Leaves and the heal spell restore more |
 | Cheaper spells | With one, fireball, thunder and frost cost 16 and heal 32; with two, 13 and 27 |
+| 2 health per kill | Also for monsters that burn or are struck by lightning |
 | Double luck | Doubles the normal chance of healing leaves and of energy in cut grass |
 
 ## On screen

@@ -153,7 +153,7 @@ def load_progress():
         usable = (whole and progress['round'] >= 2 and progress['weapon'] in WEAPONS
                   and progress['difficulty'] in DIFFICULTIES
                   and all(type(n) in (int, float) and math.isfinite(n) and n >= 0 for n in numbers)
-                  and all(progress['upgrades'][name] > 0 for name in UPGRADES))
+                  and all(progress['upgrades'][name] > 0 or start == 0 for name, start in normal.items()))
     except (KeyError, TypeError):
         return None
     return progress if usable else None
