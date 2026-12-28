@@ -67,6 +67,7 @@ class Level:
         self.fade_frames = FADE_FRAMES
         self.hunt = False # are the last monsters coming for the player?
         self.hunt_frames = 0 # of telling so
+        self.boss_frames = None # of telling that the boss has seen the player; None before that
         self.kills = {} # by kind of monster
         self.weapons_used = set() # in hand when a monster died
         self.special_kills = set() # names of special powers
@@ -707,6 +708,12 @@ class Level:
         if self.hunt_frames:
             self.ui.announce('', ['The last monsters are coming for you'], min(1, self.hunt_frames * 2 / ANNOUNCE_FRAMES))
             self.hunt_frames -= 1
+        if self.boss and self.boss.alert and self.boss_frames is None:
+            self.boss_frames = ANNOUNCE_FRAMES
+        if self.boss_frames:
+            if not self.announce_frames and not self.hunt_frames: # one message at a time
+                self.ui.announce('', [f'The giant {self.boss.name} has seen you'], min(1, self.boss_frames * 2 / ANNOUNCE_FRAMES))
+            self.boss_frames -= 1
         hint = self.hint()
         if hint:
             self.ui.hint(hint)

@@ -852,5 +852,23 @@ class Growth(GameTest):
         squid = next(enemy for enemy in Level(10).enemy_sprites if enemy.name == 'squid' and not enemy.golden)
         self.assertEqual(squid.stats['damage'], round(MONSTERS['squid']['damage'] * growth(10)[1]))
 
+class BossSeesYou(GameTest):
+    def test_it_is_told_once(self):
+        self.game.level = Level(3)
+        self.open_ground()
+        self.level.announce_frames = 0
+        with mock.patch.object(self.level.ui, 'announce') as announce:
+            self.frames(5)
+            self.assertFalse(announce.called)
+            self.level.boss.alert = True
+            self.level.boss.hunting = True # it stays so
+            self.frames(5)
+            self.assertEqual(announce.call_args.args[1], ['The giant raccoon has seen you'])
+            self.level.boss_frames = 1
+            self.frames(3)
+            announce.reset_mock()
+            self.frames(3)
+            self.assertFalse(announce.called)
+
 if __name__ == '__main__':
     unittest.main()

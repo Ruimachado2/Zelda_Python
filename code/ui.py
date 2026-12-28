@@ -252,6 +252,8 @@ class UI:
         area = pygame.Rect(0, 0, 500, 20)
         area.midbottom = (WIDTH // 2, HEIGTH - 20)
         self.bar(area, max(boss.health, 0) / boss.stats['health'], '#e8433f' if boss.furious() else '#d9822b', 'boss')
+        x = area.left + round(area.width * FURIOUS_HEALTH) # where it becomes furious
+        pygame.draw.line(self.display_surface, '#111111', (x, area.top), (x, area.bottom - 1), 3)
         name = self.small_font.render(f'{"FURIOUS" if boss.furious() else "GIANT"} {boss.name.upper()}', True, 'white', '#222222')
         self.display_surface.blit(name, name.get_rect(midbottom = (WIDTH // 2, area.top - 4)))
 
