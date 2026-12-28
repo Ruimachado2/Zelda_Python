@@ -49,7 +49,7 @@ The best score is saved in `savegame.json`, and so is the start of each round af
 | E | Fireball |
 | F | Thunder |
 | V | Frost |
-| R | Heal |
+| R | Heal. While paused: start this round again, with what you had at its start |
 | Tab | Hide or show the map |
 | M | Turn all sound off or on |
 | - and + | Volume |
