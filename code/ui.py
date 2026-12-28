@@ -228,6 +228,10 @@ class UI:
         name = self.small_font.render(f'{"FURIOUS" if boss.furious() else "GIANT"} {boss.name.upper()}', True, 'white', '#222222')
         self.display_surface.blit(name, name.get_rect(midbottom = (WIDTH // 2, area.top - 4)))
 
+    def notice(self, text):
+        surface = self.small_font.render(f' {text} ', True, 'white', '#222222')
+        self.display_surface.blit(surface, surface.get_rect(midtop = (WIDTH // 2, 12)))
+
     def hint(self, text):
         surface = self.small_font.render(f' {text} ', True, '#ffd75e', '#222222')
         self.display_surface.blit(surface, surface.get_rect(midbottom = (WIDTH // 2, HEIGTH - 60)))
