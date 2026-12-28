@@ -1341,5 +1341,24 @@ class QuickPictures(GameTest):
                 self.frames()
             self.assertEqual(sorted(os.listdir(folder)), ['now (2).png', 'now (3).png', 'now.png'])
 
+class ReadableNews(GameTest):
+    def dark(self, place, strength):
+        screen = self.game.screen
+        screen.fill('white')
+        self.level.ui.announce('Round 6', ['A giant spirit is waiting'], strength)
+        return screen.get_at(place)[0] < 200
+
+    def test_news_stand_on_a_dark_band_that_fades_with_them(self):
+        beside = WIDTH // 2, 178 # between the two lines
+        self.assertTrue(self.dark(beside, 1))
+        self.assertFalse(self.dark(beside, 0))
+        self.assertFalse(self.dark((20, 178), 1)) # only behind the words
+
+    def test_news_without_a_title_have_a_band_only_behind_their_line(self):
+        self.game.screen.fill('white')
+        self.level.ui.announce('', ['The last monsters are coming for you'], 1)
+        self.assertEqual(self.game.screen.get_at((WIDTH // 2, 130))[0], 255)
+        self.assertLess(self.game.screen.get_at((WIDTH // 2, 218))[0], 200)
+
 if __name__ == '__main__':
     unittest.main()

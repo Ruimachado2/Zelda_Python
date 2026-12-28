@@ -229,7 +229,13 @@ class UI:
 
     def announce(self, title, lines, strength):
         """Words over the running game; strength goes from 1 to 0 as they fade."""
-        for font, text, y in ((self.big_font, title, 150), *((self.small_font, line, 200 + 30 * i) for i, line in enumerate(lines))):
+        words = [(font, text, y) for font, text, y in ((self.big_font, title, 150), *((self.small_font, line, 200 + 30 * i) for i, line in enumerate(lines))) if text]
+        areas = [font.render(text, True, 'white').get_rect(center = (WIDTH // 2, y)) for font, text, y in words]
+        band = areas[0].unionall(areas[1:]).inflate(48, 24) # or white letters are hard to read on flowers and snow
+        shade = pygame.Surface(band.size, pygame.SRCALPHA)
+        pygame.draw.rect(shade, (0, 0, 0, int(150 * strength)), shade.get_rect(), border_radius = 14)
+        self.display_surface.blit(shade, band)
+        for font, text, y in words:
             for colour, shift in (('#111111', 3), ('white', 0)):
                 surface = font.render(text, True, colour)
                 surface.set_alpha(int(255 * strength))
