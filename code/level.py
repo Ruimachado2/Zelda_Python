@@ -83,6 +83,7 @@ class Level:
         self.offers = [] # upgrades to choose from after winning
         self.swapped = False # has the player paid for others?
         self.won_frames = 0 # since the last monster died
+        self.kept_grade = None # of a win that was saved before an upgrade was chosen
 
         self.death_played = False
         self.death_sound = sound.load('./audio/death.wav', 1)
@@ -106,6 +107,7 @@ class Level:
         self.score -= self.swap_cost()
         self.result = [f'Score {self.score}' if line.startswith('Score ') else line for line in self.result]
         self.offers = sample([name for name in self.open_upgrades() if name not in self.offers], UPGRADES_OFFERED)
+        self.keep_win()
 
     def open_upgrades(self):
         """Those that can still be chosen; all of them once too few are left."""
@@ -131,9 +133,27 @@ class Level:
     @classmethod
     def resume(cls, progress):
         """Start the round described by the save file."""
+        if progress.get('offers'):
+            return cls.back_to_win(progress)
         level = cls(progress['round'], progress['score'], progress['difficulty'])
         level.player.equip(progress)
         level.beginning = progress
+        return level
+
+    def keep_win(self):
+        """Save a won round, so that closing the game before choosing an upgrade loses nothing."""
+        highscore.save_progress({'round': self.round_number + 1, 'score': self.score, 'difficulty': self.difficulty, **self.player.gear(),
+                                 'offers': self.offers, 'swapped': self.swapped, 'grade': self.grade()})
+
+    @classmethod
+    def back_to_win(cls, progress):
+        """The end of a won round, where an upgrade is still to be chosen."""
+        level = cls(progress['round'] - 1, progress['score'], progress['difficulty'])
+        level.player.equip(progress)
+        for enemy in level.enemy_sprites.sprites():
+            enemy.kill()
+        level.offers, level.swapped, level.kept_grade = progress['offers'], progress['swapped'], progress['grade']
+        level.result = [f'You won round {level.round_number}', f'Score {level.score}'] # settled before
         return level
 
     def again(self):
@@ -183,6 +203,8 @@ class Level:
 
     def grade(self):
         """How well the round was won, as a letter."""
+        if self.kept_grade:
+            return self.kept_grade
         steps = self.player.hits_taken // GRADE_HITS + sum(self.play_time > limit for limit in GRADE_TIMES)
         if self.challenge and not self.challenge.met():
             steps += 1
@@ -751,6 +773,8 @@ class Level:
             self.won_frames += 1
             if not self.offers:
                 self.offers = sample(self.open_upgrades(), UPGRADES_OFFERED)
+                self.finish()
+                self.keep_win()
             self.player.end_attack()
             self.hazards.clear()
             for spell in [*self.player.spell_sprites, *self.flame_sprites]:
