@@ -1,5 +1,6 @@
 import pygame
 import gameclock
+import options
 from settings import *
 from support import load_image
 
@@ -104,7 +105,7 @@ class UI:
 
     def low_health_warning(self):
         # fades in and out about once per second
-        strength = abs(gameclock.now() % 1000 - 500) / 500
+        strength = abs(gameclock.now() % 1000 - 500) / 500 if options.on('flashing') else 0.6
         for i in range(4):
             colour = (200, 30, 30, int(strength * (160 - 40 * i)))
             pygame.draw.rect(self.edge, colour, self.edge.get_rect().inflate(-12 * i, -12 * i), 6)

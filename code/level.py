@@ -15,6 +15,7 @@ from obstacles import ObstacleGroup
 import controls
 import gameclock
 import highscore
+import options
 import sound
 from support import *
 
@@ -280,7 +281,7 @@ class Level:
 
     def hint(self):
         """The most useful move the player has not tried yet, as text, or None. Only in the first round."""
-        if self.round_number > 1:
+        if self.round_number > 1 or not options.on('hints'):
             return None
         player = self.player
         me = pygame.math.Vector2(player.hitbox.center)
@@ -375,7 +376,7 @@ class Level:
         self.flame_hits()
         if self.player.health < health:
             FloatingNumber(health - self.player.health, '#ff5c57', self.player.hitbox.midtop, self.number_sprites)
-            self.visible_sprites.shake = SHAKE_FRAMES
+            self.visible_sprites.shake = SHAKE_FRAMES if options.on('shake') else 0
         self.collect_pickups()
 
     

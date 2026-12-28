@@ -1,5 +1,6 @@
 import pygame
 import gameclock
+import options
 import sound
 from settings import *
 from entity import Entity
@@ -200,6 +201,6 @@ class Enemy(Entity):
             # flicker, without changing the shared animation frame
             now = gameclock.now()
             self.image = self.image.copy()
-            self.image.set_alpha(80 if (now // 60) % 2 else 255)
+            self.image.set_alpha(150 if not options.on('flashing') else 80 if (now // 60) % 2 else 255)
             if now - self.hit_time >= HIT_TIME:
                 self.hit_time = None

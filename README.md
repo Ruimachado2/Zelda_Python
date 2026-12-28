@@ -32,6 +32,7 @@ Defeat all the monsters to win the round. Each round makes them stronger, and le
 | - and + | Volume |
 | H | Help (on the title and pause screens) |
 | T | Title screen (while paused or after dying) |
+| O | Options: screen shake, flashing and hints (on the title and pause screens) |
 | P or Esc | Pause (also happens when you switch to another window). Q quits while paused |
 | F11 | Fullscreen |
 
@@ -41,7 +42,7 @@ Uses the button layout of an Xbox controller.
 | Button | Action |
 | --- | --- |
 | Left stick or D-pad | Move |
-| A | Attack |
+| A | Attack; options on the title and pause screens |
 | B | Dodge |
 | X | Fireball; help on the title and pause screens |
 | Y | Heal; change the difficulty on the title screen; title screen while paused |
