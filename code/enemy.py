@@ -21,6 +21,7 @@ class Enemy(Entity):
             for stat, factor in (('health', boss_health), ('damage', BOSS_DAMAGE), ('score', BOSS_SCORE),
                                  ('size', boss_size), ('attack_radius', BOSS_REACH)):
                 self.stats[stat] = round(self.stats[stat] * factor)
+            self.stats['knockback'] *= BOSS_KNOCKBACK
         self.animations = {
             status: import_folder(f'./graphics/monsters/{name}/{status}')
             for status in ('idle', 'move', 'attack')

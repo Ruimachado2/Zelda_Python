@@ -116,6 +116,7 @@ RACCOON_DISTANCE = 600 # px; shuffled raccoons and spirits start at least this f
 BOSS_EVERY = 3 # rounds
 BOSSES = {'raccoon': (3, 1.5), 'spirit': (8, 2.5)} # they take turns; health and size
 BOSS_REACH = 1.5 # attack radius
+BOSS_KNOCKBACK = 0.25 # hard to push, or quick weapons could keep one from ever attacking
 BOSS_DAMAGE = 1.25
 BOSS_SCORE = 4
 BOSS_CHARGE_COOLDOWN = 3000 # ms
