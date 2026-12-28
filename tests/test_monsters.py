@@ -603,5 +603,44 @@ class BackingOff(GameTest):
         wait(2100)
         self.assertFalse(spirit.backing_off(100))
 
+class MoreFury(GameTest):
+    def boss_of(self, number):
+        self.game.level = Level(number)
+        self.without_drawing()
+        self.open_ground()
+        self.player.take_damage = lambda amount: False
+        boss = self.level.boss
+        self.put(boss, self.player.pos.x + 250, self.player.pos.y)
+        boss.stats['speed'] = 0
+        boss.health = 1
+        self.assertTrue(boss.furious())
+        return boss
+
+    def test_a_furious_spirit_throws_five_flames(self):
+        self.boss_of(6)
+        for _ in range(FPS):
+            self.frames()
+            if self.level.flame_sprites:
+                break
+        self.assertEqual(len(self.level.flame_sprites), 5)
+
+    def test_a_furious_bamboo_monster_brings_three(self):
+        boss = self.boss_of(9)
+        boss.last_call = gameclock.now() - HELPERS_COOLDOWN
+        boss.alert = True
+        self.frames(2)
+        self.assertEqual(len(boss.helpers), FURIOUS_HELPERS)
+        boss.last_call = gameclock.now() - HELPERS_COOLDOWN
+        self.frames(2)
+        self.assertEqual(len(boss.helpers), HELPERS_LIMIT + 1)
+
+    def test_a_furious_raccoon_charges_again_sooner(self):
+        boss = self.boss_of(3)
+        boss.alert = True
+        boss.charge_start = gameclock.now() - FURIOUS_CHARGE_COOLDOWN
+        self.assertTrue(boss.can_charge(self.player, self.level.navigator, 250))
+        boss.health = boss.stats['health']
+        self.assertFalse(boss.can_charge(self.player, self.level.navigator, 250))
+
 if __name__ == '__main__':
     unittest.main()

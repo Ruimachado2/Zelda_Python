@@ -167,7 +167,10 @@ class Enemy(Entity):
         if not (self.boss and self.alert and 'calls' in self.stats):
             return False
         self.helpers = [helper for helper in self.helpers if helper.alive()]
-        return len(self.helpers) < HELPERS_LIMIT and gameclock.now() - self.last_call >= HELPERS_COOLDOWN
+        return len(self.helpers) < self.most_helpers() and gameclock.now() - self.last_call >= HELPERS_COOLDOWN
+
+    def most_helpers(self):
+        return HELPERS_LIMIT + (FURIOUS_HELPERS - HELPERS if self.furious() else 0)
 
     def in_reach(self, player, navigator, distance, reach = 1):
         width = FLAME_BODY if self.stats.get('throws') else (2, 2)
@@ -196,7 +199,7 @@ class Enemy(Entity):
         self.winding_up = False
         if self.stats.get('throws'):
             sound.play_at(self.attack_sound, distance)
-            for turn in BOSS_FLAMES if self.boss else (0,):
+            for turn in FURIOUS_FLAMES if self.furious() else BOSS_FLAMES if self.boss else (0,):
                 MonsterFlame(self, player.hitbox.center, [self.groups()[0], self.flame_sprites], turn)
             return
         # the player may have moved away or behind something during the wind-up
@@ -223,7 +226,7 @@ class Enemy(Entity):
 
     def can_charge(self, player, navigator, distance):
         nearest, furthest = CHARGE_DISTANCE
-        cooldown = BOSS_CHARGE_COOLDOWN if self.boss else CHARGE_COOLDOWN
+        cooldown = FURIOUS_CHARGE_COOLDOWN if self.furious() else BOSS_CHARGE_COOLDOWN if self.boss else CHARGE_COOLDOWN
         return (self.stats.get('charges') and self.alert and not self.winding_up and nearest <= distance <= furthest
                 and (gameclock.now() - self.charge_start) * self.pace() >= cooldown
                 and self.knockback.magnitude() <= 1

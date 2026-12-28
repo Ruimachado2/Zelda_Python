@@ -540,7 +540,7 @@ class Level:
         if not (boss and boss.alive() and boss.wants_helpers()):
             return
         boss.last_call = gameclock.now()
-        wanted = min(HELPERS, HELPERS_LIMIT - len(boss.helpers))
+        wanted = min(FURIOUS_HELPERS if boss.furious() else HELPERS, boss.most_helpers() - len(boss.helpers))
         way = pygame.math.Vector2(110, 0)
         for turn in (0, 180, 90, 270, 45, 225, 135, 315):
             if wanted == 0:
