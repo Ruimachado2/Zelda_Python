@@ -1980,6 +1980,29 @@ class ComboTimer(GameTest):
             bar.assert_not_called()
         self.assertEqual(self.level.combo_left(), 0)
 
+class CheaperSpells(GameTest):
+    def test_the_upgrade_lowers_every_cost_and_lasts(self):
+        self.assertEqual([self.player.cost(cost) for cost in (FIREBALL_COST, HEAL_COST)], [20, 40])
+        self.game.level = self.level.next_round('thrift')
+        self.assertIn('Cheaper spells', self.player.upgrades())
+        for cast, cost in ((self.player.cast_fireball, 16), (self.player.cast_thunder, 16), (self.player.cast_heal, 32)):
+            self.player.health = 1
+            self.player.energy = cost - 1
+            cast()
+            self.assertEqual(self.player.energy, cost - 1)
+            self.player.energy = cost
+            self.assertTrue(self.player.ready()['Heal' if cost == 32 else 'Fire'])
+            cast()
+            self.assertEqual(self.player.energy, 0)
+        self.assertEqual(highscore.load_progress()['upgrades']['thrift'], 1.25)
+
+    def test_a_save_from_before_it_existed_still_works(self):
+        self.level.next_round('luck')
+        progress = highscore._read()['progress']
+        del progress['upgrades']['thrift']
+        highscore.save_progress(progress)
+        self.assertEqual(highscore.load_progress()['upgrades']['thrift'], 1)
+
 class RandomInput(GameTest):
     def test_no_sequence_of_keys_breaks_the_game(self):
         r = random.Random(1)

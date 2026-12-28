@@ -27,6 +27,7 @@ class Player(Entity):
         self.speed = PLAYER_SPEED
         self.dodge_rate = 1
         self.luck = 1
+        self.thrift = 1
         self.dodge_time = -DODGE_COOLDOWN # ready straight away
         self.dodge_rewarded = True # has this dodge already avoided an attack?
 
@@ -112,9 +113,9 @@ class Player(Entity):
     def ready(self):
         """The moves on the screen's list, and whether each would work now."""
         return {'Dodge': self.can_dodge(),
-                'Fire': self.energy >= FIREBALL_COST,
-                'Thunder': self.energy >= THUNDER_COST,
-                'Heal': self.energy >= HEAL_COST and self.health < self.max_health}
+                'Fire': self.energy >= self.cost(FIREBALL_COST),
+                'Thunder': self.energy >= self.cost(THUNDER_COST),
+                'Heal': self.energy >= self.cost(HEAL_COST) and self.health < self.max_health}
 
     def can_dodge(self):
         return gameclock.now() - self.dodge_time >= DODGE_COOLDOWN / self.dodge_rate
@@ -202,7 +203,12 @@ class Player(Entity):
             self.pressed = None
             self.start_attack()
 
+    def cost(self, energy):
+        """What a spell that normally costs this much costs now."""
+        return round(energy / self.thrift)
+
     def spend(self, energy):
+        energy = self.cost(energy)
         if self.energy < energy:
             self.refused_time = gameclock.now()
             return False
