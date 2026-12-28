@@ -36,6 +36,7 @@ class Player(Entity):
         self.energy = self.max_energy
         self.refused_time = -REFUSED_TIME # when a spell last cost too much
         self.spell_held = False
+        self.fire_reach = 1 # less in the rain
         self.thunder = False # cast this frame, and not yet handled by the level
         self.tried = set() # moves used so far, so hints for them can stop
         self.spell_sprites = pygame.sprite.Group()

@@ -61,6 +61,17 @@ class UI:
     def night(self, light):
         self.display_surface.blit(draw_darkness(), (light[0] - WIDTH, light[1] - HEIGTH))
 
+    def rain(self):
+        width, height = WIDTH + 40, HEIGTH + 40
+        across, down = RAIN_FALL
+        now = gameclock.now()
+        for i in range(RAIN_DROPS):
+            # spread by two numbers that do not divide the screen evenly
+            speed = 1 + i % 5 * 0.15
+            x = (i * 397 + now * across * speed) % width - 20
+            y = (i * 211 + now * down * speed) % height - 20
+            pygame.draw.line(self.display_surface, '#dcebff', (x, y), (x + across * 30, y + down * 30), 2)
+
     def help(self):
         shade = pygame.Surface(self.display_surface.get_size(), pygame.SRCALPHA)
         shade.fill((0, 0, 0, 200))

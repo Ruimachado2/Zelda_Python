@@ -1259,6 +1259,42 @@ class Night(GameTest):
         sight = {n: next(e for e in Level(n).enemy_sprites if e.name == 'squid').stats['notice_radius'] for n in (4, 5)}
         self.assertEqual(sight[4], sight[5] * NIGHT_SIGHT)
 
+class Rain(GameTest):
+    def test_fire_is_weaker_and_thunder_stronger(self):
+        self.assertFalse(self.level.rain)
+        thrown = {}
+        for number in (4, 5):
+            level = self.game.level = Level(number)
+            self.open_ground()
+            spirit = self.monster('spirit', 5000, speed = 0)
+            self.player.cast_fireball()
+            flame = MonsterFlame(spirit, (0, 0), [level.flame_sprites])
+            self.assertLessEqual(spirit.stats['attack_radius'], flame.reach) # what it throws can arrive
+            thrown[number] = next(iter(self.player.spell_sprites)).reach, flame.reach
+            squid = self.monster('squid', THUNDER_RANGE * RAIN_THUNDER - 5, speed = 0)
+            self.player.energy = PLAYER_ENERGY
+            self.player.cast_thunder()
+            level.thunder_hits()
+            self.assertEqual(squid.health < squid.stats['health'], number == 5)
+        self.assertEqual(thrown[5], tuple(reach * RAIN_FIRE for reach in thrown[4]))
+
+    def test_it_falls_and_stands_still_while_paused(self):
+        self.game.level = Level(5)
+        self.frames(ANNOUNCE_FRAMES + 1)
+        self.game.handle_key(pygame.K_p)
+        looks = []
+        for _ in range(2):
+            self.frames(5)
+            looks.append(pygame.image.tobytes(self.game.screen, 'RGB'))
+        self.assertEqual(*looks)
+        with mock.patch.object(self.level.ui, 'rain') as rain:
+            self.frames()
+            self.assertTrue(rain.called)
+            self.game.level = Level(4)
+            rain.reset_mock()
+            self.frames()
+            self.assertFalse(rain.called)
+
 class Map(GameTest):
     def test_dots_match_the_world(self):
         self.open_ground()

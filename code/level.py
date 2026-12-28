@@ -26,6 +26,7 @@ class Level:
         self.difficulty = difficulty
         self.toughness, self.reward = DIFFICULTIES[difficulty]
         self.night = round_number % NIGHT_EVERY == 0
+        self.rain = round_number % RAIN_EVERY == 0
 
         # get display surface
         self.display_surface = pygame.display.get_surface()
@@ -166,6 +167,9 @@ class Level:
                             else:
                                 spawns.append((MONSTER_IDS[col], (x,y)))
 
+        if self.rain:
+            self.player.fire_reach = RAIN_FIRE
+
         self.boss = None
         boss_name = list(BOSSES)[(self.round_number // BOSS_EVERY - 1) % len(BOSSES)] if self.round_number % BOSS_EVERY == 0 else None
         spawns = list(self.line_up(spawns))
@@ -183,6 +187,9 @@ class Level:
                 self.boss = enemy
             if self.night:
                 enemy.stats['notice_radius'] *= NIGHT_SIGHT
+            if self.rain and enemy.stats.get('throws'):
+                enemy.fire_reach = RAIN_FIRE
+                enemy.stats['attack_radius'] *= RAIN_FIRE # it comes closer before throwing
 
     def line_up(self, spawns):
         """The first round is as drawn on the map; later ones are tougher and shuffled."""
@@ -279,9 +286,10 @@ class Level:
             return
         self.player.thunder = False
         strike = object() # marks the hits as one attack
+        reach = THUNDER_RANGE * (RAIN_THUNDER if self.rain else 1)
         me = pygame.math.Vector2(self.player.hitbox.center)
         for enemy in self.enemy_sprites.sprites():
-            if me.distance_to(enemy.hitbox.center) <= THUNDER_RANGE:
+            if me.distance_to(enemy.hitbox.center) <= reach:
                 Effect('thunder', enemy.rect.center, self.visible_sprites, 0.3)
                 self.hit_enemy(enemy, THUNDER_DAMAGE, strike, me)
 
@@ -332,6 +340,8 @@ class Level:
         news = []
         if self.night:
             news.append('It is night - monsters see less too')
+        if self.rain:
+            news.append('It is raining - fire flies less far but thunder reaches further')
         if self.boss:
             news.append(f'A giant {self.boss.name} is waiting')
         news = news or [f'Defeat all {len(self.enemy_sprites)} monsters']
@@ -366,6 +376,8 @@ class Level:
         self.visible_sprites.custom_draw(self.player)
         if self.night:
             self.ui.night(self.player.rect.center - self.visible_sprites.offset)
+        if self.rain:
+            self.ui.rain()
         target = self.hidden_target()
         if target:
             offset = self.visible_sprites.offset

@@ -44,6 +44,7 @@ class Enemy(Entity):
         self.health = self.stats['health']
         self.hit_time = None
         self.last_swing = None
+        self.fire_reach = 1 # less in the rain
         self.alert = False # has it noticed the player?
         self.calling = False # has it just seen the player, and not yet called others?
         self.last_attack = -self.stats['cooldown'] # ready straight away
