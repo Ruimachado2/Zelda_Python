@@ -17,6 +17,12 @@ WEAPONS = {
     'sai'    : {'cooldown': 80,  'damage': 16},
 }
 
+# every third hit in a row is a finishing blow
+FINISHER_HITS = 3
+FINISHER_TIME = 1500 # ms allowed from one hit to the next
+FINISHER_DAMAGE = 1.5 # times normal
+FINISHER_KNOCKBACK = 1.5
+
 # monsters (map ids come from map/map_Entities.csv)
 PLAYER_ID = '394'
 MONSTER_IDS = {'390': 'bamboo', '391': 'spirit', '392': 'raccoon', '393': 'squid'}

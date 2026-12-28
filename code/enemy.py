@@ -53,7 +53,7 @@ class Enemy(Entity):
         self.hitbox.center = self.rect.center
         self.pos = pygame.math.Vector2(self.hitbox.center)
 
-    def take_damage(self, amount, swing, source):
+    def take_damage(self, amount, swing, source, push = 1):
         # a swing touches the monster for many frames but only counts once
         if swing == self.last_swing:
             return 0
@@ -66,7 +66,7 @@ class Enemy(Entity):
         # get pushed away from whoever hit us
         away = pygame.math.Vector2(self.hitbox.center) - source
         if away.magnitude() != 0:
-            self.knockback = away.normalize() * self.stats['knockback']
+            self.knockback = away.normalize() * self.stats['knockback'] * push
         if self.health <= 0:
             self.death_sound.play()
             Effect(DEATH_EFFECTS[self.name], self.hitbox.center, self.groups()[0], 0.15)
