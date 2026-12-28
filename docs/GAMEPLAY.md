@@ -143,7 +143,7 @@ Every fifth round it rains: fireballs and flames fly 30% less far, and thunder r
 
 Every third round has a boss, which heals you fully when defeated. A giant raccoon, a giant spirit and a giant bamboo monster take turns. The spirit throws three flames at once. The bamboo monster brings two small ones every 8 seconds, up to four at once, which give no points and leave nothing.
 
-When a spirit leaves no leaf, half of the time it leaves a blue star that restores 50% of full energy. When a squid leaves no leaf, one time in four it leaves an orange star that adds 50% damage for 10 seconds. Double luck applies to stars too.
+When a spirit leaves no leaf, half of the time it leaves a blue star that restores 50% of full energy. When a squid leaves no leaf, one time in four it leaves an orange star that adds 50% damage for 10 seconds. When a bamboo monster leaves no leaf, about one time in eight it leaves a purple star: a shield that stops the next hit. Double luck applies to stars too.
 
 Leaves and stars within 110 px drift to you when nothing of them would be wasted. Otherwise they wait until you walk over them.
 
