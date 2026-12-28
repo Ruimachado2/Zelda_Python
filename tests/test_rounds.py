@@ -1348,5 +1348,58 @@ class FirstTimes(GameTest):
             self.assertEqual(shown[len(shown) - ANNOUNCE_FRAMES // 2 - 1], 1)
         self.assertEqual(lines, 5)
 
+class FallingStars(GameTest):
+    def start(self, number = 11):
+        self.game.level = Level(number)
+        for enemy in self.level.enemy_sprites:
+            self.put(enemy, 20000, 20000)
+        self.level.next_star = 0
+        self.frames()
+
+    def test_they_come_in_rounds_that_have_nothing_else(self):
+        numbers = [number for number in range(1, 24) if Level(number).stars_fall]
+        self.assertEqual(numbers, [11, 13, 17, 19, 23])
+        for number in range(1, 24):
+            level = Level(number)
+            special = level.night or level.rain or level.fog or level.boss or level.bounty or number == 1
+            self.assertEqual(level.stars_fall, not special)
+            self.assertEqual('falling stars' in level_module.preview(number), level.stars_fall)
+            self.assertEqual(any('Stars are falling' in line for line in level.news()), level.stars_fall)
+
+    def test_one_lands_within_reach_and_fades(self):
+        self.start()
+        self.level.next_star = gameclock.now() + 10 ** 6
+        self.assertEqual((len(self.level.number_sprites), len(self.level.pickup_sprites)), (1, 0))
+        self.frames(FPS * STARFALL_TIME // 1000 + 2)
+        star = self.level.pickup_sprites.sprites()[0]
+        place = pygame.math.Vector2(star.rect.center)
+        self.assertTrue(STARFALL_DISTANCE[0] <= self.player.pos.distance_to(place) <= STARFALL_DISTANCE[1])
+        self.assertFalse(self.level.obstacle_sprites.touching(star.hitbox))
+        self.assertTrue(self.level.in_sight(star.rect))
+        self.assertFalse([sprite for sprite in self.level.obstacle_sprites if sprite.rect.collidepoint(place)])
+        shared = star.picture()
+        self.frames(FPS * STARFALL_STAYS // 1000 - 60)
+        self.assertLess(star.image.get_alpha(), 100)
+        self.assertEqual(shared.get_alpha(), 255)
+        self.frames(65)
+        self.assertFalse(star.alive())
+
+    def test_it_can_be_picked_up_and_other_stars_stay(self):
+        self.start()
+        self.frames(FPS * STARFALL_TIME // 1000 + 2)
+        star = self.level.pickup_sprites.sprites()[0]
+        self.player.energy = 0
+        self.put(self.player, *star.rect.center)
+        self.frames(2)
+        self.assertFalse(star.alive())
+        leaf = HealingLeaf((0, 0), [self.level.visible_sprites, self.level.pickup_sprites])
+        self.level.stars_fall = False
+        self.frames(FPS * STARFALL_STAYS // 1000 + 60)
+        self.assertTrue(leaf.alive())
+
+    def test_none_fall_in_other_rounds(self):
+        self.start(2)
+        self.assertFalse(self.level.number_sprites)
+
 if __name__ == '__main__':
     unittest.main()

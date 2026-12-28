@@ -330,6 +330,13 @@ FOG_LIGHT = 420 # px around the player that stay clear
 FOG_THICKNESS = 190 # 0 to 255
 SEEN_SHARE = 0.8 # of the light at night, or of the clear place in fog, in which something can still be made out
 
+# rounds after the first with no weather, boss or bounty have falling stars
+STARFALL_GAP = (7000, 11000) # ms from one to the next
+STARFALL_DISTANCE = (180, 420) # px from the player
+STARFALL_TIME = 1100 # ms from the sky to the ground
+STARFALL_WAY = (260, 640) # px that it comes across and down
+STARFALL_STAYS = 12000 # ms before it is gone; for the last quarter it fades
+
 # every few rounds it rains
 RAIN_EVERY = 5 # rounds
 RAIN_FIRE = 0.7 # how far fireballs and flames fly, compared with normal

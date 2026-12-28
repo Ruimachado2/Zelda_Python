@@ -18,6 +18,10 @@ def is_foggy(round_number):
 def has_bounty(round_number):
     return round_number % BOUNTY_EVERY == 2
 
+def has_falling_stars(round_number):
+    """Rounds after the first that would have nothing of their own."""
+    return round_number > 1 and not (is_night(round_number) or is_rainy(round_number) or is_foggy(round_number) or has_bounty(round_number) or boss_of(round_number))
+
 def boss_of(round_number):
     """The kind of monster that is the boss of this round, or None."""
     return list(BOSSES)[(round_number // BOSS_EVERY - 1) % len(BOSSES)] if round_number % BOSS_EVERY == 0 else None
@@ -52,7 +56,7 @@ def preview(round_number):
     """What will be special about a round, as a few words, or nothing."""
     boss = boss_of(round_number)
     return ', '.join([word for word, true in (('night', is_night(round_number)), ('fog', is_foggy(round_number)), ('rain', is_rainy(round_number))) if true]
-                     + ([f'giant {boss}'] if boss else []) + ['bounty'] * has_bounty(round_number)
+                     + ([f'giant {boss}'] if boss else []) + ['bounty'] * has_bounty(round_number) + ['falling stars'] * has_falling_stars(round_number)
                      + [f'first {words}' for words in first_times(round_number)[0]])
 
 def line_up(round_number, spawns, home):

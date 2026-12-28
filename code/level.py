@@ -14,8 +14,8 @@ from player import Player
 from enemy import Enemy
 from ui import UI
 from particles import Effect, FloatingNumber, Ghost
-from pickup import EnergyStar, HealingLeaf, PowerStar, ShieldStar
-from rounds import boss_of, first_times, golden_ones, growth, has_bounty, is_evening, is_foggy, is_night, is_rainy, line_up, preview, variants
+from pickup import EnergyStar, FallingStar, HealingLeaf, PowerStar, ShieldStar
+from rounds import boss_of, first_times, golden_ones, growth, has_bounty, has_falling_stars, is_evening, is_foggy, is_night, is_rainy, line_up, preview, variants
 from navigation import Navigator
 from minimap import MiniMap
 from obstacles import ObstacleGroup
@@ -57,6 +57,8 @@ class Level(Ending, Combat):
 
         self.hazards = Hazards()
         self.next_strike = gameclock.now() + STORM_GAP[1]
+        self.stars_fall = has_falling_stars(round_number)
+        self.next_star = gameclock.now() + STARFALL_GAP[0]
 
         # sprite setup
         self.create_map()
@@ -442,6 +444,21 @@ class Level(Ending, Combat):
             place = self.player.pos + pygame.math.Vector2(uniform(0, STORM_SPREAD), 0).rotate(uniform(0, 360))
             self.hazards.append(Hazard(place, STORM_RADIUS, STORM_WARNING, STORM_DAMAGE, STORM_MONSTER_DAMAGE, 'lightning', 'thunder'))
 
+    def let_stars_fall(self):
+        """Now and then one comes down where the player can see it and walk to it."""
+        now = gameclock.now()
+        if not self.stars_fall or now < self.next_star:
+            return
+        self.next_star = now + randint(*STARFALL_GAP)
+        nearest, furthest = STARFALL_DISTANCE
+        middles = [pygame.math.Vector2(x * TILESIZE + TILESIZE // 2, y * TILESIZE + TILESIZE // 2) for x, y in self.navigator.steps]
+        view = self.display_surface.get_rect(center = self.player.rect.center).inflate(-120, -120)
+        scenery = [sprite.rect for sprite in self.obstacle_sprites if view.colliderect(sprite.rect)] # trees hide what is behind them
+        places = [place for place in middles if nearest <= self.player.pos.distance_to(place) <= furthest and view.collidepoint(place)
+                  and not any(area.collidepoint(place) for area in scenery)]
+        if places:
+            FallingStar(choice((EnergyStar, EnergyStar, PowerStar, ShieldStar)), choice(places), [self.number_sprites], [self.visible_sprites, self.pickup_sprites])
+
     def answer_calls(self):
         for caller in [enemy for enemy in self.enemy_sprites if enemy.calling]:
             caller.calling = False
@@ -538,6 +555,8 @@ class Level(Ending, Combat):
             news.append(f'A giant {self.boss.name} is waiting')
         if self.bounty:
             news.append(f'Bounty: {round(BOUNTY_SCORE * self.reward)} points if you defeat the marked {self.bounty.name} first')
+        if self.stars_fall:
+            news.append('Stars are falling - catch them before they fade')
         news += first_times(self.round_number)[1]
         news = news or [f'Defeat all {len(self.enemy_sprites)} monsters']
         if self.challenge and self.series:
@@ -735,6 +754,7 @@ class Level(Ending, Combat):
         self.frost_hits()
         self.flame_hits()
         self.storm()
+        self.let_stars_fall()
         self.heal_monsters()
         self.hazards.update(self)
         self.lowest_health = min(self.lowest_health, self.player.health / self.player.max_health)
