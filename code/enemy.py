@@ -52,6 +52,7 @@ class Enemy(Entity):
         self.fire_reach = 1 # less in the rain
         self.alert = False # has it noticed the player?
         self.lost_track = False # has it just given up, and not yet shown it?
+        self.last_hurt = -HURT_MEMORY # when something last hit it
         self.hunting = False # one of the last, which come from anywhere
         self.helpers = [] # brought by a boss
         self.last_call = 0 # when it last brought some
@@ -108,7 +109,7 @@ class Enemy(Entity):
             return 0
         self.recent_hits.append(swing)
         self.alert = True
-        self.hit_time = gameclock.now()
+        self.hit_time = self.last_hurt = gameclock.now()
         sound.play_at(self.hit_sound, self.away)
         self.health -= amount
 
@@ -221,7 +222,7 @@ class Enemy(Entity):
             self.alert = True
         elif self.alert:
             # keeps chasing round corners until the player gets well away
-            self.alert = distance <= self.stats['notice_radius'] * LOSE_INTEREST
+            self.alert = distance <= self.stats['notice_radius'] * LOSE_INTEREST or gameclock.now() - self.last_hurt < HURT_MEMORY
             self.lost_track = not self.alert
         elif distance <= self.stats['notice_radius']:
             if navigator.clear_line(self.hitbox.center, player.hitbox.center, (2, 2)):

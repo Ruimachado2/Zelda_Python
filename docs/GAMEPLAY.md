@@ -186,7 +186,7 @@ Thunder jumps from a monster slowed by frost to any others within 160 px of it, 
 A fireball that burns grass sets fire to the grass next to it, up to three pieces away. Monsters touching burning grass catch fire. Burned grass gives nothing, and it does not burn in the rain.
 
 ## Monsters
-Until they notice you, monsters stroll around their place. They need a clear view to notice you, so scenery and grass are cover. A question mark shows that one has lost you. A hit on a monster that has not noticed you does double damage, except on a boss. Fire that keeps burning does not count as such a hit. "Leaf" is the chance of dropping a healing leaf that restores 25% of full health.
+Until they notice you, monsters stroll around their place. They need a clear view to notice you, so scenery and grass are cover. A question mark shows that one has lost you. One that is hit from far away comes for you for at least 4 seconds, even in fog. A hit on a monster that has not noticed you does double damage, except on a boss. Fire that keeps burning does not count as such a hit. "Leaf" is the chance of dropping a healing leaf that restores 25% of full health.
 
 | Monster | Health | Damage | Speed | Cooldown (ms) | Score | Leaf | Warning (ms) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
