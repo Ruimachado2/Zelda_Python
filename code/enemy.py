@@ -8,12 +8,12 @@ from particles import Effect
 from magic import MonsterFlame
 
 class Enemy(Entity):
-    def __init__(self, name, pos, groups, obstacle_sprites, flame_sprites, strength = 1, boss = False):
+    def __init__(self, name, pos, groups, obstacle_sprites, flame_sprites, toughness = 1, strength = 1, boss = False):
         super().__init__(groups, obstacle_sprites)
         self.name = name
         self.flame_sprites = flame_sprites
         self.stats = dict(MONSTERS[name])
-        self.stats['health'] = round(self.stats['health'] * strength)
+        self.stats['health'] = round(self.stats['health'] * toughness)
         self.stats['damage'] = round(self.stats['damage'] * strength)
         self.boss = boss
         if boss:

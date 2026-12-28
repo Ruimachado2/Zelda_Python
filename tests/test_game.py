@@ -371,6 +371,7 @@ class Scores(GameTest):
         self.assertEqual((self.level.round_number, self.level.score), (2, score))
         enemy = next(e for e in self.level.enemy_sprites if e.name == 'squid')
         self.assertEqual(enemy.health, round(MONSTERS['squid']['health'] * (1 + ROUND_GROWTH)))
+        self.assertEqual(enemy.stats['damage'], round(MONSTERS['squid']['damage'] * (1 + ROUND_DAMAGE_GROWTH)))
         self.assertEqual(MONSTERS['squid']['health'], 100)
         self.player.health = 0
         self.frames()
