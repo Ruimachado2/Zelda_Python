@@ -160,6 +160,7 @@ UPGRADES = {
     'mending'   : ('Healing +40%', 0.4, 1), # for leaves and the spell
     'thrift'    : ('Cheaper spells', 0.25, 1), # divides their cost
     'leech'     : ('2 health per kill', 2, 0),
+    'spell_reach': ('Spells reach +20%', 0.2, 1),
 }
 UPGRADES_OFFERED = 3
 SWAP_COST = 1000 # points for three other upgrades, once per round

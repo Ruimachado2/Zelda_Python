@@ -16,7 +16,7 @@ from level import Level
 from navigation import Navigator
 from obstacles import ObstacleGroup
 
-UPGRADE_LETTERS = {'h': 'max_health', 'e': 'max_energy', 'd': 'strength', 's': 'speed', 'o': 'dodge_rate', 'l': 'luck', 'c': 'thrift', 'm': 'mending', 'k': 'leech'}
+UPGRADE_LETTERS = {'h': 'max_health', 'e': 'max_energy', 'd': 'strength', 's': 'speed', 'o': 'dodge_rate', 'l': 'luck', 'c': 'thrift', 'm': 'mending', 'k': 'leech', 'r': 'spell_reach'}
 
 def key_towards(way):
     """The arrow key closest to a direction."""
@@ -140,7 +140,7 @@ def main():
     parser.add_argument('--weapons', nargs = '+', choices = WEAPONS, default = list(WEAPONS))
     parser.add_argument('--rounds', nargs = '+', type = int, default = [1])
     parser.add_argument('--seeds', nargs = '+', type = int, default = [1])
-    parser.add_argument('--upgrades', default = '', help = 'one letter each: h health, e energy, d damage, s speed, o dodge more often, l luck, c cheaper spells, m more healing, k health per kill; for example hdd')
+    parser.add_argument('--upgrades', default = '', help = 'one letter each: h health, e energy, d damage, s speed, o dodge more often, l luck, c cheaper spells, m more healing, k health per kill, r spells reach further; for example hdd')
     parser.add_argument('--no-dodge', action = 'store_true')
     parser.add_argument('--difficulty', choices = DIFFICULTIES, default = 'Normal')
     parser.add_argument('--seconds', type = int, default = 420, help = 'game time limit')

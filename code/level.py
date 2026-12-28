@@ -421,7 +421,7 @@ class Level:
             return
         self.player.thunder = False
         strike = object() # marks the hits as one attack
-        reach = THUNDER_RANGE * (RAIN_THUNDER if self.rain else 1)
+        reach = THUNDER_RANGE * (RAIN_THUNDER if self.rain else 1) * self.player.spell_reach
         me = pygame.math.Vector2(self.player.hitbox.center)
         for enemy in self.enemy_sprites.sprites():
             if me.distance_to(enemy.hitbox.center) <= reach:
@@ -435,7 +435,7 @@ class Level:
         self.player.frost = False
         me = pygame.math.Vector2(self.player.hitbox.center)
         for enemy in self.enemy_sprites:
-            if me.distance_to(enemy.hitbox.center) <= FROST_RANGE:
+            if me.distance_to(enemy.hitbox.center) <= FROST_RANGE * self.player.spell_reach:
                 enemy.chill()
 
     def flame_hits(self):

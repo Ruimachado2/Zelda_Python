@@ -321,5 +321,19 @@ class Frost(GameTest):
         self.frames(FPS * FROST_TIME // 2000 + 1)
         self.assertFalse(self.level.boss.chilled())
 
+class SpellReach(GameTest):
+    def test_the_upgrade_counts_for_all_three(self):
+        self.open_ground()
+        enemies = [self.monster('squid', THUNDER_RANGE + 20, speed = 0, attack_radius = 0), self.monster('bamboo', 0, FROST_RANGE + 20, speed = 0, attack_radius = 0)]
+        def cast():
+            self.player.energy = PLAYER_ENERGY
+            self.player.spell_sprites.empty()
+            self.player.cast_thunder(), self.player.cast_frost(), self.player.cast_fireball()
+            self.level.thunder_hits(), self.level.frost_hits()
+            return enemies[0].health < enemies[0].stats['health'], enemies[1].chilled(), next(iter(self.player.spell_sprites)).reach
+        self.assertEqual(cast(), (False, False, FIREBALL_RANGE))
+        self.player.spell_reach += UPGRADES['spell_reach'][1]
+        self.assertEqual(cast(), (True, True, FIREBALL_RANGE * 1.2))
+
 if __name__ == '__main__':
     unittest.main()
