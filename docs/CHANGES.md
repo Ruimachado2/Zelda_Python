@@ -1,7 +1,7 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–255
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–256
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 219 commits in 214 pull requests. Most PRs have one commit.
+There are 220 commits in 215 pull requests. Most PRs have one commit.
 PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 137, 139, 141, 143, 145, 147, 149, 151, 153, 155 and 166 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
@@ -150,6 +150,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 1
 - [Part 144: A hidden chest (PR 253)](#part-144-a-hidden-chest-pr-253)
 - [Part 145: Nothing is wasted (PR 254)](#part-145-nothing-is-wasted-pr-254)
 - [Part 146: Expert (PR 255)](#part-146-expert-pr-255)
+- [Part 147: What an upgrade changes (PR 256)](#part-147-what-an-upgrade-changes-pr-256)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -1651,6 +1652,12 @@ One in three ordinary monsters is asleep at night, with rising letters z. It wak
 ### PR 255 · `7afbf8b` · Add an expert difficulty
 
 A fourth difficulty: monsters with 160% health and damage, for double points.
+
+## Part 147: What an upgrade changes (PR 256)
+
+### PR 256 · `48fcfd1` · Show what an upgrade changes
+
+`amount` in `code/player.py`: each offered upgrade shows the number before and after it.
 
 ## Merge commits
 
