@@ -18,3 +18,8 @@ def resume():
     if _paused_at is not None:
         _paused_total += pygame.time.get_ticks() - _paused_at
         _paused_at = None
+
+def reset():
+    """Forget all pauses; for tools that start their own clock."""
+    global _paused_at, _paused_total
+    _paused_at, _paused_total = None, 0
