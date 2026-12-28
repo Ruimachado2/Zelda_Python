@@ -755,5 +755,29 @@ class Thorns(GameTest):
         self.assertFalse(self.level.enemy_sprites.sprites()[0].hurt(self.player))
         self.assertEqual(self.player.attackers, [])
 
+class HitFromAfar(GameTest):
+    def test_it_comes_for_the_player_and_is_only_surprised_once(self):
+        self.open_ground()
+        squid = self.monster('squid', 440, notice_radius = MONSTERS['squid']['notice_radius'] * FOG_SIGHT)
+        def loss():
+            before = squid.health
+            self.level.hit_enemy(squid, 10, object(), self.player.hitbox.center)
+            return before - squid.health
+        self.assertEqual(loss(), 10 * SNEAK_DAMAGE)
+        self.frames(20)
+        self.assertTrue(squid.alert)
+        self.assertEqual(loss(), 10)
+        self.frames(FPS)
+        self.assertLess(squid.pos.x - self.player.pos.x, 400)
+
+    def test_it_gives_up_in_the_end(self):
+        self.open_ground()
+        squid = self.monster('squid', 1000, speed = 0)
+        self.level.hit_enemy(squid, 10, object(), self.player.hitbox.center)
+        self.frames(FPS * HURT_MEMORY // 1000 - 5)
+        self.assertTrue(squid.alert)
+        self.frames(10)
+        self.assertFalse(squid.alert)
+
 if __name__ == '__main__':
     unittest.main()

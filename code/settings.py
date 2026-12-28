@@ -58,6 +58,7 @@ WANDER_REST = (1500, 5000) # ms between strolls
 WANDER_TIME = 1500 # ms at most
 HUNTERS = 3 # when no more monsters than this are left, they come for the player, so nobody has to search for them
 LOSE_INTEREST = 1.5 # monsters give up beyond this many times their notice radius
+HURT_MEMORY = 4000 # ms after a hit in which a monster does not give up, however far away the player is
 MONSTER_BODY = (56, 48) # movement hitbox
 # how long the attack pose is held (ms)
 ATTACK_POSE_TIME = 300
