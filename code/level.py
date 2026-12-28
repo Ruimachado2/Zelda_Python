@@ -222,6 +222,19 @@ class Level:
                 Effect('smoke_orange', flame.rect.center, self.visible_sprites)
                 flame.kill()
 
+    def answer_calls(self):
+        for caller in [enemy for enemy in self.enemy_sprites if enemy.calling]:
+            caller.calling = False
+            heard = [other for other in self.enemy_sprites if other.name == caller.name and not other.alert
+                     and caller.pos.distance_to(other.pos) <= caller.stats['calls']
+                     and other.pos.distance_to(self.player.pos) <= other.stats['notice_radius'] * LOSE_INTEREST]
+            # those who are called do not call in turn, or the whole map would come
+            for enemy in heard:
+                enemy.alert = True
+            if heard:
+                for enemy in (caller, *heard):
+                    FloatingNumber('!', '#ffd75e', enemy.rect.midtop, self.number_sprites)
+
     def separate_enemies(self):
         enemies = self.enemy_sprites.sprites()
         for i, a in enumerate(enemies):
@@ -298,6 +311,7 @@ class Level:
         health = self.player.health
         for enemy in self.enemy_sprites:
             enemy.think(self.player, self.navigator)
+        self.answer_calls()
         self.visible_sprites.update()
         self.number_sprites.update()
         self.separate_enemies()

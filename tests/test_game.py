@@ -740,6 +740,30 @@ class Spirits(GameTest):
         self.frames(20)
         self.assertLessEqual(squid.pos.x - self.player.pos.x, 51)
 
+class Bamboo(GameTest):
+    def test_they_call_others_nearby_once(self):
+        self.open_ground()
+        seer = self.monster('bamboo', 280)
+        near = self.monster('bamboo', 430)
+        next_in_line = self.monster('bamboo', 440, 260)
+        far = self.monster('bamboo', 500)
+        squid = self.monster('squid', 480, 100)
+        self.frames(2)
+        self.assertTrue(seer.alert)
+        self.assertTrue(near.alert)
+        self.assertFalse(next_in_line.alert) # calls are not passed on
+        self.assertFalse(squid.alert)
+        self.assertFalse(far.alert) # too far from the player to join in
+        self.assertEqual(len(self.level.number_sprites), 2) # a mark over each
+        self.frames(60)
+        self.assertFalse(next_in_line.alert)
+
+    def test_a_lone_one_calls_nobody(self):
+        self.open_ground()
+        self.monster('bamboo', 280)
+        self.frames(2)
+        self.assertFalse(self.level.number_sprites)
+
 class Map(GameTest):
     def test_dots_match_the_world(self):
         self.open_ground()

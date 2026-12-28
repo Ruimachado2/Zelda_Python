@@ -24,7 +24,7 @@ MONSTERS = {
     'squid'  : {'health': 100, 'damage': 20, 'speed': 3, 'attack_radius': 60,  'notice_radius': 360, 'knockback': 12, 'cooldown': 1200, 'size': 56, 'score': 100, 'drop': 0.35, 'windup': 400},
     'raccoon': {'health': 300, 'damage': 40, 'speed': 2, 'attack_radius': 100, 'notice_radius': 400, 'knockback': 5, 'cooldown': 1800, 'size': 96, 'score': 500, 'drop': 1, 'windup': 600, 'charges': True},
     'spirit' : {'health': 100, 'damage': 10, 'speed': 4, 'attack_radius': 260, 'notice_radius': 350, 'knockback': 14, 'cooldown': 2400, 'size': 48, 'score': 150, 'drop': 0.35, 'windup': 500, 'throws': True, 'keeps_away': 140},
-    'bamboo' : {'health': 70,  'damage': 6,  'speed': 3, 'attack_radius': 50,  'notice_radius': 300, 'knockback': 14, 'cooldown': 900, 'size': 48, 'score': 80, 'drop': 0.25, 'windup': 300},
+    'bamboo' : {'health': 70,  'damage': 6,  'speed': 3, 'attack_radius': 50,  'notice_radius': 300, 'knockback': 14, 'cooldown': 900, 'size': 48, 'score': 80, 'drop': 0.25, 'windup': 300, 'calls': 250},
 }
 
 # how long a monster flashes after a hit (ms)
@@ -42,6 +42,7 @@ CHARGE_WIDTH = 30 # px around the hitbox that hurts
 CHARGE_COOLDOWN = 5000 # ms from the start of one charge to the next
 STUN_TIME = 1200 # ms
 # monsters that keep away back off when the player is nearer than that many px, unless ready to attack
+# monsters that call alert others of their kind within that many px when they see the player
 # monsters that throw send a flame from their attack radius instead of striking
 FLAME_SPEED = 6 # px per frame; the player walks at 5
 FLAME_RANGE = 400 # px
