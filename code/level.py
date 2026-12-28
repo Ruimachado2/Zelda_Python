@@ -6,6 +6,7 @@ from camera import YSortCameraGroup
 from barrel import Barrel
 from chest import Chest
 from tile import Tile
+from shrine import Shrine
 from spring import Spring
 from player import Player
 from enemy import Enemy
@@ -64,8 +65,12 @@ class Level:
                            [sprite for sprite in self.obstacle_sprites if sprite not in self.grass_sprites])
 
         self.barrel_sprites = pygame.sprite.Group()
+        self.shrine = None
+        self.blessing = 1 # multiplies the player's damage, once the shrine has been used
         if round_number > 1:
-            self.place_barrels() # after the map was drawn, since they do not stay
+            places = self.open_places()
+            self.place_barrels(places) # after the map was drawn, since they do not stay
+            self.place_shrine(places)
 
         self.ui = UI()
         self.score = score
@@ -339,12 +344,45 @@ class Level:
         taken = [self.spring.rect.center, self.chest.rect.center, *(enemy.pos for enemy in self.enemy_sprites)]
         return [place for place in places if all(place.distance_to(other) >= 2 * TILESIZE for other in taken)]
 
-    def place_barrels(self):
+    def place_barrels(self, places):
         used = [self.player.pos]
-        for place in self.open_places():
+        for place in places:
             if len(self.barrel_sprites) < BARRELS and all(place.distance_to(other) >= BARREL_DISTANCE for other in used):
                 Barrel(place, [self.visible_sprites, self.obstacle_sprites, self.barrel_sprites])
                 used.append(place)
+
+    def place_shrine(self, places):
+        others = [barrel.rect.center for barrel in self.barrel_sprites]
+        place = next(place for place in places if place.distance_to(self.player.pos) >= SPRING_DISTANCE
+                     and all(place.distance_to(other) >= BARREL_DISTANCE / 2 for other in others))
+        self.shrine = Shrine(place, [self.visible_sprites, self.obstacle_sprites])
+
+    def shrine_cost(self):
+        return round(self.player.max_health * SHRINE_COST)
+
+    def shrine_refuses(self):
+        """Why the shrine would do nothing now, as text, or None."""
+        if any(enemy.alert and enemy.pos.distance_to(self.shrine.rect.center) <= SHRINE_PEACE for enemy in self.enemy_sprites):
+            return 'The shrine does nothing while monsters are after you'
+        if self.player.health <= self.shrine_cost():
+            return 'You are too weak for the shrine'
+        return None
+
+    def shrine_hint(self):
+        """What the shrine offers, for a player who stands near it."""
+        if not self.shrine or self.shrine.used or self.player.pos.distance_to(self.shrine.rect.center) > SHRINE_NEAR:
+            return None
+        return self.shrine_refuses() or f'Strike the shrine: {self.shrine_cost()} health for {SHRINE_DAMAGE - 1:.0%} more damage'
+
+    def visit_shrine(self):
+        """A swing at the shrine accepts its trade."""
+        weapon = self.player.weapon
+        if not weapon or not self.shrine or self.shrine.used or not weapon.swing.rect.colliderect(self.shrine.rect) or self.shrine_refuses():
+            return
+        self.shrine.use()
+        self.player.health -= self.shrine_cost()
+        self.blessing = SHRINE_DAMAGE
+        Effect('nova', self.shrine.rect.center, self.visible_sprites)
 
     def light_barrel(self, barrel):
         if barrel.light():
@@ -412,7 +450,7 @@ class Level:
         unnoticed = not enemy.alert and not enemy.boss
         if unnoticed:
             damage *= sneak
-        points = enemy.take_damage(round(damage * (self.player.damage_factor() if own else 1)), swing, source, push * (FINISHER_KNOCKBACK if finisher else 1))
+        points = enemy.take_damage(round(damage * (self.player.damage_factor() * self.blessing if own else 1)), swing, source, push * (FINISHER_KNOCKBACK if finisher else 1))
         if points and enemy.variant:
             self.special_kills.add(enemy.variant)
         if points and isinstance(swing, Hazard):
@@ -804,6 +842,8 @@ class Level:
             self.ui.rain()
         if self.player.shield:
             self.ui.shield_ring(self.player.rect.center - self.visible_sprites.offset)
+        if self.blessing > 1:
+            self.ui.blessing_mark(self.player.rect.midtop - self.visible_sprites.offset)
         side = self.player.hurt_side()
         if side:
             self.ui.hurt_arc(self.player.rect.center - self.visible_sprites.offset, *side)
@@ -896,7 +936,7 @@ class Level:
         if self.goal_frames and not (self.announce_frames or self.hunt_frames or self.boss_frames):
             self.ui.announce('', self.goal_lines, min(1, self.goal_frames * 2 / ANNOUNCE_FRAMES))
             self.goal_frames -= 1
-        hint = self.hint()
+        hint = self.hint() or self.shrine_hint()
         if hint:
             self.ui.hint(hint)
         self.play_time += 1 / FPS
@@ -916,6 +956,7 @@ class Level:
         if self.player.weapon:
             self.cut_grass(self.player.weapon.swing)
         self.return_flames()
+        self.visit_shrine()
         self.strike_barrels() # before the spells that hit them are gone
         self.spell_hits()
         self.burn_enemies()

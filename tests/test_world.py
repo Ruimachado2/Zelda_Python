@@ -463,5 +463,56 @@ class Barrels(GameTest):
             self.frames(12)
             self.assertIsNotNone(barrel.burst_time, light)
 
+class Shrines(GameTest):
+    def start(self):
+        self.game.level = Level(2)
+        self.open_ground()
+        self.level.announce_frames = 0
+        x, y = self.level.shrine.hitbox.center
+        self.put(self.player, x - 75, y)
+        return self.level.shrine
+
+    def test_it_stands_in_the_open(self):
+        self.assertIsNone(self.level.shrine)
+        for number in range(2, 20):
+            level = Level(number)
+            place = level.shrine.rect
+            self.assertEqual(level.obstacle_sprites.touching(place.inflate(60, 40)), [level.shrine.hitbox])
+            self.assertGreaterEqual(level.player.pos.distance_to(place.center), SPRING_DISTANCE)
+            self.assertFalse([other for other in (level.chest, level.spring, *level.barrel_sprites) if other.rect.colliderect(place)])
+            self.assertFalse([enemy for enemy in level.enemy_sprites if enemy.hitbox.colliderect(level.shrine.hitbox)])
+
+    def test_a_swing_trades_health_for_damage_once(self):
+        shrine = self.start()
+        self.frames()
+        self.assertEqual(self.level.shrine_hint(), 'Strike the shrine: 25 health for 25% more damage')
+        self.swing()
+        self.assertEqual(self.player.health, PLAYER_HEALTH * (1 - SHRINE_COST))
+        self.assertEqual((shrine.used, self.level.shrine_hint(), self.player.hits_taken), (True, None, 0))
+        self.swing()
+        self.assertEqual(self.player.health, PLAYER_HEALTH * (1 - SHRINE_COST))
+        squid = self.monster('squid', 60, speed = 0, attack_radius = 0)
+        squid.alert = True
+        for own, damage in ((True, 20 * SHRINE_DAMAGE), (False, 20)):
+            before = squid.health
+            self.level.hit_enemy(squid, 20, object(), (0, 0), own = own)
+            self.assertEqual(before - squid.health, damage)
+        self.assertEqual(Level(3).blessing, 1) # until the end of the round
+
+    def test_it_never_kills_and_does_nothing_in_a_fight(self):
+        shrine = self.start()
+        self.player.health = 25
+        self.swing()
+        self.assertFalse(shrine.used)
+        self.assertEqual(self.level.shrine_hint(), 'You are too weak for the shrine')
+        self.player.health = 100
+        squid = self.monster('squid', 0, -300, speed = 0, attack_radius = 0)
+        squid.alert = True
+        self.swing()
+        self.assertFalse(shrine.used)
+        self.assertIn('after you', self.level.shrine_hint())
+        for text in (self.level.shrine_hint(), 'Strike the shrine: 99 health for 25% more damage'):
+            self.assertLess(WIDTH // 2 + self.level.ui.small_font.size(f' {text} ')[0] // 2, self.level.map.rect.left) # beside the map
+
 if __name__ == '__main__':
     unittest.main()

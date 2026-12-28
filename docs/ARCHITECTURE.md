@@ -17,6 +17,7 @@
 | `spring.py` | The healing pool. |
 | `chest.py` | The hidden chest. |
 | `barrel.py` | The barrels that explode. |
+| `shrine.py` | The stone that trades health for damage. |
 | `obstacles.py` | Fast lookup of nearby obstacle hitboxes. |
 | `navigation.py` | Path search from the player, shared by all monsters. |
 | `particles.py` | One-off effect animations and damage numbers. |
