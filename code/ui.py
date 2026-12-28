@@ -26,6 +26,7 @@ class UI:
         self.small_font = pygame.font.Font('./graphics/font/joystix.ttf', 20)
         self.tiny_font = pygame.font.Font('./graphics/font/joystix.ttf', 12)
         self.edge = pygame.Surface(self.display_surface.get_size(), pygame.SRCALPHA)
+        self.trails = {} # bar -> the share it showed before the last hit, shrinking
         self.health_rect = pygame.Rect(10, 10, 200, 20)
         self.energy_rect = pygame.Rect(10, 34, 140, 14)
         self.weapon_box = pygame.Rect(10, HEIGTH - 90, 80, 80)
@@ -145,9 +146,14 @@ class UI:
                 surface.set_alpha(int(255 * strength))
                 self.display_surface.blit(surface, surface.get_rect(center = (WIDTH // 2 + shift, y + shift)))
 
-    def bar(self, area, fraction, colour):
+    def bar(self, area, fraction, colour, name = None):
+        """With a name, what was just lost stays visible for a moment."""
         pygame.draw.rect(self.display_surface, '#222222', area)
         filled = area.copy()
+        if name:
+            trail = self.trails[name] = max(fraction, self.trails.get(name, 0) - TRAIL_SPEED)
+            filled.width = int(area.width * trail)
+            pygame.draw.rect(self.display_surface, '#f3e3c3', filled)
         filled.width = int(area.width * fraction)
         pygame.draw.rect(self.display_surface, colour, filled)
         pygame.draw.rect(self.display_surface, '#111111', area, 3)
@@ -198,7 +204,7 @@ class UI:
     def boss_bar(self, boss):
         area = pygame.Rect(0, 0, 500, 20)
         area.midbottom = (WIDTH // 2, HEIGTH - 20)
-        self.bar(area, max(boss.health, 0) / boss.stats['health'], '#e8433f' if boss.furious() else '#d9822b')
+        self.bar(area, max(boss.health, 0) / boss.stats['health'], '#e8433f' if boss.furious() else '#d9822b', 'boss')
         name = self.small_font.render(f'{"FURIOUS" if boss.furious() else "GIANT"} {boss.name.upper()}', True, 'white', '#222222')
         self.display_surface.blit(name, name.get_rect(midbottom = (WIDTH // 2, area.top - 4)))
 
@@ -249,7 +255,7 @@ class UI:
         # upgrades make the bars longer, up to a limit
         self.health_rect.width = min(2 * player.max_health, 500)
         self.energy_rect.width = min(140 * player.max_energy // PLAYER_ENERGY, 500)
-        self.bar(self.health_rect, player.health / player.max_health, 'red')
+        self.bar(self.health_rect, player.health / player.max_health, 'red', 'health')
         self.bar(self.energy_rect, player.energy / player.max_energy, '#3a7bd5')
         for area, now, most in ((self.health_rect, player.health, player.max_health), (self.energy_rect, player.energy, player.max_energy)):
             self.bar_numbers(area, f'{int(now)}/{int(most)}')

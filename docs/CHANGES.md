@@ -1,7 +1,7 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–195
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–196
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 158 commits in 154 pull requests. Most PRs have one commit.
+There are 159 commits in 155 pull requests. Most PRs have one commit.
 PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 137, 139, 141, 143, 145, 147, 149, 151, 153, 155 and 166 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
@@ -90,6 +90,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 1
 - [Part 84: Into the scenery (PR 193)](#part-84-into-the-scenery-pr-193)
 - [Part 85: Trampling (PR 194)](#part-85-trampling-pr-194)
 - [Part 86: Numbers on the bars (PR 195)](#part-86-numbers-on-the-bars-pr-195)
+- [Part 87: Trailing bars (PR 196)](#part-87-trailing-bars-pr-196)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -1231,6 +1232,12 @@ A new round now takes about 13 ms to start instead of 370 (one computer, no wind
 ### PR 195 · `8095ec8` · Write health and energy as numbers
 
 `code/ui.py`: health and energy are also written as numbers.
+
+## Part 87: Trailing bars (PR 196)
+
+### PR 196 · `e57ee13` · Let lost health fade from the bars
+
+`code/ui.py`: what a hit took from the health bar, or the bar of a boss, stays pale for a moment.
 
 ## Merge commits
 

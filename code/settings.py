@@ -189,6 +189,7 @@ CHALLENGE_BONUS = 1500 # points for meeting the extra goal of a round, from the 
 
 # feedback when the player is hurt
 SHAKE_FRAMES = 12
+TRAIL_SPEED = 0.006 # share of a bar per frame; how fast the pale part after a hit goes away
 LOW_HEALTH = 0.3 # the screen edge pulses red below this share of full health
 
 # every few rounds it is night: you see less, and so do the monsters
