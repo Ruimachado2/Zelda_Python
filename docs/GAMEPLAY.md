@@ -44,6 +44,7 @@ The best score is saved in `savegame.json`, and so is the start of each round af
 | 1 to 5 | Choose a weapon |
 | E | Fireball |
 | F | Thunder |
+| V | Frost |
 | R | Heal |
 | Tab | Hide or show the map |
 | M | Turn all sound off or on |
@@ -83,7 +84,7 @@ After each round you choose one of three, picked at random from this list. You c
 | Speed +12% | Faster walking |
 | Dodge more often | Shorter wait between dodges: 500 ms with one, 389 ms with two |
 | Healing +40% | Leaves and the heal spell restore more |
-| Cheaper spells | With one, fireball and thunder cost 16 and heal 32; with two, 13 and 27 |
+| Cheaper spells | With one, fireball, thunder and frost cost 16 and heal 32; with two, 13 and 27 |
 | Double luck | Doubles the normal chance of healing leaves and of energy in cut grass |
 
 ## On screen
@@ -128,6 +129,7 @@ You start with 60 energy, which refills by 4 per second. One in four pieces of c
 | --- | --- | --- |
 | Fireball | 20 | 35 damage to what it hits, then 4 more three times while it burns, except in the rain; burns grass. Flies the way you walk, also diagonally |
 | Thunder | 20 | 20 damage to every monster within 170 px, pushes them away and stops the attacks they are preparing, except a boss's |
+| Frost | 20 | Monsters within 200 px walk and recover at 40% of their pace for 3 seconds, a boss for one and a half |
 | Heal | 40 | Restores 20% of full health |
 
 ## Monsters

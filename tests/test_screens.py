@@ -206,13 +206,13 @@ class Interface(GameTest):
 
     def test_moves_are_listed_as_ready_only_when_they_work(self):
         self.open_ground()
-        self.assertEqual(self.player.ready(), {'Dodge': True, 'Fire': True, 'Thunder': True, 'Heal': False}) # nothing to heal
+        self.assertEqual(self.player.ready(), {'Dodge': True, 'Fire': True, 'Thunder': True, 'Frost': True, 'Heal': False}) # nothing to heal
         self.player.health = 50
         self.player.dodge()
-        self.assertEqual(self.player.ready(), {'Dodge': False, 'Fire': True, 'Thunder': True, 'Heal': True})
+        self.assertEqual(self.player.ready(), {'Dodge': False, 'Fire': True, 'Thunder': True, 'Frost': True, 'Heal': True})
         self.player.energy = FIREBALL_COST
         self.frames(FPS)
-        self.assertEqual(self.player.ready(), {'Dodge': True, 'Fire': True, 'Thunder': True, 'Heal': False})
+        self.assertEqual(self.player.ready(), {'Dodge': True, 'Fire': True, 'Thunder': True, 'Frost': True, 'Heal': False})
         self.player.energy = 0
         self.assertFalse(self.player.ready()['Fire'])
 

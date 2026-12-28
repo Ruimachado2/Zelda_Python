@@ -286,5 +286,40 @@ class Flames(GameTest):
             self.assertLess(self.player.health, PLAYER_HEALTH)
             spirit.kill()
 
+class Frost(GameTest):
+    def test_monsters_near_the_player_are_slow_for_a_while(self):
+        self.open_ground()
+        near = self.monster('squid', 190, notice_radius = 0)
+        far = self.monster('bamboo', 0, FROST_RANGE + 60, notice_radius = 0)
+        self.hold(pygame.K_v)
+        self.frames()
+        self.hold()
+        self.assertTrue(near.chilled())
+        self.assertFalse(far.chilled())
+        self.assertEqual(near.pace(), FROST_PACE)
+        self.assertLess(self.player.energy, PLAYER_ENERGY - FROST_COST + 1)
+        self.assertEqual(near.health, near.stats['health'])
+        self.frames(FPS * FROST_TIME // 1000 + 1)
+        self.assertEqual(near.pace(), 1)
+
+    def test_it_makes_them_walk_slower(self):
+        def walked(chilled):
+            self.game.level = Level()
+            self.open_ground()
+            squid = self.monster('squid', 340)
+            squid.alert = True
+            if chilled:
+                squid.chill()
+            before = squid.pos.x
+            self.frames(30)
+            return before - squid.pos.x
+        self.assertAlmostEqual(walked(True), walked(False) * FROST_PACE, delta = 4)
+
+    def test_a_boss_recovers_sooner(self):
+        self.game.level = Level(3)
+        self.level.boss.chill()
+        self.frames(FPS * FROST_TIME // 2000 + 1)
+        self.assertFalse(self.level.boss.chilled())
+
 if __name__ == '__main__':
     unittest.main()

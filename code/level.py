@@ -362,6 +362,15 @@ class Level:
                 enemy.interrupt()
                 self.hit_enemy(enemy, THUNDER_DAMAGE, strike, me)
 
+    def frost_hits(self):
+        if not self.player.frost:
+            return
+        self.player.frost = False
+        me = pygame.math.Vector2(self.player.hitbox.center)
+        for enemy in self.enemy_sprites:
+            if me.distance_to(enemy.hitbox.center) <= FROST_RANGE:
+                enemy.chill()
+
     def flame_hits(self):
         for flame in self.flame_sprites:
             if flame.hitbox.colliderect(self.player.hitbox):
@@ -575,6 +584,7 @@ class Level:
         self.slam_enemies()
         self.trample()
         self.thunder_hits()
+        self.frost_hits()
         self.flame_hits()
         if self.player.health < health:
             FloatingNumber(health - self.player.health, '#ff5c57', self.player.hitbox.midtop, self.number_sprites)

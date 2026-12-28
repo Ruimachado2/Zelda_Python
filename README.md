@@ -4,7 +4,7 @@ Zelda-style game made in Python with pygame.
 ![The player fighting squids and a giant raccoon](docs/screenshot.png)
 
 - Four kinds of monsters with their own behaviour, and three bosses
-- Five weapons, three spells and a dodge
+- Five weapons, four spells and a dodge
 - Endless rounds with challenges, night, fog and rain, and a choice of upgrades after each one
 - Easy, normal and hard
 - Keyboard or controller
@@ -44,6 +44,7 @@ Defeat all the monsters to win the round. Each round makes them stronger, and le
 | 1 to 5 | Choose a weapon |
 | E | Fireball (uses energy) |
 | F | Thunder: hits all monsters near you (uses energy) |
+| V | Frost: slows all monsters near you (uses energy) |
 | R | Heal (uses energy) |
 | Tab | Hide or show the map |
 | M | Turn all sound off or on |
@@ -65,6 +66,7 @@ Uses the button layout of an Xbox controller.
 | X | Fireball; help on the title and pause screens |
 | Y | Heal; change the difficulty on the title screen; title screen while paused |
 | RT | Thunder |
+| LT | Frost |
 | RB | Next weapon; best runs on the title screen |
 | LB | Hide or show the map; goals on the title screen |
 | Start | Start, pause or try again |

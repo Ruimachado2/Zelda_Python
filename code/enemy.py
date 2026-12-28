@@ -61,6 +61,7 @@ class Enemy(Entity):
         self.charge_way = None # direction of the charge, once running
         self.preparing_charge = False
         self.stunned_until = 0
+        self.chilled_until = 0
         self.knockback = pygame.math.Vector2()
         self.slammed = False # has it just been knocked into something?
         self.last_slam = -WALL_GAP
@@ -133,15 +134,20 @@ class Enemy(Entity):
     def stunned(self):
         return gameclock.now() < self.stunned_until
 
+    def chill(self):
+        self.chilled_until = gameclock.now() + FROST_TIME * (0.5 if self.boss else 1)
+
+    def chilled(self):
+        return gameclock.now() < self.chilled_until
+
     def furious(self):
         return self.boss and self.health <= self.stats['health'] * FURIOUS_HEALTH
 
     def pace(self):
         """How fast it moves and recovers, compared with normal."""
-        if self.furious():
-            return FURIOUS_PACE
         angry = self.stats.get('angers') and self.health <= self.stats['health'] * ANGRY_HEALTH
-        return ANGRY_SPEED if angry else 1
+        pace = FURIOUS_PACE if self.furious() else ANGRY_SPEED if angry else 1
+        return pace * (FROST_PACE if self.chilled() else 1)
 
     def wants_helpers(self):
         if not (self.boss and self.alert and 'calls' in self.stats):
@@ -297,6 +303,9 @@ class Enemy(Entity):
             self.move(self.stats['speed'] * self.pace() * (1 if self.alert else WANDER_PACE))
         self.animate_frames(self.animations[self.status])
 
+        if self.chilled():
+            self.image = self.image.copy()
+            self.image.fill(FROST_TINT, special_flags = pygame.BLEND_RGB_ADD)
         if self.winding_up or self.preparing_charge:
             # glow red as a warning
             self.image = self.image.copy()
