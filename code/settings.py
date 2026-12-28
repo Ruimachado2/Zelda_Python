@@ -153,6 +153,13 @@ NIGHT_SIGHT = 0.75 # of a monster's normal notice radius
 NIGHT_LIGHT = 330 # px of light around the player
 NIGHT_DARKNESS = 215 # 0 to 255
 
+# every few rounds it rains
+RAIN_EVERY = 5 # rounds
+RAIN_FIRE = 0.7 # how far fireballs and flames fly, compared with normal
+RAIN_THUNDER = 1.4 # and how far thunder reaches
+RAIN_DROPS = 170 # on the screen
+RAIN_FALL = (-0.25, 0.9) # px per ms
+
 HINT_DISTANCE = 260 # px; a monster this near brings up hints about fighting
 
 # the help page: one line about each monster
