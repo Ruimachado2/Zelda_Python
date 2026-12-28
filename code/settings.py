@@ -235,6 +235,8 @@ UNTOUCHED_BONUS = 2000 # points for a round won without being hit
 BOUNTY_EVERY = 4 # rounds, from the second on: one marked monster is worth extra if it is defeated before all others
 BOUNTY_SCORE = 1000 # points, times the difficulty factor
 BOUNTY_COLOUR = 'white' # of the arrow to it and the ring around it on the map
+SERIES_BONUS = 500 # points more for each challenge met just before, in the rounds in a row
+SERIES_LIMIT = 4 # challenges in a row that count
 CHALLENGE_BONUS = 1500 # points for meeting the extra goal of a round, from the second round on
 
 # in later rounds some monsters have a special power: kind -> (name, first round, colours added, colours taken)

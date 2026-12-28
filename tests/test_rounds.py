@@ -1142,5 +1142,41 @@ class Bounty(GameTest):
         for line in self.level.news():
             self.assertEqual(self.level.ui.wrap(line), [line])
 
+class ChallengeSeries(GameTest):
+    def play(self, met):
+        """Win the round and go on to the next. Returns what the challenge gave."""
+        self.level.challenge.check = lambda level: met
+        self.player.hits_taken, self.level.play_time = 1, 10 ** 6 # no other bonus
+        before = self.level.score
+        self.level.enemy_sprites.empty()
+        self.frames(UPGRADE_DELAY + 1)
+        gained = self.level.score - before
+        self.game.handle_key(pygame.K_1)
+        return gained
+
+    def test_each_in_a_row_is_worth_more(self):
+        self.game.level = Level(2)
+        most = CHALLENGE_BONUS + (SERIES_LIMIT - 1) * SERIES_BONUS
+        self.assertEqual([self.play(met) for met in (True, True, True, True, True, False, True)], [1500, 2000, 2500, most, most, 0, 1500])
+        self.assertIn('1 challenge met in a row - the next is worth 2000 points', self.level.news())
+        for line in self.level.news():
+            self.assertEqual(self.level.ui.wrap(line), [line])
+
+    def test_it_is_saved_and_restarting_a_round_keeps_it(self):
+        self.game.level = Level(2)
+        self.play(True)
+        self.assertEqual((self.level.series, self.level.again().series, highscore.load_progress()['series']), (1, 1, 1))
+        self.level.challenge.check = lambda level: True
+        self.level.enemy_sprites.empty()
+        self.frames(2)
+        self.game = Game()
+        self.game.handle_key(pygame.K_c) # back to the choice of an upgrade
+        self.frames(UPGRADE_DELAY + 1)
+        self.game.handle_key(pygame.K_1)
+        self.assertEqual((self.level.round_number, self.level.series), (4, 2))
+        for broken in ('x', -1, None):
+            highscore.save_progress({**highscore.load_progress(), 'series': broken})
+            self.assertEqual(Level.resume(highscore.load_progress()).series, 0)
+
 if __name__ == '__main__':
     unittest.main()
