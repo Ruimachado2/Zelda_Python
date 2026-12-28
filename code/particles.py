@@ -5,10 +5,10 @@ def frames_for(name):
     return import_folder(f'./graphics/particles/{name}')
 
 class FloatingNumber(pygame.sprite.Sprite):
-    """Shows how much damage a hit did, drifting upwards for a moment."""
+    """Shows how much damage a hit did, or the points it gave, drifting upwards for a moment."""
     font = None
 
-    def __init__(self, amount, colour, pos, groups):
+    def __init__(self, amount, colour, pos, groups, frames = 40):
         super().__init__(groups)
         if FloatingNumber.font is None:
             FloatingNumber.font = pygame.font.Font('./graphics/font/joystix.ttf', 20)
@@ -18,7 +18,7 @@ class FloatingNumber(pygame.sprite.Sprite):
         self.image.blit(shadow, (2, 2))
         self.image.blit(text, (0, 0))
         self.rect = self.image.get_rect(midbottom = pos)
-        self.frames_left = 40
+        self.frames_left = frames
 
     def update(self):
         self.rect.y -= 1

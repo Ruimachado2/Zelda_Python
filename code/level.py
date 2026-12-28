@@ -235,7 +235,9 @@ class Level:
             self.combo = self.current_combo() + 1
             self.best_combo = max(self.best_combo, self.combo)
             self.last_kill = gameclock.now()
-            self.score += round(points * self.combo_factor() * self.reward)
+            gained = round(points * self.combo_factor() * self.reward)
+            self.score += gained
+            FloatingNumber(f'+{gained}', '#9dff7a', enemy.rect.midtop, self.number_sprites, 60)
         if enemy.health < health:
             FloatingNumber(health - enemy.health, '#ffd75e' if finisher or stunned or unnoticed else 'white', enemy.hitbox.midtop, self.number_sprites)
         if enemy.boss and not enemy.alive():
