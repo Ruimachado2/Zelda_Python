@@ -956,5 +956,20 @@ class TwoMoreChallenges(NewChallenges):
             self.assertEqual(challenge.met(), count == 3)
             self.open_ground()
 
+class DeathTips(GameTest):
+    def test_there_is_a_fitting_one_for_everything_that_can_defeat_you(self):
+        causes = {'lightning'}
+        for number in (1, 3, 6, 7, 9, 12):
+            causes |= {enemy.title() for enemy in Level(number).enemy_sprites}
+        self.assertGreater(len(causes), 12)
+        self.player.health = 0
+        for cause in causes:
+            self.player.hurt_by = cause
+            tip = self.level.summary()[1]
+            self.assertTrue(tip.startswith('Tip: '))
+            self.assertEqual(self.level.ui.wrap(tip), [tip])
+        self.player.hurt_by = 'a giant squid'
+        self.assertIn('Keep moving', self.level.summary()[1])
+
 if __name__ == '__main__':
     unittest.main()
