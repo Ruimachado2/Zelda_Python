@@ -18,6 +18,12 @@ CHALLENGES = (
      lambda level: f'FINISHERS {min(level.player.finishers, 10)} OF 10'),
     ('Hit 3 flames back', False, lambda level: level.player.returned_flames >= 3,
      lambda level: f'RETURNED {min(level.player.returned_flames, 3)} OF 3'),
+    ('Surprise 4 monsters that have not noticed you', False, lambda level: level.player.sneak_attacks >= 4,
+     lambda level: f'SURPRISED {min(level.player.sneak_attacks, 4)} OF 4'),
+    ('Defeat monsters with 3 different weapons in hand', False, lambda level: len(level.weapons_used) >= 3,
+     lambda level: f'WEAPONS {min(len(level.weapons_used), 3)} OF 3'),
+    ('Land 5 swings right after a dodge', False, lambda level: level.player.dash_strikes >= 5,
+     lambda level: f'DASH STRIKES {min(level.player.dash_strikes, 5)} OF 5'),
 )
 
 class Challenge:
