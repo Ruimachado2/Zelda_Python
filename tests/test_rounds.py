@@ -1,5 +1,6 @@
 from unittest import mock
 from helpers import *
+from pickup import HealingLeaf
 from rounds import growth
 from hazards import Hazard
 from goals import GOALS
@@ -883,6 +884,18 @@ class FreeSwap(GameTest):
         self.game.handle_key(pygame.K_4)
         self.assertEqual(self.level.score, 0)
         self.assertFalse(set(before) & set(self.level.offers))
+
+class Leftovers(GameTest):
+    def test_what_was_not_needed_is_worth_points(self):
+        level = self.game.level = Level(1, 0, 'Easy')
+        self.player.hits_taken, level.play_time = 1, 10 ** 6
+        for place in range(3):
+            HealingLeaf((100 * place, 0), [level.visible_sprites, level.pickup_sprites])
+        level.enemy_sprites.empty()
+        self.assertIn('3 leaves and stars not needed - bonus 150', level.finish())
+        self.assertEqual(level.score, 150)
+        level.finish()
+        self.assertEqual(level.score, 150)
 
 if __name__ == '__main__':
     unittest.main()
