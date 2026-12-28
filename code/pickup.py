@@ -39,10 +39,10 @@ class HealingLeaf(Pickup):
         return player.health < player.max_health
 
     def wanted(self, player):
-        return player.max_health - player.health >= LEAF_HEALING * player.max_health
+        return player.max_health - player.health >= player.healing(LEAF_HEALING)
 
     def give(self, player):
-        player.heal(LEAF_HEALING * player.max_health)
+        player.heal(player.healing(LEAF_HEALING))
 
 @lru_cache(maxsize = None)
 def draw_star(colour):

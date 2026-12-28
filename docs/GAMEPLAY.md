@@ -76,6 +76,7 @@ After each round you choose one of three, picked at random from this list. You c
 | Damage +20% | For weapons and fireballs |
 | Speed +12% | Faster walking |
 | Dodge more often | Shorter wait between dodges: 500 ms with one, 389 ms with two |
+| Healing +40% | Leaves and the heal spell restore more |
 | Cheaper spells | With one, fireball and thunder cost 16 and heal 32; with two, 13 and 27 |
 | Double luck | Doubles the normal chance of healing leaves and of energy in cut grass |
 

@@ -1,7 +1,7 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–178
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–179
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 141 commits in 137 pull requests. Most PRs have one commit.
+There are 142 commits in 138 pull requests. Most PRs have one commit.
 PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 137, 139, 141, 143, 145, 147, 149, 151, 153, 155 and 166 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
@@ -73,6 +73,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 1
 - [Part 67: Energy for quick kills (PR 176)](#part-67-energy-for-quick-kills-pr-176)
 - [Part 68: Purple stars (PR 177)](#part-68-purple-stars-pr-177)
 - [Part 69: Leaves in the grass (PR 178)](#part-69-leaves-in-the-grass-pr-178)
+- [Part 70: Better healing (PR 179)](#part-70-better-healing-pr-179)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -1100,6 +1101,12 @@ A new round now takes about 13 ms to start instead of 370 (one computer, no wind
 ### PR 178 · `8327759` · Hide healing leaves in the grass
 
 `code/level.py`: cut grass can hide a healing leaf while the player is hurt (`GRASS_LEAF_CHANCE`).
+
+## Part 70: Better healing (PR 179)
+
+### PR 179 · `d654119` · Offer better healing as an upgrade
+
+`code/settings.py`, `code/player.py`, `code/pickup.py`: an eighth upgrade, `mending`, for leaves and the heal spell. `tools/playtest.py` knows it as `m`.
 
 ## Merge commits
 

@@ -28,6 +28,7 @@ class Player(Entity):
         self.dodge_rate = 1
         self.luck = 1
         self.thrift = 1
+        self.mending = 1
         self.dodge_time = -DODGE_COOLDOWN # ready straight away
         self.dodge_rewarded = True # has this dodge already avoided an attack?
 
@@ -253,7 +254,7 @@ class Player(Entity):
         # do not waste energy at full health
         if self.health < self.max_health and self.spend(HEAL_COST):
             self.tried.add('heal')
-            self.heal(HEAL_AMOUNT * self.max_health)
+            self.heal(self.healing(HEAL_AMOUNT))
             Effect('aura', self.rect.center, self.groups()[0])
 
     def start_attack(self):
@@ -301,6 +302,10 @@ class Player(Entity):
         self.hits_taken += 1
         self.health = max(self.health - amount, 0)
         return True
+
+    def healing(self, share):
+        """How much health this share of full health gives back."""
+        return share * self.max_health * self.mending
 
     def heal(self, amount):
         if self.health <= 0:
