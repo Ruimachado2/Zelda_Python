@@ -259,6 +259,9 @@ class UI:
 
     def danger(self, middle, radius, share):
         """A circle on the ground that fills up until something happens there."""
+        full = pygame.Surface((radius * 2, radius * 2), pygame.SRCALPHA)
+        pygame.draw.circle(full, (255, 120, 60, 90), (radius, radius), max(1, round(radius * share)))
+        self.display_surface.blit(full, (middle[0] - radius, middle[1] - radius))
         pygame.draw.circle(self.display_surface, '#111111', middle, radius + 1, 5)
         pygame.draw.circle(self.display_surface, '#ffd75e', middle, radius, 3)
         pygame.draw.circle(self.display_surface, '#ffd75e', middle, max(1, round(radius * share)), 2)
