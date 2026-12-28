@@ -115,7 +115,7 @@ After each round you choose one of three, picked at random from this list. You c
 ## On screen
 Under the health and energy bars, moves are white when they would work and grey when not, with their keys under them. The screen edge pulses red below 30% health. A red arc around you shows where a hit came from. Damage to monsters floats up too, larger and yellow for finishing blows and for hits on stunned or unaware ones. Health you gain floats up in green, health you lose in red. The score turns gold once it is higher than your best on this difficulty.
 
-At the bottom left is your weapon, and beside it the one you used before.
+At the bottom left is your weapon, and beside it the one you used before. Both stay the same in the next round.
 
 The option "Outlines around monsters" draws a white line around each, for those who find them hard to see on the grass. It is off at first.
 

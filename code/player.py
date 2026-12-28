@@ -90,7 +90,9 @@ class Player(Entity):
 
     def gear(self):
         """What the player keeps from one round to the next."""
-        return {'weapon': self.weapon_name, 'upgrades': {name: getattr(self, name) for name in UPGRADES}}
+        weapon = self.wanted_weapon or self.weapon_name # also one chosen during the last swing
+        last = self.last_weapon if weapon == self.weapon_name else self.weapon_name
+        return {'weapon': weapon, 'last_weapon': last, 'upgrades': {name: getattr(self, name) for name in UPGRADES}}
 
     def taken(self, upgrade):
         """How often this upgrade was chosen."""
@@ -121,6 +123,7 @@ class Player(Entity):
 
     def equip(self, gear):
         self.weapon_name = gear['weapon']
+        self.last_weapon = gear.get('last_weapon') # older saves have none
         for name in UPGRADES:
             setattr(self, name, gear['upgrades'][name])
         self.health = self.max_health

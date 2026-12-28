@@ -62,7 +62,7 @@ class Scores(GameTest):
     def test_upgrades_add_up_and_are_lost_on_death(self):
         self.game.handle_key(pygame.K_1)
         self.assertEqual(self.level.round_number, 1) # only after winning
-        self.player.weapon_name = 'axe'
+        self.player.weapon_name, self.player.wanted_weapon = 'axe', None
         for key in (pygame.K_1, pygame.K_2, pygame.K_3, pygame.K_KP3):
             self.win(100)
             self.game.handle_key(key)
