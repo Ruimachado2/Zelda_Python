@@ -2,8 +2,6 @@ import subprocess
 import unittest
 from helpers import *
 from level import Level
-import options
-import goals
 
 class PauseFreeze(unittest.TestCase):
     def test_pausing_while_sounds_end_does_not_freeze(self):
