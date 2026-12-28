@@ -161,7 +161,7 @@ Before PR 66, with charging raccoons, it won 2 of 6 games in rounds 1 to 3. Almo
 Not covered: playing by hand and hearing the audio.
 
 ## Known limitations
-- The path search reaches 16 tiles from the player and ignores other monsters.
+- The path search reaches 16 tiles from the player, except for the last three monsters, and ignores other monsters.
 - The raccoon's movement hitbox is much smaller than its artwork, so it overlaps trees.
 - Controllers have only been tested with a simulated one.
 - Switching to real fullscreen has not been tested; the tests use a simulated display.
