@@ -1,7 +1,7 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–336
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–337
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 300 commits in 295 pull requests. Most PRs have one commit.
+There are 301 commits in 296 pull requests. Most PRs have one commit.
 PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 137, 139, 141, 143, 145, 147, 149, 151, 153, 155 and 166 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
@@ -231,6 +231,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 1
 - [Part 225: News on a dark band (PR 334)](#part-225-news-on-a-dark-band-pr-334)
 - [Part 226: A fifth help page (PR 335)](#part-226-a-fifth-help-page-pr-335)
 - [Part 227: `level.py` in three parts (PR 336)](#part-227-levelpy-in-three-parts-pr-336)
+- [Part 228: A takes the marked upgrade (PR 337)](#part-228-a-takes-the-marked-upgrade-pr-337)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -2218,6 +2219,12 @@ The help has a fifth page with pictures of the barrel, the shrine, the hidden ch
 ### PR 336 · `94d7d7f` · Split the level into the world, combat and the end of a round
 
 `level.py` had grown past 1000 lines. Combat is now in `combat.py` and the end of a round in `ending.py`, as two parts of `Level`. The methods themselves are unchanged.
+
+## Part 228: A takes the marked upgrade (PR 337)
+
+### PR 337 · `a2197b5` · Let A always take the marked upgrade on a controller
+
+On a controller the cursor of the victory screen starts at the second upgrade, and A always takes the marked one (`chosen` in `code/main.py`); before, the first was marked while A took the second. The line under the choices says so.
 
 ## Merge commits
 
