@@ -2063,6 +2063,46 @@ class Stunned(GameTest):
             self.frames()
             stars.assert_not_called()
 
+class Drifting(GameTest):
+    def leaf(self, distance):
+        x, y = self.player.hitbox.center
+        return HealingLeaf((x + distance, y), [self.level.visible_sprites, self.level.pickup_sprites])
+
+    def test_a_leaf_nearby_comes_only_when_needed(self):
+        self.open_ground()
+        near, far = self.leaf(PICKUP_PULL - 5), self.leaf(PICKUP_PULL + 5)
+        places = near.rect.center, far.rect.center
+        self.frames(30)
+        self.assertEqual((near.rect.center, far.rect.center), places)
+        self.player.health = 10
+        self.frames(30)
+        self.assertFalse(near.alive())
+        self.assertEqual(self.player.health, 10 + PLAYER_HEALTH * LEAF_HEALING)
+        self.assertEqual(far.rect.center, places[1])
+
+    def test_nothing_comes_that_would_be_partly_wasted(self):
+        x, y = self.player.hitbox.center
+        groups = [self.level.visible_sprites, self.level.pickup_sprites]
+        for kind, change, partly, fully in ((HealingLeaf, 'health', 90, 75), (EnergyStar, 'energy', 50, 20), (PowerStar, 'power_end', gameclock.now() + 9000, 0)):
+            setattr(self.player, change, partly)
+            item = kind((x + 80, y), groups)
+            self.assertTrue(item.needed(self.player)) # walking over it still works
+            self.frames(5)
+            self.assertEqual(item.rect.centerx, x + 80, kind)
+            setattr(self.player, change, fully)
+            self.frames(5)
+            self.assertLess(item.rect.centerx, x + 80, kind)
+            item.kill()
+
+    def test_it_never_flies_past_the_player(self):
+        leaf = self.leaf(0)
+        for start in ((3, 0), (-2, 5), (0, 0)):
+            x, y = self.player.hitbox.center
+            leaf.rect.center = x + start[0], y + start[1]
+            leaf.drift(self.player.hitbox.center)
+            self.assertEqual(leaf.rect.center, (x, y))
+            self.assertEqual(leaf.hitbox.center, (x, y))
+
 class RandomInput(GameTest):
     def test_no_sequence_of_keys_breaks_the_game(self):
         r = random.Random(1)

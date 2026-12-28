@@ -262,8 +262,14 @@ class Level:
 
     def collect_pickups(self):
         # they stay on the ground until they are needed
-        for item in self.pickup_sprites:
-            if self.player.health > 0 and item.hitbox.colliderect(self.player.hitbox) and item.use(self.player):
+        me = pygame.math.Vector2(self.player.hitbox.center)
+        for item in self.pickup_sprites.sprites():
+            if self.player.health <= 0 or not item.needed(self.player):
+                continue
+            if item.wanted(self.player) and me.distance_to(item.rect.center) <= PICKUP_PULL:
+                item.drift(me)
+            if item.hitbox.colliderect(self.player.hitbox):
+                item.give(self.player)
                 Effect('sparkle', item.rect.center, self.visible_sprites)
                 item.kill()
 

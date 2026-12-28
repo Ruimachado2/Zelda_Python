@@ -4,7 +4,7 @@ from settings import *
 from support import load_image
 
 class Pickup(pygame.sprite.Sprite):
-    """Lies on the ground until the player walks over it and can use it."""
+    """Lies on the ground until the player comes near and can use it."""
     kind = None # its name in MAP_COLOURS
 
     def __init__(self, pos, groups):
@@ -13,9 +13,21 @@ class Pickup(pygame.sprite.Sprite):
         self.rect = self.image.get_rect(center = pos)
         self.hitbox = self.rect.inflate(-24, -24)
 
-    def use(self, player):
-        """Give it to the player. Returns False if it is not needed now."""
+    def needed(self, player):
+        """Would it do anything now?"""
+        return True
+
+    def wanted(self, player):
+        """Would nothing of it be wasted? Then it comes by itself."""
         raise NotImplementedError
+
+    def give(self, player):
+        raise NotImplementedError
+
+    def drift(self, target):
+        """Move a little towards the player, but never past them."""
+        place = pygame.math.Vector2(self.rect.center).move_towards(target, PICKUP_SPEED)
+        self.rect.center = self.hitbox.center = round(place.x), round(place.y)
 
 class HealingLeaf(Pickup):
     kind = 'leaf'
@@ -23,11 +35,14 @@ class HealingLeaf(Pickup):
     def picture(self):
         return load_image('./graphics/particles/heal/heal.png')
 
-    def use(self, player):
-        if player.health >= player.max_health:
-            return False
+    def needed(self, player):
+        return player.health < player.max_health
+
+    def wanted(self, player):
+        return player.max_health - player.health >= LEAF_HEALING * player.max_health
+
+    def give(self, player):
         player.heal(LEAF_HEALING * player.max_health)
-        return True
 
 @lru_cache(maxsize = None)
 def draw_star(colour):
@@ -43,11 +58,14 @@ class EnergyStar(Pickup):
     def picture(self):
         return draw_star(MAP_COLOURS[self.kind])
 
-    def use(self, player):
-        if player.energy >= player.max_energy:
-            return False
+    def needed(self, player):
+        return player.energy < player.max_energy
+
+    def wanted(self, player):
+        return player.max_energy - player.energy >= STAR_ENERGY * player.max_energy
+
+    def give(self, player):
         player.gain_energy(STAR_ENERGY * player.max_energy)
-        return True
 
 class PowerStar(Pickup):
     kind = 'power'
@@ -55,6 +73,8 @@ class PowerStar(Pickup):
     def picture(self):
         return draw_star(MAP_COLOURS[self.kind])
 
-    def use(self, player):
+    def wanted(self, player):
+        return not player.power_left()
+
+    def give(self, player):
         player.power_up()
-        return True
