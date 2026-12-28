@@ -205,6 +205,10 @@ class Player(Entity):
     def input(self):
         keys = controls.Held()
         self.remember_presses(keys)
+        # switch once per key press, not every frame the key is down; a tap during a swing or dodge counts after it
+        if keys[pygame.K_q] and not self.switch_held:
+            self.next_weapon()
+        self.switch_held = keys[pygame.K_q]
         if self.dodging():
             return # carry on in the same direction
 
@@ -222,10 +226,6 @@ class Player(Entity):
         if self.direction.magnitude():
             self.tried.add('move')
 
-        # switch once per key press, not every frame the key is down
-        if keys[pygame.K_q] and not self.switch_held:
-            self.next_weapon()
-        self.switch_held = keys[pygame.K_q]
         if self.wanted_weapon:
             if self.wanted_weapon != self.weapon_name:
                 self.last_weapon = self.weapon_name
