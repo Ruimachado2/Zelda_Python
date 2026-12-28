@@ -10,7 +10,7 @@ from enemy import Enemy
 from ui import UI
 from particles import Effect, FloatingNumber
 from pickup import HealingLeaf
-from rounds import boss_of, is_evening, is_foggy, is_night, is_rainy, line_up, preview, variants
+from rounds import boss_of, growth, is_evening, is_foggy, is_night, is_rainy, line_up, preview, variants
 from navigation import Navigator
 from minimap import MiniMap
 from obstacles import ObstacleGroup
@@ -259,9 +259,9 @@ class Level:
                 enemy.become_special()
 
     def add_enemy(self, name, pos, boss = False, golden = False):
+        health, damage = growth(self.round_number)
         enemy = Enemy(name, pos, [self.visible_sprites, self.enemy_sprites], self.obstacle_sprites, self.flame_sprites,
-                      self.toughness * (1 + ROUND_GROWTH * (self.round_number - 1)),
-                      self.toughness * (1 + ROUND_DAMAGE_GROWTH * (self.round_number - 1)), boss, golden)
+                      self.toughness * health, self.toughness * damage, boss, golden)
         if self.night:
             enemy.stats['notice_radius'] *= NIGHT_SIGHT
         if self.fog:

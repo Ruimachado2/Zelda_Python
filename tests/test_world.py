@@ -253,7 +253,7 @@ class Storm(GameTest):
     def test_lightning_warns_and_then_hurts_everyone_in_the_circle(self):
         self.game.level = Level(5)
         self.open_ground()
-        self.frames(FPS * STORM_GAP[1] // 1000)
+        self.frames(FPS * STORM_GAP[1] // 1000 + 1) # the clock may round down
         self.assertEqual(len(self.level.hazards), 1)
         strike = self.level.hazards[0]
         self.assertLessEqual(strike.pos.distance_to(self.player.pos), STORM_SPREAD)
