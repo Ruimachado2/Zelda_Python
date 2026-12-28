@@ -36,11 +36,12 @@ Defeat all the monsters to win the round. Each round makes them stronger, and le
 | D | Change the difficulty (on the title screen) |
 | S | Best runs (on the title screen) |
 | G | Goals (on the title screen) |
-| 1, 2 or 3 | Choose an upgrade after winning a round |
+| 1, 2 or 3 | Choose an upgrade after winning a round, as do the arrow keys and Enter |
 | 4 | See three other upgrades, for 1000 points |
 | Arrow keys or WASD | Move. In menus: the arrows move the cursor and turn the help pages |
 | Space or left mouse button | Attack |
 | Shift or right mouse button | Dodge |
+| Mouse in menus | Click on a line to choose it |
 | Q or mouse wheel | Next weapon |
 | X | The weapon you used before |
 | 1 to 5 | Choose a weapon |
@@ -76,6 +77,6 @@ Uses the button layout of an Xbox controller.
 | Right stick, pressed | The weapon you used before |
 | Start | Start, pause or try again |
 | Back | Continue the saved round on the title screen; quit while paused; title screen after dying |
-| X, A or B | Upgrade 1, 2 or 3 after winning a round. Y shows others |
+| X, A or B | Upgrade 1, 2 or 3 after winning a round. Y shows others. Once you move the cursor with the stick, A takes the marked one |
 
 See [docs/](docs/README.md) for the full documentation.

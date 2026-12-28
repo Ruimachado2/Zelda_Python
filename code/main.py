@@ -73,11 +73,13 @@ class Game():
         return True
 
     def screen_name(self):
+        if self.state == 'playing' and self.level.finished():
+            return 'over'
         return 'leaving' if self.state == 'paused' and self.leaving else self.state
 
     def choices(self):
-        """The lines of this screen that can be chosen, each with the key that it stands for."""
-        lines = {'title': self.title_lines, 'paused': self.pause_lines, 'leaving': self.leaving_lines, 'options': self.option_lines}.get(self.screen_name())
+        """The lines of this screen that can be chosen, or how they begin, each with the key that it stands for."""
+        lines = {'title': self.title_lines, 'paused': self.pause_lines, 'leaving': self.leaving_lines, 'options': self.option_lines, 'over': self.end_lines}.get(self.screen_name())
         return lines() if lines else []
 
     def chosen(self):
@@ -99,7 +101,7 @@ class Game():
             self.handle_key(key)
 
     def handle_key(self, key):
-        if key in STEPS and self.choices():
+        if key in STEPS and self.choices() and not self.level.lost(): # then they may still be walking
             if key in (pygame.K_UP, pygame.K_DOWN):
                 self.move_cursor(STEPS[key])
             elif self.state == 'options':
@@ -173,8 +175,10 @@ class Game():
             self.level = Level.resume(self.saved)
             self.state = 'playing'
         elif self.state == 'playing' and key == pygame.K_RETURN and self.level.lost():
+            self.cursors.clear()
             self.level = Level(difficulty = self.level.difficulty)
         elif self.state == 'playing' and key in UPGRADE_KEYS and self.level.can_upgrade():
+            self.cursors.clear()
             self.level = self.level.next_round(self.level.offers[UPGRADE_KEYS[key]])
         elif self.state == 'playing' and key in SWAP_KEYS and self.level.can_swap():
             self.level.swap_offers()
@@ -243,12 +247,16 @@ class Game():
             self.handle_key(event.key)
         elif event.type == pygame.MOUSEWHEEL and self.state == 'playing' and not self.level.finished():
             self.level.player.next_weapon(-1 if event.y > 0 else 1)
+        elif event.type in (pygame.MOUSEMOTION, pygame.MOUSEBUTTONDOWN):
+            self.point(event)
         elif event.type in (pygame.JOYAXISMOTION, pygame.JOYHATMOTION):
             key = controls.steer(event)
             if key: # a stick is never quite still, and that must not count as an answer
                 self.handle_key(key)
         elif event.type == pygame.JOYBUTTONDOWN and self.leaving and event.button == controls.B:
             self.leaving = None # back to the pause screen
+        elif event.type == pygame.JOYBUTTONDOWN and event.button == controls.A and self.level.won() and 'over' in self.cursors:
+            self.handle_key(pygame.K_RETURN) # the marked upgrade, once the stick was used
         elif event.type == pygame.JOYBUTTONDOWN:
             self.handle_key(controls.key_for(event.button, self.state, self.level))
         elif event.type == pygame.JOYDEVICEADDED:
@@ -292,13 +300,37 @@ class Game():
         volume = 'Sound off' if sound.muted() else f'Volume {sound.level():.0%}'
         return [*lines, (controls.prompt(f'M: {volume}', volume), pygame.K_m), (f"Press {controls.prompt('O', 'B')} to go back", pygame.K_ESCAPE)]
 
+    def end_lines(self):
+        if self.level.lost():
+            return [(f"Press {controls.prompt('Enter', 'Start')} ", pygame.K_RETURN), (f"Press {controls.prompt('T', 'Back')} ", pygame.K_t)]
+        if not self.level.can_upgrade():
+            return []
+        others = [(f"Press {controls.prompt('4', 'Y')} ", SWAP_KEYS[0])] if self.level.can_swap() else []
+        return [*((f'{place + 1}: ', key) for place, key in enumerate(NUMBER_ROWS[0][:UPGRADES_OFFERED])), *others]
+
     def leaving_lines(self):
         name, button, what = {pygame.K_t: ('T', 'Y', 'go to the title screen'), pygame.K_q: ('Q', 'Back', 'quit'), pygame.K_r: ('R', 'RB', 'start it again')}[self.leaving]
         return [(f"Press {controls.prompt(name, button)} again to {what}", self.leaving), (f"Press {controls.prompt('P', 'Start')} to continue playing", pygame.K_p)]
 
+    def line_at(self, place):
+        """The key of the line at this place on the screen, or None."""
+        lines = [line for line, area in self.level.ui.places if area.collidepoint(place)]
+        return next((key for start, key in self.choices() for line in lines if line.startswith(start)), None)
+
+    def point(self, event):
+        """The mouse was moved or clicked."""
+        key, screen = self.line_at(event.pos), self.screen_name()
+        if event.type == pygame.MOUSEMOTION:
+            if key:
+                self.cursors[screen] = key
+        elif event.button == 1 and screen in ('help', 'scores', 'goals'):
+            self.handle_key(pygame.K_h) # on, or back
+        elif event.button == 1 and key and (screen != 'over' or self.cursors.get(screen) == key): # there it could be a swing that came too late
+            self.handle_key(key)
+
     def show_cursor(self):
-        """The mouse only has buttons to fight with, so hide the cursor while playing."""
-        wanted = self.state != 'playing'
+        """While playing the mouse only has buttons to fight with, so hide the cursor."""
+        wanted = self.screen_name() != 'playing'
         if pygame.mouse.get_visible() != wanted:
             pygame.mouse.set_visible(wanted)
 
@@ -306,6 +338,7 @@ class Game():
         self.show_cursor()
         self.screen.fill('black')
         self.level.ui.chosen = self.chosen()[0]
+        self.level.ui.places.clear()
         if self.state == 'title':
             self.level.draw()
             self.level.ui.banner('PROJETO ESPASMA', f'Best score {self.best}', *(line for line, _ in self.title_lines()),
