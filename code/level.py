@@ -13,6 +13,7 @@ from navigation import Navigator
 from minimap import MiniMap
 from obstacles import ObstacleGroup
 from challenge import Challenge
+from magic import ReturnedFlame
 import controls
 import gameclock
 import highscore
@@ -269,6 +270,18 @@ class Level:
                 self.player.landed()
                 self.hit_enemy(enemy, damage, self.player.attack_time, self.player.hitbox.center, self.player.finisher)
 
+    def return_flames(self):
+        """A swing that begins just as a flame arrives sends it back."""
+        player = self.player
+        if not player.weapon or gameclock.now() - player.attack_time > RETURN_TIME:
+            return
+        for flame in self.flame_sprites.sprites():
+            if flame.hitbox.colliderect(player.weapon.swing.rect):
+                flame.kill()
+                ReturnedFlame(flame, [self.visible_sprites, player.spell_sprites])
+                Effect('sparkle', flame.rect.center, self.visible_sprites)
+                player.returned_flames += 1
+
     def cut_grass(self, blade):
         cut = pygame.sprite.spritecollide(blade, self.grass_sprites, True)
         for grass in cut:
@@ -284,7 +297,7 @@ class Level:
                        if pygame.sprite.collide_mask(spell, enemy)]
             for enemy in touched:
                 # the spell itself marks the hit, and pushes the way it was flying
-                self.hit_enemy(enemy, FIREBALL_DAMAGE, spell, enemy.hitbox.center - spell.direction)
+                self.hit_enemy(enemy, spell.damage, spell, enemy.hitbox.center - spell.direction)
             if touched or self.cut_grass(spell) or self.obstacle_sprites.touching(spell.rect.inflate(-10, -20)):
                 Effect('smoke_orange', spell.rect.center, self.visible_sprites)
                 spell.kill()
@@ -474,6 +487,7 @@ class Level:
         self.player_attack()
         if self.player.weapon:
             self.cut_grass(self.player.weapon.swing)
+        self.return_flames()
         self.spell_hits()
         self.thunder_hits()
         self.flame_hits()

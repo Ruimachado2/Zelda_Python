@@ -40,6 +40,8 @@ Results as of PR 154, with sword, lance and axe:
 
 Rounds 1 to 6 were measured just before that PR, which does not change them. With this few games, a difference of one or two wins means little.
 
+Hitting flames back (PR 158) made no clear difference to round 6: 8 of 9 won, against 9 of 9 just before. The scripted player only does it by accident.
+
 ### Earlier results
 Results as of PR 131, with sword, lance and axe:
 

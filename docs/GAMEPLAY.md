@@ -97,7 +97,7 @@ A dodge lasts 200 ms. You cannot be hurt during it, it interrupts your own swing
 
 Monsters glow red before they strike. Move out of reach, get behind something or dodge.
 
-Spirits throw a flame from a distance at where you are standing. Step aside, dodge through it, or let scenery or grass stop it.
+Spirits throw a flame from a distance at where you are standing. Step aside, dodge through it, or let scenery or grass stop it. A swing that begins within 150 ms before the flame reaches your weapon sends it back, for 25 damage. It costs no energy and does not count as a spell.
 
 Raccoons charge straight at you from a distance after glowing red for 700 ms. Step aside, or stand so that they run into scenery, which stuns them for 1.2 seconds. They rest 5 seconds between charges.
 
