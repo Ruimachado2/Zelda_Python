@@ -73,6 +73,9 @@ class Bot(GameTest):
         close = self.reach + (75 if self.target.name == 'raccoon' else 20)
         if player.health <= player.max_health / 2 and player.energy >= HEAL_COST:
             return [pygame.K_r] if self.frame % 2 else []
+        crowd = [e for e in self.level.enemy_sprites if me.distance_to(e.pos) < THUNDER_RANGE - 20]
+        if len(crowd) >= 3 and player.energy >= THUNDER_COST and player.health > player.max_health / 2:
+            return [pygame.K_f] if self.frame % 2 else []
         if gap.length() < close and side < 45:
             return [key_towards(gap), pygame.K_SPACE]
         if (gap.length() < 400 and side < 20 and self.target.alert and self.frame % 2
