@@ -90,8 +90,7 @@ class Game():
 
     def go_to_title(self):
         gameclock.resume()
-        pygame.mixer.stop()
-        pygame.mixer.music.unpause()
+        sound.resume()
         self.level = Level(difficulty = self.difficulty)
         self.best = highscore.load()
         self.saved = highscore.load_progress()
@@ -100,8 +99,7 @@ class Game():
     def pause(self):
         self.state = 'paused'
         gameclock.pause()
-        pygame.mixer.music.pause()
-        pygame.mixer.pause()
+        sound.pause()
 
     def interrupt(self):
         if self.state == 'playing' and not self.level.finished():
@@ -110,8 +108,7 @@ class Game():
     def resume(self):
         self.state = 'playing'
         gameclock.resume()
-        pygame.mixer.music.unpause()
-        pygame.mixer.unpause()
+        sound.resume()
 
     def handle_event(self, event):
         if event.type == pygame.QUIT:
