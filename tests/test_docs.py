@@ -3,6 +3,8 @@ import re
 from helpers import *
 from challenge import CHALLENGES
 from goals import GOALS
+from level import Level
+from rounds import preview
 
 FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 
@@ -53,6 +55,47 @@ class Documentation(unittest.TestCase):
                 for target in re.findall(r'\]\(([^)#]+)(?:#[^)]*)?\)', file.read()):
                     if not target.startswith('http'):
                         self.assertTrue(os.path.exists(os.path.join(os.path.dirname(path), target)), (name, target))
+
+class DocumentedEffects(GameTest):
+    """What docs/GAMEPLAY.md says about effects, compared with what happens."""
+    def setUp(self):
+        super().setUp()
+        Documentation.setUpClass()
+        self.upgrades = {name: cells[0] for name, cells in Documentation.table(Documentation, 'Upgrade').items()}
+
+    def test_more_damage_also_helps_thunder_and_fire(self):
+        def losses():
+            self.game.level = Level()
+            self.open_ground()
+            squid = self.monster('squid', 60, health = 1000)
+            squid.health, squid.alert = 1000, True
+            self.player.strength = strength
+            self.player.thunder = True
+            self.level.thunder_hits()
+            by_thunder = 1000 - squid.health
+            squid.burns_left = 1
+            self.level.burn_enemies()
+            return by_thunder, 1000 - by_thunder - squid.health
+        strength = 1
+        self.assertEqual(losses(), (THUNDER_DAMAGE, BURN_DAMAGE))
+        strength = 2
+        self.assertEqual(losses(), (2 * THUNDER_DAMAGE, 2 * BURN_DAMAGE))
+        self.assertIn('all spells, burning', self.upgrades['Damage +20%'])
+
+    def test_more_healing_also_helps_the_spring(self):
+        self.player.health = 1
+        self.player.mending = 1.4
+        self.level.spring.use(self.player)
+        self.assertEqual(self.player.health, 1 + round(1.4 * SPRING_HEALING * PLAYER_HEALTH))
+        self.assertIn('the spring', self.upgrades['Healing +40%'])
+
+    def test_a_furious_boss_is_as_quick_as_written(self):
+        self.assertTrue(f'charges again after {FURIOUS_CHARGE_COOLDOWN / FURIOUS_PACE / 1000:.1f} seconds' in Documentation.text)
+        self.assertTrue(f'five circles, every {INK_GAP / FURIOUS_PACE / 1000:g} seconds' in Documentation.text)
+
+    def test_the_preview_is_described_in_full(self):
+        for number in (7, 8, 10):
+            self.assertIn(preview(number).split(',')[0], Documentation.text.split('The screen tells if the next round has')[1].split('.')[0])
 
 if __name__ == '__main__':
     unittest.main()
