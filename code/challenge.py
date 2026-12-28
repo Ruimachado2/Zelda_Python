@@ -24,6 +24,10 @@ CHALLENGES = (
      lambda level: f'WEAPONS {min(len(level.weapons_used), 3)} OF 3'),
     ('Land 5 swings right after a dodge', False, lambda level: level.player.dash_strikes >= 5,
      lambda level: f'DASH STRIKES {min(level.player.dash_strikes, 5)} OF 5'),
+    ('Find the hidden chest', False, lambda level: level.chest.opened,
+     lambda level: 'CHEST FOUND' if level.chest.opened else 'FIND THE CHEST'),
+    ('Strike 3 monsters with one thunder', False, lambda level: level.best_thunder >= 3,
+     lambda level: f'BEST THUNDER {min(level.best_thunder, 3)} OF 3'),
 )
 
 class Challenge:

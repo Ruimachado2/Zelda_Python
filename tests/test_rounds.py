@@ -936,5 +936,25 @@ class FurthestRound(GameTest):
             self.frames()
         self.assertIn('Furthest round: 6 - bosses defeated: 1', banner.call_args.args)
 
+class TwoMoreChallenges(NewChallenges):
+    test_surprising_monsters = test_three_weapons = test_dash_strikes = None
+
+    def test_the_chest(self):
+        challenge = self.challenge('chest')
+        self.assertEqual(challenge.progress(), ('FIND THE CHEST', 'white'))
+        self.put(self.player, *self.level.chest.rect.center)
+        self.frames(2)
+        self.assertTrue(challenge.met())
+
+    def test_one_thunder(self):
+        challenge = self.challenge('one thunder')
+        for count in (2, 3):
+            for place in range(count):
+                self.put(self.level.enemy_sprites.sprites()[place], self.player.pos.x + 80, self.player.pos.y + 20 * place)
+            self.player.thunder = True
+            self.level.thunder_hits()
+            self.assertEqual(challenge.met(), count == 3)
+            self.open_ground()
+
 if __name__ == '__main__':
     unittest.main()

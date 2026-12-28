@@ -72,6 +72,7 @@ class Level:
         self.kills = {} # by kind of monster
         self.weapons_used = set() # in hand when a monster died
         self.special_kills = set() # names of special powers
+        self.best_thunder = 0 # the most monsters struck by one
         self.hazard_kills = 0 # by lightning or explosions
         self.combo = 0 # kills in quick succession
         self.last_kill = 0
@@ -492,11 +493,12 @@ class Level:
         strike = object() # marks the hits as one attack
         reach = THUNDER_RANGE * (RAIN_THUNDER if self.rain else 1) * self.player.spell_reach
         me = pygame.math.Vector2(self.player.hitbox.center)
-        for enemy in self.enemy_sprites.sprites():
-            if me.distance_to(enemy.hitbox.center) <= reach:
-                Effect('thunder', enemy.rect.center, self.visible_sprites, 0.3)
-                enemy.interrupt()
-                self.hit_enemy(enemy, THUNDER_DAMAGE, strike, me)
+        struck = [enemy for enemy in self.enemy_sprites if me.distance_to(enemy.hitbox.center) <= reach]
+        self.best_thunder = max(self.best_thunder, len(struck))
+        for enemy in struck:
+            Effect('thunder', enemy.rect.center, self.visible_sprites, 0.3)
+            enemy.interrupt()
+            self.hit_enemy(enemy, THUNDER_DAMAGE, strike, me)
 
     def frost_hits(self):
         if not self.player.frost:
