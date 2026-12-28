@@ -62,6 +62,8 @@ class Enemy(Entity):
         self.preparing_charge = False
         self.stunned_until = 0
         self.knockback = pygame.math.Vector2()
+        self.slammed = False # has it just been knocked into something?
+        self.last_slam = -WALL_GAP
         self.hit_sound = sound.load('./audio/hit.wav')
         self.death_sound = sound.load('./audio/death.wav')
         self.attack_sound = sound.load(f'./audio/attack/{ATTACK_SOUNDS[name]}.wav')
@@ -283,7 +285,13 @@ class Enemy(Entity):
         elif self.knockback.magnitude() > 1:
             # being pushed overrides walking
             self.direction.update(self.knockback)
+            before = self.pos.copy()
             self.move(self.knockback.magnitude())
+            now = gameclock.now()
+            if (self.knockback.magnitude() >= WALL_SPEED and self.pos.distance_to(before) < self.knockback.magnitude() / 2
+                    and now - self.last_slam >= WALL_GAP):
+                self.slammed = True
+                self.last_slam = now
             self.knockback *= 0.8
         elif self.direction.magnitude() != 0:
             self.move(self.stats['speed'] * self.pace() * (1 if self.alert else WANDER_PACE))

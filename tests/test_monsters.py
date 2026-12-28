@@ -447,5 +447,30 @@ class GivingUp(GameTest):
         self.assertEqual([call.args[0] for call in number.call_args_list], ['?'])
         self.assertFalse(squid.alert)
 
+class WallSlam(GameTest):
+    def knock(self, wall):
+        self.open_ground()
+        squid = self.monster('squid', 100, speed = 0, attack_radius = 0)
+        squid.alert = True
+        if wall:
+            Tile((squid.hitbox.right + 10, squid.hitbox.top - 10), [self.level.obstacle_sprites], 'invisible')
+        health = squid.health
+        self.level.hit_enemy(squid, 10, object(), self.player.hitbox.center)
+        self.frames(30)
+        return squid, health - squid.health
+
+    def test_scenery_hurts_and_open_ground_does_not(self):
+        self.assertEqual(self.knock(False)[1], 10)
+        self.game.level = Level()
+        squid, damage = self.knock(True)
+        self.assertEqual(damage, 10 + WALL_DAMAGE)
+        self.level.hit_enemy(squid, 10, object(), self.player.hitbox.center)
+        self.frames(20)
+        self.assertEqual(squid.stats['health'] - squid.health, 20 + WALL_DAMAGE) # not again so soon
+
+    def test_upgrades_do_not_count_for_it(self):
+        self.player.strength = 3
+        self.assertEqual(self.knock(True)[1], 30 + WALL_DAMAGE)
+
 if __name__ == '__main__':
     unittest.main()
