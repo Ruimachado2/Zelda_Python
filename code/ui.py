@@ -20,6 +20,15 @@ def draw_shade(colour, strength, light):
     return dark
 
 @lru_cache(maxsize = None)
+def draw_glow(strength, reach):
+    """What to take away from the darkness around a fire."""
+    glow = pygame.Surface((reach * 2, reach * 2), pygame.SRCALPHA)
+    for i in range(16):
+        share = i / 16 # from the edge inwards
+        pygame.draw.circle(glow, (0, 0, 0, int(strength * share)), (reach, reach), reach * (1 - share))
+    return glow
+
+@lru_cache(maxsize = None)
 def draw_light(colour):
     light = pygame.Surface((WIDTH, HEIGTH), pygame.SRCALPHA)
     light.fill(colour)
@@ -75,8 +84,19 @@ class UI:
     def evening(self):
         self.display_surface.blit(draw_light(EVENING_LIGHT), (0, 0))
 
-    def night(self, light):
-        self.display_surface.blit(draw_shade((5, 8, 30), NIGHT_DARKNESS, NIGHT_LIGHT), (light[0] - WIDTH, light[1] - HEIGTH))
+    def night(self, light, fires = ()):
+        """Darkness around the player, who is at light, except where something burns."""
+        shade = draw_shade((5, 8, 30), NIGHT_DARKNESS, NIGHT_LIGHT)
+        corner = pygame.Vector2(WIDTH - light[0], HEIGTH - light[1]) # of the screen on the shade
+        screen = self.display_surface.get_rect()
+        near = [place for place in fires if screen.inflate(FIRE_LIGHT * 2, FIRE_LIGHT * 2).collidepoint(place)][:FIRE_LIGHTS]
+        if not near:
+            self.display_surface.blit(shade, -corner)
+            return
+        dark = shade.subsurface((corner, screen.size)).copy() # the original is shared
+        for place in near:
+            dark.blit(draw_glow(NIGHT_DARKNESS, FIRE_LIGHT), (place[0] - FIRE_LIGHT, place[1] - FIRE_LIGHT), special_flags = pygame.BLEND_RGBA_SUB)
+        self.display_surface.blit(dark, (0, 0))
 
     def fog(self, clear):
         self.display_surface.blit(draw_shade((205, 214, 220), FOG_THICKNESS, FOG_LIGHT), (clear[0] - WIDTH, clear[1] - HEIGTH))
