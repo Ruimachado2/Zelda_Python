@@ -1,7 +1,7 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–204
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–205
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 167 commits in 163 pull requests. Most PRs have one commit.
+There are 168 commits in 164 pull requests. Most PRs have one commit.
 PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 137, 139, 141, 143, 145, 147, 149, 151, 153, 155 and 166 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
@@ -99,6 +99,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 1
 - [Part 93: Healing bamboo (PR 202)](#part-93-healing-bamboo-pr-202)
 - [Part 94: Fiery squids (PR 203)](#part-94-fiery-squids-pr-203)
 - [Part 95: Three more challenges (PR 204)](#part-95-three-more-challenges-pr-204)
+- [Part 96: Untouched (PR 205)](#part-96-untouched-pr-205)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -1293,6 +1294,12 @@ A new round now takes about 13 ms to start instead of 370 (one computer, no wind
 ### PR 204 · `d8001f6` · Add three more challenges
 
 `code/challenge.py`: surprise monsters, use several weapons, and strike after dodges.
+
+## Part 96: Untouched (PR 205)
+
+### PR 205 · `1b8dfba` · Reward a round won without being hit
+
+`code/level.py`: a round won without being hit gives `UNTOUCHED_BONUS` points.
 
 ## Merge commits
 
