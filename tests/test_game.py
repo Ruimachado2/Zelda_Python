@@ -1203,12 +1203,12 @@ class Options(GameTest):
     def test_each_can_be_switched_off_and_is_remembered(self):
         self.game.handle_key(pygame.K_p)
         self.game.handle_key(pygame.K_o)
-        for key in (pygame.K_1, pygame.K_2, pygame.K_3):
-            self.game.handle_key(key)
+        for button in (controls.X, controls.A, controls.B, controls.Y):
+            self.game.handle_key(controls.key_for(button, 'options', self.level))
         self.frames()
         gameclock.resume()
         self.game = Game()
-        self.assertEqual([options.on(name) for name in options.NAMES], [False] * 3)
+        self.assertEqual([options.on(name) for name in options.NAMES], [False] * 4)
         self.game.handle_key(pygame.K_RETURN)
         self.assertIsNone(self.level.hint())
         self.open_ground()
@@ -1221,6 +1221,19 @@ class Options(GameTest):
             self.assertEqual(self.level.visible_sprites.shake, 0)
             self.frames()
         self.assertEqual(looks, {150}) # see-through, but steady
+
+    def test_music_goes_off_without_the_other_sounds(self):
+        music = pygame.mixer.music
+        self.assertAlmostEqual(music.get_volume(), MUSIC_VOLUME, 1)
+        self.game.state = 'title'
+        for key in (pygame.K_o, pygame.K_4):
+            self.game.handle_key(key)
+        self.assertEqual(music.get_volume(), 0)
+        self.assertGreater(self.player.attack_sound.get_volume(), 0)
+        self.game.handle_key(pygame.K_MINUS)
+        self.assertEqual(music.get_volume(), 0) # changing the volume does not bring it back
+        self.game.handle_key(pygame.K_4)
+        self.assertGreater(music.get_volume(), 0)
 
     def test_page_closes_and_broken_choices_are_ignored(self):
         self.game.state = 'title'

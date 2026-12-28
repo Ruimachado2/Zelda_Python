@@ -1,4 +1,5 @@
 import pygame
+import options
 from settings import *
 
 # every sound is loaded once and shares one master volume
@@ -39,6 +40,6 @@ def apply(level = None, muted = None):
         _level = max(0, min(1, round(level, 1)))
     if muted is not None:
         _muted = muted
-    pygame.mixer.music.set_volume(MUSIC_VOLUME * master())
+    pygame.mixer.music.set_volume(MUSIC_VOLUME * master() if options.on('music') else 0)
     for (path, volume), sound in _sounds.items():
         sound.set_volume(volume * master())

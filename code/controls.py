@@ -5,6 +5,7 @@ import pygame
 A, B, X, Y, LB, RB, BACK, START = range(8)
 HELD = {A: pygame.K_SPACE, B: pygame.K_LSHIFT, X: pygame.K_e, Y: pygame.K_r, RB: pygame.K_q}
 UPGRADES = {X: pygame.K_1, A: pygame.K_2, B: pygame.K_3}
+OPTIONS = {**UPGRADES, Y: pygame.K_4}
 # what the hints call each move: on the keyboard, on a controller
 NAMES = {'move': ('Arrows or WASD', 'Left stick'), 'attack': ('Space', 'A'), 'dodge': ('Shift', 'B'), 'fire': ('E', 'X'), 'heal': ('R', 'Y')}
 RIGHT_TRIGGER = 5 # axis number
@@ -70,8 +71,8 @@ def key_for(button, state, level):
         return pygame.K_h
     if button == RB and state in ('title', 'scores'):
         return pygame.K_s
-    if state == 'options' and button in UPGRADES:
-        return UPGRADES[button]
+    if state == 'options' and button in OPTIONS:
+        return OPTIONS[button]
     if button == A and state in ('title', 'paused'):
         return pygame.K_o
     if button == LB:
