@@ -188,6 +188,8 @@ def load_progress():
         normal = {name: start for name, (_, _, start) in UPGRADES.items()}
         progress['upgrades'] = {**normal, **progress['upgrades']}
         progress.setdefault('difficulty', 'Normal') # older saves
+        if progress.get('last_weapon') not in list(WEAPONS):
+            progress.pop('last_weapon', None) # nor did they have this
         whole = type(progress['round']) is int and type(progress['score']) is int
         numbers = [progress['round'], progress['score'], *(progress['upgrades'][name] for name in UPGRADES)]
         usable = (whole and progress['round'] >= 2 and progress['weapon'] in WEAPONS

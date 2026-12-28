@@ -859,5 +859,36 @@ class WaveLands(GameTest):
         self.swing()
         self.assertEqual((self.player.finishers, self.player.streak), (1, 0))
 
+class WeaponsStay(GameTest):
+    def in_hand(self):
+        return self.player.weapon_name, self.player.last_weapon
+
+    def test_the_weapon_used_before_is_still_there_in_the_next_round(self):
+        self.open_ground()
+        self.game.handle_key(pygame.K_3)
+        self.frames()
+        self.game.level = self.level.next_round('luck')
+        self.assertEqual(self.in_hand(), ('axe', 'sword'))
+        self.frames()
+        self.game.handle_key(pygame.K_x)
+        self.frames()
+        self.assertEqual(self.in_hand(), ('sword', 'axe'))
+
+    def test_one_chosen_during_the_last_swing_is_taken_up(self):
+        self.player.start_attack()
+        self.game.handle_key(pygame.K_2)
+        self.game.level = self.level.next_round('luck')
+        self.assertEqual(self.in_hand(), ('lance', 'sword'))
+
+    def test_saves_without_it_or_with_nonsense_still_load(self):
+        self.level.next_round('luck')
+        for change in ({}, {'last_weapon': 'spoon'}, {'last_weapon': ['axe']}):
+            progress = highscore._read()['progress']
+            progress.pop('last_weapon', None)
+            highscore.save_progress({**progress, **change})
+            self.assertNotIn('last_weapon', highscore.load_progress())
+            self.game.level = Level.resume(highscore.load_progress())
+            self.assertEqual(self.in_hand(), ('sword', None))
+
 if __name__ == '__main__':
     unittest.main()
