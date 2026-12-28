@@ -22,7 +22,7 @@
 | `minimap.py` | The small map in the corner. |
 | `controls.py` | Turns controller input into keyboard keys. |
 | `sound.py` | Loads sounds; volume and mute. |
-| `support.py` | CSV map and image folder loading. |
+| `support.py` | CSV map and image loading. Images are shared, so copy one before drawing on it. |
 | `settings.py` | Every tunable number. |
 
 `tools/playtest.py` plays the game with a scripted player, to judge difficulty.
