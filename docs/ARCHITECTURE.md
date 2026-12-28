@@ -4,7 +4,7 @@
 
 | File | Responsibility |
 | --- | --- |
-| `main.py` | Window, music, game states (`title`, `playing`, `paused`, `help`, `scores`, `options`, `goals`), main loop. |
+| `main.py` | Window, music, game states (`title`, `playing`, `paused`, `help`, `scores`, `options`, `keys`, `goals`), main loop. |
 | `level.py` | Builds the map, runs one frame of the world, combat, death and victory. |
 | `camera.py` | `YSortCameraGroup` draws the ground and the sprites around the player, sorted by height on screen. |
 | `rounds.py` | What each round brings: weather, boss and which monsters stand where. |
@@ -22,13 +22,13 @@
 | `hazards.py` | Marked places on the ground that are about to hurt everyone in them. |
 | `magic.py` | The fireball, the flames spirits throw and those hit back. |
 | `pickup.py` | Healing leaves, energy, power and shield stars. |
-| `highscore.py` | Loads and saves the best score and runs, fastest wins, totals, the current round, difficulty and volume. |
+| `highscore.py` | Loads and saves the best score and runs, fastest wins, totals, the current round, difficulty, volume and chosen keys. |
 | `ui.py` | Health and energy bars, monster bars, weapon icon, score, banners, arrow to hidden monsters. |
 | `challenge.py` | The extra goal of each round. |
 | `goals.py` | Long-term goals. |
 | `gameclock.py` | Game time that stops while paused. |
 | `minimap.py` | The small map in the corner. |
-| `controls.py` | Turns controller input into keyboard keys. |
+| `controls.py` | Turns controller input into keyboard keys, and knows the keys that the player chose. The rest of the game asks for the normal key of a move. |
 | `options.py` | What the player has switched off. |
 | `sound.py` | Loads sounds; volume and mute. |
 | `support.py` | CSV map and image loading. Images are shared, so copy one before drawing on it. |

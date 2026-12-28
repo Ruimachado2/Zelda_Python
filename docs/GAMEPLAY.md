@@ -60,12 +60,15 @@ The best score is saved in `savegame.json`, and so is the start of each round af
 | H | Help, four pages (on the title and pause screens) |
 | T | Title screen (while paused or after dying); a round in progress is lost, the saved start of it is kept |
 | O | Options: shake and rumble, flashing, hints, music, damage numbers, the round clock, outlines around monsters and the volume (on the title and pause screens). Press the number of one, or mark it and use Enter, Left or Right |
+| K on the options page | Choose other keys for attacking, dodging, the spells and the next weapon |
 | P or Esc | Pause (also happens when you switch to another window) |
 | Q while paused or on the title screen | Quit. While paused, like T, it asks first if you have defeated a monster in this round |
 | F11 | Fullscreen, remembered for the next time |
 | F12 | Save a picture of the screen in the folder `screenshots` |
 
 On the title and pause screens you can also move a cursor with the arrow keys or the stick, and press Enter or A. When you leave a round that you have begun, it starts at the line that goes back. Lines can be clicked too. After a round a click counts only once you have moved the mouse onto a line, so a late swing chooses nothing.
+
+You can choose other keys for seven of the moves (press O, then K). Keys that do something else while playing are refused, and two moves swap their keys if one takes the key of the other. The texts on the screen follow, but this table lists the keys as they are at first. They are kept in `savegame.json`.
 
 A controller works too, with the button layout listed in the [README](../README.md#controller). With both connected, the texts on the screen name the keys or buttons of whichever you used last.
 
