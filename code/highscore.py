@@ -1,6 +1,6 @@
 import json
 import math
-from settings import DIFFICULTIES, UPGRADES, WEAPONS
+from settings import DIFFICULTIES, RUNS_KEPT, UPGRADES, WEAPONS
 
 PATH = './savegame.json'
 
@@ -34,6 +34,24 @@ def submit(score):
         return False
     _write(best_score = score)
     return True
+
+def load_runs():
+    """The best finished games as [score, round, difficulty], best first."""
+    runs = _read().get('runs')
+    good = [run for run in runs if type(run) is list and len(run) == 3 and type(run[0]) is int and type(run[1]) is int
+            and isinstance(run[2], str) and run[2] in DIFFICULTIES] if type(runs) is list else []
+    return sorted(good, key = lambda run: -run[0])[:RUNS_KEPT]
+
+def record_run(score, round_number, difficulty):
+    """Add a finished game. Returns its place in the list, or None if it is not on it."""
+    run = [score, round_number, difficulty]
+    before = load_runs()
+    place = 1 + sum(other[0] >= score for other in before)
+    if score <= 0 or place > RUNS_KEPT:
+        return None
+    before.insert(place - 1, run)
+    _write(runs = before[:RUNS_KEPT])
+    return place
 
 def load_volume():
     volume = _read().get('volume')

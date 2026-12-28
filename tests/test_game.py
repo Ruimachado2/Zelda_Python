@@ -832,6 +832,34 @@ class Help(GameTest):
         for _, tip in MONSTER_TIPS.values():
             self.assertLess(200 + self.level.ui.small_font.size(tip)[0], WIDTH)
 
+class Runs(GameTest):
+    def test_only_the_best_are_kept_in_order(self):
+        self.assertEqual(highscore.load_runs(), [])
+        self.assertIsNone(highscore.record_run(0, 1, 'Normal'))
+        places = [highscore.record_run(score, 1, 'Hard') for score in (300, 500, 100, 500, 200, 50, 400)]
+        self.assertEqual(places, [1, 1, 3, 2, 4, None, 3])
+        self.assertEqual([run[0] for run in highscore.load_runs()], [500, 500, 400, 300, 200])
+
+    def test_dying_records_a_run_once(self):
+        self.level.score = 700
+        self.player.health = 0
+        self.frames(5)
+        self.assertEqual(highscore.load_runs(), [[700, 1, 'Normal']])
+        self.assertIn('Number 1 of your best runs', self.level.result)
+
+    def test_page_opens_and_broken_lists_are_ignored(self):
+        for runs in (None, 'x', [1], [[1, 2]], [['a', 1, 'Easy']], [[5, 1, 'Silly']], [[5, 1, []]], {'a': 1}):
+            highscore._write(runs = runs)
+            self.assertEqual(highscore.load_runs(), [], runs)
+        self.game.state = 'title'
+        for runs in ([], [[5, 1, 'Easy']] * 5):
+            highscore._write(runs = runs)
+            self.game.handle_key(pygame.K_s)
+            self.frames()
+            self.assertEqual(self.game.state, 'scores')
+            self.game.handle_key(pygame.K_s)
+            self.assertEqual(self.game.state, 'title')
+
 class Map(GameTest):
     def test_dots_match_the_world(self):
         self.open_ground()

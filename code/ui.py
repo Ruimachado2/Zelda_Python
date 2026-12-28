@@ -50,6 +50,10 @@ class UI:
             self.display_surface.blit(text, text.get_rect(center = (WIDTH // 2, y)))
             y += 38
 
+    def scores(self, runs):
+        lines = [f'{place}.  {score}  -  round {number}  -  {difficulty}' for place, (score, number, difficulty) in enumerate(runs, 1)]
+        self.banner('BEST RUNS', *(lines or ['No finished games yet']), 'Press S to go back')
+
     def bar(self, area, fraction, colour):
         pygame.draw.rect(self.display_surface, '#222222', area)
         filled = area.copy()
