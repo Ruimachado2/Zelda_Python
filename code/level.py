@@ -4,6 +4,7 @@ from random import choice, randint, random, sample
 
 from settings import *
 from tile import Tile
+from spring import Spring
 from player import Player
 from enemy import Enemy
 from ui import UI
@@ -199,6 +200,12 @@ class Level:
         if self.rain:
             self.player.fire_reach = RAIN_FIRE
 
+        # where a monster starts, so it can be reached; another place each round
+        home = pygame.math.Vector2(self.player.rect.topleft)
+        far = [pos for _, pos in spawns if home.distance_to(pos) >= SPRING_DISTANCE]
+        x, y = far[self.round_number * 13 % len(far)]
+        self.spring = Spring((x + TILESIZE // 2, y + TILESIZE // 2), [self.visible_sprites])
+
         self.boss = None
         spawns = line_up(self.round_number, spawns, self.player.rect.topleft)
         boss_place = 0 if boss_of(self.round_number) else None
@@ -275,6 +282,10 @@ class Level:
                 item.give(self.player)
                 Effect('sparkle', item.rect.center, self.visible_sprites)
                 item.kill()
+
+    def visit_spring(self):
+        if self.spring.helps(self.player):
+            self.spring.use(self.player)
 
     def player_attack(self):
         if self.player.weapon:
@@ -590,8 +601,8 @@ class Level:
             FloatingNumber(health - self.player.health, '#ff5c57', self.player.hitbox.midtop, self.number_sprites)
             self.visible_sprites.shake = SHAKE_FRAMES if options.on('shake') else 0
         self.collect_pickups()
+        self.visit_spring()
 
-    
 @lru_cache(maxsize = None)
 def load_floor():
     return pygame.image.load('./graphics/tilemap/ground.png').convert() # without transparency it draws faster
@@ -630,7 +641,7 @@ class YSortCameraGroup(pygame.sprite.Group):
         floor_offset_pos = self.floor_rect.topleft - self.offset
         self.display_surface.blit(self.floor_surface, floor_offset_pos)
 
-        for sprite in sorted(self.sprites(), key = lambda sprite: sprite.rect.centery):
+        for sprite in sorted(self.sprites(), key = lambda sprite: (not getattr(sprite, 'flat', False), sprite.rect.centery)):
             offset_position = sprite.rect.topleft - self.offset
             self.display_surface.blit(sprite.image, offset_position)
 

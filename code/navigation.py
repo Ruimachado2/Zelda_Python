@@ -11,7 +11,7 @@ class Navigator:
         self.key = None
 
     def search_everywhere(self):
-        self.max_steps = 10 ** 6
+        self.max_steps = 200 # more than any way on the map, but not endless should there be a gap in its walls
         self.key = None # search again
 
     @staticmethod

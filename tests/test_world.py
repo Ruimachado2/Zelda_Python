@@ -187,5 +187,37 @@ class Loading(GameTest):
         self.frames(10)
         self.assertEqual(pictures(), before)
 
+class Springs(GameTest):
+    def test_it_heals_once_when_needed(self):
+        self.open_ground()
+        self.level.enemy_sprites.empty()
+        self.monsters = self.level.add_enemy('squid', (30000, 30000)) # so the round goes on
+        spring = self.level.spring
+        self.put(self.player, *spring.rect.center)
+        self.player.energy = 0
+        self.player.health = round(PLAYER_HEALTH * SPRING_HEALTH) + 1
+        self.frames(5)
+        self.assertTrue(spring.full) # not wasted on a scratch
+        self.player.health = 30
+        self.frames()
+        self.assertEqual(self.player.health, 30 + PLAYER_HEALTH * SPRING_HEALING)
+        self.assertEqual(self.player.energy, PLAYER_ENERGY)
+        self.player.health = 30
+        self.frames(5)
+        self.assertEqual(self.player.health, 30)
+        self.assertFalse(spring.full)
+
+    def test_it_can_be_reached_and_is_somewhere_else_next_round(self):
+        places = set()
+        for number in range(1, 6):
+            level = Level(number)
+            level.navigator.max_steps = 10 ** 6
+            level.navigator.update(level.player.hitbox.center)
+            place = level.spring.rect.center
+            self.assertTrue({level.navigator.cell_of(place), *level.navigator.neighbours(level.navigator.cell_of(place))} & set(level.navigator.steps), number)
+            self.assertGreater(pygame.math.Vector2(place).distance_to(level.player.hitbox.center), SPRING_DISTANCE - TILESIZE)
+            places.add(place)
+        self.assertEqual(len(places), 5)
+
 if __name__ == '__main__':
     unittest.main()

@@ -160,6 +160,8 @@ When a spirit leaves no leaf, half of the time it leaves a blue star that restor
 
 Leaves and stars within 110 px drift to you when nothing of them would be wasted. Otherwise they wait until you walk over them.
 
+Each round has one spring, a light blue dot on the map. Step into it with 70% health or less to get back half of your full health and all your energy. It works once per round.
+
 You start with 100 health and have 600 ms of invulnerability after each hit.
 
 ## Tuning

@@ -108,6 +108,9 @@ GRASS_LEAF_CHANCE = 0.03 # of a healing leaf in cut grass, while the player is h
 HEAL_COST = 40
 HEAL_AMOUNT = 0.2 # of full health
 STAR_ENERGY = 0.5 # of full energy; 'star_drop' above is the chance when no leaf was left
+SPRING_HEALING = 0.5 # of full health, from the one spring on the map; it also fills up energy, once per round
+SPRING_HEALTH = 0.7 # share of full health at or below which it is used
+SPRING_DISTANCE = 600 # px from the player's start at least
 POWER_TIME = 10000 # ms that a red star lasts; 'power_drop' is its chance when no leaf was left
 POWER_DAMAGE = 1.5 # times normal
 THUNDER_COST = 20
@@ -243,4 +246,4 @@ REFUSED_TIME = 300 # ms the energy bar flashes when a spell costs too much
 
 # the small map in the corner
 MAP_SCALE = 3 / TILESIZE # px on the map per px in the world
-MAP_COLOURS = {'ground': '#46572b', 'wall': '#151c0c', 'monster': '#ff5c57', 'boss': '#ffb347', 'golden': '#ffe04a', 'leaf': '#9dff7a', 'star': '#5fb4ff', 'power': '#ff9a3d', 'shield': '#c58bff', 'player': 'white'}
+MAP_COLOURS = {'ground': '#46572b', 'wall': '#151c0c', 'monster': '#ff5c57', 'boss': '#ffb347', 'golden': '#ffe04a', 'leaf': '#9dff7a', 'star': '#5fb4ff', 'power': '#ff9a3d', 'shield': '#c58bff', 'spring': '#6fe3e1', 'player': 'white'}
