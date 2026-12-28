@@ -24,7 +24,7 @@ Its progress is on the right of the screen, green once reached and grey when mis
 
 A won round gets a grade: S, A, B or C. It drops one step for every 3 hits you take, one for needing more than 4 minutes and another for more than 6, and one for a missed challenge. The pause screen shows the grade so far; an unfinished challenge counts as missed until you meet it.
 
-The end of a round shows the hits you took, the attacks you dodged and the most monsters you defeated in quick succession. After dying it also names what defeated you.
+The end of a round shows the hits you took, the attacks you dodged and the most monsters you defeated in quick succession. After dying it also names what defeated you, with a tip against it.
 
 The five best finished games and the number of monsters you have defeated are listed under S on the title screen, with your fastest win of any round on each difficulty, the rounds you have won, the furthest round, the bosses you have defeated, the time you have played and what defeats you most often. A game counts as finished when you die, and monsters are added when a round ends or you leave it.
 
