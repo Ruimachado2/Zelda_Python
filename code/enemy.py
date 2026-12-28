@@ -64,6 +64,7 @@ class Enemy(Entity):
         self.preparing_charge = False
         self.stunned_until = 0
         self.chilled_until = 0
+        self.last_healing = -HEALING_GAP # when it last healed others
         self.knockback = pygame.math.Vector2()
         self.slammed = False # has it just been knocked into something?
         self.last_slam = -WALL_GAP

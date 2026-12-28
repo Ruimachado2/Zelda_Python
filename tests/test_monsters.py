@@ -515,5 +515,26 @@ class IcySpirits(GameTest):
         self.frames(FPS * CHILL_TIME // 1000)
         self.assertAlmostEqual(walked(), normal, delta = 3)
 
+class HealingBamboo(GameTest):
+    def test_it_heals_others_nearby_but_not_itself(self):
+        self.game.level = Level(5)
+        self.open_ground()
+        self.level.rain = False
+        healer = next(enemy for enemy in self.level.enemy_sprites if enemy.variant == 'healing')
+        x, y = self.player.hitbox.center
+        self.put(healer, x + 330, y)
+        near = self.monster('squid', 330, 100)
+        far = self.monster('raccoon', 330, 100 + HEALING_RANGE + 200)
+        for enemy in (healer, near, far):
+            enemy.stats.update(speed = 0, attack_radius = 0, charges = False)
+            enemy.health = 10
+        self.frames(FPS * 2)
+        healer.alert = True
+        self.frames(2)
+        self.assertEqual(near.health, 10 + round(near.stats['health'] * HEALING_SHARE))
+        self.assertEqual((healer.health, far.health), (10, 10))
+        self.frames(FPS * HEALING_GAP // 1000 - 5)
+        self.assertEqual(near.health, 10 + round(near.stats['health'] * HEALING_SHARE)) # not more often
+
 if __name__ == '__main__':
     unittest.main()
