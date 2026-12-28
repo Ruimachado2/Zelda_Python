@@ -636,5 +636,38 @@ class DeathCause(GameTest):
         golden = next(enemy for enemy in level.enemy_sprites if enemy.golden)
         self.assertEqual(golden.title(), f'a golden {golden.name}')
 
+class NewChallenges(GameTest):
+    def challenge(self, word):
+        number = 2 + next(i for i, (text, *_) in enumerate(CHALLENGES) if word in text)
+        self.game.level = Level(number)
+        self.open_ground()
+        self.assertFalse(self.level.challenge.met())
+        return self.level.challenge
+
+    def test_surprising_monsters(self):
+        challenge = self.challenge('Surprise')
+        for enemy in [enemy for enemy in self.level.enemy_sprites if not enemy.boss][:4]:
+            self.assertFalse(challenge.met())
+            self.level.hit_enemy(enemy, 1, object(), (0, 0))
+            self.level.hit_enemy(enemy, 1, object(), (0, 0)) # it knows by now
+        self.assertTrue(challenge.met())
+
+    def test_three_weapons(self):
+        challenge = self.challenge('different weapons')
+        for enemy, weapon in zip(self.level.enemy_sprites.sprites(), ('sword', 'axe', 'sword', 'sai')):
+            self.assertFalse(challenge.met())
+            self.player.weapon_name = weapon
+            self.level.hit_enemy(enemy, 10 ** 6, object(), (0, 0))
+        self.assertTrue(challenge.met())
+
+    def test_dash_strikes(self):
+        challenge = self.challenge('after a dodge')
+        for number in range(5):
+            self.player.start_attack()
+            self.player.attack_time += number
+            self.player.dash_strike = True
+            self.player.landed()
+        self.assertTrue(challenge.met())
+
 if __name__ == '__main__':
     unittest.main()

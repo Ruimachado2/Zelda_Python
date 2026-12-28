@@ -65,6 +65,7 @@ class Level:
         self.hunt = False # are the last monsters coming for the player?
         self.hunt_frames = 0 # of telling so
         self.kills = {} # by kind of monster
+        self.weapons_used = set() # in hand when a monster died
         self.combo = 0 # kills in quick succession
         self.last_kill = 0
         self.best_combo = 0
@@ -252,6 +253,8 @@ class Level:
         if unnoticed:
             damage *= sneak
         points = enemy.take_damage(round(damage * (self.player.damage_factor() if own else 1)), swing, source, push * (FINISHER_KNOCKBACK if finisher else 1))
+        if points and own:
+            self.weapons_used.add(self.player.weapon_name)
         if points:
             self.kills[enemy.name] = self.kills.get(enemy.name, 0) + 1
             self.combo = self.current_combo() + 1
@@ -263,6 +266,7 @@ class Level:
             self.score += gained
             FloatingNumber(f'+{gained}', '#9dff7a', enemy.rect.midtop, self.number_sprites, 60)
         if enemy.health < health:
+            self.player.sneak_attacks += unnoticed and own
             FloatingNumber(health - enemy.health, '#ffd75e' if finisher or stunned or unnoticed else 'white', enemy.hitbox.midtop, self.number_sprites)
         if enemy.variant == 'fiery' and not enemy.alive():
             self.hazards.append(Hazard(enemy.hitbox.center, BLAST_RADIUS, BLAST_DELAY, BLAST_DAMAGE, BLAST_MONSTER_DAMAGE, enemy.title(), 'smoke_orange'))
