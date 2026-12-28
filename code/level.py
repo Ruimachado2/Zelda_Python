@@ -90,6 +90,9 @@ class Level:
                 self.result.append(f'Time {minutes}:{seconds:02} - bonus {bonus}')
             else:
                 highscore.save_progress(None)
+                place = highscore.record_run(self.score, self.round_number, self.difficulty)
+                if place:
+                    self.result.append(f'Number {place} of your best runs')
             self.result.append(f'Score {self.score}')
             self.result.append('New best score!' if highscore.submit(self.score) else f'Best {highscore.load()}')
         return self.result

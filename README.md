@@ -17,6 +17,7 @@ Defeat all the monsters to win the round. Each round makes them stronger, and le
 | Enter | Start, or try again after dying |
 | C | Continue the saved round (on the title screen) |
 | D | Change the difficulty (on the title screen) |
+| S | Best runs (on the title screen) |
 | 1, 2 or 3 | Choose an upgrade after winning a round |
 | Arrow keys or WASD | Move |
 | Space | Attack |
@@ -44,7 +45,7 @@ Uses the button layout of an Xbox controller.
 | X | Fireball; help on the title and pause screens |
 | Y | Heal; change the difficulty on the title screen |
 | RT | Thunder |
-| RB | Next weapon |
+| RB | Next weapon; best runs on the title screen |
 | LB | Hide or show the map |
 | Start | Start, pause or try again |
 | Back | Continue the saved round on the title screen; quit while paused |

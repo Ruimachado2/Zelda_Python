@@ -133,6 +133,8 @@ MONSTER_TIPS = {
     'raccoon': ('Raccoon', 'Charges - lure it into a tree to stun it'),
 }
 
+RUNS_KEPT = 5 # on the list of best runs
+
 # the small map in the corner
 MAP_SCALE = 3 / TILESIZE # px on the map per px in the world
 MAP_COLOURS = {'ground': '#46572b', 'wall': '#151c0c', 'monster': '#ff5c57', 'boss': '#ffb347', 'leaf': '#9dff7a', 'player': 'white'}
