@@ -1,3 +1,4 @@
+import math
 import pygame
 from random import Random, choice, randint, random, sample, uniform
 from settings import *
@@ -63,6 +64,7 @@ class Level(Ending, Combat):
         self.map = MiniMap(self.visible_sprites.floor_rect.size,
                            [sprite for sprite in self.obstacle_sprites if sprite not in self.grass_sprites])
 
+        self.rustling = self.choose_rustling() # grass that hides something -> what
         self.barrel_sprites = pygame.sprite.Group()
         self.shrine = None
         self.blessing = 1 # multiplies the player's damage, once the shrine has been used
@@ -327,12 +329,44 @@ class Level(Ending, Combat):
         cut = pygame.sprite.spritecollide(blade, self.grass_sprites, True)
         for grass in cut:
             Effect(f'leaf{randint(1, 6)}', grass.rect.center, self.visible_sprites)
+            if grass in self.rustling:
+                self.rustling.pop(grass)(grass.hitbox.center, [self.visible_sprites, self.pickup_sprites])
             if random() < GRASS_ENERGY_CHANCE * self.player.luck:
                 self.player.gain_energy(GRASS_ENERGY)
                 Effect('sparkle', grass.rect.center, self.visible_sprites)
             if self.player.health < self.player.max_health and random() < GRASS_LEAF_CHANCE * self.player.luck:
                 HealingLeaf(grass.rect.center, [self.visible_sprites, self.pickup_sprites])
         return cut
+
+    def choose_rustling(self):
+        """Grass at the edge of the open that hides something, in an order that depends only on the round."""
+        ways = Navigator(self.obstacle_sprites, 10 ** 4)
+        ways.update(self.player.hitbox.center)
+        edge = [grass for grass in self.grass_sprites if any(cell in ways.steps for cell in ways.neighbours(ways.cell_of(grass.hitbox.center)))]
+        chance = Random(self.round_number)
+        chance.shuffle(edge)
+        if self.round_number == 1: # a new player finds one near the start
+            edge.sort(key = lambda grass: self.player.pos.distance_to(grass.hitbox.center) > RUSTLING_APART)
+        chosen = []
+        for grass in edge:
+            place = pygame.math.Vector2(grass.hitbox.center)
+            if len(chosen) < RUSTLING and all(place.distance_to(other.hitbox.center) >= RUSTLING_APART for other in chosen):
+                chosen.append(grass)
+        return dict(zip(chosen, chance.sample((HealingLeaf, EnergyStar, PowerStar), RUSTLING)))
+
+    def rustle(self):
+        """Grass that hides something moves now and then."""
+        for grass in self.rustling:
+            now = gameclock.now() + grass.hitbox.x * 7 # not all at once
+            sway = round(RUSTLE_SWAY * math.sin(now / 40)) if now % RUSTLE_EVERY < RUSTLE_TIME else 0
+            grass.rect.centerx = grass.hitbox.centerx + sway
+
+    def rustle_hint(self):
+        """In the first round, tell once what rustling grass is about."""
+        if self.round_number > 1 or not options.on('hints') or len(self.rustling) < RUSTLING:
+            return None
+        near = any(self.player.pos.distance_to(grass.hitbox.center) <= HINT_DISTANCE for grass in self.rustling)
+        return 'Grass that rustles hides something - cut it' if near else None
 
     def set_fire(self, places, steps):
         """Fire jumps to the grass next to these places."""
@@ -351,6 +385,7 @@ class Level(Ending, Combat):
             if not grass.alive():
                 continue # cut before it burned
             grass.kill() # and leaves nothing
+            self.rustling.pop(grass, None)
             Effect('flame/frames', grass.rect.center, self.visible_sprites)
             for enemy in self.enemy_sprites:
                 if enemy.hitbox.colliderect(grass.rect.inflate(24, 24)):
@@ -650,7 +685,7 @@ class Level(Ending, Combat):
         if self.goal_frames and not (self.announce_frames or self.hunt_frames or self.boss_frames):
             self.ui.announce('', self.goal_lines, min(1, self.goal_frames * 2 / ANNOUNCE_FRAMES))
             self.goal_frames -= 1
-        hint = self.hint() or self.shrine_hint()
+        hint = self.hint() or self.rustle_hint() or self.shrine_hint()
         if hint:
             self.ui.hint(hint, self.boss_fights())
         self.play_time += 1 / FPS
@@ -678,6 +713,7 @@ class Level(Ending, Combat):
         self.spell_hits()
         self.burn_enemies()
         self.burn_grass()
+        self.rustle()
         self.slam_enemies()
         self.thorn_hits()
         self.dodge_hits()
