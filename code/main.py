@@ -200,7 +200,8 @@ class Game():
 
     def start_lines(self):
         if self.saved:
-            return f"Press {controls.prompt('C', 'Back')} to continue round {self.saved['round']}", f"Press {controls.prompt('Enter', 'Start')} for a new game"
+            saved = f"round {self.saved['round']} ({self.saved['difficulty'].lower()}, score {self.saved['score']})"
+            return f"Press {controls.prompt('C', 'Back')} to continue {saved}", f"Press {controls.prompt('Enter', 'Start')} for a new game"
         return (f"Press {controls.prompt('Enter', 'Start')} to start",)
 
     def show_cursor(self):
