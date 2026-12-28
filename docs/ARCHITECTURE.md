@@ -30,7 +30,7 @@
 | `minimap.py` | The small map in the corner. |
 | `controls.py` | Turns controller input into keyboard keys, and knows the keys that the player chose. The rest of the game asks for the normal key of a move. |
 | `options.py` | What the player has switched off. |
-| `sound.py` | Loads sounds; volume and mute. |
+| `sound.py` | Loads sounds, with a lower and a higher copy of each; volume and mute. |
 | `support.py` | CSV map and image loading. Images are shared, so copy one before drawing on it. |
 | `settings.py` | Every tunable number. |
 

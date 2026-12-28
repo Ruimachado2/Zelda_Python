@@ -1243,5 +1243,34 @@ class ChosenKeys(GameTest):
             controls.load_keys()
             self.assertEqual(controls._changed, {}, keys)
 
+class Pitches(GameTest):
+    def test_a_repeated_sound_is_never_the_same_twice_in_a_row(self):
+        self.addCleanup(sound.apply, 1, False, 1)
+        swing = self.player.attack_sound
+        copies = sound._pitches[swing]
+        self.assertEqual(len(copies), 1 + len(SOUND_PITCHES))
+        for copy, pitch in zip(copies[1:], SOUND_PITCHES):
+            self.assertAlmostEqual(copy.get_length(), swing.get_length() / pitch, 2)
+        before = None
+        heard = set()
+        for _ in range(60):
+            sound.play(swing)
+            self.assertIsNot(sound._last[swing], before)
+            before = sound._last[swing]
+            heard.add(before)
+        self.assertEqual(heard, set(copies))
+        for level, muted in ((0.5, False), (0.5, True)): # all of them follow the volume
+            sound.apply(level, muted)
+            self.assertEqual(len({copy.get_volume() for copy in copies}), 1)
+        self.assertEqual(copies[1].get_volume(), 0)
+
+    def test_a_swing_uses_it_and_does_not_change_the_luck_of_the_game(self):
+        self.open_ground()
+        state = random.getstate()
+        with mock.patch('sound._dice.choice', side_effect = lambda choices: choices[0]) as choice:
+            self.player.start_attack()
+        self.assertTrue(choice.called)
+        self.assertEqual(random.getstate(), state)
+
 if __name__ == '__main__':
     unittest.main()
