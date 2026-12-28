@@ -100,7 +100,7 @@ Every third swing in a row that hits is a finishing blow: the weapon glows, and 
 ## Dodging
 A dodge lasts 200 ms. You cannot be hurt during it, it interrupts your own swing, and you can dodge again after 700 ms.
 
-Monsters glow red before they strike. Move out of reach, get behind something or dodge.
+Monsters glow red before they strike, with a white mark above them. Move out of reach, get behind something or dodge.
 
 Spirits throw a flame from a distance at where you are standing. Step aside, dodge through it, or let scenery or grass stop it. A swing that begins within 150 ms before the flame reaches your weapon sends it back, for 25 damage. It costs no energy and does not count as a spell.
 
