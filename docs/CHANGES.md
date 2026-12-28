@@ -1,7 +1,7 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–250
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–251
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 214 commits in 209 pull requests. Most PRs have one commit.
+There are 215 commits in 210 pull requests. Most PRs have one commit.
 PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 137, 139, 141, 143, 145, 147, 149, 151, 153, 155 and 166 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
@@ -145,6 +145,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 1
 - [Part 139: A gift after a boss (PR 248)](#part-139-a-gift-after-a-boss-pr-248)
 - [Part 140: Stony raccoons (PR 249)](#part-140-stony-raccoons-pr-249)
 - [Part 141: Special monsters on the map (PR 250)](#part-141-special-monsters-on-the-map-pr-250)
+- [Part 142: Sleepers at night (PR 251)](#part-142-sleepers-at-night-pr-251)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -1616,6 +1617,12 @@ A special monster of the fourth kind, from round 7. The goal about special monst
 ### PR 250 · `82cc0b0` · Show special monsters on the map
 
 `code/minimap.py`: monsters with a special power are pink dots.
+
+## Part 142: Sleepers at night (PR 251)
+
+### PR 251 · `816ac1e` · Let some monsters sleep at night
+
+One in three ordinary monsters is asleep at night, with rising letters z. It wakes up within 110 px of the player or when hit.
 
 ## Merge commits
 
