@@ -22,6 +22,16 @@ def level():
 def muted():
     return _muted
 
+# pygame can freeze if a sound ends just as the music is paused or resumed, so stop all sounds first
+
+def pause():
+    pygame.mixer.stop()
+    pygame.mixer.music.pause()
+
+def resume():
+    pygame.mixer.stop()
+    pygame.mixer.music.unpause()
+
 def apply(level = None, muted = None):
     """Change the volume, mute, or both, for the music and every sound."""
     global _level, _muted

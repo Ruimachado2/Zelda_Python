@@ -1288,6 +1288,27 @@ class GameLoop(GameTest):
         self.frames()
         self.assertIsNone(self.player.weapon)
 
+class PauseFreeze(unittest.TestCase):
+    def test_pausing_while_sounds_end_does_not_freeze(self):
+        # in its own process, because a freeze can only be stopped from outside
+        folder = os.path.dirname(os.path.abspath(__file__))
+        script = '''if True:
+            import helpers, pygame, time
+            game = helpers.Game()
+            game.state = 'playing'
+            short = pygame.mixer.Sound(buffer = bytes(400)) # one ends all the time
+            end = time.monotonic() + 3
+            while time.monotonic() < end:
+                short.play()
+                game.pause()
+                game.resume()
+            print('finished')'''
+        try:
+            result = subprocess.run([sys.executable, '-c', script], cwd = folder, capture_output = True, text = True, timeout = 40)
+        except subprocess.TimeoutExpired:
+            self.fail('the game froze')
+        self.assertIn('finished', result.stdout, result.stderr)
+
 class NoSpeakers(unittest.TestCase):
     def test_the_game_starts_without_an_audio_device(self):
         code = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'code')
