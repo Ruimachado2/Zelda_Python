@@ -15,7 +15,7 @@ from enemy import Enemy
 from ui import UI
 from particles import Effect, FloatingNumber, Ghost
 from pickup import EnergyStar, HealingLeaf, PowerStar, ShieldStar
-from rounds import boss_of, golden_ones, growth, has_bounty, is_evening, is_foggy, is_night, is_rainy, line_up, preview, variants
+from rounds import boss_of, first_times, golden_ones, growth, has_bounty, is_evening, is_foggy, is_night, is_rainy, line_up, preview, variants
 from navigation import Navigator
 from minimap import MiniMap
 from obstacles import ObstacleGroup
@@ -77,7 +77,6 @@ class Level(Ending, Combat):
         self.score = score
         self.best_before = highscore.load_bests().get(difficulty, 0) # the best score on this difficulty when this round began
         self.play_time = 0 # seconds
-        self.announce_frames = ANNOUNCE_FRAMES
         self.fade_frames = FADE_FRAMES
         self.bounty = self.choose_bounty() if has_bounty(round_number) else None # the marked monster
         self.bounty_won = False
@@ -102,6 +101,7 @@ class Level(Ending, Combat):
         self.best_combo = 0
         self.challenge = Challenge(self) if round_number > 1 else None
         self.series = 0 # challenges met in a row, over the rounds
+        self.announce_frames = self.news_frames()
         self.result = None
         self.offers = [] # upgrades to choose from after winning
         self.swapped = False # has the player paid for others?
@@ -530,10 +530,15 @@ class Level(Ending, Combat):
             news.append(f'A giant {self.boss.name} is waiting')
         if self.bounty:
             news.append(f'Bounty: {round(BOUNTY_SCORE * self.reward)} points if you defeat the marked {self.bounty.name} first')
+        news += first_times(self.round_number)[1]
         news = news or [f'Defeat all {len(self.enemy_sprites)} monsters']
         if self.challenge and self.series:
             news.append(f"{self.series} {'challenge' if self.series == 1 else 'challenges'} met in a row - the next is worth {self.challenge_bonus()} points")
         return news + ([self.challenge.describe()] if self.challenge else [])
+
+    def news_frames(self):
+        """How long the news stays: long enough to read it all."""
+        return ANNOUNCE_FRAMES + NEWS_FRAMES * max(0, len(self.news()) - 2)
 
     def hint(self):
         """The most useful move the player has not tried yet, as text, or None. Only in the first round."""

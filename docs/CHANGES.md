@@ -1,7 +1,7 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–345
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–346
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 309 commits in 304 pull requests. Most PRs have one commit.
+There are 310 commits in 305 pull requests. Most PRs have one commit.
 PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 137, 139, 141, 143, 145, 147, 149, 151, 153, 155 and 166 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
@@ -240,6 +240,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 1
 - [Part 234: Arrows at night and in fog (PR 343)](#part-234-arrows-at-night-and-in-fog-pr-343)
 - [Part 235: Stopped charges (PR 344)](#part-235-stopped-charges-pr-344)
 - [Part 236: Rustling grass (PR 345)](#part-236-rustling-grass-pr-345)
+- [Part 237: What is new in a round (PR 346)](#part-237-what-is-new-in-a-round-pr-346)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -2281,6 +2282,12 @@ A raccoon stopped while it prepared to charge still lit a barrel beside it 0.7 s
 ### PR 345 · `40e1caf` · Hide a leaf or star in grass that rustles
 
 Three pieces of grass per round now rustle and hide a healing leaf, a blue star and an orange star (`Level.choose_rustling`). In the first round one is near the start, and a hint explains it.
+
+## Part 237: What is new in a round (PR 346)
+
+### PR 346 · `2b6660f` · Explain what a round brings for the first time
+
+The news at the start of a round explain barrels, the shrine, golden monsters and each special power in the first round that has them (`first_times`), and stay longer the more lines there are. The preview under the upgrades names them too, and bounties.
 
 ## Merge commits
 

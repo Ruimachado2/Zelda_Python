@@ -37,11 +37,23 @@ def growth(round_number):
     before, late = round_number - 1, max(0, round_number - LATE_ROUND)
     return 1 + ROUND_GROWTH * before + LATE_GROWTH * late, 1 + ROUND_DAMAGE_GROWTH * before + LATE_DAMAGE_GROWTH * late
 
+def first_times(round_number):
+    """What is there for the first time: a few words about each, and lines that explain it."""
+    words, lines = FIRST_TIMES.get(round_number, ('', ()))
+    words, lines = [words] if words else [], list(lines)
+    for kind, (power, first, _, _) in VARIANTS.items():
+        if first == round_number:
+            name, tip = VARIANT_TIPS[kind]
+            words.append(f'{power} {kind}')
+            lines.append(f'New: {name.lower()} - {tip[0].lower()}{tip[1:]}')
+    return words, lines
+
 def preview(round_number):
     """What will be special about a round, as a few words, or nothing."""
     boss = boss_of(round_number)
     return ', '.join([word for word, true in (('night', is_night(round_number)), ('fog', is_foggy(round_number)), ('rain', is_rainy(round_number))) if true]
-                     + ([f'giant {boss}'] if boss else []))
+                     + ([f'giant {boss}'] if boss else []) + ['bounty'] * has_bounty(round_number)
+                     + [f'first {words}' for words in first_times(round_number)[0]])
 
 def line_up(round_number, spawns, home):
     """Pairs of a monster and its place. The boss, if any, comes first.
