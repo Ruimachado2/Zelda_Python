@@ -63,6 +63,7 @@ class Enemy(Entity):
         self.charge_start = -CHARGE_COOLDOWN # when the last charge began its warning
         self.charge_way = None # direction of the charge, once running
         self.preparing_charge = False
+        self.last_effort = -BOSS_REST # when a boss last finished a big attack
         self.stunned_until = 0
         self.chilled_until = 0
         self.last_healing = -HEALING_GAP # when it last healed others
@@ -154,6 +155,15 @@ class Enemy(Entity):
     def stunned(self):
         return gameclock.now() < self.stunned_until
 
+    def tire(self):
+        """A boss stands still for a moment after a big attack, which gives the player an opening."""
+        if self.boss:
+            self.last_effort = gameclock.now()
+            Effect('smoke', self.rect.midtop, self.groups()[0]) # its breath
+
+    def resting(self):
+        return self.boss and (gameclock.now() - self.last_effort) * self.pace() < BOSS_REST
+
     def chill(self):
         self.chilled_until = gameclock.now() + FROST_TIME * (0.5 if self.boss else 1)
 
@@ -211,6 +221,7 @@ class Enemy(Entity):
             sound.play_at(self.attack_sound, distance)
             for turn in FURIOUS_FLAMES if self.furious() else BOSS_FLAMES if self.boss else (0,):
                 MonsterFlame(self, player.hitbox.center, [self.groups()[0], self.flame_sprites], turn)
+            self.tire()
             return
         # the player may have moved away or behind something during the wind-up
         if self.in_reach(player, navigator, distance, STRIKE_REACH) and self.hurt(player):
@@ -257,6 +268,7 @@ class Enemy(Entity):
             Effect(ATTACK_EFFECTS[self.name], player.rect.center, self.groups()[0])
         if gameclock.now() - self.charge_start >= CHARGE_WINDUP + CHARGE_TIME:
             self.charge_way = None
+            self.tire()
 
     def wander(self):
         """Take a short walk now and then."""
@@ -286,6 +298,8 @@ class Enemy(Entity):
             self.prepare_charge(to_player)
         elif self.charge_way:
             self.charge(player)
+        elif self.resting() and not self.winding_up:
+            self.status = 'idle'
         elif self.can_charge(player, navigator, distance):
             self.charge_start = gameclock.now()
             self.preparing_charge = True

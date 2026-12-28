@@ -900,5 +900,53 @@ class AfterTheBoss(GameTest):
         self.assertFalse(boss.alive())
         self.assertFalse(self.level.hazards)
 
+class OutOfBreath(GameTest):
+    def boss_of(self, number, dx):
+        self.game.level = Level(number)
+        self.without_drawing()
+        self.open_ground()
+        self.player.take_damage = lambda amount: False
+        boss = self.level.boss
+        self.put(boss, self.player.pos.x + dx, self.player.pos.y)
+        boss.alert = True
+        boss.last_call = boss.last_ink = gameclock.now() # not at once
+        return boss
+
+    def rests(self, boss):
+        """Wait until it is out of breath, and check that it then does nothing for the right time."""
+        for _ in range(FPS * 3):
+            self.frames()
+            if boss.resting():
+                break
+        self.assertTrue(boss.resting())
+        place = boss.pos.copy()
+        self.frames(int(FPS * BOSS_REST / boss.pace() / 1000) - 3)
+        self.assertEqual((boss.pos, boss.winding_up, boss.preparing_charge), (place, False, False))
+        self.frames(6)
+        self.assertFalse(boss.resting())
+
+    def test_after_a_charge(self):
+        self.rests(self.boss_of(3, 350))
+
+    def test_after_throwing_flames(self):
+        self.rests(self.boss_of(6, 100))
+
+    def test_after_calling_helpers_and_less_when_furious(self):
+        boss = self.boss_of(9, 400)
+        boss.health = 1
+        boss.last_call = gameclock.now() - HELPERS_COOLDOWN
+        self.rests(boss)
+        self.assertTrue(boss.helpers)
+
+    def test_after_spitting_ink(self):
+        boss = self.boss_of(12, 400)
+        boss.last_ink = gameclock.now() - INK_GAP
+        self.rests(boss)
+
+    def test_ordinary_monsters_do_not_rest(self):
+        raccoon = next(enemy for enemy in self.level.enemy_sprites if enemy.name == 'raccoon')
+        raccoon.tire()
+        self.assertFalse(raccoon.resting())
+
 if __name__ == '__main__':
     unittest.main()
