@@ -2510,6 +2510,23 @@ class Fog(GameTest):
         edge = 5, HEIGTH // 2
         self.assertGreater(sum(self.game.screen.get_at(edge)[:3]), sum(plain.get_at(edge)[:3]))
 
+class Grades(GameTest):
+    def test_hits_time_and_the_challenge_count(self):
+        self.game.level = Level(2) # its challenge: at most 5 hits
+        for hits, seconds, grade in ((0, 0, 'S'), (2, 240, 'S'), (3, 0, 'A'), (0, 241, 'A'), (3, 241, 'B'), (0, 361, 'B'), (6, 0, 'C'), (50, 900, 'C')):
+            self.player.hits_taken, self.level.play_time = hits, seconds
+            self.assertEqual(self.level.grade(), grade, (hits, seconds))
+        self.game.level = Level(3) # dodge three attacks
+        self.assertEqual(self.level.grade(), 'A')
+        self.player.dodged_attacks = 3
+        self.assertEqual(self.level.grade(), 'S')
+
+    def test_the_first_round_has_no_challenge_to_miss(self):
+        self.level.enemy_sprites.empty()
+        with mock.patch.object(self.level.ui, 'banner', wraps = self.level.ui.banner) as banner:
+            self.frames()
+        self.assertEqual(banner.call_args.args[0], 'VICTORY - GRADE S')
+
 class RandomInput(GameTest):
     def test_no_sequence_of_keys_breaks_the_game(self):
         r = random.Random(1)

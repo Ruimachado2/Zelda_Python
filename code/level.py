@@ -147,6 +147,13 @@ class Level:
             self.result.append('New best score!' if highscore.submit(self.score) else f'Best {highscore.load()}')
         return self.result
 
+    def grade(self):
+        """How well the round was won, as a letter."""
+        steps = self.player.hits_taken // GRADE_HITS + sum(self.play_time > limit for limit in GRADE_TIMES)
+        if self.challenge and not self.challenge.met():
+            steps += 1
+        return GRADES[min(steps, len(GRADES) - 1)]
+
     def summary(self):
         """How the round went, as lines of text."""
         def count(number, one, many):
@@ -551,7 +558,7 @@ class Level:
                 '   '.join(f'{key}: {text}' for key, text in enumerate((UPGRADES[name][0] for name in self.offers), 1)),
                 *([f"Press {controls.prompt('4', 'Y')} to see three others for {SWAP_COST} points"] if self.can_swap() else []),
                 *(['On a controller: X, A or B'] if controls.connected() else []))
-            self.ui.banner('VICTORY', *self.finish(), *(choices if self.can_upgrade() else ()))
+            self.ui.banner(f'VICTORY - GRADE {self.grade()}', *self.finish(), *(choices if self.can_upgrade() else ()))
             return
 
         if self.announce_frames:
