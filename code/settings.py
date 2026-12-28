@@ -265,6 +265,7 @@ VARIANTS_LIMIT = 4
 HEALING_GAP = 3000 # ms between the times that a healing bamboo monster helps the others
 HEALING_RANGE = 220 # px
 HEALING_SHARE = 0.12 # of a monster's full health; a boss gets a quarter of that
+HEALER_DISTANCE = 190 # px that it stays away from the player while others within its healing range fight
 STONY_SHARE = 0.5 # of the damage that a stony raccoon takes while it is not stunned
 BLAST_DELAY = 800 # ms from the death of a fiery squid to its explosion
 BLAST_RADIUS = 95 # px

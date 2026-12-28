@@ -1052,5 +1052,36 @@ class Sidestepping(GameTest):
         self.frames(FPS)
         self.assertGreater(spirit.pos.distance_to(self.player.pos), 135)
 
+class HealersStayBehind(GameTest):
+    def setUp(self):
+        super().setUp()
+        self.game.level = Level(5)
+        self.open_ground()
+        self.level.rain = False
+        self.player.take_damage = lambda amount: False
+        self.healer = next(enemy for enemy in self.level.enemy_sprites if enemy.variant == 'healing')
+        self.put(self.healer, self.player.pos.x + 90, self.player.pos.y)
+        self.healer.alert = True
+
+    def test_it_backs_away_while_another_fights(self):
+        squid = self.monster('squid', 60)
+        squid.alert = True
+        for _ in range(FPS * 2):
+            self.frames()
+            self.assertFalse(self.healer.winding_up)
+        distance = self.healer.pos.distance_to(self.player.pos)
+        self.assertGreater(distance, HEALER_DISTANCE - 5)
+        self.assertLess(distance, HEALING_RANGE) # still near enough to heal
+        self.assertLess(self.healer.stats['speed'], self.player.speed) # can be caught
+        squid.kill()
+        self.frames(FPS * 2)
+        self.assertGreater(self.healer.last_attack, 0) # alone it attacks
+
+    def test_two_healers_do_not_hide_behind_each_other(self):
+        other = self.monster('bamboo', 120, 40)
+        other.variant, other.alert = 'healing', True
+        self.frames(2)
+        self.assertFalse(self.healer.guarded or other.guarded)
+
 if __name__ == '__main__':
     unittest.main()

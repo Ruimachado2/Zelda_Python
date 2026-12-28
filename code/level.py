@@ -751,6 +751,12 @@ class Level:
                 Effect('smoke_orange', flame.rect.center, self.visible_sprites)
                 flame.kill()
 
+    def guard_healers(self):
+        """Healing monsters stay behind as long as one that does not heal fights beside them."""
+        for healer in [enemy for enemy in self.enemy_sprites if enemy.variant == 'healing']:
+            healer.guarded = any(enemy.alert and enemy.variant != 'healing' and healer.pos.distance_to(enemy.pos) <= HEALING_RANGE
+                                 for enemy in self.enemy_sprites)
+
     def heal_monsters(self):
         now = gameclock.now()
         for healer in self.enemy_sprites:
@@ -1021,6 +1027,7 @@ class Level:
         self.look_at_goals()
         health = self.player.health
         self.send_the_last()
+        self.guard_healers()
         for enemy in self.enemy_sprites:
             enemy.think(self.player, self.navigator)
         self.answer_calls()
