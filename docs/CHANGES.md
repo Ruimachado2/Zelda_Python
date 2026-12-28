@@ -1,7 +1,7 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–278
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–279
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 242 commits in 237 pull requests. Most PRs have one commit.
+There are 243 commits in 238 pull requests. Most PRs have one commit.
 PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 137, 139, 141, 143, 145, 147, 149, 151, 153, 155 and 166 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
@@ -173,6 +173,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 1
 - [Part 167: Fire lights the night (PR 276)](#part-167-fire-lights-the-night-pr-276)
 - [Part 168: Dodges leave a trail (PR 277)](#part-168-dodges-leave-a-trail-pr-277)
 - [Part 169: The volume of the music (PR 278)](#part-169-the-volume-of-the-music-pr-278)
+- [Part 170: Twenty goals (PR 279)](#part-170-twenty-goals-pr-279)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -1812,6 +1813,12 @@ The title screen shows the difficulty and score of the saved round.
 ### PR 278 · `c75706c` · Add a volume for the music alone
 
 `code/sound.py`: comma and period change the music alone, which is remembered.
+
+## Part 170: Twenty goals (PR 279)
+
+### PR 279 · `082f5f0` · Add five more goals
+
+Five more in `code/goals.py`: a chest, a large thunder, the giant squid, round 5 on expert and round 20.
 
 ## Merge commits
 
