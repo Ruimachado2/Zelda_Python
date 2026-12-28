@@ -17,6 +17,8 @@ python -m unittest discover -s tests
 ```
 `python tools/run_tests.py` runs the same tests in several processes: 17 seconds instead of 46 on one computer. Give it names of test classes to run only those.
 
+`tests/test_docs.py` fails when a number in the tables of GAMEPLAY.md is not that of the game.
+
 It runs on a fake clock, so timing is the same on every machine. GitHub runs it on Windows and Linux for every pull request and every change to `main`.
 
 A simple scripted player is used to judge difficulty:
