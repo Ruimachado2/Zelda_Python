@@ -637,5 +637,31 @@ class LastWeapon(GameTest):
         self.assertEqual(press(pygame.K_x), 'sword')
         self.assertEqual(press(controls.key_for(controls.RIGHT_STICK, 'playing', self.level)), 'axe')
 
+class Riposte(GameTest):
+    def test_the_swing_after_dodging_an_attack_is_a_finishing_blow_once(self):
+        self.open_ground()
+        self.player.dodge()
+        self.player.start_attack()
+        self.assertFalse(self.player.finisher) # nothing was dodged
+        self.player.end_attack()
+        self.frames(FPS)
+        self.player.dodge()
+        self.player.take_damage(10)
+        self.frames(FPS // 2) # too late for a dash strike
+        self.player.start_attack()
+        self.assertTrue(self.player.finisher)
+        self.assertFalse(self.player.dash_strike)
+        self.player.end_attack()
+        self.player.start_attack()
+        self.assertFalse(self.player.finisher)
+
+    def test_not_after_a_while(self):
+        self.open_ground()
+        self.player.dodge()
+        self.player.take_damage(10)
+        self.frames(FPS * RIPOSTE_TIME // 1000 + 2)
+        self.player.start_attack()
+        self.assertFalse(self.player.finisher)
+
 if __name__ == '__main__':
     unittest.main()

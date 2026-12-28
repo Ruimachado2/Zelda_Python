@@ -92,6 +92,7 @@ DODGE_TIME = 200 # ms
 DODGE_SPEED = 13 # px per frame; walking is PLAYER_SPEED
 DODGE_COOLDOWN = 700 # ms from the start of one dodge to the next
 PERFECT_DODGE_ENERGY = 10 # for dodging through an attack as it lands
+RIPOSTE_TIME = 1500 # ms after such a dodge in which the next swing is a finishing blow
 DASH_STRIKE_TIME = 250 # ms after a dodge ends in which a swing is a dash strike
 DASH_STRIKE_DAMAGE = 1.5 # times normal
 INVULNERABLE_TIME = 600 # ms after being hit
@@ -270,7 +271,7 @@ MONSTER_TIPS = {
 
 # the second help page, under the weapons
 MOVE_TIPS = (
-    'Every third hit in a row does more, and so does one after a dodge',
+    'A third hit in a row is strong, and so is one after dodging an attack',
     'Monsters that are stunned or have not noticed you take more damage',
     'Swing just as a flame arrives to hit it back',
     'Thunder stops attacks being prepared - fire hurts slowed monsters more',
