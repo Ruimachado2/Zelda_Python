@@ -1016,6 +1016,7 @@ class Totals(GameTest):
             self.level.hit_enemy(next(iter(self.level.enemy_sprites)), 999, object(), (0, 0))
         defeat()
         self.game.handle_key(pygame.K_p)
+        self.game.handle_key(pygame.K_t) # asks first
         self.game.handle_key(pygame.K_t)
         self.assertEqual(sum(highscore.load_totals().values()), 1)
         self.game.handle_key(pygame.K_RETURN)
@@ -2164,6 +2165,42 @@ class Points(GameTest):
                 self.level.hit_enemy(squid, 10 ** 6, object(), (0, 0))
                 self.assertIn(f'+{self.level.score - before}', shown)
         self.assertEqual([text for text in shown if type(text) is str], ['+150', '+225'])
+
+class Leaving(GameTest):
+    def setUp(self):
+        super().setUp()
+        self.level.hit_enemy(self.level.enemy_sprites.sprites()[0], 10 ** 6, object(), (0, 0))
+        self.game.handle_key(pygame.K_p)
+
+    def title(self):
+        with mock.patch.object(self.level.ui, 'banner', wraps = self.level.ui.banner) as banner:
+            self.frames()
+        return banner.call_args.args[0]
+
+    def test_a_round_with_progress_is_left_only_after_a_second_press(self):
+        level = self.level
+        self.game.handle_key(pygame.K_t)
+        self.assertEqual(self.title(), 'LEAVE THIS ROUND?')
+        self.assertIs(self.level, level)
+        self.game.handle_key(pygame.K_t)
+        self.assertEqual(self.game.state, 'title')
+
+    def test_quitting_asks_too_and_another_key_takes_it_back(self):
+        pygame.event.clear()
+        for key in (pygame.K_q, pygame.K_t, pygame.K_q): # each asks anew
+            self.game.handle_key(key)
+            self.assertFalse(pygame.event.peek(pygame.QUIT))
+        self.game.handle_key(pygame.K_m)
+        self.assertEqual(self.title(), 'PAUSED')
+        self.game.handle_key(pygame.K_q)
+        self.game.handle_key(pygame.K_q)
+        self.assertTrue(pygame.event.peek(pygame.QUIT))
+        pygame.event.clear()
+
+    def test_continuing_goes_straight_back_to_the_game(self):
+        self.game.handle_key(pygame.K_q)
+        self.game.handle_key(pygame.K_p)
+        self.assertEqual(self.game.state, 'playing')
 
 class RandomInput(GameTest):
     def test_no_sequence_of_keys_breaks_the_game(self):
