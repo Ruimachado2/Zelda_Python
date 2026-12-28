@@ -37,7 +37,7 @@ class NoSpeakers(unittest.TestCase):
 class RandomInput(GameTest):
     def test_no_sequence_of_keys_breaks_the_game(self):
         r = random.Random(1)
-        keys = [getattr(pygame, 'K_' + name) for name in 'a c d e f g h m o p r s t w 1 2 3 SPACE RETURN ESCAPE TAB LSHIFT MINUS EQUALS'.split()]
+        keys = [getattr(pygame, 'K_' + name) for name in 'a c d e f g h m o p r s t v w x 1 2 3 4 5 6 SPACE RETURN ESCAPE TAB LSHIFT MINUS EQUALS COMMA PERIOD'.split()]
         states = set()
         for frame in range(1500):
             if frame % 8 == 0:
@@ -71,7 +71,7 @@ class LateRounds(GameTest):
     """Random play in the rounds that few people reach, where every kind of weather, boss and special monster appears."""
     def play(self, number):
         r = random.Random(number)
-        self.game.level = Level(number)
+        self.game.level = Level(number, 0, list(DIFFICULTIES)[number % len(DIFFICULTIES)])
         self.player.max_health = self.player.health = 10 ** 5 # to see much of the round
         keys = [pygame.K_LEFT, pygame.K_RIGHT, pygame.K_UP, pygame.K_DOWN, pygame.K_SPACE, pygame.K_LSHIFT, pygame.K_e, pygame.K_f, pygame.K_v, pygame.K_r]
         level, draw = self.level, self.level.draw
@@ -80,6 +80,7 @@ class LateRounds(GameTest):
             if frame % 10 == 0:
                 self.hold(*r.sample(keys, 3))
                 self.player.energy = self.player.max_energy
+                self.game.handle_event(pygame.event.Event(pygame.MOUSEWHEEL, y = r.choice((-1, 1))))
             if frame % 120 == 0: # into the middle of a fight
                 enemy = r.choice(level.enemy_sprites.sprites())
                 self.put(self.player, *enemy.home)
@@ -91,7 +92,7 @@ class LateRounds(GameTest):
                 self.assertTrue(level.visible_sprites.floor_rect.collidepoint(one.pos), (number, one))
         self.assertFalse(level.finished())
 
-for number in range(2, 13):
+for number in (*range(2, 13), 15, 21, 24, 28, 35): # the last with night, rain and fog in turn
     setattr(LateRounds, f'test_round_{number}', lambda self, number = number: self.play(number))
 
 class TryRound(GameTest):
