@@ -1440,5 +1440,59 @@ class RunColumns(GameTest):
         self.assertEqual(len(places), 3)
         self.assertLessEqual(max(area.left for area in places) - min(area.left for area in places), 2)
 
+class LargeText(GameTest):
+    def setUp(self):
+        super().setUp()
+        self.addCleanup(options.load)
+        self.addCleanup(highscore.save_options, [])
+
+    def drawn(self, draw):
+        """All that this puts on the screen, as one area."""
+        with mock.patch.object(self.level.ui, 'display_surface', wraps = self.game.screen) as screen:
+            draw()
+        places = [call.args[1] for call in screen.blit.call_args_list]
+        return places[0].unionall(places[1:])
+
+    def test_hints_news_and_messages_grow(self):
+        ui = self.level.ui
+        for draw in (lambda: ui.hint('Space attacks'), lambda: ui.announce('', ['A giant squid is waiting'], 1), lambda: ui.notice('Volume 90%')):
+            before = self.drawn(draw)
+            self.game.state = 'options'
+            self.game.handle_key(pygame.K_8)
+            after = self.drawn(draw)
+            self.game.handle_key(pygame.K_8)
+            self.assertGreater(after.width, before.width * 1.2)
+            self.assertGreater(after.height, before.height)
+
+    def test_the_longest_ones_still_fit(self):
+        options.toggle('large_text')
+        for number in (2, 6, 8, 10, 14, 15, 20, 35):
+            self.game.level = Level(number)
+            self.level.series = 3
+            area = self.drawn(lambda: self.level.ui.announce(f'ROUND {number}', self.level.news(), 1))
+            self.assertTrue(self.game.screen.get_rect().contains(area), number)
+            self.assertLess(area.bottom, HEIGTH - 200, number)
+        area = self.drawn(lambda: self.level.ui.hint('The shrine does nothing while monsters are after you'))
+        self.assertEqual(len(self.level.ui.wrap('The shrine does nothing while monsters are after you', width = HINT_WIDTH - 34)), 1) # one line as long as letters are small
+        self.assertGreater(area.left, self.level.ui.weapon_box.right)
+        self.assertLessEqual(area.right, self.level.map.spot((0, 0)).x)
+
+    def test_a_hint_stands_above_the_bar_of_a_boss(self):
+        self.game.level = Level(3)
+        self.open_ground()
+        boss = self.level.boss
+        boss.alert = True
+        self.put(self.player, *(self.level.shrine.rect.center + pygame.math.Vector2(0, 80)))
+        for large in (False, True):
+            hint = self.drawn(lambda: self.level.ui.hint(self.level.shrine_hint(), self.level.boss_fights()))
+            with mock.patch('pygame.draw.rect'), mock.patch('pygame.draw.line'):
+                bar = self.drawn(lambda: self.level.ui.boss_bar(boss)) # its name; the bar is below that
+            self.assertLessEqual(hint.bottom, bar.top, large)
+            options.toggle('large_text')
+        with mock.patch.object(self.level.ui, 'hint') as told:
+            self.level.fade_frames = 0
+            self.frames()
+        self.assertTrue(told.call_args.args[1])
+
 if __name__ == '__main__':
     unittest.main()

@@ -43,6 +43,7 @@ class UI:
         self.big_font = pygame.font.Font('./graphics/font/joystix.ttf', 48)
         self.small_font = pygame.font.Font('./graphics/font/joystix.ttf', 20)
         self.tiny_font = pygame.font.Font('./graphics/font/joystix.ttf', 12)
+        self.large_font = pygame.font.Font('./graphics/font/joystix.ttf', LARGE_TEXT)
         self.edge = pygame.Surface(self.display_surface.get_size(), pygame.SRCALPHA)
         self.chosen = None # the line of a banner that the cursor is on, or how it begins
         self.places = [] # each line of the banner on the screen, and where it is
@@ -78,12 +79,16 @@ class UI:
                 pygame.draw.polygon(self.display_surface, '#ffd75e', [(x, middle - 9), (x + 14, middle), (x, middle + 9)])
             y += surface.get_height() + gap
 
-    def wrap(self, line):
+    def news_font(self):
+        return self.large_font if options.on('large_text') else self.small_font
+
+    def wrap(self, line, font = None, width = WIDTH - 80):
         """Split a line that is too wide for the screen, at its spaces."""
+        font = font or self.small_font
         parts = ['']
         for word in line.split(' '):
             longer = f'{parts[-1]} {word}' if parts[-1] else word
-            if parts[-1] and self.small_font.size(longer)[0] > WIDTH - 80:
+            if parts[-1] and font.size(longer)[0] > width:
                 parts.append(word)
             else:
                 parts[-1] = longer
@@ -253,7 +258,9 @@ class UI:
 
     def announce(self, title, lines, strength):
         """Words over the running game; strength goes from 1 to 0 as they fade."""
-        words = [(font, text, y) for font, text, y in ((self.big_font, title, 150), *((self.small_font, line, 200 + 30 * i) for i, line in enumerate(lines))) if text]
+        small = self.news_font()
+        parts = [part for line in lines for part in self.wrap(line, small)]
+        words = [(font, text, y) for font, text, y in ((self.big_font, title, 150), *((small, part, 200 + (small.get_height() + 6) * i) for i, part in enumerate(parts))) if text]
         areas = [font.render(text, True, 'white').get_rect(center = (WIDTH // 2, y)) for font, text, y in words]
         band = areas[0].unionall(areas[1:]).inflate(48, 24) # or white letters are hard to read on flowers and snow
         shade = pygame.Surface(band.size, pygame.SRCALPHA)
@@ -367,12 +374,17 @@ class UI:
         self.display_surface.blit(name, name.get_rect(midbottom = (WIDTH // 2, area.top - 4)))
 
     def notice(self, text):
-        surface = self.small_font.render(f' {text} ', True, 'white', '#222222')
+        surface = self.news_font().render(f' {text} ', True, 'white', '#222222')
         self.display_surface.blit(surface, surface.get_rect(midtop = (WIDTH // 2, 12)))
 
-    def hint(self, text):
-        surface = self.small_font.render(f' {text} ', True, '#ffd75e', '#222222')
-        self.display_surface.blit(surface, surface.get_rect(midbottom = (WIDTH // 2, HEIGTH - 60)))
+    def hint(self, text, above_boss = False):
+        """At the bottom of the screen; higher while the bar of a boss is there."""
+        bottom = HEIGTH - (86 if above_boss else 60)
+        for part in self.wrap(text, self.news_font(), HINT_WIDTH - self.news_font().size('  ')[0])[::-1]:
+            surface = self.news_font().render(f' {part} ', True, '#ffd75e', '#222222')
+            place = surface.get_rect(midbottom = (WIDTH // 2, bottom))
+            self.display_surface.blit(surface, place)
+            bottom = place.top
 
     def arrow(self, start, target, colour = '#e8433f', away = 90):
         """A small arrow beside the player that points towards something off screen."""
