@@ -330,7 +330,8 @@ class Level:
             if not self.death_played:
                 self.death_played = True
                 self.death_sound.play()
-            self.ui.banner('YOU DIED', *self.finish(), 'Press Enter to try again', 'Press T for the title screen')
+            self.ui.banner('YOU DIED', *self.finish(), f"Press {controls.prompt('Enter', 'Start')} to try again",
+                f"Press {controls.prompt('T', 'Back')} for the title screen")
             return
 
         self.navigator.update(self.player.hitbox.center)

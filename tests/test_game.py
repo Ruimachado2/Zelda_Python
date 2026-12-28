@@ -272,6 +272,26 @@ class Balance(GameTest):
                     self.assertGreater(rate[a], rate[b], (a, b))
         self.assertLess(max(rate.values()), min(rate.values()) * 1.3) # none is a bad choice
 
+class Prompts(GameTest):
+    def lines(self):
+        shown = []
+        with mock.patch('ui.UI.banner', lambda ui, title, *lines: shown.extend(lines)):
+            self.frames()
+        return shown
+
+    def test_every_button_that_is_named_does_what_it_says(self):
+        with mock.patch('controls.connected', return_value = True):
+            for state, wanted in (('title', {'Start': pygame.K_RETURN, 'RB': pygame.K_s, 'Y': pygame.K_d}),
+                                  ('paused', {'Start': pygame.K_p, 'X': pygame.K_h, 'A': pygame.K_o, 'Y': pygame.K_t, 'Back': pygame.K_q})):
+                self.game.state = state
+                text = '\n'.join(self.lines())
+                for name, key in wanted.items():
+                    self.assertRegex(text, f'(?i)press {name} ')
+                    self.assertEqual(controls.key_for(getattr(controls, name.upper()), state, self.level), key, (state, name))
+                self.assertNotIn('Enter', text)
+        self.game.state = 'title'
+        self.assertIn('Press Enter to start', self.lines())
+
 class Interface(GameTest):
     def test_only_hurt_monsters_show_a_bar(self):
         self.open_ground()

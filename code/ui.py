@@ -1,5 +1,6 @@
 import pygame
 import gameclock
+import controls
 import options
 from settings import *
 from support import load_image
@@ -47,7 +48,7 @@ class UI:
         for line in ('Quick kills in a row score more, and so does a fast win',
                      'Leaves heal you - stars and cut grass give back energy',
                      'Scenery and grass hide you from monsters',
-                     'Press H to go back'):
+                     f"Press {controls.prompt('H', 'X')} to go back"):
             text = self.small_font.render(line, True, 'white')
             self.display_surface.blit(text, text.get_rect(center = (WIDTH // 2, y)))
             y += 38
@@ -56,7 +57,7 @@ class UI:
         lines = [f'{place}.  {score}  -  round {number}  -  {difficulty}' for place, (score, number, difficulty) in enumerate(runs, 1)]
         self.banner('BEST RUNS', *(lines or ['No finished games yet']), '',
                     f'Monsters defeated: {sum(totals.values())}',
-                    ' - '.join(f'{MONSTER_TIPS[name][0]} {count}' for name, count in totals.items()), 'Press S to go back')
+                    ' - '.join(f'{MONSTER_TIPS[name][0]} {count}' for name, count in totals.items()), f"Press {controls.prompt('S', 'RB')} to go back")
 
     def announce(self, title, line, strength):
         """Words over the running game; strength goes from 1 to 0 as they fade."""
