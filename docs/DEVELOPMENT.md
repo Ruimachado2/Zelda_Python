@@ -34,6 +34,12 @@ python tools/playtest.py --weapons sword lance --rounds 1 3 --upgrades hd
 ```
 It ends with the number of games won in each round. Run it with `--help` for the options.
 
+To see what a change does, play the same games with another commit or branch too. Its files go into a temporary folder, and the scripted player is the one you have now:
+```
+python tools/playtest.py --against main --weapons sword lance --rounds 3 9 --seeds 1 2 3 --upgrades hd
+```
+It shows the games won with both, and how many games went exactly the same way: all of them if the change does not touch the fights. The scripted player needs a version that has the healing pool; with `--simple` some older ones work too.
+
 The scripted player walks out of yellow circles, and when it is badly hurt and cannot heal, it slows groups with frost and goes to the healing pool. The results below are from before it could; `--simple` switches these moves off, to compare with them. With sword and lance, seeds 1 to 3 and `--upgrades hdhdehdhdhd`, it won 6 of 6 games of round 12 and 1 of 6 of round 15 both with and without them.
 
 Results as of PR 154, with sword, lance and axe:

@@ -36,7 +36,7 @@
 | `support.py` | CSV map and image loading. Images are shared, so copy one before drawing on it. |
 | `settings.py` | Every tunable number. |
 
-`tools/run_tests.py` runs the tests in several processes. `tools/playtest.py` plays the game with a scripted player, to judge difficulty.
+`tools/run_tests.py` runs the tests in several processes. `tools/playtest.py` plays the game with a scripted player, to judge difficulty or to compare two versions.
 
 ## One frame while playing
 

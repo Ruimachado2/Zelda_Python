@@ -4,11 +4,12 @@
     python tools/playtest.py --weapons sword axe --rounds 3 --upgrades hd
     python tools/playtest.py --seeds 1 2 3 --no-dodge
     python tools/playtest.py --simple                         without frost, the healing pool or leaving circles
+    python tools/playtest.py --against main --rounds 3 9       the same games with another version of the game
 
 It reacts instantly and never plans ahead, so compare its results with each other,
 not with what a person would do. The same options always give the same result.
 """
-import argparse, itertools, multiprocessing, os, random, sys
+import argparse, io, itertools, multiprocessing, os, random, shutil, subprocess, sys, tarfile, tempfile
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tests'))
 import helpers
@@ -179,6 +180,32 @@ def summary(lines):
         rounds.setdefault(number, []).append(' won after ' in line)
     return [f'round {number}: {sum(won)} of {len(won)} won' for number, won in sorted(rounds.items())]
 
+def fetch(commit, folder):
+    """Put the game of another commit into this folder, with the scripted player of this one. The project itself stays as it is."""
+    root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+    packed = subprocess.run(['git', 'archive', '--format=tar', commit, 'code', 'audio', 'graphics', 'map'], cwd = root, capture_output = True)
+    if packed.returncode:
+        sys.exit(packed.stderr.decode(errors = 'replace').strip())
+    with tarfile.open(fileobj = io.BytesIO(packed.stdout)) as files:
+        files.extractall(folder, filter = 'data')
+    for path in ('tools/playtest.py', 'tests/helpers.py'):
+        os.makedirs(os.path.join(folder, os.path.dirname(path)))
+        shutil.copy(os.path.join(root, path), os.path.join(folder, path))
+
+def play_other(commit, words):
+    """The lines about the same games with another version."""
+    with tempfile.TemporaryDirectory() as folder:
+        fetch(commit, folder)
+        result = subprocess.run([sys.executable, os.path.join(folder, 'tools', 'playtest.py'), *words], stdout = subprocess.PIPE, text = True)
+    if result.returncode:
+        sys.exit(f'The game of {commit} could not be played')
+    return [line for line in result.stdout.splitlines() if ' seed ' in line]
+
+def compare(before, after):
+    """The games won in each round with both versions, and how many games went exactly the same way."""
+    same = sum(one == other for one, other in zip(before, after))
+    return [f'{old} before, {new.split(": ")[1]} now' for old, new in zip(summary(before), summary(after))] + [f'{same} of {len(after)} games were exactly the same']
+
 def main():
     parser = argparse.ArgumentParser(description = __doc__, formatter_class = argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--weapons', nargs = '+', choices = WEAPONS, default = list(WEAPONS))
@@ -189,19 +216,27 @@ def main():
     parser.add_argument('--simple', action = 'store_true', help = 'never use frost or the healing pool, nor leave circles on purpose')
     parser.add_argument('--difficulty', choices = DIFFICULTIES, default = 'Normal')
     parser.add_argument('--seconds', type = int, default = 420, help = 'game time limit')
+    parser.add_argument('--against', metavar = 'COMMIT', help = 'play the same games with the version of this commit or branch first, and compare')
     parser.add_argument('--jobs', type = int, default = 3, help = 'games at the same time')
     args = parser.parse_args()
     if not set(args.upgrades) <= set(UPGRADE_LETTERS):
         parser.error('--upgrades takes only the letters ' + ', '.join(UPGRADE_LETTERS))
     games = [(weapon, number, args.upgrades, seed, not args.no_dodge, args.seconds, args.difficulty, args.simple)
              for number, seed, weapon in itertools.product(args.rounds, args.seeds, args.weapons)]
+    before = []
+    if args.against:
+        words = [f'--{name}={value}' for name, value in (('upgrades', args.upgrades), ('difficulty', args.difficulty), ('seconds', args.seconds), ('jobs', args.jobs))]
+        words += ['--weapons', *args.weapons, '--rounds', *map(str, args.rounds), '--seeds', *map(str, args.seeds)]
+        words += ['--no-dodge'] * args.no_dodge + ['--simple'] * args.simple
+        before = play_other(args.against, words)
+        print(f'With {args.against}:', *before, 'With the files as they are now:', sep = '\n', flush = True)
     # a new process per game: the clock and random numbers of one must not affect the next
     with multiprocessing.Pool(args.jobs, maxtasksperchild = 1) as pool:
         lines = []
         for line in pool.imap(play, games):
             lines.append(line)
             print(line, flush = True)
-    print(*summary(lines), sep = '\n')
+    print(*(compare(before, lines) if args.against else summary(lines)), sep = '\n')
 
 if __name__ == '__main__':
     main()
