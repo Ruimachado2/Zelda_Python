@@ -109,9 +109,22 @@ class Level:
                 place = highscore.record_run(self.score, self.round_number, self.difficulty)
                 if place:
                     self.result.append(f'Number {place} of your best runs')
+            self.result += self.summary()
             self.result.append(f'Score {self.score}')
             self.result.append('New best score!' if highscore.submit(self.score) else f'Best {highscore.load()}')
         return self.result
+
+    def summary(self):
+        """How the round went, as lines of text."""
+        def count(number, one, many):
+            return f'{number} {one if number == 1 else many}'
+        player = self.player
+        lines = [' - '.join((count(player.hits_taken, 'hit taken', 'hits taken'),
+                             count(player.dodged_attacks, 'attack dodged', 'attacks dodged'),
+                             count(self.best_combo, 'monster in a row', 'monsters in a row')))]
+        if self.lost():
+            lines.insert(0, f'{count(len(self.enemy_sprites), "monster", "monsters")} left in round {self.round_number}')
+        return lines
 
     def leave(self):
         """Count the monsters defeated in a round that is left before its end."""
