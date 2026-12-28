@@ -123,6 +123,7 @@ class Bot(GameTest):
 def play(options):
     weapon, round_number, upgrades, seed, dodges, seconds, difficulty = options
     helpers._ticks = 0 # how times round depends on when a game starts
+    gameclock.reset() # or pauses before this would make the time negative
     bot = Bot()
     try:
         bot.start(weapon, round_number, upgrades, seed, dodges, difficulty)
