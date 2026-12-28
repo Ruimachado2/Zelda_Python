@@ -42,6 +42,13 @@ Rounds 1 to 6 were measured just before that PR, which does not change them. Wit
 
 Hitting flames back (PR 158) made no clear difference to round 6: 8 of 9 won, against 9 of 9 just before. The scripted player only does it by accident.
 
+Before and after PRs 156 to 165 together, with sword, lance and axe, seeds 1 to 3, normal, `--upgrades hd`:
+
+| Round | Before | After |
+| --- | --- | --- |
+| 3 (raccoon boss) | 7 of 9 | 9 of 9 |
+| 9 (bamboo boss) | 0 of 9 | 0 of 9 |
+
 ### Earlier results
 Results as of PR 131, with sword, lance and axe:
 
