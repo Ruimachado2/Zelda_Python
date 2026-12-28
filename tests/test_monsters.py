@@ -779,5 +779,23 @@ class HitFromAfar(GameTest):
         self.frames(10)
         self.assertFalse(squid.alert)
 
+class ChargeAtAnAngle(GameTest):
+    def charge_along(self, angle):
+        """Run at a wall on the right; 0 degrees is straight at it."""
+        self.game.level = Level()
+        self.player.take_damage = lambda amount: False
+        self.open_ground()
+        raccoon = self.monster('raccoon', 0, -300)
+        x, y = raccoon.hitbox.center
+        for i in range(-3, 12):
+            Tile((x + 60, y + i * TILESIZE), [self.level.obstacle_sprites], 'invisible')
+        raccoon.charge_start = gameclock.now() - CHARGE_WINDUP
+        raccoon.charge_way = pygame.math.Vector2(1, 0).rotate(angle)
+        self.frames(FPS // 2)
+        return raccoon.stunned()
+
+    def test_scenery_stops_it_unless_it_only_grazes_it(self):
+        self.assertEqual([self.charge_along(angle) for angle in (0, 25, 45, 75)], [True, True, True, False])
+
 if __name__ == '__main__':
     unittest.main()
