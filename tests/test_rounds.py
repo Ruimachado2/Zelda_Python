@@ -799,5 +799,16 @@ class Restart(GameTest):
         self.game.handle_key(pygame.K_r) # nothing to lose yet, so no question
         self.assertEqual((self.level.round_number, self.level.difficulty, self.game.state), (1, 'Hard', 'playing'))
 
+class DamagedSave(GameTest):
+    def test_it_is_put_aside_and_not_overwritten(self):
+        for text in ('{"best_score": 900, "runs', '[1, 2]'):
+            with open(highscore.PATH, 'w') as file:
+                file.write(text)
+            self.assertEqual(highscore.load(), 0)
+            highscore.submit(5)
+            self.assertEqual(highscore.load(), 5)
+            with open(highscore.PATH + '.damaged') as file:
+                self.assertEqual(file.read(), text)
+
 if __name__ == '__main__':
     unittest.main()
