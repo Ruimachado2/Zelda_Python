@@ -27,7 +27,7 @@ FINISHER_KNOCKBACK = 1.5
 PLAYER_ID = '394'
 MONSTER_IDS = {'390': 'bamboo', '391': 'spirit', '392': 'raccoon', '393': 'squid'}
 MONSTERS = {
-    'squid'  : {'health': 100, 'damage': 20, 'speed': 3, 'attack_radius': 60,  'notice_radius': 360, 'knockback': 12, 'cooldown': 1200, 'size': 56, 'score': 100, 'drop': 0.35, 'windup': 400, 'angers': True},
+    'squid'  : {'health': 100, 'damage': 20, 'speed': 3, 'attack_radius': 60,  'notice_radius': 360, 'knockback': 12, 'cooldown': 1200, 'size': 56, 'score': 100, 'drop': 0.35, 'windup': 400, 'angers': True, 'power_drop': 0.25},
     'raccoon': {'health': 300, 'damage': 40, 'speed': 2, 'attack_radius': 100, 'notice_radius': 400, 'knockback': 5, 'cooldown': 1800, 'size': 96, 'score': 500, 'drop': 1, 'windup': 600, 'charges': True},
     'spirit' : {'health': 100, 'damage': 10, 'speed': 4, 'attack_radius': 260, 'notice_radius': 350, 'knockback': 14, 'cooldown': 2400, 'size': 48, 'score': 150, 'drop': 0.35, 'windup': 500, 'throws': True, 'star_drop': 0.5, 'keeps_away': 140},
     'bamboo' : {'health': 70,  'damage': 6,  'speed': 3, 'attack_radius': 50,  'notice_radius': 300, 'knockback': 14, 'cooldown': 900, 'size': 48, 'score': 80, 'drop': 0.25, 'windup': 300, 'calls': 250},
@@ -82,6 +82,8 @@ GRASS_ENERGY_CHANCE = 0.25
 HEAL_COST = 40
 HEAL_AMOUNT = 0.2 # of full health
 STAR_ENERGY = 0.5 # of full energy; 'star_drop' above is the chance when no leaf was left
+POWER_TIME = 10000 # ms that a red star lasts; 'power_drop' is its chance when no leaf was left
+POWER_DAMAGE = 1.5 # times normal
 THUNDER_COST = 20
 THUNDER_DAMAGE = 20 # to every monster in range
 THUNDER_RANGE = 170 # px from the player
@@ -162,4 +164,4 @@ REFUSED_TIME = 300 # ms the energy bar flashes when a spell costs too much
 
 # the small map in the corner
 MAP_SCALE = 3 / TILESIZE # px on the map per px in the world
-MAP_COLOURS = {'ground': '#46572b', 'wall': '#151c0c', 'monster': '#ff5c57', 'boss': '#ffb347', 'leaf': '#9dff7a', 'star': '#5fb4ff', 'player': 'white'}
+MAP_COLOURS = {'ground': '#46572b', 'wall': '#151c0c', 'monster': '#ff5c57', 'boss': '#ffb347', 'leaf': '#9dff7a', 'star': '#5fb4ff', 'power': '#ff9a3d', 'player': 'white'}
