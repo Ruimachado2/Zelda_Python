@@ -12,6 +12,8 @@ From round 2 on, each round has a challenge worth 1500 points, times the difficu
 - Cast no spells
 - Defeat 3 monsters in quick succession
 - Win within 5 minutes
+- Land 10 finishing blows
+- Hit 3 flames back
 
 Its progress is on the right of the screen, green once reached and grey when missed.
 
