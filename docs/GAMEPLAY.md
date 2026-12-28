@@ -17,6 +17,8 @@ From round 2 on, each round has a challenge worth 1500 points, times the difficu
 - Surprise 4 monsters that have not noticed you
 - Defeat monsters with 3 different weapons in hand
 - Land 5 swings right after a dodge
+- Find the hidden chest
+- Strike 3 monsters with one thunder
 
 Its progress is on the right of the screen, green once reached and grey when missed.
 
