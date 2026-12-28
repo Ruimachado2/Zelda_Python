@@ -25,6 +25,10 @@ def variants(round_number, kind):
         return 0
     return min(VARIANTS_LIMIT, 1 + (round_number - VARIANTS[kind][1]) // 3)
 
+def golden_ones(round_number):
+    """How many monsters are golden."""
+    return min(GOLDEN_LIMIT, 1 + (round_number - 1) // GOLDEN_MORE) if round_number > 1 else 0
+
 def growth(round_number):
     """How many times their normal health and damage monsters have in this round."""
     before, late = round_number - 1, max(0, round_number - LATE_ROUND)

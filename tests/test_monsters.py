@@ -731,5 +731,12 @@ class Sleepers(GameTest):
         self.frames(FPS * 2)
         self.assertEqual(self.player.health, PLAYER_HEALTH)
 
+class MoreGolden(GameTest):
+    def test_later_rounds_have_more(self):
+        for number, count in ((1, 0), (2, 1), (6, 1), (7, 2), (12, 2), (13, 3), (30, 3)):
+            golden = [e for e in Level(number).enemy_sprites if e.golden]
+            self.assertEqual(len(golden), count, number)
+            self.assertFalse([e for e in golden if e.boss or e.variant])
+
 if __name__ == '__main__':
     unittest.main()

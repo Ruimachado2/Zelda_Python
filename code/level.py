@@ -10,7 +10,7 @@ from enemy import Enemy
 from ui import UI
 from particles import Effect, FloatingNumber
 from pickup import HealingLeaf
-from rounds import boss_of, growth, is_evening, is_foggy, is_night, is_rainy, line_up, preview, variants
+from rounds import boss_of, golden_ones, growth, is_evening, is_foggy, is_night, is_rainy, line_up, preview, variants
 from navigation import Navigator
 from minimap import MiniMap
 from obstacles import ObstacleGroup
@@ -251,10 +251,10 @@ class Level:
         self.boss = None
         spawns = line_up(self.round_number, spawns, self.player.rect.topleft)
         boss_place = 0 if boss_of(self.round_number) else None
-        golden = choice([i for i in range(len(spawns)) if i != boss_place]) if self.round_number > 1 else None
+        golden = sample([i for i in range(len(spawns)) if i != boss_place], golden_ones(self.round_number))
         for number, (name, pos) in enumerate(spawns):
             is_boss = number == boss_place
-            enemy = self.add_enemy(name, pos, is_boss, number == golden)
+            enemy = self.add_enemy(name, pos, is_boss, number in golden)
             if is_boss:
                 self.boss = enemy
         for kind in VARIANTS:
