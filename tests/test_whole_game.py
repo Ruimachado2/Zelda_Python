@@ -169,5 +169,33 @@ class FreshClock(GameTest):
         self.setUp()
         self.assertGreaterEqual(gameclock.now(), 0)
 
+
+class ComparedPlaytest(unittest.TestCase):
+    def setUp(self):
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tools'))
+        import playtest
+        self.playtest = playtest
+
+    def test_both_versions_are_put_side_by_side(self):
+        lines = [f'sword   round {number}  seed {seed}  Normal  won after 9 s' for number in (2, 9) for seed in (1, 2)]
+        worse = [lines[0], *(line.replace('won', 'died') for line in lines[1:3]), lines[3]]
+        self.assertEqual(self.playtest.compare(lines, worse),
+                         ['round 2: 2 of 2 won before, 1 of 2 won now', 'round 9: 2 of 2 won before, 1 of 2 won now', '2 of 4 games were exactly the same'])
+
+    def test_the_other_version_is_played_with_the_same_options(self):
+        line = 'sword   round 2  seed 3  Hard  won after 9 s'
+        words = 'playtest.py --against older --weapons sword --rounds 2 --seeds 3 --difficulty Hard --no-dodge'.split()
+        with (mock.patch('sys.argv', words), mock.patch('sys.stdout'), mock.patch.object(self.playtest.multiprocessing, 'Pool') as pool,
+              mock.patch.object(self.playtest, 'play_other', return_value = [line]) as other):
+            pool.return_value.__enter__.return_value.imap.return_value = [line]
+            self.playtest.main()
+            commit, again = other.call_args.args
+            now = pool.return_value.__enter__.return_value.imap.call_args.args[1]
+            with mock.patch('sys.argv', ['playtest.py', *again]):
+                self.playtest.main()
+            then = pool.return_value.__enter__.return_value.imap.call_args.args[1]
+        self.assertEqual((commit, now), ('older', [('sword', 2, '', 3, False, 420, 'Hard', False)]))
+        self.assertEqual(then, now)
+
 if __name__ == '__main__':
     unittest.main()
