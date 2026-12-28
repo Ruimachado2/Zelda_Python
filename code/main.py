@@ -11,8 +11,8 @@ import options
 import sound
 
 # number row and number pad
-NUMBER_ROWS = ((pygame.K_1, pygame.K_2, pygame.K_3, pygame.K_4, pygame.K_5),
-               (pygame.K_KP1, pygame.K_KP2, pygame.K_KP3, pygame.K_KP4, pygame.K_KP5))
+NUMBER_ROWS = ((pygame.K_1, pygame.K_2, pygame.K_3, pygame.K_4, pygame.K_5, pygame.K_6),
+               (pygame.K_KP1, pygame.K_KP2, pygame.K_KP3, pygame.K_KP4, pygame.K_KP5, pygame.K_KP6))
 UPGRADE_KEYS = {key: place for row in NUMBER_ROWS for place, key in enumerate(row[:UPGRADES_OFFERED])}
 SWAP_KEYS = [row[UPGRADES_OFFERED] for row in NUMBER_ROWS]
 WEAPON_KEYS = {key: name for row in NUMBER_ROWS for key, name in zip(row, WEAPONS)}
