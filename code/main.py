@@ -66,6 +66,9 @@ class Game():
         elif self.state in ('title', 'paused') and key == pygame.K_h:
             self.before_help = self.state
             self.state = 'help'
+            self.help_page = 1
+        elif self.state == 'help' and key == pygame.K_h and self.help_page == 1:
+            self.help_page = 2
         elif self.state == 'title' and key == pygame.K_s:
             self.before_help = self.state
             self.state = 'scores'
@@ -178,7 +181,7 @@ class Game():
                 'Start pauses - LB hides the map - X help - A options')))
         elif self.state == 'help':
             self.level.draw()
-            self.level.ui.help()
+            self.level.ui.help(self.help_page)
         elif self.state == 'scores':
             self.level.draw()
             self.level.ui.scores(*self.records)

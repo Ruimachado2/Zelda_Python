@@ -955,6 +955,10 @@ class Help(GameTest):
                 self.game.handle_key(pygame.K_h)
                 self.frames()
                 self.assertEqual(self.game.state, 'help')
+                if close == pygame.K_h: # shows the second page first
+                    self.game.handle_key(close)
+                    self.frames()
+                    self.assertEqual((self.game.state, self.game.help_page), ('help', 2))
                 self.game.handle_key(close)
                 self.assertEqual(self.game.state, state)
         self.assertEqual(controls.key_for(controls.X, 'title', self.level), pygame.K_h)
@@ -963,6 +967,11 @@ class Help(GameTest):
         self.assertEqual(set(MONSTER_TIPS), set(MONSTERS))
         for _, tip in MONSTER_TIPS.values():
             self.assertLess(200 + self.level.ui.small_font.size(tip)[0], WIDTH)
+
+    def test_the_second_page_fits(self):
+        width = lambda text: self.level.ui.small_font.size(text)[0]
+        self.assertLess(max(500 + width(trait) for trait in WEAPON_TRAITS.values()), WIDTH)
+        self.assertLess(max(width(tip) for tip in MOVE_TIPS), WIDTH)
 
 class Runs(GameTest):
     def test_only_the_best_are_kept_in_order(self):
