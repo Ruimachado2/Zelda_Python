@@ -1,7 +1,7 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–326
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–327
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 290 commits in 285 pull requests. Most PRs have one commit.
+There are 291 commits in 286 pull requests. Most PRs have one commit.
 PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 137, 139, 141, 143, 145, 147, 149, 151, 153, 155 and 166 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
@@ -221,6 +221,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 1
 - [Part 215: Hits from far away (PR 324)](#part-215-hits-from-far-away-pr-324)
 - [Part 216: Charges that hit at an angle (PR 325)](#part-216-charges-that-hit-at-an-angle-pr-325)
 - [Part 217: Frost and charges (PR 326)](#part-217-frost-and-charges-pr-326)
+- [Part 218: Helpers in the last hunt (PR 327)](#part-218-helpers-in-the-last-hunt-pr-327)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -2148,6 +2149,12 @@ A charging raccoon that met a wall at 45 degrees slid along it and ran on. `Enem
 ### PR 326 · `4b2676b` · Let frost slow a charging raccoon
 
 A raccoon slowed by frost still charged at full speed. `Enemy.update` now applies `FROST_PACE` to a charge as well.
+
+## Part 218: Helpers in the last hunt (PR 327)
+
+### PR 327 · `6413299` · Let a giant's helpers join the last hunt
+
+The small ones of a giant bamboo monster kept the last three monsters from coming, and those it brought during the hunt lost the player and had to be searched for. `Level.send_the_last` no longer counts them, and `bring_helpers` lets them hunt.
 
 ## Merge commits
 
