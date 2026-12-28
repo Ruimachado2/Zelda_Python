@@ -220,6 +220,10 @@ INK_DAMAGE = 0.6 # of its normal damage
 INK_RANGE = 700 # px
 BOSS_FLAMES = (-22, 0, 22) # degrees; a throwing boss throws one each way
 FURIOUS_FLAMES = (-44, -22, 0, 22, 44)
+RING_EVERY = 3 # each third time a giant spirit throws a ring of flames instead, and glows yellow before it
+RING_FLAMES = 10 # all around, except where the player stands
+RING_GAP = 36 # degrees to each side of the player that stay free, enough for standing next to it
+RING_GLOW = (110, 90, 0) # added to its colours as a warning; other attacks glow red
 FURIOUS_CHARGE_COOLDOWN = 2200 # ms
 FURIOUS_HELPERS = 3 # at a time, and one more at once
 HELPERS = 2 # small ones that a calling boss brings at a time; they give no points and leave nothing
@@ -371,7 +375,7 @@ PLACE_TIPS = (
 # the fourth help page
 BOSS_TIPS = {
     'raccoon': 'Charges often - stand near a tree, so it stuns itself',
-    'spirit' : 'Throws three flames at once - step between them',
+    'spirit' : 'Step between its flames - stand still if it glows yellow',
     'bamboo' : 'Keeps bringing small ones - go for the big one when you can',
     'squid'  : 'Spits ink - leave the circles at your feet',
 }

@@ -948,5 +948,65 @@ class OutOfBreath(GameTest):
         raccoon.tire()
         self.assertFalse(raccoon.resting())
 
+class RingOfFlames(GameTest):
+    def setUp(self):
+        super().setUp()
+        self.game.level = Level(6)
+        self.without_drawing()
+        self.open_ground()
+        self.boss = self.level.boss
+        self.boss.stats.update(speed = 0, cooldown = 1500)
+        self.put(self.boss, self.player.pos.x + 200, self.player.pos.y)
+
+    def next_throw(self):
+        """The flames of the next throw, and whether the boss showed just before that it would be a ring."""
+        for _ in range(FPS * 4):
+            self.frames()
+            if self.level.flame_sprites:
+                return self.level.flame_sprites.sprites(), ring
+            ring = self.boss.ring_next() if self.boss.winding_up else None
+        self.fail('it never threw')
+
+    def test_every_third_throw_is_a_ring_that_spares_who_stands_still(self):
+        counts = []
+        for throw in range(1, 7):
+            flames, warned = self.next_throw()
+            counts.append(len(flames))
+            self.assertEqual(warned, throw % RING_EVERY == 0)
+            health = self.player.health
+            self.frames(FPS)
+            if throw % RING_EVERY == 0:
+                self.assertEqual(self.player.health, health)
+            self.player.health = self.player.max_health
+            for flame in self.level.flame_sprites:
+                flame.kill()
+        self.assertEqual(counts, [len(BOSS_FLAMES)] * 2 + [RING_FLAMES] + [len(BOSS_FLAMES)] * 2 + [RING_FLAMES])
+
+    def test_the_gap_is_wide_enough_close_up(self):
+        for dx, dy in ((75, 0), (0, 75), (-55, 55)):
+            self.boss.volleys = RING_EVERY - 1
+            self.boss.last_attack = -self.boss.stats['cooldown']
+            self.put(self.boss, self.player.pos.x + dx, self.player.pos.y + dy)
+            flames, ring = self.next_throw()
+            self.assertTrue(ring)
+            self.frames(FPS // 2)
+            self.assertEqual(self.player.health, PLAYER_HEALTH)
+            for flame in self.level.flame_sprites:
+                flame.kill()
+
+    def test_it_glows_in_another_colour(self):
+        def average(volleys):
+            self.boss.volleys = volleys
+            self.boss.winding_up, self.boss.last_attack, self.boss.frame_index = True, gameclock.now(), 0
+            self.boss.update()
+            return pygame.transform.average_color(self.boss.image)
+        self.assertGreater(average(RING_EVERY - 1)[1], average(0)[1] + 10)
+
+    def test_ordinary_spirits_never_do(self):
+        spirit = next(enemy for enemy in self.level.enemy_sprites if enemy.name == 'spirit' and not enemy.boss)
+        spirit.volleys = RING_EVERY - 1
+        self.assertFalse(spirit.ring_next())
+        self.assertEqual(len(spirit.volley()), 1)
+
 if __name__ == '__main__':
     unittest.main()
