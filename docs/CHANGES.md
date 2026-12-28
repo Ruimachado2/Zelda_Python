@@ -1,7 +1,7 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–303
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–304
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 267 commits in 262 pull requests. Most PRs have one commit.
+There are 268 commits in 263 pull requests. Most PRs have one commit.
 PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 137, 139, 141, 143, 145, 147, 149, 151, 153, 155 and 166 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
@@ -198,6 +198,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 1
 - [Part 192: Barrels (PR 301)](#part-192-barrels-pr-301)
 - [Part 193: The shrine (PR 302)](#part-193-the-shrine-pr-302)
 - [Part 194: Challenges in a row (PR 303)](#part-194-challenges-in-a-row-pr-303)
+- [Part 195: Where the points came from (PR 304)](#part-195-where-the-points-came-from-pr-304)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -1987,6 +1988,12 @@ From round 2 on, a stone on the map (`shrine.py`) takes a quarter of full health
 ### PR 303 · `b131a5d` · Pay more for challenges met in a row
 
 Each challenge met right after another is worth 500 points more, up to 3000 for the fourth (`Level.challenge_bonus`). The number in a row is saved with the round; missing a challenge starts again at 1500.
+
+## Part 195: Where the points came from (PR 304)
+
+### PR 304 · `e1209d8` · Show where the points of a round came from
+
+The end of a round names the points from monsters, quick kills, the chest and a bounty (`Level.earned`), next to the bonuses it already listed.
 
 ## Merge commits
 
