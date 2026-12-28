@@ -1,7 +1,7 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–292
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–293
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 256 commits in 251 pull requests. Most PRs have one commit.
+There are 257 commits in 252 pull requests. Most PRs have one commit.
 PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 137, 139, 141, 143, 145, 147, 149, 151, 153, 155 and 166 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
@@ -187,6 +187,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 1
 - [Part 181: Options with a cursor (PR 290)](#part-181-options-with-a-cursor-pr-290)
 - [Part 182: Upgrades with arrows or mouse (PR 291)](#part-182-upgrades-with-arrows-or-mouse-pr-291)
 - [Part 183: Shapes on the map (PR 292)](#part-183-shapes-on-the-map-pr-292)
+- [Part 184: Outlines around monsters (PR 293)](#part-184-outlines-around-monsters-pr-293)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -1910,6 +1911,12 @@ The three upgrades after a round have the cursor too, and every line of the menu
 ### PR 292 · `e37531d` · Give everything on the map its own shape
 
 On the map a boss is a square, a golden monster a diamond, one with a special power a triangle, and leaves and stars are crosses (`MiniMap.mark`), so nobody has to tell them apart by colour alone.
+
+## Part 184: Outlines around monsters (PR 293)
+
+### PR 293 · `5f8b594` · Offer outlines around monsters as an option
+
+A seventh option draws a white line with a dark edge around every monster (`draw_outline` in `camera.py`). It is off at first; `options.EXTRAS` names such options.
 
 ## Merge commits
 

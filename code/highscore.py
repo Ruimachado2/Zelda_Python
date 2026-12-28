@@ -137,7 +137,7 @@ def save_fullscreen(full):
     _write(fullscreen = full)
 
 def load_options():
-    """Names of the options that are switched off."""
+    """Names of the options that were switched, most of them off."""
     names = _read().get('off')
     return [name for name in names if isinstance(name, str)] if type(names) is list else []
 

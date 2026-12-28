@@ -59,7 +59,7 @@ The best score is saved in `savegame.json`, and so is the start of each round af
 | , and . | Volume of the music alone |
 | H | Help, four pages (on the title and pause screens) |
 | T | Title screen (while paused or after dying); a round in progress is lost, the saved start of it is kept |
-| O | Options: shake and rumble, flashing, hints, music, damage numbers, the round clock and the volume (on the title and pause screens). Press the number of one, or mark it and use Enter, Left or Right |
+| O | Options: shake and rumble, flashing, hints, music, damage numbers, the round clock, outlines around monsters and the volume (on the title and pause screens). Press the number of one, or mark it and use Enter, Left or Right |
 | P or Esc | Pause (also happens when you switch to another window) |
 | Q while paused or on the title screen | Quit. While paused, like T, it asks first if you have defeated a monster in this round |
 | F11 | Fullscreen, remembered for the next time |
@@ -107,6 +107,8 @@ After each round you choose one of three, picked at random from this list. You c
 Under the health and energy bars, moves are white when they would work and grey when not, with their keys under them. The screen edge pulses red below 30% health. A red arc around you shows where a hit came from. Damage to monsters floats up too, larger and yellow for finishing blows and for hits on stunned or unaware ones. Health you gain floats up in green, health you lose in red. The score turns gold once it is higher than your best.
 
 At the bottom left is your weapon, and beside it the one you used before.
+
+The option "Outlines around monsters" draws a white line around each, for those who find them hard to see on the grass. It is off at first.
 
 The map in the corner shows you in white. Everything on it has its own shape as well as its own colour:
 

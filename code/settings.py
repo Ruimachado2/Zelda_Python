@@ -357,6 +357,8 @@ ANNOUNCE_FRAMES = 2 * FPS # how long the round number shows at the start
 
 REFUSED_TIME = 300 # ms the energy bar flashes when a spell costs too much
 
+OUTLINE = 3 # px around monsters, if the player wants it, with a dark edge of 1 px around that
+
 # the small map in the corner
 MAP_SCALE = 3 / TILESIZE # px on the map per px in the world
 BIG_MAP = 3.4 # times as large, in the middle of the screen
