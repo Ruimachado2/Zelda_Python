@@ -168,7 +168,7 @@ class Enemy(Entity):
                 and navigator.clear_line(self.hitbox.center, player.hitbox.center, width))
 
     def backing_off(self, distance):
-        waiting = gameclock.now() - self.last_attack < self.stats['cooldown']
+        waiting = (gameclock.now() - self.last_attack) * self.pace() < self.stats['cooldown'] # as in attack
         return waiting and distance < self.stats.get('keeps_away', 0)
 
     def my_turn(self):

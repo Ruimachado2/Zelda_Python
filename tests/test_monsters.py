@@ -587,5 +587,21 @@ class Distance(GameTest):
         silent.play.return_value = None
         sound.play_at(silent, 100)
 
+class BackingOff(GameTest):
+    def test_a_spirit_keeps_away_exactly_until_it_can_throw_again(self):
+        self.open_ground()
+        spirit = self.monster('spirit', 100, cooldown = 2400)
+        wait = lambda ms: setattr(spirit, 'last_attack', gameclock.now() - ms)
+        wait(2300)
+        self.assertTrue(spirit.backing_off(100))
+        wait(2500)
+        self.assertFalse(spirit.backing_off(100))
+        spirit.chill() # and recovers more slowly
+        self.assertTrue(spirit.backing_off(100))
+        spirit.chilled_until = 0
+        spirit.boss, spirit.health = True, 1 # furious: faster
+        wait(2100)
+        self.assertFalse(spirit.backing_off(100))
+
 if __name__ == '__main__':
     unittest.main()
