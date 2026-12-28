@@ -48,7 +48,8 @@
 6. All visible sprites update (movement, animation, effects).
 7. Overlapping monsters are pushed apart.
 8. The weapon damages monsters and cuts grass, then fireballs do the same. Monster flames hit the player.
-9. The player picks up healing leaves if hurt.
+9. Lightning, ink and explosions that are due hurt everyone in their circles.
+10. The player picks up leaves and stars that are of use, and visits the spring and the chest.
 
 ## Sprite groups
 
@@ -58,8 +59,8 @@
 | `obstacle_sprites` | Walls, objects and grass (`ObstacleGroup`). |
 | `enemy_sprites` | Living monsters. |
 | `grass_sprites` | Grass that can still be cut. |
-| `pickup_sprites` | Healing leaves on the ground. |
-| `player.spell_sprites` | Fireballs and returned flames in flight. |
+| `pickup_sprites` | Leaves and stars on the ground. |
+| `player.spell_sprites` | Fireballs, waves of the sword and returned flames in flight. |
 | `flame_sprites` | Flames thrown by monsters. |
 | `barrel_sprites` | Barrels that have not exploded; they are obstacles too. |
 | `number_sprites` | Damage numbers, drawn on top. |

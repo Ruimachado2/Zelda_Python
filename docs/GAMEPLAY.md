@@ -1,7 +1,7 @@
 # Playing and tuning the game
 
 ## Goal
-Defeat all 35 monsters to win a round. Your score carries over, and each round adds 25% to the health of monsters and 12% to their damage. From round 8 on it is 35% and 24%. Dying starts a new game. When no monster is on screen, an arrow points to the nearest one, in the colour that it has on the map. The last three come for you by themselves. Winning a round quickly earns a time bonus: 3000 points, minus 5 per second. Winning without being hit once adds 2000, and each leaf or star still on the ground 100. From round 2 on, monsters are shuffled and three per round are swapped for tougher kinds, up to round 7.
+Defeat all 35 monsters to win a round. Your score carries over, and each round adds 25% to the health of monsters and 12% to their damage. From round 8 on it is 35% and 24%. Dying starts a new game. When no monster is on screen, an arrow points to the nearest one, in the colour that it has on the map. The last three come for you by themselves. Winning a round quickly earns a time bonus: 3000 points, minus 5 per second. Winning without being hit once adds 2000, and each leaf or star still on the ground 100. All of these are multiplied by the difficulty factor. From round 2 on, monsters are shuffled and three per round are swapped for tougher kinds, up to round 7.
 
 Each kill within 5 seconds of the last is worth more: 1.5 times, then 2, 2.5 and at most 3 times the score. It also gives 4 energy. The line under the combo shrinks until it ends. The points for each kill float up from the monster.
 
@@ -95,16 +95,16 @@ Press D on the title screen to change it. It applies to new games; a saved round
 Each has its own best score, listed under S on the title screen; the title screen itself shows the best of all four.
 
 ## Upgrades
-After each round you choose one of three, picked at random from this list. You can choose from one second after the win, with 1, 2 or 3. Each line shows the number before and after: health, energy, the wait between dodges, the cost of a fireball, the monsters a fireball goes through, the damage of a dodge, or a share of what you started with. The screen tells if the next round has night, rain or a boss. Press 4 to see three others instead, once per round, for 1000 points, or for free after a boss. Upgrades add up, each up to five times, and last until you die. The pause screen lists them.
+After each round you choose one of three, picked at random from this list. You can choose from one second after the win, with 1, 2 or 3. Each line shows the number before and after: health, energy, the wait between dodges, the cost of a fireball, the monsters a fireball goes through, the damage of a dodge, or a share of what you started with. The screen tells if the next round has night, fog, rain or a boss. Press 4 to see three others instead, once per round, for 1000 points, or for free after a boss. Upgrades add up, each up to five times, and last until you die. The pause screen lists them.
 
 | Upgrade | Effect |
 | --- | --- |
 | Health +30 | 30 more health |
 | Energy +20 | 20 more energy, which also refills faster in proportion |
-| Damage +20% | For weapons and fireballs |
+| Damage +20% | For weapons, all spells, burning and flames you hit back |
 | Speed +12% | Faster walking |
 | Dodge more often | Shorter wait between dodges: 500 ms with one, 389 ms with two |
-| Healing +40% | Leaves and the heal spell restore more |
+| Healing +40% | Leaves, the heal spell and the spring restore more |
 | Cheaper spells | With one, fireball, thunder and frost cost 16 and heal 32; with two, 13 and 27 |
 | 2 health per kill | Also for monsters that burn or are struck by lightning |
 | Spells reach +20% | Fireball, thunder and frost |
@@ -112,7 +112,7 @@ After each round you choose one of three, picked at random from this list. You c
 | Attackers take 15 damage | When a strike or charge hurts you, not a flame |
 | Fireballs go through one more | A fireball hits one more monster behind the first before it stops, then two, and so on. Scenery and grass still stop it |
 | Dodging hits for 10 | Each monster you dodge through takes 10 damage, once per dodge |
-| Double luck | Doubles the normal chance of healing leaves and of energy in cut grass |
+| Double luck | Doubles the normal chance of leaves and stars, and of energy in cut grass; with two it is three times the normal chance |
 
 ## On screen
 Under the health and energy bars, moves are white when they would work and grey when not, with their keys under them. The screen edge pulses red below 30% health. A red arc around you shows where a hit came from. Damage to monsters floats up too, larger and yellow for finishing blows and for hits on stunned or unaware ones. Health you gain floats up in green, health you lose in red. The score turns gold once it is higher than your best on this difficulty.
@@ -167,7 +167,7 @@ Raccoons charge straight at you from a distance after glowing red for 700 ms. St
 
 The giant raccoon has three times the health, more damage and reach, and only 3 seconds between charges.
 
-Dodging through a strike, charge or flame as it lands gives 10 energy, once per dodge, and makes your next swing within 1.5 seconds a finishing blow.
+Dodging through a strike, charge, flame, lightning or explosion as it lands gives 10 energy, once per dodge, and makes your next swing within 1.5 seconds a finishing blow.
 
 ## Magic
 You start with 60 energy, which refills by 4 per second. One in four pieces of cut grass gives back 5, and while you are hurt three in a hundred hide a healing leaf. The energy bar flashes if a spell costs more than you have.
@@ -214,7 +214,7 @@ Every seventh round there is fog: monsters notice you only from half the normal 
 
 Every fifth round it rains: fireballs and flames fly 30% less far, and thunder reaches 40% further. Every 4 to 7 seconds lightning strikes near you. A yellow circle shows where 1.1 seconds before, and fills with orange until then. It does 12 damage to you and 40 to monsters, so it pays to lure them in.
 
-Every third round has a boss, which heals you fully when defeated. A giant raccoon, spirit, bamboo monster and squid take turns. A line on the screen tells when it has seen you. Below 40% health, marked on its bar, a boss is furious: it moves and attacks 1.2 times as fast, and its bar turns red. The spirit throws three flames at once. The bamboo monster brings two small ones every 8 seconds, up to four at once, which give no points and leave nothing. The squid spits ink every 4.5 seconds: yellow circles appear at your feet and on two sides, and after a second they do 60% of its normal damage. When furious, the raccoon charges again after 2.2 seconds, the spirit throws five flames and the bamboo monster brings three helpers, up to five at once. The squid makes five circles.
+Every third round has a boss, which heals you fully when defeated. A giant raccoon, spirit, bamboo monster and squid take turns. A line on the screen tells when it has seen you. Below 40% health, marked on its bar, a boss is furious: it moves and attacks 1.2 times as fast, and its bar turns red. The spirit throws three flames at once. The bamboo monster brings two small ones every 8 seconds, up to four at once, which give no points and leave nothing. The squid spits ink every 4.5 seconds: yellow circles appear at your feet and on two sides, and after a second they do 60% of its normal damage. When furious, the raccoon charges again after 1.8 seconds, the spirit throws five flames and the bamboo monster brings three helpers, up to five at once. The squid makes five circles, every 3.75 seconds.
 
 When a spirit leaves no leaf, half of the time it leaves a blue star that restores 50% of full energy. When a squid leaves no leaf, one time in four it leaves an orange star that adds 50% damage for 10 seconds. When a bamboo monster leaves no leaf, about one time in eight it leaves a purple star: a shield that stops the next hit. Double luck applies to stars too.
 
