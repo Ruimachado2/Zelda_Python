@@ -434,7 +434,7 @@ class Level:
                     self.player.avoid()
                     continue # rolls right through it
                 if self.player.take_damage(flame.damage):
-                    self.player.hurt_by = flame.thrower
+                    self.player.remember_hit(flame.thrower, self.player.pos - flame.direction * 100)
                     if flame.chills:
                         self.player.chilled_until = gameclock.now() + CHILL_TIME
                     Effect(flame.effect, self.player.rect.center, self.visible_sprites)
@@ -582,6 +582,9 @@ class Level:
             self.ui.rain()
         if self.player.shield:
             self.ui.shield_ring(self.player.rect.center - self.visible_sprites.offset)
+        side = self.player.hurt_side()
+        if side:
+            self.ui.hurt_arc(self.player.rect.center - self.visible_sprites.offset, *side)
         target = self.hidden_target()
         if target:
             offset = self.visible_sprites.offset

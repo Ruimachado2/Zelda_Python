@@ -540,5 +540,23 @@ class Trails(GameTest):
         self.frames()
         self.assertEqual(trails['health'], 1)
 
+class HurtSide(GameTest):
+    def test_an_arc_shows_where_a_hit_came_from(self):
+        self.open_ground()
+        with mock.patch.object(self.level.ui, 'hurt_arc', wraps = self.level.ui.hurt_arc) as arc:
+            self.frames(2)
+            self.assertFalse(arc.called)
+            squid = self.monster('squid', 50, speed = 0)
+            while self.player.health == PLAYER_HEALTH:
+                self.frames()
+            self.put(squid, 20000, 20000)
+            self.frames()
+            way = arc.call_args.args[1]
+            self.assertGreater(way.x, abs(way.y))
+            self.frames(FPS * HURT_SIDE_TIME // 1000 + 1)
+            arc.reset_mock()
+            self.frames()
+            self.assertFalse(arc.called)
+
 if __name__ == '__main__':
     unittest.main()

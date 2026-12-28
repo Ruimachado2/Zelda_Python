@@ -189,6 +189,13 @@ class UI:
         pygame.draw.circle(self.display_surface, '#ffd75e', middle, radius, 3)
         pygame.draw.circle(self.display_surface, '#ffd75e', middle, max(1, round(radius * share)), 2)
 
+    def hurt_arc(self, middle, way, strength):
+        """A red arc around the player on the side that a hit came from; it gets thinner."""
+        way = pygame.math.Vector2(way).normalize() * 66
+        points = [middle + way.rotate(turn) for turn in range(-32, 33, 8)]
+        pygame.draw.lines(self.display_surface, '#111111', False, points, 4 + round(7 * strength))
+        pygame.draw.lines(self.display_surface, '#ff5c57', False, points, 1 + round(6 * strength))
+
     def warning_mark(self, head):
         """Says the same as the red glow, for those who do not see red well."""
         x, y = head

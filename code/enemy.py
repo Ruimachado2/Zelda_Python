@@ -97,7 +97,7 @@ class Enemy(Entity):
         """Hit the player. Returns False if they dodged or were safe."""
         if not player.take_damage(self.stats['damage']):
             return False
-        player.hurt_by = self.title()
+        player.remember_hit(self.title(), self.pos)
         return True
 
     def take_damage(self, amount, swing, source, push = 1):

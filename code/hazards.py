@@ -31,4 +31,4 @@ class Hazards(list):
                 if hazard.reaches(enemy):
                     level.hit_enemy(enemy, hazard.monster_damage, hazard, hazard.pos, sneak = 1, own = False)
             if hazard.reaches(level.player) and level.player.take_damage(hazard.damage):
-                level.player.hurt_by = hazard.cause
+                level.player.remember_hit(hazard.cause, hazard.pos)
