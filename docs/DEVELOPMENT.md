@@ -27,7 +27,7 @@ A simple scripted player is used to judge difficulty:
 ```
 python tools/playtest.py --weapons sword lance --rounds 1 3 --upgrades hd
 ```
-Run it with `--help` for the options.
+It ends with the number of games won in each round. Run it with `--help` for the options.
 
 Results as of PR 154, with sword, lance and axe:
 

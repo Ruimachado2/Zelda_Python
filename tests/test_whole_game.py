@@ -61,6 +61,9 @@ class Playtest(unittest.TestCase):
         self.assertIn('health', line)
         self.assertNotIn(' 0 of 35 killed', line)
         self.assertEqual(line, playtest.play(('sword', 2, 'hd', 1, True, 15, 'Normal'))) # repeatable
+        dead = line.replace('ran out of time', 'died')
+        won = line.replace('ran out of time', 'won')
+        self.assertEqual(playtest.summary([won, dead, won, won.replace('round 2', 'round 12')]), ['round 2: 2 of 3 won', 'round 12: 1 of 1 won'])
 
 class LateRounds(GameTest):
     """Random play in the rounds that few people reach, where every kind of weather, boss and special monster appears."""
