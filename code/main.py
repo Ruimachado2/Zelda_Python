@@ -51,6 +51,7 @@ class Game():
         self.notice = '' # a few words at the top for a moment
         self.notice_end = 0
         self.wants_picture = False
+        controls.used(True) # if there is one, until a key is pressed
         self.leaving = None # the key that would leave this round if it is pressed again
         self.best = highscore.load()
         self.saved = highscore.load_progress()
@@ -186,6 +187,7 @@ class Game():
         sound.resume()
 
     def handle_event(self, event):
+        controls.notice_use(event)
         if event.type == pygame.QUIT:
             self.level.leave()
             pygame.quit()

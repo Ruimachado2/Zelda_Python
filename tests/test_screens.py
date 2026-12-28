@@ -864,5 +864,24 @@ class LongBanner(GameTest):
         for lines in (12, 16, 20, 24):
             self.assertEqual(shown(*['upgrade'] * lines), heading + lines * line) # nothing is cut off or covered
 
+class LastUsed(GameTest):
+    def test_texts_name_the_keys_of_what_was_used_last(self):
+        self.addCleanup(controls._pads.clear)
+        controls._pads[7] = FakePad()
+        def after(kind, **details):
+            self.game.handle_event(pygame.event.Event(kind, **details))
+            self.assertEqual(controls.prompt('keys', 'buttons'), {'E': 'keys', 'X': 'buttons'}[controls.name_for('fire')])
+            return controls.prompt('keys', 'buttons')
+        for kind, details, wanted in ((pygame.JOYBUTTONDOWN, {'button': controls.B}, 'buttons'),
+                                      (pygame.KEYDOWN, {'key': pygame.K_F1}, 'keys'),
+                                      (pygame.JOYAXISMOTION, {'axis': 0, 'value': 0.1}, 'keys'), # the stick only trembles
+                                      (pygame.JOYAXISMOTION, {'axis': controls.LEFT_TRIGGER, 'value': -1}, 'keys'), # a trigger at rest
+                                      (pygame.JOYAXISMOTION, {'axis': 0, 'value': -0.9}, 'buttons'),
+                                      (pygame.MOUSEBUTTONDOWN, {'button': 1, 'pos': (0, 0)}, 'keys'),
+                                      (pygame.JOYHATMOTION, {'value': (0, 1)}, 'buttons')):
+            self.assertEqual(after(kind, **details), wanted, (kind, details))
+        controls._pads.clear()
+        self.assertEqual(controls.prompt('keys', 'buttons'), 'keys')
+
 if __name__ == '__main__':
     unittest.main()
