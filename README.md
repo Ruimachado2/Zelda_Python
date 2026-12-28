@@ -52,7 +52,7 @@ Defeat all the monsters to win the round. Each round makes them stronger, and le
 | - and + | Volume |
 | H | Help, two pages (on the title and pause screens) |
 | T | Title screen (while paused or after dying) |
-| O | Options: screen shake, flashing, hints, music and damage numbers (on the title and pause screens) |
+| O | Options: shake and rumble, flashing, hints, music and damage numbers (on the title and pause screens) |
 | P or Esc | Pause (also happens when you switch to another window). Q quits while paused |
 | F11 | Fullscreen, remembered for the next time |
 
