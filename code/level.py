@@ -68,6 +68,8 @@ class Level:
         self.hunt_frames = 0 # of telling so
         self.kills = {} # by kind of monster
         self.weapons_used = set() # in hand when a monster died
+        self.special_kills = set() # names of special powers
+        self.hazard_kills = 0 # by lightning or explosions
         self.combo = 0 # kills in quick succession
         self.last_kill = 0
         self.best_combo = 0
@@ -277,6 +279,10 @@ class Level:
         if unnoticed:
             damage *= sneak
         points = enemy.take_damage(round(damage * (self.player.damage_factor() if own else 1)), swing, source, push * (FINISHER_KNOCKBACK if finisher else 1))
+        if points and enemy.variant:
+            self.special_kills.add(enemy.variant)
+        if points and isinstance(swing, Hazard):
+            self.hazard_kills += 1
         if points and own:
             self.weapons_used.add(self.player.weapon_name)
         if points:

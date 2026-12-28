@@ -1,5 +1,6 @@
 """Long-term goals, reached once and then kept. They are checked when a round ends."""
 import highscore
+from settings import VARIANTS
 
 # name in the save file: (text, check)
 GOALS = {
@@ -12,6 +13,11 @@ GOALS = {
     'round5'   : ('Win round 5', lambda level: level.won() and level.round_number >= 5),
     'round10'  : ('Win round 10', lambda level: level.won() and level.round_number >= 10),
     'hard'     : ('Win round 3 on hard', lambda level: level.won() and level.round_number >= 3 and level.difficulty == 'Hard'),
+    'special'  : ('Defeat an icy, a healing and a fiery monster in one round', lambda level: len(level.special_kills) == len(VARIANTS)),
+    'storm'    : ('Let lightning or an explosion defeat a monster', lambda level: level.hazard_kills),
+    'no_spells': ('Win a round without casting a spell', lambda level: level.won() and level.player.spells_cast == 0),
+    'grade5'   : ('Win round 5 or later with grade S', lambda level: level.won() and level.round_number >= 5 and level.grade() == 'S'),
+    'round15'  : ('Win round 15', lambda level: level.won() and level.round_number >= 15),
     'total'    : ('Defeat 1000 monsters in all games', lambda level: sum(highscore.load_totals().values()) >= 1000),
 }
 
