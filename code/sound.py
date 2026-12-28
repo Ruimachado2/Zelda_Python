@@ -14,6 +14,15 @@ def load(path, volume = SOUND_VOLUME):
         _sounds[key].set_volume(volume * master())
     return _sounds[key]
 
+def play_at(sound, distance):
+    """Play a sound more quietly the further away it happens."""
+    channel = sound.play()
+    if channel: # there is none when too much is playing already
+        channel.set_volume(nearness(distance))
+
+def nearness(distance):
+    return max(SOUND_FAR, 1 - max(0, distance - SOUND_NEAR) / SOUND_FADE)
+
 def master():
     return 0 if _muted else _level
 

@@ -1,5 +1,6 @@
 from unittest import mock
 from helpers import *
+import sound
 from magic import MonsterFlame
 from tile import Tile
 from level import Level
@@ -567,6 +568,24 @@ class Sparkle(GameTest):
         self.assertEqual([call.args[0] for call in effect.call_args_list], ['sparkle'] * 3)
         for call in effect.call_args_list:
             self.assertLess(golden.pos.distance_to(call.args[1]), golden.stats['size'] + WANDER_RANGE)
+
+class Distance(GameTest):
+    def test_monsters_far_away_are_quieter(self):
+        volumes = [sound.nearness(distance) for distance in (0, SOUND_NEAR, 500, 800, 5000)]
+        self.assertEqual(volumes[:2], [1, 1])
+        self.assertEqual(volumes, sorted(volumes, reverse = True))
+        self.assertEqual(volumes[-1], SOUND_FAR)
+        self.open_ground()
+        squid = self.monster('squid', 600, speed = 0)
+        self.frames()
+        with mock.patch('sound.play_at') as play:
+            self.level.hit_enemy(squid, 1, object(), (0, 0))
+        self.assertAlmostEqual(play.call_args.args[1], 600, delta = 2)
+
+    def test_no_free_channel_is_fine(self):
+        silent = mock.Mock()
+        silent.play.return_value = None
+        sound.play_at(silent, 100)
 
 if __name__ == '__main__':
     unittest.main()
