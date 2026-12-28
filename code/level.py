@@ -235,7 +235,7 @@ class Level:
         return zip(names, places)
 
                 
-    def hit_enemy(self, enemy, damage, swing, source, finisher = False, push = 1):
+    def hit_enemy(self, enemy, damage, swing, source, finisher = False, push = 1, sneak = SNEAK_DAMAGE):
         health = enemy.health
         if finisher:
             damage *= FINISHER_DAMAGE
@@ -244,8 +244,8 @@ class Level:
             damage *= STUNNED_DAMAGE
         unnoticed = not enemy.alert and not enemy.boss
         if unnoticed:
-            damage *= SNEAK_DAMAGE
-        points = enemy.take_damage(round(damage * self.player.damage_factor()), swing, source, FINISHER_KNOCKBACK if finisher else push)
+            damage *= sneak
+        points = enemy.take_damage(round(damage * self.player.damage_factor()), swing, source, push * (FINISHER_KNOCKBACK if finisher else 1))
         if points:
             self.kills[enemy.name] = self.kills.get(enemy.name, 0) + 1
             self.combo = self.current_combo() + 1
@@ -296,18 +296,23 @@ class Level:
 
     def player_attack(self):
         if self.player.weapon:
-            damage = WEAPONS[self.player.weapon_name]['damage'] * (DASH_STRIKE_DAMAGE if self.player.dash_strike else 1)
+            weapon = WEAPONS[self.player.weapon_name]
+            damage = weapon['damage'] * (DASH_STRIKE_DAMAGE if self.player.dash_strike else 1)
             for enemy in pygame.sprite.spritecollide(self.player.weapon.swing, self.enemy_sprites, False):
                 # images have empty corners, so check that the drawn pixels really touch
                 if not pygame.sprite.collide_mask(self.player.weapon.swing, enemy):
                     continue
-                self.player.landed()
-                self.hit_enemy(enemy, damage, self.player.attack_time, self.player.hitbox.center, self.player.finisher)
+                if self.player.landed():
+                    self.player.gain_energy(weapon.get('energy', 0))
+                if weapon.get('interrupts') and self.player.attack_time not in enemy.recent_hits:
+                    enemy.interrupt()
+                self.hit_enemy(enemy, damage, self.player.attack_time, self.player.hitbox.center, self.player.finisher,
+                               weapon.get('push', 1), weapon.get('sneak', SNEAK_DAMAGE))
 
     def return_flames(self):
         """A swing that begins just as a flame arrives sends it back."""
         player = self.player
-        if not player.weapon or gameclock.now() - player.attack_time > RETURN_TIME:
+        if not player.weapon or gameclock.now() - player.attack_time > WEAPONS[player.weapon_name].get('returns', RETURN_TIME):
             return
         for flame in self.flame_sprites.sprites():
             if flame.hitbox.colliderect(player.weapon.swing.rect):

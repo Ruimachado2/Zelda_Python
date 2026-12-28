@@ -87,13 +87,13 @@ The map in the corner shows you in white, monsters in red, a boss in orange and 
 ## Weapons
 A swing lasts 300 ms plus the cooldown, and you cannot move during it. The shorter the reach, the more damage per second.
 
-| Weapon | Damage | Cooldown (ms) |
-| --- | --- | --- |
-| Sword | 15 | 100 |
-| Lance | 23 | 400 |
-| Axe | 25 | 300 |
-| Rapier | 12 | 50 |
-| Sai | 16 | 80 |
+| Weapon | Damage | Cooldown (ms) | Best at |
+| --- | --- | --- | --- |
+| Sword | 15 | 100 | Hitting flames back: 250 ms instead of 150 |
+| Lance | 23 | 400 | Pushing monsters 1.6 times as far |
+| Axe | 25 | 300 | Stopping attacks that are being prepared, except a boss's |
+| Rapier | 12 | 50 | Triple damage instead of double on monsters that have not noticed you |
+| Sai | 16 | 80 | 2 energy for each swing that hits |
 
 Every third swing in a row that hits is a finishing blow: the weapon glows, and it does one and a half times the damage and pushes further. At most 1.5 seconds may pass between hits, and a quick miss does not matter.
 
