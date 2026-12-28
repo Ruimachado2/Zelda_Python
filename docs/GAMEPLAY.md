@@ -88,6 +88,8 @@ Raccoons charge straight at you from a distance after glowing red for 700 ms. St
 
 Every third round has a giant raccoon with three times the health, more damage and reach, and only 3 seconds between charges. Beating it restores all your health.
 
+Dodging through a strike, charge or flame as it lands gives 10 energy, once per dodge.
+
 ## Magic
 You start with 60 energy, which refills by 4 per second. One in four pieces of cut grass gives back 5. The energy bar flashes if a spell costs more than you have.
 
