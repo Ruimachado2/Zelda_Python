@@ -77,7 +77,19 @@ With PRs 187 to 230, before and after the faster growth from round 8 on (PR 235)
 | 12 (raccoon boss, night) | `hdhdehdhdhd` | 9 of 9 | 7 of 9 |
 | 15 (spirit boss, rain) | `hdhdehdhdhdsmo` | 9 of 9 | 5 of 9 |
 
-Steeper growth (15% health and 20% damage more per round instead of 10% and 12%) left 1 of 9 in round 15. The scripted player does not use thunder on fewer than three monsters, nor frost, the spring or lightning on purpose.
+Steeper growth (15% health and 20% damage more per round instead of 10% and 12%) left 1 of 9 in round 15. With PRs 237 to 284, before and after the limit on a single hit (PR 285), again the same weapons and seeds:
+
+| Round | Upgrades | Before | After |
+| --- | --- | --- | --- |
+| 6 (spirit boss) | `hdhde` | 8 of 9 | not measured |
+| 9 (bamboo boss) | `hdhdehdh` | 8 of 9 | 8 of 9 |
+| 12 (squid boss, night) | `hdhdehdhdhd` | 8 of 9 | 8 of 9 |
+| 15 (raccoon boss, rain) | `hdhdehdhdhdsmo` | 4 of 9 | 5 of 9 |
+| 18 (spirit boss) | `hdhdehdhdhdsmohdk` | not measured | 4 of 9 |
+
+The bosses of rounds 12 and later are not those of the tables above, since the giant squid joined them.
+
+The scripted player does not use thunder on fewer than three monsters, nor frost, the spring or lightning on purpose.
 
 Late rounds got easier. Furious bosses (PR 186) made no clear difference by themselves. The scripted player uses the new moves only by accident, so people may find it easier still.
 

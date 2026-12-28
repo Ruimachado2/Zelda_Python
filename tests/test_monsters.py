@@ -661,7 +661,7 @@ class SquidBoss(GameTest):
         self.assertEqual(spots[0].pos, self.player.pos)
         self.assertTrue(all(round(spot.pos.distance_to(self.player.pos)) == INK_SPREAD for spot in spots[1:]))
         self.frames(FPS * INK_WARNING // 1000 + 2)
-        self.assertEqual(self.player.health, max(0, PLAYER_HEALTH - round(self.boss.stats['damage'] * INK_DAMAGE)))
+        self.assertEqual(self.player.health, PLAYER_HEALTH - min(PLAYER_HEALTH * MOST_DAMAGE, round(self.boss.stats['damage'] * INK_DAMAGE)))
         self.assertEqual(self.player.hurt_by, 'a giant squid')
 
     def test_ink_does_not_hurt_monsters_and_stepping_aside_helps(self):

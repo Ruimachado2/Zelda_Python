@@ -190,7 +190,7 @@ Each round has one spring, a light blue dot on the map. Step into it with 70% he
 
 Each round also hides a chest. It is not on the map, but it sparkles. Touch it for 500 points, times the difficulty factor, and a blue, orange or purple star.
 
-You start with 100 health and have 600 ms of invulnerability after each hit.
+You start with 100 health and have 600 ms of invulnerability after each hit. A single hit never takes more than half of your full health.
 
 ## Tuning
 All of these numbers are in `code/settings.py`. They were checked with a scripted player (see DEVELOPMENT.md), not by people, so expect to adjust them.
