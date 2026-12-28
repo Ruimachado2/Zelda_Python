@@ -1,6 +1,6 @@
 import json
 import math
-from settings import DIFFICULTIES, RUNS_KEPT, UPGRADES, WEAPONS
+from settings import DIFFICULTIES, MONSTERS, RUNS_KEPT, UPGRADES, WEAPONS
 
 PATH = './savegame.json'
 
@@ -52,6 +52,16 @@ def record_run(score, round_number, difficulty):
     before.insert(place - 1, run)
     _write(runs = before[:RUNS_KEPT])
     return place
+
+def load_totals():
+    """Monsters defeated in all games, by kind."""
+    totals = _read().get('totals')
+    totals = totals if isinstance(totals, dict) else {}
+    return {name: totals[name] if type(totals.get(name)) is int and totals[name] > 0 else 0 for name in MONSTERS}
+
+def add_totals(kills):
+    totals = load_totals()
+    _write(totals = {name: totals[name] + kills.get(name, 0) for name in totals})
 
 def load_volume():
     volume = _read().get('volume')

@@ -137,7 +137,7 @@ class Game():
             self.level.ui.help()
         elif self.state == 'scores':
             self.level.draw()
-            self.level.ui.scores(highscore.load_runs())
+            self.level.ui.scores(highscore.load_runs(), highscore.load_totals())
         elif self.state == 'paused':
             self.level.draw()
             self.level.ui.banner('PAUSED', 'Press P to continue', 'Press H for help', 'Press Q to quit',
