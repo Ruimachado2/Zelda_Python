@@ -1,7 +1,7 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–182
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–183
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 145 commits in 141 pull requests. Most PRs have one commit.
+There are 146 commits in 142 pull requests. Most PRs have one commit.
 PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 137, 139, 141, 143, 145, 147, 149, 151, 153, 155 and 166 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
@@ -77,6 +77,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 1
 - [Part 71: Other upgrades (PR 180)](#part-71-other-upgrades-pr-180)
 - [Part 72: Fog (PR 181)](#part-72-fog-pr-181)
 - [Part 73: Grades (PR 182)](#part-73-grades-pr-182)
+- [Part 74: Goals (PR 183)](#part-74-goals-pr-183)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -1131,6 +1132,16 @@ A new round now takes about 13 ms to start instead of 370 (one computer, no wind
 ### PR 182 · `2ff5c89` · Grade every won round
 
 `code/level.py`: `grade` rates a won round from S to C by hits taken, time and the challenge.
+
+## Part 74: Goals (PR 183)
+
+### PR 183 · `f734de2` · Add long-term goals
+
+| File | Change |
+| --- | --- |
+| `code/goals.py` | Ten long-term goals, checked when a round ends. |
+| `code/highscore.py` | Saves the ones reached. |
+| `code/main.py`, `code/ui.py`, `code/controls.py` | A page for them, under G or LB on the title screen. |
 
 ## Merge commits
 

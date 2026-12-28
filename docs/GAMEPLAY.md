@@ -23,6 +23,8 @@ The end of a round shows the hits you took, the attacks you dodged and the most 
 
 The five best finished games and the number of monsters you have defeated are listed under S on the title screen, with your fastest win of any round on each difficulty. A game counts as finished when you die, and monsters are added when a round ends or you leave it.
 
+Ten long-term goals are listed under G on the title screen. Each is reached once and then kept.
+
 The best score is saved in `savegame.json`, and so is the start of each round after the first. Dying in round 2 or later clears the saved round, and reaching round 2 in a new game replaces it.
 
 ## Controls
@@ -32,6 +34,7 @@ The best score is saved in `savegame.json`, and so is the start of each round af
 | C | Continue the saved round (on the title screen) |
 | D | Change the difficulty (on the title screen) |
 | S | Best runs (on the title screen) |
+| G | Goals (on the title screen) |
 | 1, 2 or 3 | Choose an upgrade after winning a round |
 | 4 | See three other upgrades, for 1000 points |
 | Arrow keys or WASD | Move |
