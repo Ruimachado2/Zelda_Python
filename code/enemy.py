@@ -8,8 +8,13 @@ from support import import_folder
 from particles import Effect
 from magic import MonsterFlame
 
+def golden_copy(frame):
+    frame = frame.copy() # the original is shared
+    frame.fill(GOLDEN_TINT, special_flags = pygame.BLEND_RGB_ADD)
+    return frame
+
 class Enemy(Entity):
-    def __init__(self, name, pos, groups, obstacle_sprites, flame_sprites, toughness = 1, strength = 1, boss = False):
+    def __init__(self, name, pos, groups, obstacle_sprites, flame_sprites, toughness = 1, strength = 1, boss = False, golden = False):
         super().__init__(groups, obstacle_sprites)
         self.name = name
         self.flame_sprites = flame_sprites
@@ -17,6 +22,10 @@ class Enemy(Entity):
         self.stats['health'] = round(self.stats['health'] * toughness)
         self.stats['damage'] = round(self.stats['damage'] * strength)
         self.boss = boss
+        self.golden = golden
+        if golden:
+            self.stats['health'] *= GOLDEN_HEALTH
+            self.stats['score'] *= GOLDEN_SCORE
         if boss:
             boss_health, boss_size = BOSSES[name]
             for stat, factor in (('health', boss_health), ('damage', BOSS_DAMAGE), ('score', BOSS_SCORE),
@@ -30,6 +39,8 @@ class Enemy(Entity):
         if boss:
             self.animations = {status: [pygame.transform.scale_by(frame, boss_size) for frame in frames]
                                for status, frames in self.animations.items()}
+        if golden:
+            self.animations = {status: [golden_copy(frame) for frame in frames] for status, frames in self.animations.items()}
         self.health = self.stats['health']
         self.hit_time = None
         self.last_swing = None
