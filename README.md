@@ -56,6 +56,7 @@ Defeat all the monsters to win the round. Each round makes them stronger, and le
 | O | Options: shake and rumble, flashing, hints, music, damage numbers and the round clock (on the title and pause screens) |
 | P or Esc | Pause (also happens when you switch to another window). Q quits while paused and on the title screen |
 | F11 | Fullscreen, remembered for the next time |
+| F12 | Save a picture of the screen in the folder `screenshots` |
 
 ### Controller
 Uses the button layout of an Xbox controller.
