@@ -52,6 +52,7 @@ class Level:
         self.pickup_sprites = pygame.sprite.Group()
         self.number_sprites = pygame.sprite.Group() # drawn on top of everything in the world
         self.flame_sprites = pygame.sprite.Group() # thrown by monsters
+        self.second_hits = [] # of a rapier's finishing blows: (when, monster, damage)
         self.grass_fires = {} # burning grass -> (when it is gone, how many steps it still spreads)
         self.flame_sprites.last_throw = -THROW_GAP # when a monster last began to throw
 
@@ -549,6 +550,8 @@ class Level:
                     continue
                 if self.player.landed():
                     self.player.gain_energy(weapon.get('energy', 0))
+                    if self.player.finisher:
+                        self.player.gain_energy(weapon.get('more_energy', 0))
                 new = self.player.attack_time not in enemy.recent_hits
                 if weapon.get('interrupts') and new:
                     enemy.interrupt()
@@ -558,6 +561,17 @@ class Level:
                     self.show_blow(enemy.hitbox.center)
                 if new and self.player.finisher and 'stuns' in weapon:
                     enemy.stun(weapon['stuns'])
+                if new and self.player.finisher and 'again' in weapon:
+                    self.second_hits.append((gameclock.now() + AGAIN_TIME, enemy, damage * weapon['again']))
+
+    def hit_again(self):
+        """The second hit of a rapier's finishing blow follows the monster, wherever the first one pushed it."""
+        due = [hit for hit in self.second_hits if gameclock.now() >= hit[0]]
+        self.second_hits = [hit for hit in self.second_hits if hit not in due]
+        for _, enemy, damage in due:
+            if enemy.alive():
+                Effect('sparkle', enemy.hitbox.center, self.visible_sprites)
+                self.hit_enemy(enemy, damage, object(), enemy.hitbox.center, True, push = 0, sneak = 1)
 
     def show_blow(self, place):
         """A finishing blow is felt as well as seen, unless the player has switched that off."""
@@ -980,6 +994,7 @@ class Level:
         self.number_sprites.update()
         self.separate_enemies()
         self.player_attack()
+        self.hit_again()
         if self.player.weapon:
             self.cut_grass(self.player.weapon.swing)
         self.return_flames()

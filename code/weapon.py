@@ -1,10 +1,11 @@
 import pygame
 from support import load_image
+from magic import DIRECTIONS
 
 class Weapon(pygame.sprite.Sprite):
     def __init__(self, player, name, groups):
         super().__init__(groups)
-        direction = player.facing
+        direction = self.direction = player.facing
         self.image = load_image(f'./graphics/weapons/{name}/{direction}.png')
 
         body = player.rect
@@ -30,6 +31,19 @@ class Weapon(pygame.sprite.Sprite):
             front.bottom = body.bottom
         self.swing = pygame.sprite.Sprite()
         self.swing.rect = front.union(self.rect)
+        self.swing.mask = pygame.mask.Mask(self.swing.rect.size, fill = True)
+
+    def lengthen(self, more):
+        """Reach this many px further, with a streak of light to show it."""
+        way = pygame.math.Vector2(DIRECTIONS[self.direction])
+        whole = self.rect.union(self.rect.move(way * more))
+        tip = pygame.math.Vector2(self.rect.center) + way.elementwise() * self.rect.size / 2 - whole.topleft
+        side = way.rotate(90) * 9
+        image = pygame.Surface(whole.size, pygame.SRCALPHA)
+        pygame.draw.polygon(image, (255, 236, 170, 170), [tip + side - way * 16, tip + way * more, tip - side - way * 16])
+        image.blit(self.image, pygame.math.Vector2(self.rect.topleft) - whole.topleft)
+        self.image, self.rect = image, whole
+        self.swing.rect = self.swing.rect.union(whole)
         self.swing.mask = pygame.mask.Mask(self.swing.rect.size, fill = True)
 
     def glow(self):

@@ -148,7 +148,7 @@ class Enemy(Entity):
         if not self.boss:
             self.interrupt()
             self.charge_way = None
-            self.stunned_until = gameclock.now() + duration
+            self.stunned_until = max(self.stunned_until, gameclock.now() + duration) # never shorter than it was
 
     def stunned(self):
         return gameclock.now() < self.stunned_until

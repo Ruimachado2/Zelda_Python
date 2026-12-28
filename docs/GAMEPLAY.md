@@ -141,10 +141,10 @@ A swing lasts 300 ms plus the cooldown, and you cannot move during it. Pressing 
 | Weapon | Damage | Cooldown (ms) | Best at |
 | --- | --- | --- | --- |
 | Sword | 15 | 100 | Hitting flames back: 250 ms instead of 150. At full health its finishing blow sends out a wave that does 12 damage up to 260 px away, also along walls |
-| Lance | 23 | 400 | Pushing monsters 1.6 times as far |
+| Lance | 23 | 400 | Pushing monsters 1.6 times as far; its finishing blow hits everything up to 100 px further ahead |
 | Axe | 25 | 300 | Stopping attacks that are being prepared, except a boss's; its finishing blow stuns others for 0.9 seconds |
-| Rapier | 12 | 50 | Triple damage instead of double on monsters that have not noticed you |
-| Sai | 16 | 80 | 2 energy for each swing that hits |
+| Rapier | 12 | 50 | Triple damage instead of double on monsters that have not noticed you; its finishing blow hits a second time for half as much |
+| Sai | 16 | 80 | 2 energy for each swing that hits, and 5 more for a finishing blow |
 
 Every third swing in a row that hits is a finishing blow: the weapon glows, and it does one and a half times the damage and pushes further. At most 1.5 seconds may pass between hits, and a quick miss does not matter. Dots above your weapon at the bottom left count the hits, and turn gold when the next swing is a finishing blow. When it lands, a pale ring spreads from the monster and the picture shakes a little; the options "Flashing" and "Shake and rumble" switch these off.
 

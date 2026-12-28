@@ -15,23 +15,25 @@ ATTACK_TIME = 300 # ms, plus the weapon's cooldown
 # the shorter the reach, the more damage per second
 WEAPONS = {
     'sword'  : {'cooldown': 100, 'damage': 15, 'returns': 250},
-    'lance'  : {'cooldown': 400, 'damage': 23, 'push': 1.6},
+    'lance'  : {'cooldown': 400, 'damage': 23, 'push': 1.6, 'pierces': 100},
     'axe'    : {'cooldown': 300, 'damage': 25, 'interrupts': True, 'stuns': 900},
-    'rapier' : {'cooldown': 50,  'damage': 12, 'sneak': 3},
-    'sai'    : {'cooldown': 80,  'damage': 16, 'energy': 2},
+    'rapier' : {'cooldown': 50,  'damage': 12, 'sneak': 3, 'again': 0.5},
+    'sai'    : {'cooldown': 80,  'damage': 16, 'energy': 2, 'more_energy': 5},
 }
 
 # what each is best at: 'returns' ms from the start of a swing that send flames back (others RETURN_TIME),
 # 'push' times the normal knockback, 'interrupts' attacks being prepared, 'sneak' damage on
 # monsters that have not noticed the player (others SNEAK_DAMAGE), 'stuns' ms by a finishing blow, 'energy' for each swing that hits
-WEAPON_TRAITS = {'sword': 'Hits flames back, sends out waves', 'lance': 'Pushes further', 'axe': 'Stops attacks, and third hits stun',
-                 'rapier': 'Triple damage when unnoticed', 'sai': 'Hits give energy'}
+# and with a finishing blow: 'pierces' px further, hits 'again' for this share of the damage, 'more_energy' on top
+WEAPON_TRAITS = {'sword': 'Hits flames back, sends out waves', 'lance': 'Pushes further, third hits reach further', 'axe': 'Stops attacks, and third hits stun',
+                 'rapier': 'Triple damage unnoticed, third hits twice', 'sai': 'Hits give energy, third hits even more'}
 
 # every third hit in a row is a finishing blow
 FINISHER_HITS = 3
 FINISHER_TIME = 1500 # ms allowed from one hit to the next
 FINISHER_DAMAGE = 1.5 # times normal
 FINISHER_KNOCKBACK = 1.5
+AGAIN_TIME = 150 # ms from a rapier's finishing blow to its second hit
 
 WAVE_DAMAGE = 12 # of the wave that a sword's finishing blow sends out at full health
 WAVE_RANGE = 260 # px
