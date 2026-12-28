@@ -57,7 +57,7 @@ The best score is saved in `savegame.json`, and so is the start of each round af
 | - and + | Volume |
 | H | Help, three pages (on the title and pause screens) |
 | T | Title screen (while paused or after dying); a round in progress is lost, the saved start of it is kept |
-| O | Options: shake and rumble, flashing, hints, music and damage numbers (on the title and pause screens) |
+| O | Options: shake and rumble, flashing, hints, music, damage numbers and the round clock (on the title and pause screens) |
 | P or Esc | Pause (also happens when you switch to another window) |
 | Q while paused or on the title screen | Quit. While paused, like T, it asks first if you have defeated a monster in this round |
 | F11 | Fullscreen, remembered for the next time |
