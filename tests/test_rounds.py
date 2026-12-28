@@ -1,5 +1,7 @@
 from unittest import mock
 from helpers import *
+from hazards import Hazard
+from goals import GOALS
 import gameclock
 import controls
 import options
@@ -463,6 +465,7 @@ class Difficulty(GameTest):
 class Goals(GameTest):
     def end(self, number = 1, difficulty = 'Normal', won = True, **counts):
         level = self.game.level = Level(number, 0, difficulty)
+        counts.setdefault('spells_cast', 1)
         for name, value in counts.items():
             setattr(level if hasattr(level, name) else level.player, name, value)
         if won:
@@ -478,6 +481,9 @@ class Goals(GameTest):
                                (dict(number = 2, hits_taken = 1), {'grade'}), (dict(won = False, best_combo = 5), {'combo'}),
                                (dict(won = False, returned_flames = 5), {'flames'}), (dict(number = 5, hits_taken = 9), {'round5'}),
                                (dict(number = 3, difficulty = 'Hard', hits_taken = 9), {'hard'}), (dict(number = 10, hits_taken = 9), {'round10'}),
+                               (dict(hits_taken = 9, spells_cast = 0), {'no_spells'}), (dict(won = False, hazard_kills = 1), {'storm'}),
+                               (dict(won = False, special_kills = {'icy', 'healing', 'fiery'}), {'special'}),
+                               (dict(number = 5, hits_taken = 1, best_combo = 3), {'grade5'}), (dict(number = 15, hits_taken = 9), {'round15'}),
                                (dict(won = False, kills = {'squid': 1000}), {'total'})):
             before = set(goals.reached())
             lines = [line for line in self.end(**options) if line.startswith('Goal reached')]
@@ -809,6 +815,28 @@ class DamagedSave(GameTest):
             self.assertEqual(highscore.load(), 5)
             with open(highscore.PATH + '.damaged') as file:
                 self.assertEqual(file.read(), text)
+
+class MoreGoals(GameTest):
+    def test_special_monsters_and_hazards_count(self):
+        self.game.level = Level(6)
+        self.open_ground()
+        special = {enemy.variant: enemy for enemy in self.level.enemy_sprites if enemy.variant}
+        self.assertEqual(set(special), {name for name, *_ in VARIANTS.values()})
+        for enemy in special.values():
+            self.assertFalse(GOALS['special'][1](self.level))
+            self.level.hit_enemy(enemy, 10 ** 6, object(), (0, 0))
+        self.assertTrue(GOALS['special'][1](self.level))
+        self.assertFalse(GOALS['storm'][1](self.level))
+        self.level.hazards.clear()
+        victim = self.monster('spirit', 5000, speed = 0)
+        self.level.hazards.append(Hazard(victim.pos, 50, 1, 0, 10 ** 6, 'a test', 'thunder'))
+        self.frames(2)
+        self.assertTrue(GOALS['storm'][1](self.level))
+
+    def test_the_page_fits(self):
+        width = max(self.level.ui.small_font.size(text)[0] for text, _ in GOALS.values())
+        self.assertLess(270 + width, WIDTH)
+        self.assertLess(140 + len(GOALS) * 33, HEIGTH - 60)
 
 if __name__ == '__main__':
     unittest.main()

@@ -156,12 +156,12 @@ class UI:
         title = self.big_font.render(f'GOALS {len(reached)} OF {len(GOALS)}', True, 'white')
         self.display_surface.blit(title, title.get_rect(center = (WIDTH // 2, 80)))
         for i, (name, (text, _)) in enumerate(GOALS.items()):
-            done, y = name in reached, 160 + i * 46
+            done, y = name in reached, 140 + i * 33
             box = pygame.Rect(230, y, 22, 22)
             pygame.draw.rect(self.display_surface, '#9dff7a' if done else '#777777', box, 0 if done else 3)
             self.display_surface.blit(self.small_font.render(text, True, 'white' if done else '#aaaaaa'), (270, y))
         text = self.small_font.render(f"Press {controls.prompt('G', 'LB')} to go back", True, 'white')
-        self.display_surface.blit(text, text.get_rect(center = (WIDTH // 2, HEIGTH - 60)))
+        self.display_surface.blit(text, text.get_rect(center = (WIDTH // 2, HEIGTH - 40)))
 
     def announce(self, title, lines, strength):
         """Words over the running game; strength goes from 1 to 0 as they fade."""
