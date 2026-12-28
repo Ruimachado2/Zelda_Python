@@ -63,6 +63,7 @@ class Level:
 
         self.ui = UI()
         self.score = score
+        self.best_before = highscore.load() # the best score when this round began
         self.play_time = 0 # seconds
         self.announce_frames = ANNOUNCE_FRAMES
         self.fade_frames = FADE_FRAMES
@@ -702,7 +703,7 @@ class Level:
         if self.boss and self.boss.alive() and self.boss.alert:
             self.ui.boss_bar(self.boss)
         self.ui.draw(self.player, self.score, len(self.enemy_sprites), self.round_number, self.combo_factor(), self.difficulty, self.combo_left(),
-                     self.challenge.progress() if self.challenge else None)
+                     self.challenge.progress() if self.challenge else None, record = 0 < self.best_before < self.score)
 
     def run(self):
         #update and draw game
