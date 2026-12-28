@@ -1,10 +1,24 @@
 """Draws the world around the player."""
 import pygame
 from functools import lru_cache
+import options
+from settings import OUTLINE
 
 @lru_cache(maxsize = None)
 def load_floor():
     return pygame.image.load('./graphics/tilemap/ground.png').convert() # without transparency it draws faster
+
+@lru_cache(maxsize = 256)
+def draw_outline(image):
+    """A white line around what is drawn in a picture, to be seen on every ground. The result is larger by OUTLINE + 1 on each side."""
+    shape = pygame.mask.from_surface(image)
+    edge = OUTLINE + 1
+    outline = pygame.Surface((image.get_width() + 2 * edge, image.get_height() + 2 * edge), pygame.SRCALPHA)
+    for colour, reach in (('#111111', OUTLINE + 1), ('white', OUTLINE)):
+        silhouette = shape.to_surface(setcolor = colour, unsetcolor = (0, 0, 0, 0))
+        for turn in range(0, 360, 45):
+            outline.blit(silhouette, pygame.math.Vector2(edge, edge) + pygame.math.Vector2(reach, 0).rotate(turn))
+    return outline
 
 class YSortCameraGroup(pygame.sprite.Group):
     def __init__(self):
@@ -47,4 +61,6 @@ class YSortCameraGroup(pygame.sprite.Group):
             if hasattr(sprite, 'shadow'):
                 self.display_surface.blit(sprite.shadow, sprite.shadow_place().topleft - self.offset)
             offset_position = sprite.rect.topleft - self.offset
+            if getattr(sprite, 'outlined', False) and options.on('outlines'):
+                self.display_surface.blit(draw_outline(sprite.image), offset_position - (OUTLINE + 1, OUTLINE + 1))
             self.display_surface.blit(sprite.image, offset_position)

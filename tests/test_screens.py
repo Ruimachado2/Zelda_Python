@@ -374,7 +374,7 @@ class Options(GameTest):
         self.frames()
         gameclock.resume()
         self.game = Game()
-        self.assertEqual([options.on(name) for name in options.NAMES], [False] * len(options.NAMES))
+        self.assertEqual([options.on(name) for name in options.NAMES], [name in options.EXTRAS for name in options.NAMES])
         self.game.handle_key(pygame.K_RETURN)
         self.assertIsNone(self.level.hint())
         self.open_ground()
@@ -414,7 +414,7 @@ class Options(GameTest):
         for off in (None, 'shake', [1, []], ['nonsense'], {}):
             highscore._write(off = off)
             options.load()
-            self.assertTrue(all(options.on(name) for name in options.NAMES), off)
+            self.assertEqual({name for name in options.NAMES if not options.on(name)}, options.EXTRAS, off)
 
 class Window(GameTest):
     def test_the_mouse_pointer_is_hidden_only_while_playing(self):
@@ -1159,6 +1159,28 @@ class MapShapes(GameTest):
         seen.add(shape())
         self.assertEqual(len(seen), 4)
         self.assertNotIn(tuple([0] * 400), seen)
+
+class Outlines(GameTest):
+    def test_monsters_get_a_white_line_only_when_wanted(self):
+        self.addCleanup(options.load)
+        self.addCleanup(highscore.save_options, [])
+        self.open_ground()
+        self.frames()
+        self.monster('bamboo', 150, speed = 0)
+        level, screen = self.level, self.game.screen
+        def picture():
+            level.visible_sprites.custom_draw(self.player)
+            return screen.copy()
+        plain = picture()
+        options.toggle('outlines')
+        outlined = picture()
+        changed = pygame.mask.from_threshold(outlined, (0, 0, 0), (1, 1, 1), plain)
+        changed.invert()
+        self.assertGreater(changed.count(), 200)
+        self.assertEqual(len(changed.get_bounding_rects()), 1) # around the monster, and not the player
+        self.assertEqual(options.on('outlines'), True)
+        options.load()
+        self.assertTrue(options.on('outlines')) # remembered
 
 if __name__ == '__main__':
     unittest.main()

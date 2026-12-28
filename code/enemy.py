@@ -11,6 +11,8 @@ from particles import Effect
 from magic import MonsterFlame
 
 class Enemy(Entity):
+    outlined = True # if the player has switched that on
+
     def __init__(self, name, pos, groups, obstacle_sprites, flame_sprites, toughness = 1, strength = 1, boss = False, golden = False):
         super().__init__(groups, obstacle_sprites)
         self.name = name
