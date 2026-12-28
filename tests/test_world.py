@@ -538,5 +538,22 @@ class HiddenByTheDark(GameTest):
             enemy.ignite()
             self.assertEqual(self.level.hidden_target() is enemy, hidden)
 
+class StoppedCharges(GameTest):
+    def test_a_charge_that_never_began_lights_no_barrel(self):
+        for stopped in (True, False):
+            self.game.level = Level(2)
+            self.open_ground()
+            self.player.take_damage = lambda amount: False
+            raccoon = self.monster('raccoon', 300, speed = 0, cooldown = 10 ** 6)
+            raccoon.alert = True
+            barrel = self.level.barrel_sprites.sprites()[0]
+            barrel.rect.center = barrel.hitbox.center = raccoon.hitbox.centerx, raccoon.hitbox.centery + 52
+            self.frames(10)
+            self.assertTrue(raccoon.preparing_charge)
+            if stopped:
+                raccoon.interrupt()
+            self.frames(FPS * (CHARGE_WINDUP + CHARGE_TIME) // 1000)
+            self.assertEqual(barrel.burst_time is None, stopped)
+
 if __name__ == '__main__':
     unittest.main()

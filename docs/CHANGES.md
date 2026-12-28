@@ -1,7 +1,7 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–343
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156–165 and 167–344
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 307 commits in 302 pull requests. Most PRs have one commit.
+There are 308 commits in 303 pull requests. Most PRs have one commit.
 PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 137, 139, 141, 143, 145, 147, 149, 151, 153, 155 and 166 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
@@ -238,6 +238,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 1
 - [Part 232: Moves that recharge (PR 341)](#part-232-moves-that-recharge-pr-341)
 - [Part 233: Barrels and words on the large map (PR 342)](#part-233-barrels-and-words-on-the-large-map-pr-342)
 - [Part 234: Arrows at night and in fog (PR 343)](#part-234-arrows-at-night-and-in-fog-pr-343)
+- [Part 235: Stopped charges (PR 344)](#part-235-stopped-charges-pr-344)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -2267,6 +2268,12 @@ The large map shows the barrels, and `MiniMap.explain` lists beside it what the 
 ### PR 343 · `d0fdd48` · Point to monsters that darkness or fog hides
 
 At night and in fog, monsters and the spring in the dark part of the screen counted as visible, so no arrow pointed to them. `Level.in_sight` now takes the light and the fog into account.
+
+## Part 235: Stopped charges (PR 344)
+
+### PR 344 · `788665e` · Let only a charge that runs light barrels
+
+A raccoon stopped while it prepared to charge still lit a barrel beside it 0.7 seconds later. `Level.strike_barrels` now looks at when a raccoon last began to run.
 
 ## Merge commits
 
