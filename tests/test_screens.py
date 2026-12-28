@@ -593,5 +593,19 @@ class Fullscreen(GameTest):
             highscore.save_fullscreen(True)
             self.assertFalse(Game().full)
 
+class FadeIn(GameTest):
+    def test_a_round_comes_out_of_the_dark(self):
+        self.game.level = Level()
+        def brightness():
+            return sum(pygame.transform.average_color(self.game.screen)[:3])
+        self.frames()
+        start = brightness()
+        self.frames(FADE_FRAMES // 2)
+        middle = brightness()
+        self.frames(FADE_FRAMES)
+        self.assertLess(start, middle)
+        self.assertLess(middle, brightness())
+        self.assertEqual(self.level.fade_frames, 0)
+
 if __name__ == '__main__':
     unittest.main()
