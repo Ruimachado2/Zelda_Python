@@ -174,7 +174,7 @@ You start with 60 energy, which refills by 4 per second. One in four pieces of c
 | --- | --- | --- |
 | Fireball | 20 | 35 damage to what it hits, then 4 more three times while it burns, except in the rain; burns grass. Flies the way you walk, also diagonally |
 | Thunder | 20 | 20 damage to every monster within 170 px, pushes them away and stops the attacks they are preparing, except a boss's |
-| Frost | 20 | Monsters within 200 px walk and recover at 40% of their pace for 3 seconds, a boss for one and a half |
+| Frost | 20 | Monsters within 200 px walk and recover at 40% of their pace for 3 seconds, a boss for one and a half. Puts out the flames flying within that distance |
 | Heal | 40 | Restores 20% of full health |
 
 A fireball does one and a half times the damage to a monster slowed by frost, which then thaws.

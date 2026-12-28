@@ -1,6 +1,7 @@
 from helpers import *
 from tile import Tile
 from level import Level
+from magic import Fireball, MonsterFlame
 
 class Magic(GameTest):
     def setUp(self):
@@ -373,6 +374,33 @@ class BurningIsNoSurprise(GameTest):
         self.frames(FPS * 4)
         self.assertEqual(500 - squid.health, FIREBALL_DAMAGE * SNEAK_DAMAGE + BURN_TIMES * BURN_DAMAGE)
         self.assertEqual(self.player.sneak_attacks, 1)
+
+class FrostPutsOutFlames(GameTest):
+    def flame(self, spirit, dx):
+        flame = MonsterFlame(spirit, self.player.hitbox.center, [self.level.visible_sprites, self.level.flame_sprites])
+        flame.pos.update(self.player.pos.x + dx, self.player.pos.y)
+        return flame
+
+    def test_those_near_go_out_and_do_no_harm(self):
+        self.open_ground()
+        spirit = self.monster('spirit', 5000, speed = 0)
+        near, far = self.flame(spirit, FROST_RANGE - 60), self.flame(spirit, FROST_RANGE + 100)
+        own = Fireball(self.player, [self.level.visible_sprites, self.player.spell_sprites])
+        self.hold(pygame.K_v)
+        self.frames()
+        self.hold()
+        self.assertEqual((near.alive(), far.alive(), own.alive()), (False, True, True))
+        far.kill()
+        self.frames(FPS)
+        self.assertEqual(self.player.health, PLAYER_HEALTH)
+
+    def test_not_without_energy(self):
+        self.open_ground()
+        flame = self.flame(self.monster('spirit', 5000, speed = 0), FROST_RANGE - 60)
+        self.player.energy = 0
+        self.hold(pygame.K_v)
+        self.frames()
+        self.assertTrue(flame.alive())
 
 if __name__ == '__main__':
     unittest.main()
