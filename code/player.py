@@ -52,9 +52,9 @@ class Player(Entity):
         self.chilled_until = 0
         self.energy = self.max_energy
         self.refused_time = -REFUSED_TIME # when a spell last cost too much
-        # a button still down from choosing an upgrade is not a new press
-        self.moves_held = self.held_moves(controls.Held())
-        self.spell_held = bool(self.moves_held & SPELLS)
+        self.moves_held = set()
+        self.spell_held = False
+        self.ignore_held() # such as the button that chose an upgrade
         self.pressed = None # the last move asked for and not yet made
         self.pressed_time = 0
         self.fire_reach = 1 # less in the rain
@@ -195,8 +195,14 @@ class Player(Entity):
     def held_moves(keys):
         return {move for move, names in MOVE_KEYS.items() if any(keys[key] for key in names)}
 
+    def ignore_held(self):
+        """A button still down from a menu is no move, until it is let go and pressed again."""
+        self.leftover = self.held_moves(controls.Held())
+
     def remember_presses(self, keys):
         held = self.held_moves(keys)
+        self.leftover &= held
+        held -= self.leftover
         for move in MOVE_KEYS:
             if move in held and move not in self.moves_held:
                 self.pressed = move

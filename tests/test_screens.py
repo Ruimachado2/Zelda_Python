@@ -1374,5 +1374,56 @@ class ThingsHelp(GameTest):
         self.assertTrue(mark.called)
         self.assertLess(max(call.args[1].bottom for call in screen.blit.call_args_list if isinstance(call.args[1], pygame.Rect)), HEIGTH)
 
+class ButtonsFromMenus(GameTest):
+    def setUp(self):
+        super().setUp()
+        self.open_ground()
+        self.pad = FakePad()
+        pads = mock.patch.dict(controls._pads, {7: self.pad})
+        pads.start()
+        self.addCleanup(pads.stop)
+
+    def press_a(self):
+        self.pad.buttons = {controls.A}
+        self.game.handle_event(pygame.event.Event(pygame.JOYBUTTONDOWN, button = controls.A))
+
+    def check_no_swing(self):
+        self.assertEqual(self.game.state, 'playing')
+        self.frames(20)
+        self.assertFalse(self.player.attacking) # A is still down
+        self.pad.buttons = set()
+        self.frames()
+        self.pad.buttons = {controls.A}
+        self.frames()
+        self.assertTrue(self.player.attacking)
+
+    def test_continuing_after_a_pause(self):
+        self.game.pause()
+        self.press_a()
+        self.check_no_swing()
+
+    def test_starting_a_game(self):
+        self.game.go_to_title()
+        self.press_a()
+        self.check_no_swing()
+
+    def test_choosing_an_upgrade(self):
+        for enemy in list(self.level.enemy_sprites):
+            enemy.kill()
+        self.frames(UPGRADE_DELAY + 1)
+        self.press_a()
+        self.assertEqual(self.level.round_number, 2)
+        self.check_no_swing()
+
+    def test_a_click_on_a_line(self):
+        self.game.pause()
+        self.frames()
+        place = next(area.center for line, area in self.level.ui.places if line.endswith('to continue'))
+        with mock.patch('pygame.mouse.get_pressed', return_value = (True, False, False)):
+            self.game.handle_event(pygame.event.Event(pygame.MOUSEBUTTONDOWN, pos = place, button = 1))
+            self.assertEqual(self.game.state, 'playing')
+            self.frames(5)
+            self.assertFalse(self.player.attacking)
+
 if __name__ == '__main__':
     unittest.main()

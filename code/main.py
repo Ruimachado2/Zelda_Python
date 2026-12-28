@@ -192,6 +192,7 @@ class Game():
         elif self.state == 'title' and key == pygame.K_RETURN:
             if self.level.difficulty != self.difficulty:
                 self.level = Level(difficulty = self.difficulty)
+            self.level.player.ignore_held()
             self.state = 'playing'
         elif self.state == 'title' and key == pygame.K_d:
             names = list(DIFFICULTIES)
@@ -261,10 +262,13 @@ class Game():
 
     def resume(self):
         self.state = 'playing'
+        self.level.player.ignore_held()
         gameclock.resume()
         sound.resume()
 
     def handle_event(self, event):
+        if event.type in (pygame.MOUSEMOTION, pygame.MOUSEBUTTONDOWN):
+            self.point(event) # before the click changes what the lines say, from buttons to keys
         controls.notice_use(event)
         if event.type == pygame.QUIT:
             self.level.leave()
@@ -274,8 +278,6 @@ class Game():
             self.handle_key(event.key)
         elif event.type == pygame.MOUSEWHEEL and event.y and self.state == 'playing' and not self.level.finished():
             self.level.player.next_weapon(-1 if event.y > 0 else 1)
-        elif event.type in (pygame.MOUSEMOTION, pygame.MOUSEBUTTONDOWN):
-            self.point(event)
         elif event.type in (pygame.JOYAXISMOTION, pygame.JOYHATMOTION):
             key = controls.steer(event)
             if key: # a stick is never quite still, and that must not count as an answer
