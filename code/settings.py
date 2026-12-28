@@ -216,6 +216,7 @@ CHILL_PACE = 0.55 # of their normal speed; a dodge is as fast as ever
 
 # feedback when the player is hurt
 SHAKE_FRAMES = 12
+HURT_SIDE_TIME = 700 # ms that a red arc shows where a hit came from
 TRAIL_SPEED = 0.006 # share of a bar per frame; how fast the pale part after a hit goes away
 LOW_HEALTH = 0.3 # the screen edge pulses red below this share of full health
 

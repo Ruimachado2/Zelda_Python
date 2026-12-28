@@ -56,6 +56,8 @@ class Player(Entity):
         # counted for the round's challenge
         self.hits_taken = 0
         self.hurt_by = None # what hit last, as text
+        self.hurt_from = None # where that came from
+        self.last_hurt = -HURT_SIDE_TIME
         self.dodged_attacks = 0
         self.spells_cast = 0
         self.returned_flames = 0
@@ -303,6 +305,17 @@ class Player(Entity):
             self.dodged_attacks += 1
             self.gain_energy(PERFECT_DODGE_ENERGY)
             Effect('sparkle', self.rect.center, self.groups()[0])
+
+    def hurt_side(self):
+        """The way the last hit came from, for a moment, and how strongly to show it."""
+        left = 1 - (gameclock.now() - self.last_hurt) / HURT_SIDE_TIME
+        way = self.hurt_from - self.pos if self.hurt_from and left > 0 else None
+        return (way, left) if way else None
+
+    def remember_hit(self, cause, source):
+        self.hurt_by = cause
+        self.hurt_from = pygame.math.Vector2(source)
+        self.last_hurt = gameclock.now()
 
     def take_damage(self, amount):
         if self.dodging():
