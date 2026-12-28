@@ -391,7 +391,7 @@ class Scores(GameTest):
             self.assertCountEqual([pos for _, pos in monsters(later)], [pos for _, pos in first])
             if number < 30:
                 self.assertTrue(all(home.distance_to(e.rect.center) > RACCOON_DISTANCE - TILESIZE
-                                    for e in later.enemy_sprites if e.name == 'raccoon'))
+                                    for e in later.enemy_sprites if e.name in ('raccoon', 'spirit')))
 
     def test_upgrades_add_up_and_are_lost_on_death(self):
         self.game.handle_key(pygame.K_1)
