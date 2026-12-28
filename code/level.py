@@ -337,11 +337,11 @@ class Level:
             loot.leave(enemy, self.player.luck, [self.visible_sprites, self.pickup_sprites])
 
     def current_combo(self):
-        return self.combo if gameclock.now() - self.last_kill < COMBO_TIME else 0
+        return self.combo if gameclock.now() - self.last_kill < COMBO_TIME + self.player.combo_time else 0
 
     def combo_left(self):
         """How much of the time for the next quick kill is left, from 1 to 0."""
-        return max(0, 1 - (gameclock.now() - self.last_kill) / COMBO_TIME) if self.combo else 0
+        return max(0, 1 - (gameclock.now() - self.last_kill) / (COMBO_TIME + self.player.combo_time)) if self.combo else 0
 
     def combo_factor(self):
         return 1 + COMBO_STEP * (max(1, min(self.current_combo(), COMBO_LIMIT)) - 1)

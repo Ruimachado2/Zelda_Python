@@ -34,6 +34,7 @@ class Player(Entity):
         self.leech = 0
         self.spell_reach = 1
         self.thorns = 0
+        self.combo_time = 0 # ms
         self.attackers = [] # that have just hurt the player from nearby
         self.dodge_time = -DODGE_COOLDOWN # ready straight away
         self.dodge_rewarded = True # has this dodge already avoided an attack?
@@ -102,6 +103,8 @@ class Player(Entity):
             return f'{DODGE_COOLDOWN / value / 1000:.2f} s'
         if name == 'thrift':
             return f'{round(FIREBALL_COST / value)}' # for a fireball
+        if name == 'combo_time':
+            return f'{(COMBO_TIME + value) / 1000:g} s'
         if name in ('max_health', 'max_energy', 'leech', 'thorns'):
             return f'{round(value)}'
         return f'{value / UPGRADES[name][2]:.0%}'

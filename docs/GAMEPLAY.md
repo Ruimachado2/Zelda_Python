@@ -92,6 +92,7 @@ After each round you choose one of three, picked at random from this list. You c
 | Cheaper spells | With one, fireball, thunder and frost cost 16 and heal 32; with two, 13 and 27 |
 | 2 health per kill | Also for monsters that burn or are struck by lightning |
 | Spells reach +20% | Fireball, thunder and frost |
+| Combos last 1.5 s longer | More time for the next quick kill |
 | Attackers take 15 damage | When a strike or charge hurts you, not a flame |
 | Double luck | Doubles the normal chance of healing leaves and of energy in cut grass |
 
