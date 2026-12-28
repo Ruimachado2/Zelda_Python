@@ -973,7 +973,7 @@ class HelpPages(GameTest):
     def test_left_and_right_turn_the_pages(self):
         self.game.state = 'title'
         self.game.handle_key(pygame.K_h)
-        for key, page in ((pygame.K_LEFT, 1), (pygame.K_RIGHT, 2), (pygame.K_RIGHT, 3), (pygame.K_LEFT, 2), *[(pygame.K_RIGHT, page) for page in (3, 4, 4)]):
+        for key, page in ((pygame.K_LEFT, 1), (pygame.K_RIGHT, 2), (pygame.K_RIGHT, 3), (pygame.K_LEFT, 2), *[(pygame.K_RIGHT, page) for page in (3, 4, 5, 5)]):
             self.game.handle_key(key)
             self.assertEqual((self.game.state, self.game.help_page), ('help', page))
         for pad in (False, True):
@@ -1359,6 +1359,18 @@ class ReadableNews(GameTest):
         self.level.ui.announce('', ['The last monsters are coming for you'], 1)
         self.assertEqual(self.game.screen.get_at((WIDTH // 2, 130))[0], 255)
         self.assertLess(self.game.screen.get_at((WIDTH // 2, 218))[0], 200)
+
+class ThingsHelp(GameTest):
+    def test_the_fifth_page_shows_things_and_fits(self):
+        width = lambda text: self.level.ui.small_font.size(text)[0]
+        self.assertLess(200 + max(width(tip) for _, tip in THING_TIPS.values()), WIDTH)
+        self.assertLess(max(width(tip) for tip in FIGHT_TIPS), WIDTH - 40)
+        self.game.state, self.game.help_page = 'help', 5
+        with mock.patch.object(self.level.ui, 'display_surface', wraps = self.game.screen) as screen, mock.patch.object(self.level.ui, 'bounty_mark') as mark:
+            screen.get_size.return_value = (WIDTH, HEIGTH)
+            self.level.ui.help(5)
+        self.assertTrue(mark.called)
+        self.assertLess(max(call.args[1].bottom for call in screen.blit.call_args_list if isinstance(call.args[1], pygame.Rect)), HEIGTH)
 
 if __name__ == '__main__':
     unittest.main()
