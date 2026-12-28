@@ -87,8 +87,9 @@ COMBO_LIMIT = 5 # kills in a row that count
 TIME_BONUS = 3000
 TIME_BONUS_LOSS = 5 # points lost per second
 
-# each round after the first makes monsters this much healthier and stronger
+# each round after the first adds this much to monsters' health and damage
 ROUND_GROWTH = 0.25
+ROUND_DAMAGE_GROWTH = 0.12 # slower, as the player gains little health
 
 # chosen on the title screen: monsters' health and damage, and what points are worth
 DIFFICULTIES = {'Easy': (0.7, 0.5), 'Normal': (1, 1), 'Hard': (1.3, 1.5)}
