@@ -56,6 +56,8 @@ class Level:
         self.score = score
         self.play_time = 0 # seconds
         self.announce_frames = ANNOUNCE_FRAMES
+        self.hunt = False # are the last monsters coming for the player?
+        self.hunt_frames = 0 # of telling so
         self.kills = {} # by kind of monster
         self.combo = 0 # kills in quick succession
         self.last_kill = 0
@@ -368,6 +370,15 @@ class Level:
                 for enemy in (caller, *heard):
                     FloatingNumber('!', '#ffd75e', enemy.rect.midtop, self.number_sprites)
 
+    def send_the_last(self):
+        if self.hunt or len(self.enemy_sprites) > HUNTERS:
+            return
+        self.hunt = True
+        self.hunt_frames = ANNOUNCE_FRAMES
+        self.navigator.search_everywhere()
+        for enemy in self.enemy_sprites:
+            enemy.hunting = True
+
     def bring_helpers(self):
         boss = self.boss
         if not (boss and boss.alive() and boss.wants_helpers()):
@@ -513,11 +524,15 @@ class Level:
             self.ui.announce(f'ROUND {self.round_number}', self.news(),
                              min(1, self.announce_frames * 2 / ANNOUNCE_FRAMES))
             self.announce_frames -= 1
+        if self.hunt_frames:
+            self.ui.announce('', ['The last monsters are coming for you'], min(1, self.hunt_frames * 2 / ANNOUNCE_FRAMES))
+            self.hunt_frames -= 1
         hint = self.hint()
         if hint:
             self.ui.hint(hint)
         self.play_time += 1 / FPS
         health = self.player.health
+        self.send_the_last()
         for enemy in self.enemy_sprites:
             enemy.think(self.player, self.navigator)
         self.answer_calls()

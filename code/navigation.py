@@ -10,6 +10,10 @@ class Navigator:
         self.steps = {} # cell -> number of steps to the player
         self.key = None
 
+    def search_everywhere(self):
+        self.max_steps = 10 ** 6
+        self.key = None # search again
+
     @staticmethod
     def cell_of(pos):
         return (int(pos[0]) // TILESIZE, int(pos[1]) // TILESIZE)

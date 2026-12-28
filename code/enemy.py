@@ -49,6 +49,7 @@ class Enemy(Entity):
         self.next_burn = 0
         self.fire_reach = 1 # less in the rain
         self.alert = False # has it noticed the player?
+        self.hunting = False # one of the last, which come from anywhere
         self.helpers = [] # brought by a boss
         self.last_call = 0 # when it last brought some
         self.calling = False # has it just seen the player, and not yet called others?
@@ -166,7 +167,9 @@ class Enemy(Entity):
             Effect(ATTACK_EFFECTS[self.name], player.rect.center, self.groups()[0])
 
     def notice(self, player, navigator, distance):
-        if self.alert:
+        if self.hunting:
+            self.alert = True
+        elif self.alert:
             # keeps chasing round corners until the player gets well away
             self.alert = distance <= self.stats['notice_radius'] * LOSE_INTEREST
         elif distance <= self.stats['notice_radius']:
