@@ -4,7 +4,7 @@
 
 | File | Responsibility |
 | --- | --- |
-| `main.py` | Window, music, game states (`title`, `playing`, `paused`, `help`), main loop. |
+| `main.py` | Window, music, game states (`title`, `playing`, `paused`, `help`, `scores`), main loop. |
 | `level.py` | Builds the map, runs one frame of the world, combat, death and victory. `YSortCameraGroup` draws sprites around the player, sorted by height on screen. |
 | `entity.py` | Shared movement, collision, shoving and animation. |
 | `player.py` | Input, facing, attacks, dodging, weapon switching, spells, health, energy and upgrades. |
@@ -16,7 +16,7 @@
 | `particles.py` | One-off effect animations and damage numbers. |
 | `magic.py` | The fireball and the flames spirits throw. |
 | `pickup.py` | Healing leaves. |
-| `highscore.py` | Loads and saves the best score, the current round and the volume. |
+| `highscore.py` | Loads and saves the best score and runs, totals, the current round, difficulty and volume. |
 | `ui.py` | Health and energy bars, monster bars, weapon icon, score, banners, arrow to hidden monsters. |
 | `gameclock.py` | Game time that stops while paused. |
 | `minimap.py` | The small map in the corner. |
