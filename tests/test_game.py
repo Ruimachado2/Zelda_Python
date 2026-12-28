@@ -804,6 +804,20 @@ class MonsterBehaviour(GameTest):
         self.frames(2)
         self.assertEqual(enemy.status, 'idle')
 
+class Volleys(GameTest):
+    def test_spirits_take_turns(self):
+        self.open_ground()
+        self.player.take_damage = lambda amount: False
+        spirits = [self.monster('spirit', dx, dy, speed = 0) for dx, dy in ((200, 0), (-200, 0), (0, 200))]
+        throws = set()
+        for _ in range(FPS * 6):
+            self.frames()
+            throws.update(enemy.last_attack for enemy in spirits if enemy.winding_up)
+        times = sorted(throws)
+        self.assertGreater(len(times), 4)
+        self.assertGreaterEqual(min(b - a for a, b in zip(times, times[1:])), THROW_GAP)
+        self.assertTrue(all(enemy.last_attack > 0 for enemy in spirits)) # nobody is left out
+
 class Spirits(GameTest):
     def test_they_back_off_between_throws_but_can_be_caught(self):
         self.open_ground()

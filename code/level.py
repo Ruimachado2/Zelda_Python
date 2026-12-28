@@ -37,6 +37,7 @@ class Level:
         self.pickup_sprites = pygame.sprite.Group()
         self.number_sprites = pygame.sprite.Group() # drawn on top of everything in the world
         self.flame_sprites = pygame.sprite.Group() # thrown by monsters
+        self.flame_sprites.last_throw = -THROW_GAP # when a monster last began to throw
 
         # sprite setup
         self.create_map()
