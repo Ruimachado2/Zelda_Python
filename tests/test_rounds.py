@@ -446,7 +446,7 @@ class Difficulty(GameTest):
         self.game = Game()
         self.assertEqual(self.game.difficulty, 'Hard')
         self.game.handle_key(pygame.K_d) # choosing for a new game leaves the saved one alone
-        self.assertEqual(self.game.difficulty, 'Easy')
+        self.assertEqual(self.game.difficulty, 'Expert')
         self.game.handle_key(pygame.K_c)
         self.assertEqual((self.level.round_number, self.level.difficulty), (2, 'Hard'))
         self.player.health = 0
@@ -896,6 +896,14 @@ class Leftovers(GameTest):
         self.assertEqual(level.score, 150)
         level.finish()
         self.assertEqual(level.score, 150)
+
+class Expert(GameTest):
+    def test_it_comes_after_hard_and_counts_for_the_goal(self):
+        self.assertEqual(list(DIFFICULTIES), ['Easy', 'Normal', 'Hard', 'Expert'])
+        for name, counts in (('Normal', False), ('Hard', True), ('Expert', True)):
+            level = Level(3, 0, name)
+            level.enemy_sprites.empty()
+            self.assertEqual(bool(GOALS['hard'][1](level)), counts)
 
 if __name__ == '__main__':
     unittest.main()

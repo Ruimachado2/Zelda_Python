@@ -11,7 +11,7 @@ GOALS = {
     'flames'   : ('Hit 5 flames back in one round', lambda level: level.player.returned_flames >= 5),
     'round5'   : ('Win round 5', lambda level: level.won() and level.round_number >= 5),
     'round10'  : ('Win round 10', lambda level: level.won() and level.round_number >= 10),
-    'hard'     : ('Win round 3 on hard', lambda level: level.won() and level.round_number >= 3 and level.difficulty == 'Hard'),
+    'hard'     : ('Win round 3 on hard or expert', lambda level: level.won() and level.round_number >= 3 and level.difficulty in ('Hard', 'Expert')),
     'special'  : ('Defeat an icy, a healing and a fiery monster in one round', lambda level: level.special_kills >= {'icy', 'healing', 'fiery'}),
     'storm'    : ('Let lightning or an explosion defeat a monster', lambda level: level.hazard_kills),
     'no_spells': ('Win a round without casting a spell', lambda level: level.won() and level.player.spells_cast == 0),
