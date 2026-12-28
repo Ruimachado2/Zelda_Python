@@ -62,7 +62,7 @@ class Game():
         elif self.state == 'title' and key == pygame.K_s:
             self.before_help = self.state
             self.state = 'scores'
-            self.records = highscore.load_runs(), highscore.load_totals()
+            self.records = highscore.load_runs(), highscore.load_totals(), highscore.load_fastest()
         elif self.state in ('title', 'paused') and key == pygame.K_o:
             self.before_help = self.state
             self.state = 'options'

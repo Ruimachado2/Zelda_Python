@@ -19,7 +19,7 @@ Its progress is on the right of the screen, green once reached and grey when mis
 
 The end of a round shows the hits you took, the attacks you dodged and the most monsters you defeated in quick succession.
 
-The five best finished games and the number of monsters you have defeated are listed under S on the title screen. A game counts as finished when you die, and monsters are added when a round ends or you leave it.
+The five best finished games and the number of monsters you have defeated are listed under S on the title screen, with your fastest win of any round on each difficulty. A game counts as finished when you die, and monsters are added when a round ends or you leave it.
 
 The best score is saved in `savegame.json`, and so is the start of each round after the first. Dying in round 2 or later clears the saved round, and reaching round 2 in a new game replaces it.
 

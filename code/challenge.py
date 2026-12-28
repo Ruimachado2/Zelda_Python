@@ -1,5 +1,6 @@
 """An extra goal in each round after the first, worth points if it is met when the round is won."""
 from settings import *
+from support import clock_time
 
 # a limit can be broken; anything else has to be reached. Each has a text, a check, and a short state for the screen
 CHALLENGES = (
@@ -12,7 +13,7 @@ CHALLENGES = (
     ('Defeat 3 monsters in quick succession', False, lambda level: level.best_combo >= 3,
      lambda level: f'QUICK KILLS {3 if level.best_combo >= 3 else level.current_combo()} OF 3'),
     ('Win within 5 minutes', True, lambda level: level.play_time <= 300,
-     lambda level: 'TIME {}:{:02}'.format(*divmod(max(0, 300 - int(level.play_time)), 60))),
+     lambda level: f'TIME {clock_time(max(0, 300 - int(level.play_time)))}'),
     ('Land 10 finishing blows', False, lambda level: level.player.finishers >= 10,
      lambda level: f'FINISHERS {min(level.player.finishers, 10)} OF 10'),
     ('Hit 3 flames back', False, lambda level: level.player.returned_flames >= 3,

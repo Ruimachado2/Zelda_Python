@@ -2014,6 +2014,36 @@ class CheaperSpells(GameTest):
         highscore.save_progress(progress)
         self.assertEqual(highscore.load_progress()['upgrades']['thrift'], 1)
 
+class FastestWin(GameTest):
+    def win(self, seconds, difficulty = 'Normal'):
+        self.game.level = Level(1, 0, difficulty)
+        self.level.play_time = seconds
+        self.level.enemy_sprites.empty()
+        return self.level.finish()[0]
+
+    def test_only_a_quicker_win_on_the_same_difficulty_counts(self):
+        self.assertEqual(self.win(200.9), 'Time 3:20 - your fastest - bonus 2000')
+        self.assertEqual(self.win(200), 'Time 3:20 - bonus 2000')
+        self.assertIn('your fastest', self.win(300, 'Hard'))
+        self.assertIn('your fastest', self.win(65))
+        self.assertEqual(highscore.load_fastest(), {'Normal': 65, 'Hard': 300})
+        self.game.state = 'title'
+        self.game.handle_key(pygame.K_s)
+        with mock.patch.object(self.level.ui, 'banner', wraps = self.level.ui.banner) as banner:
+            self.frames()
+        self.assertIn('Fastest win: Normal 1:05 - Hard 5:00', banner.call_args.args)
+
+    def test_dying_sets_no_time(self):
+        self.level.play_time = 10
+        self.player.health = 0
+        self.level.finish()
+        self.assertEqual(highscore.load_fastest(), {})
+
+    def test_broken_times_are_ignored(self):
+        for times in (None, 'x', [1], {'Normal': 'x'}, {'Normal': -1}, {'Normal': None}, {'Silly': 5}):
+            highscore._write(fastest = times)
+            self.assertEqual(highscore.load_fastest(), {}, times)
+
 class RandomInput(GameTest):
     def test_no_sequence_of_keys_breaks_the_game(self):
         r = random.Random(1)
