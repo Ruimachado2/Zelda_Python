@@ -155,6 +155,7 @@ class UI:
         self.banner('BEST RUNS', *(lines or ['No finished games yet']), '',
                     *(['Fastest win: ' + ' - '.join(f'{name} {clock_time(time)}' for name, time in fastest.items())] if fastest else []),
                     f"Rounds won: {stats['rounds']} - time played: {stats['seconds'] // 3600} h {stats['seconds'] // 60 % 60} min",
+                    f"Furthest round: {max([stats['furthest'], *(number for _, number, _ in runs)])} - bosses defeated: {stats['bosses']}",
                     *([f'Most often defeated by {max(deaths, key = deaths.get)} ({max(deaths.values())} of {sum(deaths.values())})'] if deaths else []),
                     f'Monsters defeated: {sum(totals.values())}',
                     ' - '.join(f'{MONSTER_TIPS[name][0]} {count}' for name, count in totals.items()), f"Press {controls.prompt('S', 'RB')} to go back")

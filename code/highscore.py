@@ -75,14 +75,15 @@ def add_totals(kills):
     _write(totals = {name: totals[name] + kills.get(name, 0) for name in totals})
 
 def load_stats():
-    """Rounds won and seconds played in all games."""
+    """Rounds won, seconds played, bosses defeated and the furthest round, of all games."""
     stats = _read().get('stats')
     stats = stats if isinstance(stats, dict) else {}
-    return {name: stats[name] if type(stats.get(name)) is int and stats[name] > 0 else 0 for name in ('rounds', 'seconds')}
+    return {name: stats[name] if type(stats.get(name)) is int and stats[name] > 0 else 0 for name in ('rounds', 'seconds', 'bosses', 'furthest')}
 
-def add_stats(won, seconds):
+def add_stats(won, seconds, round_number, boss = False):
     stats = load_stats()
-    _write(stats = {'rounds': stats['rounds'] + bool(won), 'seconds': stats['seconds'] + int(seconds)})
+    _write(stats = {'rounds': stats['rounds'] + bool(won), 'seconds': stats['seconds'] + int(seconds),
+                    'bosses': stats['bosses'] + bool(boss), 'furthest': max(stats['furthest'], round_number)})
 
 def load_deaths():
     """What has defeated the player in all games: how often, by name."""
