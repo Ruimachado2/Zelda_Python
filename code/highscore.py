@@ -9,9 +9,17 @@ def _read():
     try:
         with open(PATH) as file:
             data = json.load(file)
-    except (OSError, ValueError):
+    except OSError:
         return {}
-    return data if isinstance(data, dict) else {}
+    except ValueError:
+        data = None
+    if isinstance(data, dict):
+        return data
+    try:
+        os.replace(PATH, PATH + '.damaged') # keep it: perhaps it can be repaired by hand
+    except OSError:
+        pass
+    return {}
 
 def _write(**changes):
     data = _read()
