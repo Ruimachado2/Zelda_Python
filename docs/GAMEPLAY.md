@@ -3,7 +3,7 @@
 ## Goal
 Defeat all 35 monsters to win a round. Your score carries over, and each round adds 25% to the health of monsters and 12% to their damage. Dying starts a new game. When no monster is on screen, a red arrow points to the nearest one. Winning a round quickly earns a time bonus: 3000 points, minus 5 per second. From round 2 on, monsters are shuffled and three per round are swapped for tougher kinds, up to round 7.
 
-Each kill within 5 seconds of the last is worth more: 1.5 times, then 2, 2.5 and at most 3 times the score. The line under the combo shrinks until it ends.
+Each kill within 5 seconds of the last is worth more: 1.5 times, then 2, 2.5 and at most 3 times the score. The line under the combo shrinks until it ends. The points for each kill float up from the monster.
 
 From round 2 on, each round has a challenge worth 1500 points, times the difficulty factor. They take turns:
 

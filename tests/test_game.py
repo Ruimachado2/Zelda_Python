@@ -4,6 +4,7 @@ import unittest
 from helpers import *
 import controls
 import options
+import particles
 from challenge import CHALLENGES
 from tile import Tile
 from level import Level
@@ -2145,6 +2146,24 @@ class WarningMark(GameTest):
                 self.assertEqual(mark.called, preparing)
                 seen.add(preparing)
             self.assertEqual(seen, {True, False})
+
+class Points(GameTest):
+    def test_a_kill_shows_the_points_it_gave(self):
+        shown = []
+        class Number(particles.FloatingNumber):
+            def __init__(number, amount, *rest):
+                shown.append(amount)
+                super().__init__(amount, *rest)
+        self.game.level = Level(1, 0, 'Hard')
+        squids = [enemy for enemy in self.level.enemy_sprites if enemy.name == 'squid'][:2]
+        with mock.patch('level.FloatingNumber', Number):
+            for squid in squids:
+                squid.alert = True
+                self.level.hit_enemy(squid, 1, object(), (0, 0))
+                before = self.level.score
+                self.level.hit_enemy(squid, 10 ** 6, object(), (0, 0))
+                self.assertIn(f'+{self.level.score - before}', shown)
+        self.assertEqual([text for text in shown if type(text) is str], ['+150', '+225'])
 
 class RandomInput(GameTest):
     def test_no_sequence_of_keys_breaks_the_game(self):
