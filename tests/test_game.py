@@ -1873,6 +1873,40 @@ class EarlyPresses(GameTest):
         self.frames()
         self.assertEqual(self.player.spells_cast, 1)
 
+class DiagonalFire(GameTest):
+    def setUp(self):
+        super().setUp()
+        self.open_ground()
+
+    def cast(self, *keys):
+        self.hold(*keys, pygame.K_e)
+        self.frames()
+        self.hold()
+        spell = self.player.spell_sprites.sprites()[0]
+        start = spell.pos.copy()
+        self.frames(10)
+        return spell.pos - start
+
+    def test_it_flies_the_way_the_player_walks_at_one_speed(self):
+        for keys, angle in (((pygame.K_RIGHT,), 0), ((pygame.K_RIGHT, pygame.K_DOWN), 45), ((pygame.K_LEFT, pygame.K_UP), -135)):
+            way = self.cast(*keys)
+            self.assertAlmostEqual(way.length(), 10 * FIREBALL_SPEED)
+            self.assertLess(way.distance_to(pygame.math.Vector2(10 * FIREBALL_SPEED, 0).rotate(angle)), 0.01)
+            self.player.spell_sprites.empty()
+
+    def test_standing_still_it_flies_the_way_the_player_faces(self):
+        self.player.facing = 'up'
+        way = self.cast()
+        self.assertAlmostEqual(way.x, 0)
+        self.assertLess(way.y, 0)
+
+    def test_it_hits_a_monster_diagonally_away(self):
+        squid = self.monster('squid', 160, 160, speed = 0, attack_radius = 0)
+        health = squid.health
+        self.cast(pygame.K_RIGHT, pygame.K_DOWN)
+        self.frames(20)
+        self.assertEqual(squid.health, health - FIREBALL_DAMAGE)
+
 class RandomInput(GameTest):
     def test_no_sequence_of_keys_breaks_the_game(self):
         r = random.Random(1)

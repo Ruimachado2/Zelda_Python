@@ -28,9 +28,9 @@ class Flame(pygame.sprite.Sprite):
             self.kill()
 
 class Fireball(Flame):
-    """The player's spell."""
+    """The player's spell. It flies the way the player walks, also diagonally, or else the way they face."""
     def __init__(self, player, groups):
-        direction = pygame.math.Vector2(DIRECTIONS[player.facing])
+        direction = pygame.math.Vector2(player.direction if player.direction.magnitude() else DIRECTIONS[player.facing]).normalize()
         super().__init__(player.rect.center + direction * 40, direction, FIREBALL_SPEED, FIREBALL_RANGE * player.fire_reach, groups)
 
 class MonsterFlame(Flame):
