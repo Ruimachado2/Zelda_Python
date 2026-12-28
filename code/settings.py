@@ -77,6 +77,12 @@ SNEAK_DAMAGE = 2 # times normal, for the first hit on a monster that has not not
 SIDESTEP_PACE = 0.5 # times normal speed; monsters that throw walk around the player while they wait to throw again
 SIDESTEP_ROOM = 40 # px that must be free on that side, or they turn round
 # monsters that call alert others of their kind within that many px when they see the player
+# and one of those that is badly hurt and alone runs to another, once, to fetch it
+FLEE_HEALTH = 0.4 # of full health
+FLEE_ALONE = 250 # px within which nobody else may be fighting
+FLEE_RANGE = 600 # px at most to the other, with nothing in between
+FLEE_PACE = 1.3 # times normal speed; the player is still faster
+FLEE_TIME = 3000 # ms before it gives up and turns round
 # monsters that anger move and attack faster when badly hurt
 ANGRY_HEALTH = 0.4 # of full health
 ANGRY_SPEED = 1.5 # times normal

@@ -751,6 +751,20 @@ class Level:
                 Effect('smoke_orange', flame.rect.center, self.visible_sprites)
                 flame.kill()
 
+    def send_for_help(self):
+        """A badly hurt monster that fights alone runs to another of its kind that has not noticed the player."""
+        for enemy in [enemy for enemy in self.enemy_sprites if enemy.wants_help()]:
+            if any(other is not enemy and other.alert and enemy.pos.distance_to(other.pos) <= FLEE_ALONE for other in self.enemy_sprites):
+                continue
+            to_player = self.player.pos - enemy.pos
+            friends = [other for other in self.enemy_sprites if other.name == enemy.name and not other.alert and not other.boss
+                       and enemy.pos.distance_to(other.pos) <= FLEE_RANGE
+                       and to_player.dot(other.pos - enemy.pos) <= 0 # not past the player
+                       and self.navigator.clear_line(enemy.hitbox.center, other.hitbox.center, enemy.hitbox.size)]
+            if friends:
+                enemy.flee_to(min(friends, key = lambda other: enemy.pos.distance_to(other.pos)))
+                FloatingNumber('Help!', '#ffd75e', enemy.rect.midtop, self.number_sprites)
+
     def guard_healers(self):
         """Healing monsters stay behind as long as one that does not heal fights beside them."""
         for healer in [enemy for enemy in self.enemy_sprites if enemy.variant == 'healing']:
@@ -1028,6 +1042,7 @@ class Level:
         health = self.player.health
         self.send_the_last()
         self.guard_healers()
+        self.send_for_help()
         for enemy in self.enemy_sprites:
             enemy.think(self.player, self.navigator)
         self.answer_calls()

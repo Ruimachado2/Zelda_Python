@@ -1083,5 +1083,57 @@ class HealersStayBehind(GameTest):
         self.frames(2)
         self.assertFalse(self.healer.guarded or other.guarded)
 
+class FetchingHelp(GameTest):
+    def setUp(self):
+        super().setUp()
+        self.open_ground()
+        self.player.take_damage = lambda amount: False
+        self.hurt = self.monster('bamboo', 60)
+        self.hurt.alert = True
+        self.hurt.health = int(self.hurt.stats['health'] * FLEE_HEALTH)
+
+    def friend(self, dx):
+        friend = self.monster('bamboo', dx)
+        friend.next_stroll = 10 ** 9 # stays where it is
+        return friend
+
+    def test_it_runs_to_another_and_fetches_it_once(self):
+        friend = self.friend(400)
+        self.frames(FPS // 2)
+        self.assertIs(self.hurt.fleeing_to, friend)
+        self.assertFalse(friend.alert)
+        self.assertGreater(self.hurt.pos.x - self.player.pos.x, 100)
+        self.assertLess(self.hurt.stats['speed'] * FLEE_PACE, PLAYER_SPEED)
+        self.frames(FPS + 30)
+        self.assertTrue(friend.alert)
+        self.assertIsNone(self.hurt.fleeing_to)
+        friend.kill()
+        self.friend(500)
+        self.frames(10)
+        self.assertIsNone(self.hurt.fleeing_to)
+
+    def test_it_stays_when_it_is_not_alone_or_the_way_is_blocked(self):
+        friend = self.friend(400)
+        squid = self.monster('squid', 0, 100, speed = 0)
+        squid.alert = True
+        self.frames(5)
+        self.assertIsNone(self.hurt.fleeing_to)
+        squid.kill()
+        x, y = self.player.hitbox.center
+        Tile((x + 200, y - 32), [self.level.obstacle_sprites], 'invisible')
+        self.frames(5)
+        self.assertIsNone(self.hurt.fleeing_to)
+        self.put(friend, x - 300, y) # behind the player
+        self.frames(5)
+        self.assertIsNone(self.hurt.fleeing_to)
+
+    def test_it_does_not_run_after_one_that_died(self):
+        friend = self.friend(400)
+        self.frames(10)
+        friend.kill()
+        self.frames(2)
+        self.assertIsNone(self.hurt.fleeing_to)
+        self.assertFalse(self.hurt.calling)
+
 if __name__ == '__main__':
     unittest.main()

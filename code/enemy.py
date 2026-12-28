@@ -70,6 +70,8 @@ class Enemy(Entity):
         self.stunned_until = 0
         self.chilled_until = 0
         self.last_healing = -HEALING_GAP # when it last healed others
+        self.fleeing_to = None # the monster it runs to for help
+        self.fled = False # it does so only once
         self.guarded = False # does another monster fight nearby, so that a healing one can stay behind?
         self.knockback = pygame.math.Vector2()
         self.slammed = False # has it just been knocked into something?
@@ -204,6 +206,27 @@ class Enemy(Entity):
     def backing_off(self, distance):
         waiting = (gameclock.now() - self.last_attack) * self.pace() < self.stats['cooldown'] # as in attack
         return waiting and distance < self.stats.get('keeps_away', 0)
+
+    def wants_help(self):
+        return ('calls' in self.stats and self.alert and not (self.boss or self.fled or self.hunting or self.stunned())
+                and self.health <= self.stats['health'] * FLEE_HEALTH)
+
+    def flee_to(self, friend):
+        self.fled = True
+        self.fleeing_to = friend
+        self.flee_end = gameclock.now() + FLEE_TIME
+
+    def flee(self):
+        """Run to the other, and call it once there."""
+        gap = self.fleeing_to.pos - self.pos
+        arrived = gap.magnitude() <= self.stats['size'] * 1.5
+        if arrived or not self.fleeing_to.alive() or gameclock.now() > self.flee_end:
+            self.calling = arrived
+            self.fleeing_to = None
+            return
+        self.status = 'move'
+        self.gait = FLEE_PACE
+        self.direction.update(gap)
 
     def has_room(self, way, navigator):
         """Can it take a step this way?"""
@@ -348,6 +371,8 @@ class Enemy(Entity):
             self.status = 'attack'
             if gameclock.now() - self.last_attack >= self.stats['windup']:
                 self.strike(player, navigator, distance)
+        elif self.fleeing_to:
+            self.flee()
         elif self.backing_off(distance):
             self.back_away(to_player, navigator)
         elif self.guarded and self.alert and distance < HEALER_DISTANCE:
