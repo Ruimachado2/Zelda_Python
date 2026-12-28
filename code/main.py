@@ -59,6 +59,7 @@ class Game():
         elif self.state == 'title' and key == pygame.K_s:
             self.before_help = self.state
             self.state = 'scores'
+            self.records = highscore.load_runs(), highscore.load_totals()
         elif self.state in ('help', 'scores'):
             if key in (pygame.K_h, pygame.K_s, pygame.K_ESCAPE, pygame.K_RETURN, pygame.K_p):
                 self.state = self.before_help
@@ -145,7 +146,7 @@ class Game():
             self.level.ui.help()
         elif self.state == 'scores':
             self.level.draw()
-            self.level.ui.scores(highscore.load_runs(), highscore.load_totals())
+            self.level.ui.scores(*self.records)
         elif self.state == 'paused':
             self.level.draw()
             self.level.ui.banner('PAUSED', 'Press P to continue', 'Press H for help', 'Press T for the title screen', 'Press Q to quit',

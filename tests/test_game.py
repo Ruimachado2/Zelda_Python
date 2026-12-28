@@ -862,6 +862,16 @@ class Runs(GameTest):
             self.game.handle_key(pygame.K_s)
             self.assertEqual(self.game.state, 'title')
 
+class SaveFileUse(GameTest):
+    def test_no_screen_reads_the_file_every_frame(self):
+        self.game.state = 'title'
+        for keys in ((), (pygame.K_s,), (pygame.K_s, pygame.K_h), (pygame.K_h, pygame.K_RETURN), (pygame.K_p,)):
+            for key in keys:
+                self.game.handle_key(key)
+            self.frames()
+            with mock.patch('highscore._read', side_effect = AssertionError(self.game.state)):
+                self.frames(3)
+
 class Totals(GameTest):
     def test_kills_add_up_over_games_and_count_once(self):
         for expected in (2, 4):
