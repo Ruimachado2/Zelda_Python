@@ -32,6 +32,7 @@ class Player(Entity):
         self.hurt_time = None
         self.energy = self.max_energy
         self.spell_held = False
+        self.thunder = False # cast this frame, and not yet handled by the level
         self.tried = set() # moves used so far, so hints for them can stop
         self.spell_sprites = pygame.sprite.Group()
 
@@ -83,6 +84,7 @@ class Player(Entity):
         """The moves on the screen's list, and whether each would work now."""
         return {'Dodge': self.can_dodge(),
                 'Fire': self.energy >= FIREBALL_COST,
+                'Thunder': self.energy >= THUNDER_COST,
                 'Heal': self.energy >= HEAL_COST and self.health < self.max_health}
 
     def can_dodge(self):
@@ -146,9 +148,11 @@ class Player(Entity):
         if not self.spell_held:
             if keys[pygame.K_e]:
                 self.cast_fireball()
+            elif keys[pygame.K_f]:
+                self.cast_thunder()
             elif keys[pygame.K_r]:
                 self.cast_heal()
-        self.spell_held = keys[pygame.K_e] or keys[pygame.K_r]
+        self.spell_held = keys[pygame.K_e] or keys[pygame.K_f] or keys[pygame.K_r]
 
         if keys[pygame.K_SPACE]:
             self.start_attack()
@@ -167,6 +171,12 @@ class Player(Entity):
             self.tried.add('fire')
             self.update_status() # face the way we are heading before casting
             Fireball(self, [self.groups()[0], self.spell_sprites])
+            self.fire_sound.play()
+
+    def cast_thunder(self):
+        if self.spend(THUNDER_COST):
+            self.thunder = True
+            Effect('nova', self.rect.center, self.groups()[0])
             self.fire_sound.play()
 
     def cast_heal(self):

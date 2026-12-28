@@ -7,6 +7,7 @@ HELD = {A: pygame.K_SPACE, B: pygame.K_LSHIFT, X: pygame.K_e, Y: pygame.K_r, RB:
 UPGRADES = {X: pygame.K_1, A: pygame.K_2, B: pygame.K_3}
 # what the hints call each move: on the keyboard, on a controller
 NAMES = {'move': ('Arrows or WASD', 'Left stick'), 'attack': ('Space', 'A'), 'dodge': ('Shift', 'B'), 'fire': ('E', 'X'), 'heal': ('R', 'Y')}
+RIGHT_TRIGGER = 5 # axis number
 DEAD_ZONE = 0.4 # how far the stick must be pushed
 
 _pads = {}
@@ -38,6 +39,8 @@ def _pad_keys(pad):
     if x < -DEAD_ZONE: keys.add(pygame.K_LEFT)
     if y > DEAD_ZONE: keys.add(pygame.K_DOWN)
     if y < -DEAD_ZONE: keys.add(pygame.K_UP)
+    if pad.get_numaxes() > RIGHT_TRIGGER and pad.get_axis(RIGHT_TRIGGER) > DEAD_ZONE:
+        keys.add(pygame.K_f)
     return keys
 
 class Held:

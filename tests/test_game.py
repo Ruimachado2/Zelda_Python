@@ -140,7 +140,7 @@ class FakePad:
     def get_instance_id(self): return 7
     def get_numbuttons(self): return 10
     def get_button(self, button): return button in self.buttons
-    def get_numaxes(self): return 2
+    def get_numaxes(self): return len(self.axes)
     def get_axis(self, axis): return self.axes[axis]
     def get_numhats(self): return 1
     def get_hat(self, index): return self.hat
@@ -175,6 +175,11 @@ class Controller(GameTest):
         self.pad.buttons = {controls.B}
         self.frames()
         self.assertTrue(self.player.dodging())
+
+    def test_right_trigger_casts_thunder(self):
+        self.pad.axes = [0, 0, 0, 0, -1, 1]
+        self.frames()
+        self.assertLess(self.player.energy, PLAYER_ENERGY)
 
     def test_start_pauses_and_unplugging_pauses(self):
         self.press(controls.START)
@@ -320,13 +325,13 @@ class Interface(GameTest):
 
     def test_moves_are_listed_as_ready_only_when_they_work(self):
         self.open_ground()
-        self.assertEqual(self.player.ready(), {'Dodge': True, 'Fire': True, 'Heal': False}) # nothing to heal
+        self.assertEqual(self.player.ready(), {'Dodge': True, 'Fire': True, 'Thunder': True, 'Heal': False}) # nothing to heal
         self.player.health = 50
         self.player.dodge()
-        self.assertEqual(self.player.ready(), {'Dodge': False, 'Fire': True, 'Heal': True})
+        self.assertEqual(self.player.ready(), {'Dodge': False, 'Fire': True, 'Thunder': True, 'Heal': True})
         self.player.energy = FIREBALL_COST
         self.frames(FPS)
-        self.assertEqual(self.player.ready(), {'Dodge': True, 'Fire': True, 'Heal': False})
+        self.assertEqual(self.player.ready(), {'Dodge': True, 'Fire': True, 'Thunder': True, 'Heal': False})
         self.player.energy = 0
         self.assertFalse(self.player.ready()['Fire'])
 
@@ -649,6 +654,21 @@ class Magic(GameTest):
         self.frames(60)
         self.assertFalse(grass.alive())
         self.assertTrue(behind.alive())
+
+    def test_thunder_hits_everything_near_once(self):
+        near = [self.monster('squid', 150, speed = 0, attack_radius = 0), self.monster('bamboo', -100, speed = 0, attack_radius = 0)]
+        far = self.monster('squid', 300, speed = 0, attack_radius = 0)
+        self.hold(pygame.K_f)
+        self.frames(FPS)
+        self.assertEqual([e.stats['health'] - e.health for e in near], [THUNDER_DAMAGE] * 2)
+        self.assertEqual(far.health, far.stats['health'])
+        self.assertAlmostEqual(self.player.energy, PLAYER_ENERGY - THUNDER_COST + ENERGY_PER_SECOND, delta = 0.2) # once per press
+        self.assertGreater(near[0].pos.x, self.player.pos.x + 150) # pushed away
+        self.hold()
+        self.frames()
+        self.player.energy = THUNDER_COST - 1
+        self.cast(pygame.K_f)
+        self.assertEqual(near[0].stats['health'] - near[0].health, THUNDER_DAMAGE)
 
     def test_heal_spell(self):
         self.cast(pygame.K_r)

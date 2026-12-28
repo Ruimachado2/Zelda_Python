@@ -127,7 +127,7 @@ class Game():
             self.level.ui.banner('PROJETO ESPASMA', f'Best score {self.best}', *self.start_lines(),
                 f'Difficulty: {self.difficulty} - press D to change',
                 'Arrows or WASD move - Space attacks - Q or 1-5 switch weapon',
-                'Shift dodges - E throws a fireball - R heals - H for help',
+                'Shift dodges - E fireball - F thunder - R heals - H for help',
                 'P pauses - M mutes - Tab hides the map - F11 fullscreen')
         elif self.state == 'help':
             self.level.draw()
