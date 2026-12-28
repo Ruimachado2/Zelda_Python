@@ -13,6 +13,8 @@ From round 2 on, each round has a challenge worth 1500 points, times the difficu
 - Defeat 3 monsters in quick succession
 - Win within 5 minutes
 
+Its progress is on the right of the screen, green once reached and grey when missed.
+
 The end of a round shows the hits you took, the attacks you dodged and the most monsters you defeated in quick succession.
 
 The five best finished games and the number of monsters you have defeated are listed under S on the title screen. A game counts as finished when you die, and monsters are added when a round ends or you leave it.
