@@ -1404,6 +1404,25 @@ class Challenges(GameTest):
             self.assertIn('done' if not before else 'missed', self.level.challenge.describe())
             self.assertEqual(self.win(), CHALLENGE_BONUS * (not before), number)
 
+    def test_the_screen_shows_how_it_is_going(self):
+        def progress(number, **counts):
+            level = self.start(number)
+            for name, value in counts.items():
+                setattr(level if hasattr(level, name) else self.player, name, value)
+            with mock.patch.object(level.ui, 'draw', wraps = level.ui.draw) as draw:
+                self.frames()
+            return draw.call_args.args[-1]
+        self.assertIsNone(progress(1))
+        self.assertEqual(progress(2, hits_taken = 5), ('HITS 5 OF 5', 'white'))
+        self.assertEqual(progress(2, hits_taken = 6), ('CHALLENGE MISSED', '#777777'))
+        self.assertEqual(progress(3, dodged_attacks = 2), ('DODGED 2 OF 3', 'white'))
+        self.assertEqual(progress(3, dodged_attacks = 4), ('DODGED 3 OF 3', '#9dff7a'))
+        self.assertEqual(progress(4), ('NO SPELLS', 'white'))
+        self.assertEqual(progress(5, best_combo = 2), ('QUICK KILLS 0 OF 3', 'white')) # those are over
+        self.assertEqual(progress(5, best_combo = 3), ('QUICK KILLS 3 OF 3', '#9dff7a'))
+        self.assertEqual(progress(6, play_time = 61.5), ('TIME 3:59', 'white'))
+        self.assertEqual(progress(6, play_time = 300.5), ('CHALLENGE MISSED', '#777777'))
+
     def test_it_is_shown_while_paused(self):
         self.start(4)
         self.game.handle_key(pygame.K_p)
