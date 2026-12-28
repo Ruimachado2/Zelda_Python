@@ -6,7 +6,7 @@ import controls
 from tile import Tile
 from level import Level
 from support import import_folder
-from pickup import HealingLeaf
+from pickup import EnergyStar, HealingLeaf
 
 class Movement(GameTest):
     def test_diagonals_are_even(self):
@@ -999,6 +999,29 @@ class AngrySquid(GameTest):
         self.assertAlmostEqual(angry, calm * ANGRY_SPEED, delta = 3)
         self.assertLess(MONSTERS['squid']['speed'] * ANGRY_SPEED, PLAYER_SPEED)
         self.assertAlmostEqual(self.walked('bamboo', 0.3), self.walked('bamboo', 1), delta = 1)
+
+class Stars(GameTest):
+    def setUp(self):
+        super().setUp()
+        self.open_ground()
+
+    def test_a_star_waits_until_energy_is_needed(self):
+        EnergyStar(self.player.hitbox.center, [self.level.visible_sprites, self.level.pickup_sprites])
+        self.frames(3)
+        self.assertEqual(len(self.level.pickup_sprites), 1)
+        self.player.energy = 10
+        self.level.collect_pickups()
+        self.assertEqual(self.player.energy, 10 + STAR_ENERGY * PLAYER_ENERGY)
+        self.assertFalse(self.level.pickup_sprites)
+
+    def test_only_spirits_leave_them_and_never_with_a_leaf(self):
+        for name, roll, kinds in (('spirit', 0.4, ['star']), ('spirit', 0.1, ['leaf']), ('spirit', 0.9, []), ('squid', 0.4, [])):
+            enemy = next(e for e in self.level.enemy_sprites if e.name == name)
+            with mock.patch('level.random', return_value = roll):
+                self.level.hit_enemy(enemy, 999, object(), (0, 0))
+            self.assertEqual([item.kind for item in self.level.pickup_sprites], kinds, (name, roll))
+            self.level.draw() # on the map too
+            self.level.pickup_sprites.empty()
 
 class Map(GameTest):
     def test_dots_match_the_world(self):
