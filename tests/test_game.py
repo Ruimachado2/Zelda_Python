@@ -2222,6 +2222,28 @@ class Preview(GameTest):
             self.frames(UPGRADE_DELAY + 1)
         self.assertIn('Choose an upgrade for round 3 (giant raccoon)', banner.call_args.args)
 
+class DashStrike(GameTest):
+    def test_a_swing_right_after_a_dodge_does_more(self):
+        self.open_ground()
+        for wait, factor in ((13, DASH_STRIKE_DAMAGE), (40, 1)):
+            self.player.streak = 0
+            self.hold(pygame.K_LSHIFT)
+            self.frames()
+            self.hold()
+            self.frames(wait)
+            self.assertFalse(self.player.dodging())
+            squid = self.monster('squid', 60, speed = 0, attack_radius = 0)
+            squid.alert = True
+            health = squid.health
+            self.swing()
+            self.assertEqual(health - squid.health, round(WEAPONS['sword']['damage'] * factor))
+            squid.kill()
+            self.frames(60)
+
+    def test_the_first_swing_of_a_game_is_a_normal_one(self):
+        self.player.start_attack()
+        self.assertFalse(self.player.dash_strike)
+
 class RandomInput(GameTest):
     def test_no_sequence_of_keys_breaks_the_game(self):
         r = random.Random(1)

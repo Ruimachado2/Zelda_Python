@@ -296,7 +296,7 @@ class Level:
 
     def player_attack(self):
         if self.player.weapon:
-            damage = WEAPONS[self.player.weapon_name]['damage']
+            damage = WEAPONS[self.player.weapon_name]['damage'] * (DASH_STRIKE_DAMAGE if self.player.dash_strike else 1)
             for enemy in pygame.sprite.spritecollide(self.player.weapon.swing, self.enemy_sprites, False):
                 # images have empty corners, so check that the drawn pixels really touch
                 if not pygame.sprite.collide_mask(self.player.weapon.swing, enemy):
