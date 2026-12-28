@@ -1,0 +1,49 @@
+"""What each round brings: its weather, its boss, and which monsters stand where."""
+from random import shuffle
+import pygame
+from settings import *
+
+def is_night(round_number):
+    return round_number % NIGHT_EVERY == 0
+
+def is_rainy(round_number):
+    return round_number % RAIN_EVERY == 0
+
+def is_foggy(round_number):
+    return round_number % FOG_EVERY == 0
+
+def boss_of(round_number):
+    """The kind of monster that is the boss of this round, or None."""
+    return list(BOSSES)[(round_number // BOSS_EVERY - 1) % len(BOSSES)] if round_number % BOSS_EVERY == 0 else None
+
+def preview(round_number):
+    """What will be special about a round, as a few words, or nothing."""
+    boss = boss_of(round_number)
+    return ', '.join([word for word, true in (('night', is_night(round_number)), ('fog', is_foggy(round_number)), ('rain', is_rainy(round_number))) if true]
+                     + ([f'giant {boss}'] if boss else []))
+
+def line_up(round_number, spawns, home):
+    """Pairs of a monster and its place. The boss, if any, comes first.
+
+    The first round is as drawn on the map; later ones are tougher and shuffled.
+    """
+    if round_number == 1:
+        return spawns
+    names = [name for name, pos in spawns]
+    for _ in range(min(round_number - 1, PROMOTED_ROUNDS)):
+        for weaker, tougher in PROMOTIONS:
+            if weaker in names:
+                names[names.index(weaker)] = tougher
+    places = [pos for name, pos in spawns]
+    shuffle(places)
+    # far places first, and hand them to the raccoons and then the spirits, which attack from a distance
+    home = pygame.math.Vector2(home)
+    places.sort(key = lambda pos: home.distance_to(pos) < RACCOON_DISTANCE)
+    order = {'raccoon': 0, 'spirit': 1}
+    names.sort(key = lambda name: order.get(name, 2))
+    boss = boss_of(round_number)
+    if boss:
+        # all of its kind may have been replaced by tougher ones
+        names.remove(boss) if boss in names else names.pop()
+        names.insert(0, boss)
+    return list(zip(names, places))
