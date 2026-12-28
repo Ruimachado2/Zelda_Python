@@ -1,7 +1,7 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154 and 156
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88, 90–91, 93–94, 96–97, 99–100, 102–103, 105–107, 109–110, 112, 114–115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135–136, 138, 140, 142, 144, 146, 148, 150, 152, 154 and 156–157
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 120 commits in 116 pull requests. Most PRs have one commit.
+There are 121 commits in 117 pull requests. Most PRs have one commit.
 PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 111, 113, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 137, 139, 141, 143, 145, 147, 149, 151, 153 and 155 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
@@ -52,6 +52,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84, 89, 92, 95, 98, 101, 104, 108, 1
 - [Part 46: A third boss (PR 152)](#part-46-a-third-boss-pr-152)
 - [Part 47: Fair late rounds (PR 154)](#part-47-fair-late-rounds-pr-154)
 - [Part 48: Early presses (PR 156)](#part-48-early-presses-pr-156)
+- [Part 49: Diagonal fireballs (PR 157)](#part-49-diagonal-fireballs-pr-157)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -942,6 +943,12 @@ A new round now takes about 13 ms to start instead of 370 (one computer, no wind
 | File | Change |
 | --- | --- |
 | `code/player.py` | `remember_presses` notes each new press, and `wants` lets it count for `PRESS_MEMORY` after it. Buttons already down when a round starts are ignored, so choosing an upgrade with a controller no longer casts a spell or dodges. |
+
+## Part 49: Diagonal fireballs (PR 157)
+
+### PR 157 · `9304d0e` · Aim fireballs in eight directions
+
+`code/magic.py`: `Fireball` follows the direction the player walks, and the way they face when standing still.
 
 ## Merge commits
 
