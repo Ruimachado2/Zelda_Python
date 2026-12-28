@@ -24,11 +24,14 @@ The best score is saved in `savegame.json`, and so is the start of each round af
 | Tab | Hide or show the map |
 | M | Turn all sound off or on |
 | - and + | Volume |
+| H | Help (on the title and pause screens) |
 | P or Esc | Pause (also happens when you switch to another window) |
 | Q while paused | Quit |
 | F11 | Fullscreen |
 
 A controller works too, with the button layout listed in the [README](../README.md#controller).
+
+In the first round, hints at the bottom of the screen suggest moves you have not tried yet.
 
 ## Difficulty
 Press D on the title screen to change it. It applies to new games; a saved round keeps its own.

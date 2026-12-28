@@ -1,8 +1,8 @@
-# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83 and 85–88
+# Change log: PRs 1–26, 28–38, 40–45, 47–50, 52–56, 58–61, 63–67, 69–72, 74–76, 78–80, 82–83, 85–88 and 90–91
 
 This describes each code change made on top of the original project (commit `4d28b63`, "v0"), oldest first.
-There are 81 commits in 77 pull requests. Most PRs have one commit.
-PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81 and 84 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
+There are 83 commits in 79 pull requests. Most PRs have one commit.
+PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81, 84 and 89 only changed this documentation. The merge commits of PRs 1–26 are listed at the end.
 
 - [Part 1: Fixes and tidying (PRs 1–7)](#part-1-fixes-and-tidying-prs-17)
 - [Part 2: Animation and attacks (PRs 8–10)](#part-2-animation-and-attacks-prs-810)
@@ -23,6 +23,7 @@ PRs 27, 39, 46, 51, 57, 62, 68, 73, 77, 81 and 84 only changed this documentatio
 - [Part 17: Bug hunt (PRs 78–80)](#part-17-bug-hunt-prs-7880)
 - [Part 18: Difficulty (PRs 82–83)](#part-18-difficulty-prs-8283)
 - [Part 19: Monster behaviour (PRs 85–88)](#part-19-monster-behaviour-prs-8588)
+- [Part 20: Help for new players (PRs 90–91)](#part-20-help-for-new-players-prs-9091)
 
 Code described in an earlier entry may have been changed by a later one. The entry says so where it matters.
 
@@ -623,6 +624,25 @@ The second commit raised the health upgrade from 20 to 30 and made energy upgrad
 ### PR 88 · `654f1a8` · Keep the scripted player from getting stuck
 
 `tools/playtest.py`: after five seconds of walking without getting anywhere, it walks one way for a moment.
+
+## Part 20: Help for new players (PRs 90–91)
+
+### PR 90 · `f7e8745` · Show hints in the first round
+
+| File | Change |
+| --- | --- |
+| `code/level.py` | `hint` picks the most useful move not tried yet. |
+| `code/player.py` | `tried` records which moves have been used. |
+| `code/controls.py` | `NAMES` holds what each move is called on the keyboard and a controller. |
+| `code/ui.py`, `code/settings.py` | Drawing, and `HINT_DISTANCE`. |
+
+### PR 91 · `9c0d8ef` · Add a help page
+
+| File | Change |
+| --- | --- |
+| `code/main.py` | A `help` state, opened with H from the title or pause screen. |
+| `code/ui.py`, `code/settings.py` | The page, and `MONSTER_TIPS`. |
+| `code/controls.py` | X opens and closes it. |
 
 ## Merge commits
 
