@@ -83,7 +83,7 @@ class UI:
         area = pygame.Rect(0, 0, 500, 20)
         area.midbottom = (WIDTH // 2, HEIGTH - 20)
         self.bar(area, max(boss.health, 0) / boss.stats['health'], '#d9822b')
-        name = self.small_font.render('GIANT RACCOON', True, 'white', '#222222')
+        name = self.small_font.render(f'GIANT {boss.name.upper()}', True, 'white', '#222222')
         self.display_surface.blit(name, name.get_rect(midbottom = (WIDTH // 2, area.top - 4)))
 
     def hint(self, text):
