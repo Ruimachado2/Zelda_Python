@@ -29,6 +29,7 @@ The best score is saved in `savegame.json`, and so is the start of each round af
 | M | Turn all sound off or on |
 | - and + | Volume |
 | H | Help (on the title and pause screens) |
+| T | Title screen (while paused or after dying); a round in progress is lost, the saved start of it is kept |
 | P or Esc | Pause (also happens when you switch to another window) |
 | Q while paused | Quit |
 | F11 | Fullscreen |
