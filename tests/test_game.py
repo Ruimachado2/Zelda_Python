@@ -292,6 +292,30 @@ class Prompts(GameTest):
         self.game.state = 'title'
         self.assertIn('Press Enter to start', self.lines())
 
+class PauseScreen(GameTest):
+    def test_it_lists_the_upgrades_taken(self):
+        self.assertEqual(self.player.upgrades(), '')
+        for name in ('strength', 'speed', 'strength'):
+            setattr(self.player, name, getattr(self.player, name) + UPGRADES[name][1])
+        self.assertEqual(self.player.upgrades(), 'Damage +20% (x2), Speed +12%')
+
+    def test_a_long_list_stays_on_the_screen(self):
+        self.game.screen.fill('black')
+        self.level.ui.banner('PAUSED', *['upgrade'] * 14)
+        bottom = self.game.screen.subsurface((0, HEIGTH - 8, WIDTH, 8))
+        self.assertEqual(pygame.mask.from_threshold(bottom, 'white', (60, 60, 60)).count(), 0)
+        self.assertGreater(pygame.mask.from_threshold(self.game.screen, 'white', (60, 60, 60)).count(), 1000)
+
+    def test_long_lines_are_split_to_fit(self):
+        ui = self.level.ui
+        self.assertEqual(ui.wrap('Press P  now'), ['Press P  now'])
+        self.assertEqual(ui.wrap(''), [''])
+        line = ', '.join(text + ' (x10)' for text, _, _ in UPGRADES.values())
+        parts = ui.wrap(line)
+        self.assertEqual(' '.join(parts), line)
+        self.assertGreater(len(parts), 1)
+        self.assertTrue(all(ui.small_font.size(part)[0] < WIDTH for part in parts))
+
 class Interface(GameTest):
     def test_only_hurt_monsters_show_a_bar(self):
         self.open_ground()

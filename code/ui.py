@@ -26,10 +26,24 @@ class UI:
         self.display_surface.blit(shade, (0, 0))
 
         y = HEIGTH // 2 - 60
-        for font, text in [(self.big_font, title)] + [(self.small_font, line) for line in lines]:
-            surface = font.render(text, True, 'white')
+        lines = [part for line in lines for part in self.wrap(line)]
+        surfaces = [font.render(text, True, 'white') for font, text in [(self.big_font, title)] + [(self.small_font, line) for line in lines]]
+        # a long list starts higher, to end above the bottom of the screen
+        y = min(y, HEIGTH - 10 - sum(surface.get_height() + 16 for surface in surfaces))
+        for surface in surfaces:
             self.display_surface.blit(surface, surface.get_rect(center = (WIDTH // 2, y)))
             y += surface.get_height() + 16
+
+    def wrap(self, line):
+        """Split a line that is too wide for the screen, at its spaces."""
+        parts = ['']
+        for word in line.split(' '):
+            longer = f'{parts[-1]} {word}' if parts[-1] else word
+            if parts[-1] and self.small_font.size(longer)[0] > WIDTH - 80:
+                parts.append(word)
+            else:
+                parts[-1] = longer
+        return parts
 
     def help(self):
         shade = pygame.Surface(self.display_surface.get_size(), pygame.SRCALPHA)

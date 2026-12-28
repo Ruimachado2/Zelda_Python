@@ -165,9 +165,11 @@ class Game():
                 for key, (name, text) in enumerate(options.NAMES.items(), 1)), f"Press {controls.prompt('O', 'Start')} to go back")
         elif self.state == 'paused':
             self.level.draw()
+            upgrades = self.level.player.upgrades()
             self.level.ui.banner('PAUSED', *(f'Press {controls.prompt(key, button)} {what}' for key, button, what in (
                 ('P', 'Start', 'to continue'), ('H', 'X', 'for help'), ('O', 'A', 'for options'), ('T', 'Y', 'for the title screen'), ('Q', 'Back', 'to quit'))),
-                'Sound off - M turns it on' if sound.muted() else f'Volume {sound.level():.0%} - change with - and +')
+                'Sound off - M turns it on' if sound.muted() else f'Volume {sound.level():.0%} - change with - and +',
+                *([f'Your upgrades: {upgrades}'] if upgrades else []))
         else:
             self.level.run()
 

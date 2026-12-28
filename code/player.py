@@ -53,6 +53,15 @@ class Player(Entity):
         """What the player keeps from one round to the next."""
         return {'weapon': self.weapon_name, 'upgrades': {name: getattr(self, name) for name in UPGRADES}}
 
+    def upgrades(self):
+        """The upgrades taken so far, as text."""
+        taken = []
+        for name, (text, step, start) in UPGRADES.items():
+            count = round((getattr(self, name) - start) / step)
+            if count:
+                taken.append(text if count == 1 else f'{text} (x{count})')
+        return ', '.join(taken)
+
     def equip(self, gear):
         self.weapon_name = gear['weapon']
         for name in UPGRADES:
