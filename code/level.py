@@ -9,7 +9,7 @@ from spring import Spring
 from player import Player
 from enemy import Enemy
 from ui import UI
-from particles import Effect, FloatingNumber, Ghost
+from particles import Effect, FloatingNumber, Ghost, ring_frames
 from pickup import EnergyStar, HealingLeaf, PowerStar, ShieldStar
 from rounds import boss_of, golden_ones, growth, is_evening, is_foggy, is_night, is_rainy, line_up, preview, variants
 from navigation import Navigator
@@ -392,8 +392,18 @@ class Level:
                     enemy.interrupt()
                 self.hit_enemy(enemy, damage, self.player.attack_time, self.player.hitbox.center, self.player.finisher,
                                weapon.get('push', 1), weapon.get('sneak', SNEAK_DAMAGE))
+                if new and self.player.finisher:
+                    self.show_blow(enemy.hitbox.center)
                 if new and self.player.finisher and 'stuns' in weapon:
                     enemy.stun(weapon['stuns'])
+
+    def show_blow(self, place):
+        """A finishing blow is felt as well as seen, unless the player has switched that off."""
+        if options.on('flashing'):
+            Effect('ring', place, self.visible_sprites, 0.5, ring_frames())
+        if options.on('shake'):
+            self.visible_sprites.shake = max(self.visible_sprites.shake, BLOW_SHAKE)
+            controls.rumble(0.3, 80)
 
     def return_flames(self):
         """A swing that begins just as a flame arrives sends it back."""
