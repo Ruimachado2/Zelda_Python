@@ -136,6 +136,14 @@ def play(options):
     finally:
         bot.doCleanups()
 
+def summary(lines):
+    """How many games were won in each round, from the lines about each game."""
+    rounds = {}
+    for line in lines:
+        number = int(line.split(' round ')[1].split()[0])
+        rounds.setdefault(number, []).append(' won after ' in line)
+    return [f'round {number}: {sum(won)} of {len(won)} won' for number, won in sorted(rounds.items())]
+
 def main():
     parser = argparse.ArgumentParser(description = __doc__, formatter_class = argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--weapons', nargs = '+', choices = WEAPONS, default = list(WEAPONS))
@@ -153,8 +161,11 @@ def main():
              for number, seed, weapon in itertools.product(args.rounds, args.seeds, args.weapons)]
     # a new process per game: the clock and random numbers of one must not affect the next
     with multiprocessing.Pool(args.jobs, maxtasksperchild = 1) as pool:
+        lines = []
         for line in pool.imap(play, games):
+            lines.append(line)
             print(line, flush = True)
+    print(*summary(lines), sep = '\n')
 
 if __name__ == '__main__':
     main()
