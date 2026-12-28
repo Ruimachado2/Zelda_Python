@@ -53,17 +53,20 @@ class UI:
     def banner(self, title, *lines):
         """Dim the screen and show a heading with smaller lines under it."""
         shade = pygame.Surface(self.display_surface.get_size(), pygame.SRCALPHA)
-        shade.fill((0, 0, 0, 150))
+        shade.fill((0, 0, 0, 180))
         self.display_surface.blit(shade, (0, 0))
 
         y = HEIGTH // 2 - 60
         lines = [part for line in lines for part in self.wrap(line)]
         surfaces = [font.render(text, True, 'white') for font, text in [(self.big_font, title)] + [(self.small_font, line) for line in lines]]
-        # a long list starts higher, to end above the bottom of the screen
-        y = min(y, HEIGTH - 10 - sum(surface.get_height() + 16 for surface in surfaces))
+        # a long list starts higher, to end above the bottom of the screen; a very long one also moves closer together
+        heights = [surface.get_height() for surface in surfaces]
+        highest = 10 + heights[0] // 2
+        gap = max(0, min(16, (HEIGTH - 10 - highest - sum(heights)) // len(surfaces)))
+        y = max(highest, min(y, HEIGTH - 10 - sum(heights) - gap * len(surfaces)))
         for surface in surfaces:
             self.display_surface.blit(surface, surface.get_rect(center = (WIDTH // 2, y)))
-            y += surface.get_height() + 16
+            y += surface.get_height() + gap
 
     def wrap(self, line):
         """Split a line that is too wide for the screen, at its spaces."""

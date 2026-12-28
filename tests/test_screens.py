@@ -850,5 +850,19 @@ class OnlyTheScreen(GameTest):
                 screen.blit(sprite.image, sprite.rect.topleft - group.offset)
             self.assertTrue(pygame.image.tobytes(screen, 'RGB') == picture) # every pixel
 
+class LongBanner(GameTest):
+    def test_the_heading_and_the_last_line_both_stay_on_the_screen(self):
+        def white(area):
+            return pygame.mask.from_threshold(self.game.screen.subsurface(area), 'white', (60, 60, 60)).count()
+        def shown(*lines):
+            self.game.screen.fill('black')
+            self.level.ui.banner('VICTORY', *lines)
+            self.assertEqual(white((0, 0, WIDTH, 8)) + white((0, HEIGTH - 8, WIDTH, 8)), 0)
+            return white((0, 0, WIDTH, HEIGTH))
+        heading = shown()
+        line = shown('upgrade') - heading
+        for lines in (12, 16, 20, 24):
+            self.assertEqual(shown(*['upgrade'] * lines), heading + lines * line) # nothing is cut off or covered
+
 if __name__ == '__main__':
     unittest.main()
