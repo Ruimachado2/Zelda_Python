@@ -19,6 +19,9 @@ SWAP_KEYS = [row[UPGRADES_OFFERED] for row in NUMBER_ROWS]
 WEAPON_KEYS = {key: name for row in NUMBER_ROWS for key, name in zip(row, WEAPONS)}
 
 OPTION_KEYS = {key: name for row in NUMBER_ROWS for key, name in zip(row, options.NAMES)}
+MUSIC_OPTION = pygame.K_1 + list(options.NAMES).index('music')
+# lines of the options with more than on and off: the keys that Left and Right stand for there
+LESS_AND_MORE = {pygame.K_m: (pygame.K_MINUS, pygame.K_EQUALS), MUSIC_OPTION: (pygame.K_COMMA, pygame.K_PERIOD)}
 VOLUME_KEYS = {pygame.K_MINUS: -0.1, pygame.K_KP_MINUS: -0.1, pygame.K_EQUALS: 0.1, pygame.K_PLUS: 0.1, pygame.K_KP_PLUS: 0.1}
 MUSIC_KEYS = {pygame.K_COMMA: -0.1, pygame.K_PERIOD: 0.1}
 
@@ -74,7 +77,7 @@ class Game():
 
     def choices(self):
         """The lines of this screen that can be chosen, each with the key that it stands for."""
-        lines = {'title': self.title_lines, 'paused': self.pause_lines, 'leaving': self.leaving_lines}.get(self.screen_name())
+        lines = {'title': self.title_lines, 'paused': self.pause_lines, 'leaving': self.leaving_lines, 'options': self.option_lines}.get(self.screen_name())
         return lines() if lines else []
 
     def chosen(self):
@@ -87,10 +90,20 @@ class Game():
         keys = [key for _, key in self.choices()]
         self.cursors[self.screen_name()] = keys[(keys.index(self.chosen()[1]) + step) % len(keys)]
 
+    def change_option(self, step):
+        """Left or Right on the marked line."""
+        key = self.chosen()[1]
+        if key in LESS_AND_MORE:
+            self.handle_key(LESS_AND_MORE[key][step > 0])
+        elif key in OPTION_KEYS:
+            self.handle_key(key)
+
     def handle_key(self, key):
         if key in STEPS and self.choices():
             if key in (pygame.K_UP, pygame.K_DOWN):
                 self.move_cursor(STEPS[key])
+            elif self.state == 'options':
+                self.change_option(STEPS[key])
             return
         if key in ENTER_KEYS:
             key = self.chosen()[1] or pygame.K_RETURN
@@ -270,6 +283,15 @@ class Game():
             ('P', 'Start', 'to continue', pygame.K_p), ('H', 'X', 'for help', pygame.K_h), ('O', 'B', 'for options', pygame.K_o),
             ('R', 'RB', 'to start this round again', pygame.K_r), ('T', 'Y', 'for the title screen', pygame.K_t), ('Q', 'Back', 'to quit', pygame.K_q))]
 
+    @staticmethod
+    def option_lines():
+        lines = []
+        for key, (name, text) in enumerate(options.NAMES.items(), 1):
+            line = f"{text} {'on' if options.on(name) else 'off'}" + (f', {sound.music_level():.0%}' if name == 'music' else '')
+            lines.append((controls.prompt(f'{key}: {line}', line), pygame.K_0 + key))
+        volume = 'Sound off' if sound.muted() else f'Volume {sound.level():.0%}'
+        return [*lines, (controls.prompt(f'M: {volume}', volume), pygame.K_m), (f"Press {controls.prompt('O', 'B')} to go back", pygame.K_ESCAPE)]
+
     def leaving_lines(self):
         name, button, what = {pygame.K_t: ('T', 'Y', 'go to the title screen'), pygame.K_q: ('Q', 'Back', 'quit'), pygame.K_r: ('R', 'RB', 'start it again')}[self.leaving]
         return [(f"Press {controls.prompt(name, button)} again to {what}", self.leaving), (f"Press {controls.prompt('P', 'Start')} to continue playing", pygame.K_p)]
@@ -305,8 +327,7 @@ class Game():
             self.level.ui.goals(self.goals)
         elif self.state == 'options':
             self.level.draw()
-            self.level.ui.banner('OPTIONS', *(f"{controls.prompt(key, controls.OPTION_BUTTONS[key - 1])}: {text} {'on' if options.on(name) else 'off'}"
-                for key, (name, text) in enumerate(options.NAMES.items(), 1)), f"Press {controls.prompt('O', 'Start')} to go back")
+            self.level.ui.banner('OPTIONS', *(line for line, _ in self.option_lines()), controls.prompt('Left and Right change the marked line', 'The stick changes the marked line'))
         elif self.state == 'paused' and self.leaving:
             self.level.draw()
             self.level.ui.banner('LEAVE THIS ROUND?', 'You would have to start it again' if self.level.round_number > 1 else 'This game would be over',
@@ -315,7 +336,8 @@ class Game():
             self.level.draw()
             upgrades = self.level.player.upgrades()
             self.level.ui.banner('PAUSED', *(line for line, _ in self.pause_lines()),
-                'Sound off - M turns it on' if sound.muted() else f'Volume {sound.level():.0%} - change with - and + (music with , and .)',
+                controls.prompt('Sound off - M turns it on', 'Sound off - turn it on in the options') if sound.muted() else
+                f"Volume {sound.level():.0%} - change {controls.prompt('with - and + (music with , and .)', 'it in the options')}",
                 self.level.so_far(),
                 *([self.level.challenge.describe()] if self.level.challenge else []),
                 *([f'Your upgrades: {upgrades}'] if upgrades else []))
