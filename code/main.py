@@ -137,18 +137,22 @@ class Game():
 
     def start_lines(self):
         if self.saved:
-            return f"Press C to continue round {self.saved['round']}", 'Press Enter for a new game'
-        return ('Press Enter to start',)
+            return f"Press {controls.prompt('C', 'Back')} to continue round {self.saved['round']}", f"Press {controls.prompt('Enter', 'Start')} for a new game"
+        return (f"Press {controls.prompt('Enter', 'Start')} to start",)
 
     def frame(self):
         self.screen.fill('black')
         if self.state == 'title':
             self.level.draw()
-            self.level.ui.banner('PROJETO ESPASMA', f'Best score {self.best} - press S for best runs', *self.start_lines(),
-                f'Difficulty: {self.difficulty} - press D to change',
+            self.level.ui.banner('PROJETO ESPASMA', f"Best score {self.best} - press {controls.prompt('S', 'RB')} for best runs", *self.start_lines(),
+                f"Difficulty: {self.difficulty} - press {controls.prompt('D', 'Y')} to change",
+                *controls.prompt((
                 'Arrows or WASD move - Space attacks - Q or 1-5 switch weapon',
                 'Shift dodges - E fireball - F thunder - R heals - H for help',
-                'P pauses - M mutes - Tab hides the map - F11 fullscreen - O options')
+                'P pauses - M mutes - Tab hides the map - F11 fullscreen - O options'), (
+                'Left stick moves - A attacks - RB switches weapon',
+                'B dodges - X fireball - RT thunder - Y heals',
+                'Start pauses - LB hides the map - X help - A options')))
         elif self.state == 'help':
             self.level.draw()
             self.level.ui.help()
@@ -158,10 +162,11 @@ class Game():
         elif self.state == 'options':
             self.level.draw()
             self.level.ui.banner('OPTIONS', *(f"{key}: {text} {'on' if options.on(name) else 'off'}"
-                for key, (name, text) in enumerate(options.NAMES.items(), 1)), 'Press O to go back')
+                for key, (name, text) in enumerate(options.NAMES.items(), 1)), f"Press {controls.prompt('O', 'Start')} to go back")
         elif self.state == 'paused':
             self.level.draw()
-            self.level.ui.banner('PAUSED', 'Press P to continue', 'Press H for help', 'Press O for options', 'Press T for the title screen', 'Press Q to quit',
+            self.level.ui.banner('PAUSED', *(f'Press {controls.prompt(key, button)} {what}' for key, button, what in (
+                ('P', 'Start', 'to continue'), ('H', 'X', 'for help'), ('O', 'A', 'for options'), ('T', 'Y', 'for the title screen'), ('Q', 'Back', 'to quit'))),
                 'Sound off - M turns it on' if sound.muted() else f'Volume {sound.level():.0%} - change with - and +')
         else:
             self.level.run()

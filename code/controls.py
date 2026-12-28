@@ -26,6 +26,10 @@ def disconnect(instance_id):
 def connected():
     return bool(_pads)
 
+def prompt(keyboard, controller):
+    """The text for whichever the player is using."""
+    return controller if connected() else keyboard
+
 def name_for(move):
     return NAMES[move][connected()]
 
