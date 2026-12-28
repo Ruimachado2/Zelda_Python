@@ -1302,5 +1302,21 @@ class LockedSave(GameTest):
             self.assertEqual(highscore.record_run(500, 2, 'Easy'), 2)
         self.assertEqual(highscore.load_runs(), [[900, 4, 'Hard'], [500, 2, 'Easy']])
 
+class HugeNumbers(GameTest):
+    def test_a_saved_round_with_impossible_numbers_does_not_stop_the_game(self):
+        good = {'round': 2, 'score': 5, 'difficulty': 'Normal', **self.player.gear(), 'last_weapon': 'lance'}
+        highscore.save_progress(good)
+        self.assertEqual(highscore.load_progress(), good)
+        for number in (10 ** 400, 1e308, float('inf'), float('nan'), -1):
+            for name in ('round', 'score'):
+                highscore.save_progress({**good, name: number})
+                self.assertIsNone(highscore.load_progress(), (name, number))
+            for name in UPGRADES:
+                highscore.save_progress({**good, 'upgrades': {**good['upgrades'], name: number}})
+                self.assertIsNone(highscore.load_progress(), (name, number))
+        self.game.go_to_title()
+        self.frames()
+        self.assertIsNone(self.game.saved)
+
 if __name__ == '__main__':
     unittest.main()

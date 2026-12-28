@@ -5,6 +5,7 @@ import time
 from settings import DIFFICULTIES, GRADES, MONSTERS, RUNS_KEPT, UPGRADES, UPGRADES_OFFERED, WEAPONS
 
 PATH = './savegame.json'
+MOST_SAVED = 10 ** 9 # a saved round with a larger number than this is damaged
 
 def _read():
     try:
@@ -207,7 +208,7 @@ def load_progress():
         numbers = [progress['round'], progress['score'], *(progress['upgrades'][name] for name in UPGRADES)]
         usable = (whole and progress['round'] >= 2 and progress['weapon'] in WEAPONS
                   and progress['difficulty'] in DIFFICULTIES
-                  and all(type(n) in (int, float) and math.isfinite(n) and n >= 0 for n in numbers)
+                  and all(type(n) in (int, float) and 0 <= n <= MOST_SAVED for n in numbers)
                   and all(progress['upgrades'][name] > 0 or start == 0 for name, start in normal.items()))
     except (KeyError, TypeError, OverflowError):
         return None
