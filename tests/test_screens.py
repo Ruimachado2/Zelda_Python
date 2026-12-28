@@ -5,6 +5,7 @@ import tempfile
 import controls
 import options
 from level import Level
+from particles import ring_frames
 from main import ENTER_KEYS, MUSIC_KEYS, STEPS, VOLUME_KEYS, WEAPON_KEYS
 
 class FakePad:
@@ -1271,6 +1272,32 @@ class Pitches(GameTest):
             self.player.start_attack()
         self.assertTrue(choice.called)
         self.assertEqual(random.getstate(), state)
+
+class Blows(GameTest):
+    def test_a_finishing_blow_shakes_the_picture_and_sends_out_a_ring(self):
+        self.addCleanup(options.load)
+        self.addCleanup(highscore.save_options, [])
+        self.open_ground()
+        self.monster('raccoon', 60, speed = 0, attack_radius = 0, health = 9999, knockback = 0).health = 9999
+        def rings():
+            return [sprite for sprite in self.level.visible_sprites if getattr(sprite, 'frames', None) is ring_frames()]
+        def swing(finisher):
+            self.player.facing = 'right'
+            self.player.start_attack()
+            self.player.finisher = finisher
+            shaken, seen = 0, 0
+            while self.player.attacking:
+                self.frames()
+                shaken, seen = max(shaken, self.level.visible_sprites.shake), max(seen, len(rings()))
+            self.frames(FPS)
+            self.assertEqual((self.level.visible_sprites.shake, rings()), (0, [])) # it is over soon
+            return shaken, seen
+        self.assertEqual(swing(False), (0, 0))
+        self.assertEqual(swing(True), (BLOW_SHAKE, 1))
+        options.toggle('shake')
+        self.assertEqual(swing(True), (0, 1))
+        options.toggle('flashing')
+        self.assertEqual(swing(True), (0, 0))
 
 if __name__ == '__main__':
     unittest.main()

@@ -1,8 +1,22 @@
 import pygame
+from functools import lru_cache
+from settings import BLOW_RING
 from support import import_folder
 
 def frames_for(name):
     return import_folder(f'./graphics/particles/{name}')
+
+@lru_cache(maxsize = None)
+def ring_frames():
+    """A ring that grows, and gets thinner and paler."""
+    first, last = BLOW_RING
+    frames = []
+    for i in range(6):
+        share = i / 5
+        picture = pygame.Surface((2 * last, 2 * last), pygame.SRCALPHA)
+        pygame.draw.circle(picture, (255, 244, 200, round(230 - 170 * share)), (last, last), first + (last - first) * share, round(9 - 6 * share))
+        frames.append(picture)
+    return tuple(frames)
 
 class FloatingNumber(pygame.sprite.Sprite):
     """Shows how much damage a hit did, or the points it gave, drifting upwards for a moment."""
@@ -42,9 +56,9 @@ class Ghost(pygame.sprite.Sprite):
 
 class Effect(pygame.sprite.Sprite):
     """An animation that plays once where it is created, then removes itself."""
-    def __init__(self, name, pos, groups, speed = 0.2):
+    def __init__(self, name, pos, groups, speed = 0.2, frames = None):
         super().__init__(groups)
-        self.frames = frames_for(name)
+        self.frames = frames or frames_for(name)
         self.frame_index = 0
         self.speed = speed
         self.image = self.frames[0]

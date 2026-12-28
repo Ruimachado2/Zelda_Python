@@ -140,7 +140,7 @@ A swing lasts 300 ms plus the cooldown, and you cannot move during it. The short
 | Rapier | 12 | 50 | Triple damage instead of double on monsters that have not noticed you |
 | Sai | 16 | 80 | 2 energy for each swing that hits |
 
-Every third swing in a row that hits is a finishing blow: the weapon glows, and it does one and a half times the damage and pushes further. At most 1.5 seconds may pass between hits, and a quick miss does not matter. Dots above your weapon at the bottom left count the hits, and turn gold when the next swing is a finishing blow.
+Every third swing in a row that hits is a finishing blow: the weapon glows, and it does one and a half times the damage and pushes further. At most 1.5 seconds may pass between hits, and a quick miss does not matter. Dots above your weapon at the bottom left count the hits, and turn gold when the next swing is a finishing blow. When it lands, a pale ring spreads from the monster and the picture shakes a little; the options "Flashing" and "Shake and rumble" switch these off.
 
 A swing that begins within a quarter of a second after a dodge is a dash strike: it glows too, and does one and a half times the damage.
 
