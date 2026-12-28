@@ -716,6 +716,30 @@ class MonsterBehaviour(GameTest):
         self.frames(2)
         self.assertEqual(enemy.status, 'idle')
 
+class Spirits(GameTest):
+    def test_they_back_off_between_throws_but_can_be_caught(self):
+        self.open_ground()
+        spirit = self.monster('spirit', 100)
+        self.frames(32)
+        self.assertTrue(self.level.flame_sprites) # it throws first, standing still
+        self.assertAlmostEqual(spirit.pos.x - self.player.pos.x, 100, delta = 5)
+        self.frames(FPS // 2)
+        self.assertGreater(spirit.pos.x - self.player.pos.x, 135)
+        gap = spirit.pos.x - self.player.pos.x
+        spirit.last_attack = gameclock.now()
+        self.assertGreater(self.player.speed, spirit.stats['speed'])
+        for _ in range(FPS):
+            self.hold(pygame.K_RIGHT)
+            self.frames()
+        self.assertLess(spirit.pos.x - self.player.pos.x, gap)
+
+    def test_others_do_not_back_off(self):
+        self.open_ground()
+        squid = self.monster('squid', 50)
+        squid.last_attack = gameclock.now()
+        self.frames(20)
+        self.assertLessEqual(squid.pos.x - self.player.pos.x, 51)
+
 class Map(GameTest):
     def test_dots_match_the_world(self):
         self.open_ground()

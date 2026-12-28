@@ -75,6 +75,10 @@ class Enemy(Entity):
         return (distance <= self.stats['attack_radius'] * reach
                 and navigator.clear_line(self.hitbox.center, player.hitbox.center, width))
 
+    def backing_off(self, distance):
+        waiting = gameclock.now() - self.last_attack < self.stats['cooldown']
+        return waiting and distance < self.stats.get('keeps_away', 0)
+
     def attack(self):
         now = gameclock.now()
         # a monster being knocked back cannot start an attack
@@ -146,6 +150,9 @@ class Enemy(Entity):
             self.status = 'attack'
             if gameclock.now() - self.last_attack >= self.stats['windup']:
                 self.strike(player, navigator, distance)
+        elif self.backing_off(distance):
+            self.status = 'move'
+            self.direction.update(-to_player)
         elif self.in_reach(player, navigator, distance):
             self.attack()
         elif self.notice(player, navigator, distance):
