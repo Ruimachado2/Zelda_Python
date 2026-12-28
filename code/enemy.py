@@ -64,6 +64,7 @@ class Enemy(Entity):
         self.charge_way = None # direction of the charge, once running
         self.preparing_charge = False
         self.last_effort = -BOSS_REST # when a boss last finished a big attack
+        self.volleys = 0 # how often it has thrown flames
         self.stunned_until = 0
         self.chilled_until = 0
         self.last_healing = -HEALING_GAP # when it last healed others
@@ -215,12 +216,23 @@ class Enemy(Entity):
         posing = now - self.last_attack < self.stats['windup'] + ATTACK_POSE_TIME
         self.status = 'attack' if posing else 'idle'
 
+    def ring_next(self):
+        """Is its next throw a ring of flames all around?"""
+        return self.boss and self.stats.get('throws') and self.volleys % RING_EVERY == RING_EVERY - 1
+
+    def volley(self):
+        """The directions of the flames it throws at once, in degrees from the player."""
+        if self.ring_next():
+            return [RING_GAP + i * (360 - 2 * RING_GAP) / (RING_FLAMES - 1) for i in range(RING_FLAMES)]
+        return FURIOUS_FLAMES if self.furious() else BOSS_FLAMES if self.boss else (0,)
+
     def strike(self, player, navigator, distance):
         self.winding_up = False
         if self.stats.get('throws'):
             sound.play_at(self.attack_sound, distance)
-            for turn in FURIOUS_FLAMES if self.furious() else BOSS_FLAMES if self.boss else (0,):
+            for turn in self.volley():
                 MonsterFlame(self, player.hitbox.center, [self.groups()[0], self.flame_sprites], turn)
+            self.volleys += 1
             self.tire()
             return
         # the player may have moved away or behind something during the wind-up
@@ -362,7 +374,7 @@ class Enemy(Entity):
         if self.winding_up or self.preparing_charge:
             # glow red as a warning
             self.image = self.image.copy()
-            self.image.fill((110, 0, 0), special_flags = pygame.BLEND_RGB_ADD)
+            self.image.fill(RING_GLOW if self.ring_next() else (110, 0, 0), special_flags = pygame.BLEND_RGB_ADD)
 
         if self.hit_time is not None:
             # flicker, without changing the shared animation frame
