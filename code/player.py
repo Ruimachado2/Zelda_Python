@@ -30,6 +30,7 @@ class Player(Entity):
         self.max_health = PLAYER_HEALTH
         self.max_energy = PLAYER_ENERGY
         self.strength = 1 # multiplies all damage dealt
+        self.power_end = 0 # when the extra damage of a red star runs out
         self.health = self.max_health
         self.hurt_time = None
         self.energy = self.max_energy
@@ -183,6 +184,16 @@ class Player(Entity):
     def short_of_energy(self):
         """Was a spell refused a moment ago?"""
         return gameclock.now() - self.refused_time < REFUSED_TIME
+
+    def power_up(self):
+        self.power_end = gameclock.now() + POWER_TIME
+
+    def power_left(self):
+        """How long extra damage lasts, in ms."""
+        return max(0, self.power_end - gameclock.now())
+
+    def damage_factor(self):
+        return self.strength * (POWER_DAMAGE if self.power_left() else 1)
 
     def gain_energy(self, amount):
         self.energy = min(self.energy + amount, self.max_energy)

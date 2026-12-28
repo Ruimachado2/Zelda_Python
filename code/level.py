@@ -8,7 +8,7 @@ from player import Player
 from enemy import Enemy
 from ui import UI
 from particles import Effect, FloatingNumber
-from pickup import EnergyStar, HealingLeaf
+from pickup import EnergyStar, HealingLeaf, PowerStar
 from navigation import Navigator
 from minimap import MiniMap
 from obstacles import ObstacleGroup
@@ -180,7 +180,7 @@ class Level:
         health = enemy.health
         if finisher:
             damage *= FINISHER_DAMAGE
-        points = enemy.take_damage(round(damage * self.player.strength), swing, source, FINISHER_KNOCKBACK if finisher else 1)
+        points = enemy.take_damage(round(damage * self.player.damage_factor()), swing, source, FINISHER_KNOCKBACK if finisher else 1)
         if points:
             self.kills[enemy.name] = self.kills.get(enemy.name, 0) + 1
             self.combo = min(self.current_combo() + 1, COMBO_LIMIT)
@@ -196,6 +196,8 @@ class Level:
                 HealingLeaf(enemy.hitbox.center, groups)
             elif random() < enemy.stats.get('star_drop', 0) * self.player.luck:
                 EnergyStar(enemy.hitbox.center, groups)
+            elif random() < enemy.stats.get('power_drop', 0) * self.player.luck:
+                PowerStar(enemy.hitbox.center, groups)
 
     def current_combo(self):
         return self.combo if gameclock.now() - self.last_kill < COMBO_TIME else 0

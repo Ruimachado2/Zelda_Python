@@ -1,3 +1,4 @@
+import math
 import pygame
 from functools import lru_cache
 import gameclock
@@ -75,7 +76,7 @@ class UI:
             self.display_surface.blit(self.small_font.render(tip, True, 'white'), (200, y + 2))
             y += 88
         for line in ('Quick kills in a row score more, and so does a fast win',
-                     'Leaves heal you - stars and cut grass give back energy',
+                     'Leaves heal - blue stars and grass give energy - orange stars add damage',
                      'Scenery and grass hide you from monsters',
                      f"Press {controls.prompt('H', 'X')} to go back"):
             text = self.small_font.render(line, True, 'white')
@@ -168,6 +169,10 @@ class UI:
             text = self.small_font.render(name, True, 'white' if ready else '#777777', '#222222')
             self.display_surface.blit(text, (x, 56))
             x += text.get_width() + 8
+
+        if player.power_left():
+            text = self.small_font.render(f'Power {math.ceil(player.power_left() / 1000)}', True, '#ff9a3d', '#222222')
+            self.display_surface.blit(text, (10, 84))
 
         # current weapon
         pygame.draw.rect(self.display_surface, '#222222', self.weapon_box)

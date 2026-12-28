@@ -8,7 +8,7 @@ from tile import Tile
 from level import Level
 from magic import MonsterFlame
 from support import import_folder
-from pickup import EnergyStar, HealingLeaf
+from pickup import EnergyStar, HealingLeaf, PowerStar
 
 class Movement(GameTest):
     def test_diagonals_are_even(self):
@@ -1162,6 +1162,40 @@ class Stars(GameTest):
             self.assertEqual([item.kind for item in self.level.pickup_sprites], kinds, (name, roll))
             self.level.draw() # on the map too
             self.level.pickup_sprites.empty()
+
+class Power(GameTest):
+    def setUp(self):
+        super().setUp()
+        self.open_ground()
+
+    def test_a_star_adds_damage_for_a_while_but_not_while_paused(self):
+        PowerStar(self.player.hitbox.center, [self.level.visible_sprites, self.level.pickup_sprites])
+        self.frames()
+        self.assertFalse(self.level.pickup_sprites)
+        enemy = self.monster('squid', 300, speed = 0)
+        enemy.health = 1000
+        def damage():
+            before = enemy.health
+            self.level.hit_enemy(enemy, 20, object(), (0, 0))
+            return before - enemy.health
+        self.assertEqual(damage(), 20 * POWER_DAMAGE)
+        self.game.handle_key(pygame.K_p)
+        self.frames(FPS * POWER_TIME // 1000 + 5)
+        self.game.handle_key(pygame.K_p)
+        self.assertEqual(damage(), 20 * POWER_DAMAGE)
+        self.frames(FPS * POWER_TIME // 1000 + 5)
+        self.assertEqual(damage(), 20)
+
+    def test_only_squids_leave_them_and_never_with_a_leaf(self):
+        self.player.luck = 1000 # certain, unless the chance is zero
+        with mock.patch.dict(MONSTERS['squid'], drop = 0), mock.patch.dict(MONSTERS['bamboo'], drop = 0):
+            level = self.game.level = Level()
+            level.player.luck = 1000
+            for name, expected in (('squid', ['power']), ('bamboo', [])):
+                enemy = next(e for e in level.enemy_sprites if e.name == name)
+                level.hit_enemy(enemy, 999, object(), (0, 0))
+                self.assertEqual([item.kind for item in level.pickup_sprites], expected)
+                level.pickup_sprites.empty()
 
 class Options(GameTest):
     def test_each_can_be_switched_off_and_is_remembered(self):

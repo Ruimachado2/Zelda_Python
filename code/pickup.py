@@ -30,10 +30,10 @@ class HealingLeaf(Pickup):
         return True
 
 @lru_cache(maxsize = None)
-def draw_star():
+def draw_star(colour):
     image = pygame.Surface((64, 64), pygame.SRCALPHA)
     points = [pygame.math.Vector2(0, -20 if i % 2 == 0 else -9).rotate(i * 36) + (32, 32) for i in range(10)]
-    pygame.draw.polygon(image, '#5fb4ff', points)
+    pygame.draw.polygon(image, colour, points)
     pygame.draw.polygon(image, '#111111', points, 3)
     return image
 
@@ -41,10 +41,20 @@ class EnergyStar(Pickup):
     kind = 'star'
 
     def picture(self):
-        return draw_star()
+        return draw_star(MAP_COLOURS[self.kind])
 
     def use(self, player):
         if player.energy >= player.max_energy:
             return False
         player.gain_energy(STAR_ENERGY * player.max_energy)
+        return True
+
+class PowerStar(Pickup):
+    kind = 'power'
+
+    def picture(self):
+        return draw_star(MAP_COLOURS[self.kind])
+
+    def use(self, player):
+        player.power_up()
         return True
