@@ -105,6 +105,12 @@ class Level:
             self.result.append('New best score!' if highscore.submit(self.score) else f'Best {highscore.load()}')
         return self.result
 
+    def leave(self):
+        """Count the monsters defeated in a round that is left before its end."""
+        if self.result is None and self.kills:
+            highscore.add_totals(self.kills)
+            self.kills = {}
+
     def create_map(self):
         layouts = {
             'boundary' : import_csv_layout('./map/map_FloorBlocks.csv'),
