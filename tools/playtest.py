@@ -16,7 +16,7 @@ from level import Level
 from navigation import Navigator
 from obstacles import ObstacleGroup
 
-UPGRADE_LETTERS = {'h': 'max_health', 'e': 'max_energy', 'd': 'strength', 's': 'speed', 'o': 'dodge_rate', 'l': 'luck'}
+UPGRADE_LETTERS = {'h': 'max_health', 'e': 'max_energy', 'd': 'strength', 's': 'speed', 'o': 'dodge_rate', 'l': 'luck', 'c': 'thrift'}
 
 def key_towards(way):
     """The arrow key closest to a direction."""
@@ -71,15 +71,15 @@ class Bot(GameTest):
         player = self.player
         side = min(abs(gap.x), abs(gap.y))
         close = self.reach + (75 if self.target.name == 'raccoon' else 20)
-        if player.health <= player.max_health / 2 and player.energy >= HEAL_COST:
+        if player.health <= player.max_health / 2 and player.energy >= player.cost(HEAL_COST):
             return [pygame.K_r] if self.frame % 2 else []
         crowd = [e for e in self.level.enemy_sprites if me.distance_to(e.pos) < THUNDER_RANGE - 20]
-        if len(crowd) >= 3 and player.energy >= THUNDER_COST and player.health > player.max_health / 2:
+        if len(crowd) >= 3 and player.energy >= player.cost(THUNDER_COST) and player.health > player.max_health / 2:
             return [pygame.K_f] if self.frame % 2 else []
         if gap.length() < close and side < 45:
             return [key_towards(gap), pygame.K_SPACE]
         if (gap.length() < 400 and side < 20 and self.target.alert and self.frame % 2
-                and player.health > player.max_health / 2 and player.energy >= FIREBALL_COST):
+                and player.health > player.max_health / 2 and player.energy >= player.cost(FIREBALL_COST)):
             return [key_towards(gap), pygame.K_e]
         return None
 
@@ -140,7 +140,7 @@ def main():
     parser.add_argument('--weapons', nargs = '+', choices = WEAPONS, default = list(WEAPONS))
     parser.add_argument('--rounds', nargs = '+', type = int, default = [1])
     parser.add_argument('--seeds', nargs = '+', type = int, default = [1])
-    parser.add_argument('--upgrades', default = '', help = 'one letter each: h health, e energy, d damage, s speed, o dodge more often, l luck; for example hdd')
+    parser.add_argument('--upgrades', default = '', help = 'one letter each: h health, e energy, d damage, s speed, o dodge more often, l luck, c cheaper spells; for example hdd')
     parser.add_argument('--no-dodge', action = 'store_true')
     parser.add_argument('--difficulty', choices = DIFFICULTIES, default = 'Normal')
     parser.add_argument('--seconds', type = int, default = 420, help = 'game time limit')

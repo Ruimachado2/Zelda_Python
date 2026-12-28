@@ -121,6 +121,7 @@ UPGRADES = {
     'speed'     : ('Speed +12%', 0.6, PLAYER_SPEED),
     'dodge_rate': ('Dodge more often', 0.4, 1), # divides the cooldown
     'luck'      : ('Double luck', 1, 1), # multiplies the chance of leaves and energy
+    'thrift'    : ('Cheaper spells', 0.25, 1), # divides their cost
 }
 UPGRADES_OFFERED = 3
 
