@@ -24,6 +24,7 @@ class UI:
         self.display_surface = pygame.display.get_surface()
         self.big_font = pygame.font.Font('./graphics/font/joystix.ttf', 48)
         self.small_font = pygame.font.Font('./graphics/font/joystix.ttf', 20)
+        self.tiny_font = pygame.font.Font('./graphics/font/joystix.ttf', 12)
         self.edge = pygame.Surface(self.display_surface.get_size(), pygame.SRCALPHA)
         self.health_rect = pygame.Rect(10, 10, 200, 20)
         self.energy_rect = pygame.Rect(10, 34, 140, 14)
@@ -151,6 +152,11 @@ class UI:
         pygame.draw.rect(self.display_surface, colour, filled)
         pygame.draw.rect(self.display_surface, '#111111', area, 3)
 
+    def bar_numbers(self, area, text):
+        for colour, shift in (('#111111', 1), ('white', 0)):
+            surface = self.tiny_font.render(text, True, colour)
+            self.display_surface.blit(surface, surface.get_rect(center = (area.centerx + shift, area.centery + shift)))
+
     def monster_bar(self, enemy, offset):
         area = pygame.Rect(0, 0, 50, 8)
         area.midbottom = enemy.rect.midtop - offset
@@ -245,6 +251,8 @@ class UI:
         self.energy_rect.width = min(140 * player.max_energy // PLAYER_ENERGY, 500)
         self.bar(self.health_rect, player.health / player.max_health, 'red')
         self.bar(self.energy_rect, player.energy / player.max_energy, '#3a7bd5')
+        for area, now, most in ((self.health_rect, player.health, player.max_health), (self.energy_rect, player.energy, player.max_energy)):
+            self.bar_numbers(area, f'{int(now)}/{int(most)}')
         if player.short_of_energy():
             pygame.draw.rect(self.display_surface, '#ffd75e', self.energy_rect.inflate(4, 4), 4)
 
