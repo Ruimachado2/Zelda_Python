@@ -5,6 +5,8 @@ Defeat all 35 monsters to win a round. Your score carries over, and each round m
 
 Each kill within 5 seconds of the last is worth more: 1.5 times, then 2, 2.5 and at most 3 times the score.
 
+The five best finished games and the number of monsters you have defeated are listed under S on the title screen. A game counts as finished when you die, and monsters are added when a round ends.
+
 The best score is saved in `savegame.json`, and so is the start of each round after the first. Dying clears the saved round, and reaching round 2 in a new game replaces it.
 
 ## Controls
@@ -13,6 +15,7 @@ The best score is saved in `savegame.json`, and so is the start of each round af
 | Enter | Start, or try again after dying |
 | C | Continue the saved round (on the title screen) |
 | D | Change the difficulty (on the title screen) |
+| S | Best runs (on the title screen) |
 | 1, 2 or 3 | Choose an upgrade after winning a round |
 | Arrow keys or WASD | Move |
 | Space | Attack |
