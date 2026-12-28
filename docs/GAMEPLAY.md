@@ -126,6 +126,9 @@ The map in the corner shows you in white. Everything on it has its own shape as 
 | Large light blue dot | Spring that is still full |
 | Thin frame | What you see on the screen |
 
+## Sound
+Monsters that are further away sound quieter. Swings, hits and spells are never played twice in a row at the same pitch, so a long fight sounds less monotonous.
+
 ## Weapons
 A swing lasts 300 ms plus the cooldown, and you cannot move during it. The shorter the reach, the more damage per second.
 

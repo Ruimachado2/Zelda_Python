@@ -283,21 +283,21 @@ class Player(Entity):
             self.tried.add('fire')
             self.update_status() # face the way we are heading before casting
             Fireball(self, [self.groups()[0], self.spell_sprites])
-            self.fire_sound.play()
+            sound.play(self.fire_sound)
 
     def cast_thunder(self):
         if self.spend(THUNDER_COST):
             self.thunder = True
             self.tried.add('thunder')
             Effect('nova', self.rect.center, self.groups()[0])
-            self.fire_sound.play()
+            sound.play(self.fire_sound)
 
     def cast_frost(self):
         if self.spend(FROST_COST):
             self.frost = True
             self.tried.add('frost')
             Effect('nova', self.rect.center, self.groups()[0])
-            self.fire_sound.play()
+            sound.play(self.fire_sound)
 
     def cast_heal(self):
         # do not waste energy at full health
@@ -322,7 +322,7 @@ class Player(Entity):
             self.weapon.glow()
         if self.finisher and self.weapon_name == 'sword' and self.health >= self.max_health:
             Wave(self, [self.groups()[0], self.spell_sprites])
-        self.attack_sound.play()
+        sound.play(self.attack_sound)
 
     def hits_in_a_row(self):
         """How many count towards the next finishing blow now."""
