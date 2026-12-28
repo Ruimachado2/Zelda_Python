@@ -21,13 +21,29 @@ import options
 import sound
 from support import *
 
+def is_night(round_number):
+    return round_number % NIGHT_EVERY == 0
+
+def is_rainy(round_number):
+    return round_number % RAIN_EVERY == 0
+
+def boss_of(round_number):
+    """The kind of monster that is the boss of this round, or None."""
+    return list(BOSSES)[(round_number // BOSS_EVERY - 1) % len(BOSSES)] if round_number % BOSS_EVERY == 0 else None
+
+def preview(round_number):
+    """What will be special about a round, as a few words, or nothing."""
+    boss = boss_of(round_number)
+    return ', '.join([word for word, true in (('night', is_night(round_number)), ('rain', is_rainy(round_number))) if true]
+                     + ([f'giant {boss}'] if boss else []))
+
 class Level:
     def __init__(self, round_number = 1, score = 0, difficulty = 'Normal'):
         self.round_number = round_number
         self.difficulty = difficulty
         self.toughness, self.reward = DIFFICULTIES[difficulty]
-        self.night = round_number % NIGHT_EVERY == 0
-        self.rain = round_number % RAIN_EVERY == 0
+        self.night = is_night(round_number)
+        self.rain = is_rainy(round_number)
 
         # get display surface
         self.display_surface = pygame.display.get_surface()
@@ -172,7 +188,7 @@ class Level:
             self.player.fire_reach = RAIN_FIRE
 
         self.boss = None
-        boss_name = list(BOSSES)[(self.round_number // BOSS_EVERY - 1) % len(BOSSES)] if self.round_number % BOSS_EVERY == 0 else None
+        boss_name = boss_of(self.round_number)
         spawns = list(self.line_up(spawns))
         names = [name for name, pos in spawns]
         boss_place = None
@@ -485,7 +501,8 @@ class Level:
                 if isinstance(sprite, Effect):
                     sprite.update()
             self.number_sprites.update()
-            choices = (f'Choose an upgrade for round {self.round_number + 1}',
+            ahead = preview(self.round_number + 1)
+            choices = (f'Choose an upgrade for round {self.round_number + 1}' + (f' ({ahead})' if ahead else ''),
                 '   '.join(f'{key}: {text}' for key, text in enumerate((UPGRADES[name][0] for name in self.offers), 1)),
                 *(['On a controller: X, A or B'] if controls.connected() else []))
             self.ui.banner('VICTORY', *self.finish(), *(choices if self.can_upgrade() else ()))

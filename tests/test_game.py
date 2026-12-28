@@ -5,6 +5,7 @@ from helpers import *
 import controls
 import options
 import particles
+import level as level_module
 from challenge import CHALLENGES
 from tile import Tile
 from level import Level
@@ -2201,6 +2202,25 @@ class Leaving(GameTest):
         self.game.handle_key(pygame.K_q)
         self.game.handle_key(pygame.K_p)
         self.assertEqual(self.game.state, 'playing')
+
+class Preview(GameTest):
+    def test_it_matches_the_round_that_follows(self):
+        for number in range(1, 13):
+            level, text = Level(number), level_module.preview(number)
+            self.assertEqual('night' in text, level.night)
+            self.assertEqual('rain' in text, level.rain)
+            self.assertEqual('giant' in text, bool(level.boss))
+            if level.boss:
+                self.assertIn(level.boss.name, text)
+        self.assertEqual(level_module.preview(2), '')
+        self.assertEqual(level_module.preview(12), 'night, giant raccoon')
+
+    def test_it_is_shown_with_the_upgrades(self):
+        self.game.level = Level(2)
+        self.level.enemy_sprites.empty()
+        with mock.patch.object(self.level.ui, 'banner', wraps = self.level.ui.banner) as banner:
+            self.frames(UPGRADE_DELAY + 1)
+        self.assertIn('Choose an upgrade for round 3 (giant raccoon)', banner.call_args.args)
 
 class RandomInput(GameTest):
     def test_no_sequence_of_keys_breaks_the_game(self):
