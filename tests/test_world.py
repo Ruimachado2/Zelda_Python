@@ -1,5 +1,6 @@
 from unittest import mock
 from helpers import *
+from tile import Tile
 from level import Level
 from magic import MonsterFlame
 from support import import_folder
@@ -218,6 +219,34 @@ class Springs(GameTest):
             self.assertGreater(pygame.math.Vector2(place).distance_to(level.player.hitbox.center), SPRING_DISTANCE - TILESIZE)
             places.add(place)
         self.assertEqual(len(places), 5)
+
+class GrassFire(GameTest):
+    def row(self, round_number = 1):
+        """Pieces of grass next to each other, to the right of the player."""
+        self.game.level = Level(round_number)
+        self.open_ground()
+        self.level.grass_sprites.empty()
+        self.player.facing = 'right'
+        x, y = self.player.hitbox.centerx + 100, self.player.hitbox.centery - 32
+        return [Tile((x + i * TILESIZE, y), [self.level.visible_sprites, self.level.obstacle_sprites, self.level.grass_sprites], 'grass') for i in range(6)]
+
+    def test_it_spreads_a_few_steps(self):
+        grass = self.row()
+        squid = self.monster('squid', 100 + 32 + 2 * TILESIZE, -60, speed = 0, attack_radius = 0)
+        self.player.cast_fireball()
+        self.frames(20)
+        self.assertEqual([piece.alive() for piece in grass], [False] + [True] * 5)
+        self.frames(FPS * GRASS_FIRE_GAP * GRASS_FIRE_STEPS // 1000 + 5)
+        self.assertEqual([piece.alive() for piece in grass], [False] * (1 + GRASS_FIRE_STEPS) + [True] * (5 - GRASS_FIRE_STEPS))
+        self.frames(FPS)
+        self.assertLess(squid.health, squid.stats['health']) # stood in it
+        self.assertEqual(self.level.grass_fires, {})
+
+    def test_not_in_the_rain(self):
+        grass = self.row(5)
+        self.player.cast_fireball()
+        self.frames(FPS)
+        self.assertEqual(sum(piece.alive() for piece in grass), 5)
 
 if __name__ == '__main__':
     unittest.main()

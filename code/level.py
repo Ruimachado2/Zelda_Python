@@ -45,6 +45,7 @@ class Level:
         self.pickup_sprites = pygame.sprite.Group()
         self.number_sprites = pygame.sprite.Group() # drawn on top of everything in the world
         self.flame_sprites = pygame.sprite.Group() # thrown by monsters
+        self.grass_fires = {} # burning grass -> (when it is gone, how many steps it still spreads)
         self.flame_sprites.last_throw = -THROW_GAP # when a monster last began to throw
 
         # sprite setup
@@ -325,6 +326,29 @@ class Level:
                 HealingLeaf(grass.rect.center, [self.visible_sprites, self.pickup_sprites])
         return cut
 
+    def set_fire(self, places, steps):
+        """Fire jumps to the grass next to these places."""
+        if self.rain or steps <= 0:
+            return
+        for place in places:
+            for grass in self.grass_sprites:
+                if grass not in self.grass_fires and grass.rect.inflate(20, 20).colliderect(place):
+                    self.grass_fires[grass] = gameclock.now() + GRASS_FIRE_GAP, steps - 1
+
+    def burn_grass(self):
+        for grass, (end, steps) in list(self.grass_fires.items()):
+            if gameclock.now() < end:
+                continue
+            del self.grass_fires[grass]
+            if not grass.alive():
+                continue # cut before it burned
+            grass.kill() # and leaves nothing
+            Effect('flame/frames', grass.rect.center, self.visible_sprites)
+            for enemy in self.enemy_sprites:
+                if enemy.hitbox.colliderect(grass.rect.inflate(24, 24)):
+                    enemy.ignite()
+            self.set_fire([grass.rect], steps)
+
     def spell_hits(self):
         for spell in self.player.spell_sprites:
             touched = [enemy for enemy in pygame.sprite.spritecollide(spell, self.enemy_sprites, False)
@@ -334,7 +358,10 @@ class Level:
                 self.hit_enemy(enemy, spell.damage, spell, enemy.hitbox.center - spell.direction)
                 if spell.burns and not self.rain:
                     enemy.ignite()
-            if touched or self.cut_grass(spell) or self.obstacle_sprites.touching(spell.rect.inflate(-10, -20)):
+            cut = [] if touched else self.cut_grass(spell)
+            if spell.burns:
+                self.set_fire([grass.rect for grass in cut], GRASS_FIRE_STEPS)
+            if touched or cut or self.obstacle_sprites.touching(spell.rect.inflate(-10, -20)):
                 Effect('smoke_orange', spell.rect.center, self.visible_sprites)
                 spell.kill()
 
@@ -592,6 +619,7 @@ class Level:
         self.return_flames()
         self.spell_hits()
         self.burn_enemies()
+        self.burn_grass()
         self.slam_enemies()
         self.trample()
         self.thunder_hits()
