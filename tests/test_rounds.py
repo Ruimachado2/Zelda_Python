@@ -911,5 +911,14 @@ class Amounts(GameTest):
             self.assertNotEqual(self.player.amount(name), self.player.amount(name, step), name)
         self.assertEqual((self.player.amount('dodge_rate'), self.player.amount('thrift', 0.25), self.player.amount('leech', 2)), ('0.70 s', '16', '2'))
 
+class LongerCombos(GameTest):
+    def test_the_upgrade_gives_more_time(self):
+        self.level.combo, self.level.last_kill = 2, gameclock.now() - COMBO_TIME - 100
+        self.assertEqual((self.level.current_combo(), self.level.combo_left()), (0, 0))
+        self.player.combo_time = UPGRADES['combo_time'][1]
+        self.assertEqual(self.level.current_combo(), 2)
+        self.assertAlmostEqual(self.level.combo_left(), 1 - (COMBO_TIME + 100) / (COMBO_TIME + 1500))
+        self.assertEqual((self.player.amount('combo_time'), self.player.amount('combo_time', 1500)), ('6.5 s', '8 s'))
+
 if __name__ == '__main__':
     unittest.main()
