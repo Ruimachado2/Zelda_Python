@@ -1,7 +1,8 @@
 import pygame
 from random import Random, choice, randint, random, sample, uniform
-
 from settings import *
+from combat import Combat
+from ending import Ending
 from camera import YSortCameraGroup
 from barrel import Barrel
 from chest import Chest
@@ -11,26 +12,23 @@ from spring import Spring
 from player import Player
 from enemy import Enemy
 from ui import UI
-from particles import Bolt, Effect, FloatingNumber, Ghost, ring_frames
+from particles import Effect, FloatingNumber, Ghost
 from pickup import EnergyStar, HealingLeaf, PowerStar, ShieldStar
-from rounds import has_bounty
-from rounds import boss_of, golden_ones, growth, is_evening, is_foggy, is_night, is_rainy, line_up, preview, variants
+from rounds import boss_of, golden_ones, growth, has_bounty, is_evening, is_foggy, is_night, is_rainy, line_up, preview, variants
 from navigation import Navigator
 from minimap import MiniMap
 from obstacles import ObstacleGroup
 from challenge import Challenge
 from hazards import Hazard, Hazards
-from magic import ReturnedFlame
 import controls
 import gameclock
 import goals
 import highscore
-import loot
 import options
 import sound
 from support import *
 
-class Level:
+class Level(Ending, Combat):
     def __init__(self, round_number = 1, score = 0, difficulty = 'Normal'):
         self.round_number = round_number
         self.beginning = None # what a round after the first was started with
@@ -114,166 +112,11 @@ class Level:
     def won(self):
         return not self.enemy_sprites and self.player.health > 0
 
-    def can_upgrade(self):
-        # number keys also choose weapons, so ignore them for a moment after the win
-        return self.won() and self.won_frames >= UPGRADE_DELAY
-
-    def swap_cost(self):
-        return 0 if self.boss else SWAP_COST # a gift after a boss
-
-    def can_swap(self):
-        return self.can_upgrade() and not self.swapped and self.score >= self.swap_cost()
-
-    def swap_offers(self):
-        """Three other upgrades, for points."""
-        self.swapped = True
-        self.score -= self.swap_cost()
-        self.result = [f'Score {self.score}' if line.startswith('Score ') else line for line in self.result]
-        self.offers = sample([name for name in self.open_upgrades() if name not in self.offers], UPGRADES_OFFERED)
-        self.keep_win()
-
-    def open_upgrades(self):
-        """Those that can still be chosen; all of them once too few are left."""
-        left = [name for name in UPGRADES if self.player.taken(name) < UPGRADE_LIMIT]
-        return left if len(left) >= 2 * UPGRADES_OFFERED else list(UPGRADES)
-
-    def describe_offer(self, name):
-        text, step, _ = UPGRADES[name]
-        return f'{text} ({self.player.amount(name)} to {self.player.amount(name, step)})'
-
     def lost(self):
         return self.player.health <= 0
 
     def finished(self):
         return self.won() or self.lost()
-
-    def next_round(self, upgrade):
-        progress = {'round': self.round_number + 1, 'score': self.score, 'difficulty': self.difficulty, 'series': self.series, **self.player.gear()}
-        progress['upgrades'][upgrade] += UPGRADES[upgrade][1]
-        highscore.save_progress(progress)
-        return Level.resume(progress)
-
-    @classmethod
-    def resume(cls, progress):
-        """Start the round described by the save file."""
-        if progress.get('offers'):
-            return cls.back_to_win(progress)
-        level = cls(progress['round'], progress['score'], progress['difficulty'])
-        level.player.equip(progress)
-        level.series = progress.get('series', 0) # none in older saves
-        level.beginning = progress
-        return level
-
-    def keep_win(self):
-        """Save a won round, so that closing the game before choosing an upgrade loses nothing."""
-        highscore.save_progress({'round': self.round_number + 1, 'score': self.score, 'difficulty': self.difficulty, 'series': self.series, **self.player.gear(),
-                                 'offers': self.offers, 'swapped': self.swapped, 'grade': self.grade()})
-
-    @classmethod
-    def back_to_win(cls, progress):
-        """The end of a won round, where an upgrade is still to be chosen."""
-        level = cls(progress['round'] - 1, progress['score'], progress['difficulty'])
-        level.player.equip(progress)
-        level.series = progress.get('series', 0) # with that round
-        for enemy in level.enemy_sprites.sprites():
-            enemy.kill()
-        level.bounty = None # settled before
-        level.offers, level.swapped, level.kept_grade = progress['offers'], progress['swapped'], progress['grade']
-        level.result = [f'You won round {level.round_number}', f'Score {level.score}'] # settled before
-        return level
-
-    def again(self):
-        """The same round from its start."""
-        return Level.resume(self.beginning) if self.beginning else Level(difficulty = self.difficulty)
-
-    def finish(self):
-        """Settle the score once, and return the lines for the end screen."""
-        if self.result is None:
-            self.result = []
-            highscore.add_totals(self.kills)
-            highscore.add_stats(self.won(), self.play_time, self.round_number, self.boss and not self.boss.alive())
-            if self.won():
-                bonus = round(max(0, TIME_BONUS - int(self.play_time) * TIME_BONUS_LOSS) * self.reward)
-                self.score += bonus
-                record = ' - your fastest' if highscore.submit_time(int(self.play_time), self.difficulty) else ''
-                self.result.append(f'Time {clock_time(self.play_time)}{record} - bonus {bonus}')
-                left = len(self.pickup_sprites)
-                if left:
-                    bonus = round(LEFTOVER_BONUS * self.reward) * left
-                    self.score += bonus
-                    self.result.append(f'{left} {"leaf or star" if left == 1 else "leaves and stars"} not needed - bonus {bonus}')
-                if self.player.hits_taken == 0:
-                    bonus = round(UNTOUCHED_BONUS * self.reward)
-                    self.score += bonus
-                    self.result.append(f'Not hit once - bonus {bonus}')
-                if self.challenge:
-                    met = self.challenge.met()
-                    bonus = self.challenge_bonus() if met else 0
-                    self.series = self.series + 1 if met else 0
-                    self.score += bonus
-                    self.result.append(f'{self.challenge.text} - bonus {bonus}' if met else f'Challenge missed: {self.challenge.text}')
-            else:
-                if self.round_number > 1: # a new game that ends in round 1 leaves an older saved round alone
-                    highscore.save_progress(None)
-                if self.player.hurt_by:
-                    highscore.add_death(self.player.hurt_by)
-                place = highscore.record_run(self.score, self.round_number, self.difficulty)
-                if place:
-                    self.result.append(f'Number {place} of your best runs')
-            self.result += self.summary()
-            parts = [f'{what} {points}' for what, points in self.earned.items() if points]
-            if parts:
-                self.result.append(f"Points for {' - '.join(parts)}")
-            self.result.append(f'Score {self.score}')
-            new = self.goals_reached + goals.check(self)
-            if new:
-                self.result.append(f'Goal reached: {", ".join(new)}')
-            on = f'on {self.difficulty.lower()}'
-            self.result.append('New best score!' if highscore.submit(self.score, self.difficulty)
-                               else f'New best score {on}!' if self.score > self.best_before else f'Best {on} {self.best_before}')
-        return self.result
-
-    def challenge_bonus(self):
-        """What this round's challenge is worth; more after others were met."""
-        return round((CHALLENGE_BONUS + SERIES_BONUS * min(self.series, SERIES_LIMIT - 1)) * self.reward)
-
-    def grade(self):
-        """How well the round was won, as a letter."""
-        if self.kept_grade:
-            return self.kept_grade
-        steps = self.player.hits_taken // GRADE_HITS + sum(self.play_time > limit for limit in GRADE_TIMES)
-        if self.challenge and not self.challenge.met():
-            steps += 1
-        return GRADES[min(steps, len(GRADES) - 1)]
-
-    def so_far(self):
-        """For the pause screen: how the round is going."""
-        hits = self.player.hits_taken
-        return f"Time {clock_time(self.play_time)} - {hits} {'hit' if hits == 1 else 'hits'} taken - grade {self.grade()} so far"
-
-    def summary(self):
-        """How the round went, as lines of text."""
-        def count(number, one, many):
-            return f'{number} {one if number == 1 else many}'
-        player = self.player
-        lines = [' - '.join((count(player.hits_taken, 'hit taken', 'hits taken'),
-                             count(player.dodged_attacks, 'attack dodged', 'attacks dodged'),
-                             count(self.best_combo, 'monster in a row', 'monsters in a row')))]
-        if self.lost():
-            by = f'Defeated by {player.hurt_by} - ' if player.hurt_by else ''
-            lines.insert(0, f'{by}{count(len(self.enemy_sprites), "monster", "monsters")} left in round {self.round_number}')
-            if player.hurt_by:
-                lines.insert(1, 'Tip: ' + next(tip for words, tip in DEATH_TIPS.items() if words in player.hurt_by))
-        return lines
-
-    def leave(self):
-        """Count the monsters defeated in a round that is left before its end."""
-        if self.result is None and self.kills:
-            highscore.add_totals(self.kills)
-            highscore.add_stats(False, self.play_time, self.round_number, self.boss and not self.boss.alive())
-            self.kills = {}
-        if self.result is None:
-            goals.check(self)
 
     def look_at_goals(self):
         """Once a second: save and tell the long-term goals that need no win."""
@@ -453,77 +296,6 @@ class Level:
             enemy.stats['attack_radius'] *= RAIN_FIRE # it comes closer before throwing
         return enemy
 
-    def hit_enemy(self, enemy, damage, swing, source, finisher = False, push = 1, sneak = SNEAK_DAMAGE, own = True):
-        """Hurt a monster, and settle everything that follows if it dies. Upgrades count only for the player's own hits."""
-        health = enemy.health
-        if finisher:
-            damage *= FINISHER_DAMAGE
-        stunned = enemy.stunned()
-        if stunned:
-            damage *= STUNNED_DAMAGE
-        blocked = enemy.variant == 'stony' and not stunned
-        if blocked:
-            damage *= STONY_SHARE
-        unnoticed = sneak > 1 and not enemy.alert and not enemy.boss
-        if unnoticed:
-            damage *= sneak
-        points = enemy.take_damage(round(damage * (self.player.damage_factor() * self.blessing if own else 1)), swing, source, push * (FINISHER_KNOCKBACK if finisher else 1))
-        if points and enemy.variant:
-            self.special_kills.add(enemy.variant)
-        if points and isinstance(swing, Hazard):
-            self.hazard_kills += 1
-            swing.kills += 1
-            self.best_blast = max(self.best_blast, swing.kills)
-        if points and own:
-            self.weapons_used.add(self.player.weapon_name)
-        if points:
-            self.settle_bounty(enemy)
-            self.kills[enemy.name] = self.kills.get(enemy.name, 0) + 1
-            self.combo = self.current_combo() + 1
-            self.best_combo = max(self.best_combo, self.combo)
-            self.last_kill = gameclock.now()
-            self.player.drain()
-            if self.combo > 1:
-                self.player.gain_energy(COMBO_ENERGY)
-            gained = round(points * self.combo_factor() * self.reward)
-            self.score += gained
-            plain = round(points * self.reward)
-            self.earned['monsters'] += plain
-            self.earned['quick kills'] += gained - plain
-            FloatingNumber(f'+{gained}', '#9dff7a', enemy.rect.midtop, self.number_sprites, 60)
-        if enemy.health < health:
-            self.player.sneak_attacks += unnoticed and own
-        strong = (finisher or stunned or unnoticed) and not blocked
-        if enemy.health < health and options.on('numbers'):
-            FloatingNumber(health - enemy.health, '#a9b4bd' if blocked else '#ffd75e' if strong else 'white', enemy.hitbox.midtop, self.number_sprites, size = 28 if strong else 20)
-        if enemy.variant == 'fiery' and not enemy.alive():
-            self.hazards.append(Hazard(enemy.hitbox.center, BLAST_RADIUS, BLAST_DELAY, BLAST_DAMAGE, BLAST_MONSTER_DAMAGE, enemy.title(), 'smoke_orange'))
-        if enemy.boss and not enemy.alive():
-            self.player.heal(self.player.max_health) # the reward for a boss
-            self.end_attacks_of(enemy)
-        elif not enemy.alive():
-            loot.leave(enemy, self.player.luck, [self.visible_sprites, self.pickup_sprites])
-
-    def end_attacks_of(self, boss):
-        """Ink and flames that a giant has sent out vanish with it."""
-        title = boss.title()
-        for hazard in [hazard for hazard in self.hazards if hazard.cause == title]:
-            self.hazards.remove(hazard)
-            Effect('smoke', hazard.pos, self.visible_sprites)
-        for flame in [flame for flame in self.flame_sprites if flame.thrower == title]:
-            flame.kill()
-            Effect('smoke_orange', flame.rect.center, self.visible_sprites)
-
-    def current_combo(self):
-        return self.combo if gameclock.now() - self.last_kill < COMBO_TIME + self.player.combo_time else 0
-
-    def combo_left(self):
-        """How much of the time for the next quick kill is left, from 1 to 0."""
-        return max(0, 1 - (gameclock.now() - self.last_kill) / (COMBO_TIME + self.player.combo_time)) if self.combo else 0
-
-    def combo_factor(self):
-        return 1 + COMBO_STEP * (max(1, min(self.current_combo(), COMBO_LIMIT)) - 1)
-
     def collect_pickups(self):
         # they stay on the ground until they are needed
         me = pygame.math.Vector2(self.player.hitbox.center)
@@ -550,59 +322,6 @@ class Level:
         self.earned['chest'] += points
         FloatingNumber(f'+{points}', '#9dff7a', self.chest.rect.midtop, self.number_sprites, 60)
         choice((EnergyStar, PowerStar, ShieldStar))((self.chest.rect.centerx, self.chest.rect.bottom + 24), [self.visible_sprites, self.pickup_sprites])
-
-    def player_attack(self):
-        if self.player.weapon:
-            weapon = WEAPONS[self.player.weapon_name]
-            damage = weapon['damage'] * (DASH_STRIKE_DAMAGE if self.player.dash_strike else 1)
-            for enemy in pygame.sprite.spritecollide(self.player.weapon.swing, self.enemy_sprites, False):
-                # images have empty corners, so check that the drawn pixels really touch
-                if not pygame.sprite.collide_mask(self.player.weapon.swing, enemy):
-                    continue
-                if self.player.landed():
-                    self.player.gain_energy(weapon.get('energy', 0))
-                    if self.player.finisher:
-                        self.player.gain_energy(weapon.get('more_energy', 0))
-                new = self.player.attack_time not in enemy.recent_hits
-                if weapon.get('interrupts') and new:
-                    enemy.interrupt()
-                self.hit_enemy(enemy, damage, self.player.attack_time, self.player.hitbox.center, self.player.finisher,
-                               weapon.get('push', 1), weapon.get('sneak', SNEAK_DAMAGE))
-                if new and self.player.finisher:
-                    self.show_blow(enemy.hitbox.center)
-                if new and self.player.finisher and 'stuns' in weapon:
-                    enemy.stun(weapon['stuns'])
-                if new and self.player.finisher and 'again' in weapon:
-                    self.second_hits.append((gameclock.now() + AGAIN_TIME, enemy, damage * weapon['again']))
-
-    def hit_again(self):
-        """The second hit of a rapier's finishing blow follows the monster, wherever the first one pushed it."""
-        due = [hit for hit in self.second_hits if gameclock.now() >= hit[0]]
-        self.second_hits = [hit for hit in self.second_hits if hit not in due]
-        for _, enemy, damage in due:
-            if enemy.alive():
-                Effect('sparkle', enemy.hitbox.center, self.visible_sprites)
-                self.hit_enemy(enemy, damage, object(), enemy.hitbox.center, True, push = 0, sneak = 1)
-
-    def show_blow(self, place):
-        """A finishing blow is felt as well as seen, unless the player has switched that off."""
-        if options.on('flashing'):
-            Effect('ring', place, self.visible_sprites, 0.5, ring_frames())
-        if options.on('shake'):
-            self.visible_sprites.shake = max(self.visible_sprites.shake, BLOW_SHAKE)
-            controls.rumble(0.3, 80)
-
-    def return_flames(self):
-        """A swing that begins just as a flame arrives sends it back."""
-        player = self.player
-        if not player.weapon or gameclock.now() - player.attack_time > WEAPONS[player.weapon_name].get('returns', RETURN_TIME):
-            return
-        for flame in self.flame_sprites.sprites():
-            if flame.hitbox.colliderect(player.weapon.swing.rect):
-                flame.kill()
-                ReturnedFlame(flame, [self.visible_sprites, player.spell_sprites])
-                Effect('sparkle', flame.rect.center, self.visible_sprites)
-                player.returned_flames += 1
 
     def cut_grass(self, blade):
         cut = pygame.sprite.spritecollide(blade, self.grass_sprites, True)
@@ -637,119 +356,6 @@ class Level:
                 if enemy.hitbox.colliderect(grass.rect.inflate(24, 24)):
                     enemy.ignite()
             self.set_fire([grass.rect], steps)
-
-    def spell_hits(self):
-        for spell in self.player.spell_sprites:
-            touched = [enemy for enemy in pygame.sprite.spritecollide(spell, self.enemy_sprites, False)
-                       if spell.mark not in enemy.recent_hits and pygame.sprite.collide_mask(spell, enemy)]
-            for enemy in touched:
-                # the spell itself marks the hit, and pushes the way it was flying
-                damage = spell.damage
-                if spell.burns and enemy.chilled():
-                    damage *= MELT_DAMAGE
-                    enemy.chilled_until = 0
-                    Effect('smoke', enemy.rect.center, self.visible_sprites) # steam
-                self.hit_enemy(enemy, damage, spell.mark, enemy.hitbox.center - spell.direction)
-                if spell.burns and not self.rain:
-                    enemy.ignite()
-            if touched and spell.mark == self.player.attack_time:
-                self.player.landed() # a wave is part of its swing, also when the blade itself hits nothing
-            cut = [] if touched else self.cut_grass(spell)
-            if spell.burns:
-                self.set_fire([grass.rect for grass in cut], GRASS_FIRE_STEPS)
-            if touched and spell.pierces > 0:
-                spell.pierces -= 1
-                touched = [] # it flies on, unless something else stops it
-            if touched or cut or self.obstacle_sprites.touching(spell.body()):
-                Effect('smoke_orange', spell.rect.center, self.visible_sprites)
-                spell.kill()
-
-    def dodge_hits(self):
-        """With the upgrade, a dodge hurts the monsters it goes through."""
-        player = self.player
-        if not player.dodge_hit or not player.dodging():
-            return
-        for enemy in self.enemy_sprites.sprites():
-            if enemy.hitbox.colliderect(player.hitbox):
-                self.hit_enemy(enemy, player.dodge_hit, ('dodge', player.dodge_time), player.hitbox.center, sneak = 1, own = False)
-
-    def trample(self):
-        """A charging monster also hurts the others in its way."""
-        for charger in [enemy for enemy in self.enemy_sprites if enemy.charge_way]:
-            area = charger.hitbox.inflate(CHARGE_WIDTH, CHARGE_WIDTH)
-            for enemy in self.enemy_sprites.sprites():
-                if enemy is not charger and not enemy.boss and area.colliderect(enemy.hitbox):
-                    # once per charge
-                    self.hit_enemy(enemy, charger.stats['damage'], (charger, charger.charge_start), charger.hitbox.center, sneak = 1, own = False)
-
-    def thorn_hits(self):
-        attackers, self.player.attackers = self.player.attackers, []
-        for enemy in attackers:
-            if self.player.thorns and enemy.alive():
-                self.hit_enemy(enemy, self.player.thorns, object(), self.player.hitbox.center, sneak = 1, own = False)
-
-    def slam_enemies(self):
-        for enemy in self.enemy_sprites.sprites():
-            if enemy.slammed:
-                enemy.slammed = False
-                self.slams += 1
-                Effect('smoke2', enemy.hitbox.center, self.visible_sprites)
-                self.hit_enemy(enemy, WALL_DAMAGE, object(), enemy.hitbox.center, push = 0, sneak = 1, own = False)
-
-    def burn_enemies(self):
-        for enemy in self.enemy_sprites.sprites():
-            if enemy.burns_now():
-                Effect('flame/frames', enemy.rect.center, self.visible_sprites, 0.4)
-                self.hit_enemy(enemy, BURN_DAMAGE, object(), enemy.hitbox.center, push = 0, sneak = 1) # fire surprises nobody
-
-    def thunder_hits(self):
-        if not self.player.thunder:
-            return
-        self.player.thunder = False
-        strike = object() # marks the hits as one attack
-        reach = THUNDER_RANGE * (RAIN_THUNDER if self.rain else 1) * self.player.spell_reach
-        me = pygame.math.Vector2(self.player.hitbox.center)
-        struck = [enemy for enemy in self.enemy_sprites if me.distance_to(enemy.hitbox.center) <= reach]
-        for enemy in struck: # those it jumps to are added at the end, and may pass it on in turn
-            if enemy.chilled():
-                for other in self.enemy_sprites:
-                    if other not in struck and enemy.pos.distance_to(other.pos) <= THUNDER_JUMP:
-                        struck.append(other)
-                        Bolt(enemy.rect.center, other.rect.center, [self.visible_sprites])
-        self.best_thunder = max(self.best_thunder, len(struck))
-        for enemy in struck:
-            Effect('thunder', enemy.rect.center, self.visible_sprites, 0.3)
-            enemy.interrupt()
-            self.hit_enemy(enemy, THUNDER_DAMAGE, strike, me)
-
-    def frost_hits(self):
-        if not self.player.frost:
-            return
-        self.player.frost = False
-        me = pygame.math.Vector2(self.player.hitbox.center)
-        for enemy in self.enemy_sprites:
-            if me.distance_to(enemy.hitbox.center) <= FROST_RANGE * self.player.spell_reach:
-                enemy.chill()
-        for flame in self.flame_sprites.sprites():
-            if me.distance_to(flame.pos) <= FROST_RANGE * self.player.spell_reach:
-                Effect('smoke', flame.rect.center, self.visible_sprites)
-                flame.kill()
-
-    def flame_hits(self):
-        for flame in self.flame_sprites:
-            if flame.hitbox.colliderect(self.player.hitbox):
-                if self.player.dodging():
-                    self.player.avoid()
-                    continue # rolls right through it
-                if self.player.take_damage(flame.damage):
-                    self.player.remember_hit(flame.thrower, self.player.pos - flame.direction * 100)
-                    if flame.chills:
-                        self.player.chilled_until = gameclock.now() + CHILL_TIME
-                    Effect(flame.effect, self.player.rect.center, self.visible_sprites)
-                flame.kill()
-            elif self.obstacle_sprites.touching(flame.hitbox):
-                Effect('smoke_orange', flame.rect.center, self.visible_sprites)
-                flame.kill()
 
     def send_for_help(self):
         """A badly hurt monster that fights alone runs to another of its kind that has not noticed the player."""

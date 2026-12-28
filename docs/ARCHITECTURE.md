@@ -5,7 +5,9 @@
 | File | Responsibility |
 | --- | --- |
 | `main.py` | Window, music, game states (`title`, `playing`, `paused`, `help`, `scores`, `options`, `keys`, `goals`), main loop. |
-| `level.py` | Builds the map, runs one frame of the world, combat, death and victory. |
+| `level.py` | Builds the map and runs one frame of the world: what lies on the ground, the last monsters, bosses, news and drawing. |
+| `combat.py` | `Combat`, the part of `Level` in which weapons and spells meet monsters. |
+| `ending.py` | `Ending`, the part of `Level` after the last hit: bonuses, grade, upgrades and saving. |
 | `camera.py` | `YSortCameraGroup` draws the ground and the sprites around the player, sorted by height on screen. |
 | `rounds.py` | What each round brings: weather, boss and which monsters stand where. |
 | `loot.py` | What defeated monsters leave. |
