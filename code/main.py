@@ -40,11 +40,15 @@ class Game():
         self.difficulty = highscore.load_difficulty()
         self.level = Level(difficulty = self.difficulty)
         self.state = 'title'
+        self.leaving = None # the key that would leave this round if it is pressed again
         self.best = highscore.load()
         self.saved = highscore.load_progress()
 
     def handle_key(self, key):
-        if key == pygame.K_m:
+        asked, self.leaving = self.leaving, None
+        if self.state == 'paused' and key in (pygame.K_t, pygame.K_q) and self.level.kills and key != asked:
+            self.leaving = key # the monsters defeated so far would be back, so ask first
+        elif key == pygame.K_m:
             sound.apply(muted = not sound.muted())
         elif key in VOLUME_KEYS:
             sound.apply(sound.level() + VOLUME_KEYS[key], False)
@@ -166,6 +170,11 @@ class Game():
             self.level.draw()
             self.level.ui.banner('OPTIONS', *(f"{controls.prompt(key, 'XABY'[key - 1])}: {text} {'on' if options.on(name) else 'off'}"
                 for key, (name, text) in enumerate(options.NAMES.items(), 1)), f"Press {controls.prompt('O', 'Start')} to go back")
+        elif self.state == 'paused' and self.leaving:
+            self.level.draw()
+            key, button, what = ('T', 'Y', 'go to the title screen') if self.leaving == pygame.K_t else ('Q', 'Back', 'quit')
+            self.level.ui.banner('LEAVE THIS ROUND?', 'You would have to start it again' if self.level.round_number > 1 else 'This game would be over',
+                f"Press {controls.prompt(key, button)} again to {what}", f"Press {controls.prompt('P', 'Start')} to continue playing")
         elif self.state == 'paused':
             self.level.draw()
             upgrades = self.level.player.upgrades()
