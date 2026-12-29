@@ -11,11 +11,11 @@ Zelda-style game made in Python with pygame.
 - Keyboard, with or without mouse buttons, or controller
 
 ## About this project
-I started this project in 2023 as a fun side quest after finishing university, following Clear Code's Zelda tutorial to learn pygame ([video](https://www.youtube.com/watch?v=QU1pPzEGrqw), [code](https://github.com/clear-code-projects/Zelda)).
+1 - I started this project in 2023 as a fun side quest after finishing university, following Clear Code's Zelda tutorial to learn pygame ([video](https://www.youtube.com/watch?v=QU1pPzEGrqw), [code](https://github.com/clear-code-projects/Zelda)).
 
-It then sat untouched until December 2026. While learning Claude Code and AI coding practices, I came back to it to see how an AI agent would improve the game with little direction. Most of what has been added since the tutorial comes from that experiment.
+2 - It then sat untouched until December 2026. While learning Claude Code and AI coding practices, I came back to it to see how an AI agent would improve the game with little direction. Most of what has been added since the tutorial comes from that experiment.
 
-Later, I plan to take it further under my own direction, to deepen my knowledge of pygame and systems design.
+3 - Later, I plan to take it further under my own direction, to deepen my knowledge of pygame and systems design.
 
 ## Run
 ```
